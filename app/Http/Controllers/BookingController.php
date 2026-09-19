@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\Bookings\CreateBookingAction;
+use App\Http\Requests\StoreBookingRequest;
+use App\Models\Booking;
+use App\Models\TutorProfile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+
+class BookingController extends Controller
+{
+    public function create($tutor_id)
+    {
+        $tutor = DB::table('tutor_profiles')
+            ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
+            ->select('tutor_profiles.*', 'users.name as tutor_name', 'users.avatar_url', 'users.email as tutor_email')
+            ->where('tutor_profiles.id', $tutor_id)
+            ->first();
+
+        if (!$tutor) {
+            abort(404, 'Tentor tidak ditemukan');
+        }
+
+        // Ambil kecamatan yang dicover oleh tentor
+        $districts = DB::table('tutor_coverage_areas')
+            ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
+            ->where('tutor_coverage_areas.tutor_id', $tutor_id)
+            ->where('coverage_districts.is_active', true)
+            ->select('coverage_districts.id', 'coverage_districts.district_name', 'coverage_districts.city', 'coverage_districts.province')
+            ->orderBy('coverage_districts.district_name')
+            ->get();
+
+        // Fallback jika tentor belum atur area coverage
+        if ($districts->isEmpty()) {
+            $districts = DB::table('coverage_districts')
+                ->where('is_active', true)
+                ->orderBy('district_name')
+                ->get();
+        }
+
+        return Inertia::render('Student/Booking/Create', [
+            'tutor' => $tutor,
+            'districts' => $districts,
+        ]);
+    }
+
+    public function store(StoreBookingRequest $request, CreateBookingAction $action)
+    {
+        $booking = $action->execute($request->validated(), $request->user());
+
+        return redirect()->route('student.booking.show', $booking->id)
+            ->with('success', 'Reservasi sesi belajar berhasil dibuat!');
+    }
+
+    public function show($id)
+    {
+        $booking = Booking::with(['tutor.user', 'student', 'district', 'transaction'])
+            ->findOrFail($id);
+
+        $user = auth()->user();
+
+        $isStudent = $booking->student_id === $user->id;
+        $isTutor = $booking->tutor && $booking->tutor->user_id === $user->id;
+        $isAdmin = $user->role === 'ADMIN';
+
+        if (!$isStudent && !$isTutor && !$isAdmin) {
+            abort(403, 'Anda tidak memiliki akses ke rincian pesanan ini.');
+        }
+
+        return Inertia::render('Student/Booking/Show', [
+            'booking' => $booking,
+        ]);
+    }
+
+    public function mockPay($id)
+    {
+        $booking = Booking::with('transaction')->findOrFail($id);
+        $user = auth()->user();
+
+        if ($booking->student_id !== $user->id) {
+            abort(403);
+        }
+
+        if ($booking->status === 'PENDING_PAYMENT') {
+            $booking->update(['status' => 'PAID']);
+            if ($booking->transaction) {
+                $booking->transaction->update([
+                    'payment_status' => 'SETTLED',
+                    'paid_at' => now(),
+                ]);
+            }
+        }
+
+        return redirect()->route('student.booking.show', $booking->id)
+            ->with('success', 'Pembayaran berhasil disimulasikan!');
+    }
+}

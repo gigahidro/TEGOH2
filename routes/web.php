@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ChatController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +47,7 @@ Route::get('/dashboard', function () {
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
         ->where('bookings.student_id', $user->id)
         ->select('bookings.*', 'users.name as tutor_name', 'tutor_profiles.university', 'tutor_profiles.major')
+        ->orderBy('scheduled_date', 'asc')
         ->get();
 
     $recommendedTutors = DB::table('tutor_profiles')
@@ -66,16 +70,22 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/search', [\App\Http\Controllers\StudentController::class, 'search'])->name('student.search');
-    Route::get('/tutor/{id}', [\App\Http\Controllers\StudentController::class, 'showTutor'])->name('student.tutor_profile');
+    Route::get('/search', [StudentController::class, 'search'])->name('student.search');
+    Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->name('student.tutor_profile');
+
+    // Booking Flow
+    Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->name('student.booking.create');
+    Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
+    Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
+    Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::get('/chats', [\App\Http\Controllers\ChatController::class, 'index'])->name('chats.index');
-    Route::get('/chat/{booking_id}', [\App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
-    Route::post('/chat/{booking_id}', [\App\Http\Controllers\ChatController::class, 'store'])->name('chat.store');
+    Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
+    Route::get('/chat/{booking_id}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{booking_id}', [ChatController::class, 'store'])->name('chat.store');
 });
 
 require __DIR__.'/auth.php';

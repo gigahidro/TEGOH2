@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Actions\Bookings;
+
+use App\Models\Booking;
+use App\Models\Transaction;
+use App\Models\TutorProfile;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class CreateBookingAction
+{
+    public function execute(array $data, User $student): Booking
+    {
+        $tutor = TutorProfile::findOrFail($data['tutor_id']);
+
+        $startTime = Carbon::createFromFormat('H:i', $data['start_time']);
+        $durationHours = (int) $data['duration_hours'];
+        $endTime = (clone $startTime)->addHours($durationHours);
+
+        $scheduledDate = Carbon::parse($data['scheduled_date'])->format('Y-m-d');
+        $startTimeFormatted = $startTime->format('H:i:s');
+        $endTimeFormatted = $endTime->format('H:i:s');
+
+        // Redis Lock: lock:tutor:{tutor_id}:{date}:{start_time} (TTL 10 seconds to protect against concurrent checkout race conditions)
+        $lockKey = "booking:tutor:{$tutor->id}:{$scheduledDate}:{$startTimeFormatted}";
+        $lock = Cache::lock($lockKey, 10);
+
+        if (!$lock->get()) {
+            throw ValidationException::withMessages([
+                'start_time' => 'Slot waktu ini sedang dalam proses pemesanan oleh murid lain. Silakan coba sesaat lagi.',
+            ]);
+        }
+
+        try {
+            // Cek double-booking pada database (overlapping bookings yang aktif)
+            $hasOverlap = Booking::where('tutor_id', $tutor->id)
+                ->where('scheduled_date', $scheduledDate)
+                ->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'PENDING_PAYMENT'])
+                ->where(function ($query) use ($startTimeFormatted, $endTimeFormatted) {
+                    $query->where('start_time', '<', $endTimeFormatted)
+                          ->where('end_time', '>', $startTimeFormatted);
+                })
+                ->exists();
+
+            if ($hasOverlap) {
+                throw ValidationException::withMessages([
+                    'start_time' => 'Tentor sudah memiliki jadwal lain pada jam tersebut. Silakan pilih jam lain.',
+                ]);
+            }
+
+            // Hitung biaya
+            $hourlyRate = (float) $tutor->hourly_rate;
+            $tutorEarnings = $hourlyRate * $durationHours;
+            $platformFee = 5000.00; // Flat platform fee Rp 5.000
+            $totalAmount = $tutorEarnings + $platformFee;
+
+            // Generate Booking Code & PIN
+            $bookingCode = 'TGH-' . strtoupper(Str::random(8));
+            $checkinPin = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+
+            return DB::transaction(function () use (
+                $data,
+                $student,
+                $tutor,
+                $scheduledDate,
+                $startTimeFormatted,
+                $endTimeFormatted,
+                $durationHours,
+                $totalAmount,
+                $platformFee,
+                $tutorEarnings,
+                $bookingCode,
+                $checkinPin
+            ) {
+                $booking = Booking::create([
+                    'booking_code' => $bookingCode,
+                    'student_id' => $student->id,
+                    'tutor_id' => $tutor->id,
+                    'district_id' => $data['district_id'],
+                    'subject_name' => $data['subject_name'],
+                    'learning_address' => $data['learning_address'],
+                    'gmaps_link' => $data['gmaps_link'],
+                    'address_notes' => $data['address_notes'] ?? null,
+                    'scheduled_date' => $scheduledDate,
+                    'start_time' => $startTimeFormatted,
+                    'end_time' => $endTimeFormatted,
+                    'total_hours' => $durationHours,
+                    'total_amount' => $totalAmount,
+                    'platform_fee' => $platformFee,
+                    'tutor_earnings' => $tutorEarnings,
+                    'status' => 'PENDING_PAYMENT',
+                    'checkin_pin' => $checkinPin,
+                ]);
+
+                Transaction::create([
+                    'booking_id' => $booking->id,
+                    'payment_gateway_ref' => 'REF-' . strtoupper(Str::random(12)),
+                    'payment_method' => 'QRIS',
+                    'amount' => $totalAmount,
+                    'payment_status' => 'UNPAID',
+                    'escrow_status' => 'HELD',
+                ]);
+
+                return $booking;
+            });
+        } finally {
+            $lock->release();
+        }
+    }
+}

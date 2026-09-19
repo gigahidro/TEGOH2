@@ -55,12 +55,12 @@ defineProps({
                         </div>
 
                         <div class="border-t border-slate-100 pt-6 mt-4 flex flex-col sm:flex-row gap-4 justify-end">
-                            <button class="px-6 py-3 bg-white text-slate-700 border border-slate-200 font-bold rounded-xl hover:bg-slate-50 transition text-center">
-                                Tanya Sesuatu
-                            </button>
-                            <button class="px-8 py-3 bg-[#E5DB91] text-[#9c8e23] font-black rounded-xl hover:bg-[#d6cc79] shadow-lg shadow-[#E5DB91]/40 transition text-center text-lg">
+                            <Link :href="route('student.search')" class="px-6 py-3 bg-white text-slate-700 border border-slate-200 font-bold rounded-xl hover:bg-slate-50 transition text-center">
+                                Cari Tentor Lain
+                            </Link>
+                            <Link :href="route('student.booking.create', tutor.id)" class="px-8 py-3 bg-[#E5DB91] text-[#9c8e23] font-black rounded-xl hover:bg-[#d6cc79] shadow-lg shadow-[#E5DB91]/40 transition text-center text-lg inline-block">
                                 Pesan Sesi Sekarang
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </div>
