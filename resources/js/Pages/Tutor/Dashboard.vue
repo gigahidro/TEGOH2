@@ -1,11 +1,20 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 
 defineProps({
     profile: Object,
     upcomingBookings: Array
 });
+
+const statusBadge = (status) => {
+    switch(status) {
+        case 'PAID': return 'bg-blue-100 text-blue-700';
+        case 'IN_PROGRESS': return 'bg-purple-100 text-purple-700';
+        case 'COMPLETED': return 'bg-green-100 text-green-700';
+        default: return 'bg-slate-100 text-slate-700';
+    }
+};
 </script>
 
 <template>
@@ -37,7 +46,7 @@ defineProps({
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
                         <div class="relative z-10">
-                            <h3 class="text-sm text-slate-500">Saldo Dompet</h3>
+                            <h3 class="text-sm text-slate-500">Saldo Dompet (Siap Cair)</h3>
                             <p class="font-bold text-2xl text-slate-800">Rp {{ profile ? parseInt(profile.wallet_balance).toLocaleString('id-ID') : 0 }}</p>
                             <span class="text-xs text-[#6981A4] font-semibold hover:underline">Tarik Dana</span>
                         </div>
@@ -48,8 +57,8 @@ defineProps({
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         </div>
                         <div>
-                            <h3 class="text-sm text-slate-500">Total Sesi Bulan Ini</h3>
-                            <p class="font-bold text-2xl text-slate-800">1 <span class="text-xs text-slate-400 font-normal">Sesi</span></p>
+                            <h3 class="text-sm text-slate-500">Total Sesi Bimbingan</h3>
+                            <p class="font-bold text-2xl text-slate-800">{{ upcomingBookings.length }} <span class="text-xs text-slate-400 font-normal">Sesi</span></p>
                         </div>
                     </div>
 
@@ -70,7 +79,7 @@ defineProps({
                     <div class="lg:col-span-2 space-y-6">
                         <div class="bg-white overflow-hidden shadow-sm sm:rounded-2xl border border-slate-100">
                             <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                                <h3 class="text-lg font-bold text-slate-800">Permintaan & Jadwal Sesi</h3>
+                                <h3 class="text-lg font-bold text-slate-800">Permintaan &amp; Jadwal Sesi</h3>
                             </div>
                             <div class="p-6">
                                 <div v-if="upcomingBookings.length === 0" class="text-slate-500 text-sm italic text-center py-8">
@@ -80,7 +89,7 @@ defineProps({
                                     <div class="flex-1">
                                         <div class="flex items-center gap-2 mb-2">
                                             <span class="px-2 py-0.5 bg-[#6981A4]/10 text-[#6981A4] text-xs font-bold rounded">{{ booking.subject_name }}</span>
-                                            <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded">{{ booking.status }}</span>
+                                            <span :class="['px-2 py-0.5 text-xs font-bold rounded', statusBadge(booking.status)]">{{ booking.status }}</span>
                                         </div>
                                         <h4 class="font-bold text-slate-800 text-lg">{{ booking.student_name }}</h4>
                                         <p class="text-sm text-slate-500 mt-1 flex items-center gap-1">
@@ -92,7 +101,7 @@ defineProps({
                                             <span class="line-clamp-2">{{ booking.learning_address }}</span>
                                         </p>
                                         <div class="mt-3 text-sm font-bold text-slate-800">
-                                            Estimasi Pendapatan: <span class="text-green-600">Rp {{ parseInt(booking.tutor_earnings).toLocaleString('id-ID') }}</span>
+                                            Pendapatan Bersih: <span class="text-green-600 font-black">Rp {{ parseInt(booking.tutor_earnings).toLocaleString('id-ID') }}</span>
                                         </div>
                                     </div>
                                     <div class="flex flex-col gap-2 w-full sm:w-auto">
@@ -104,9 +113,9 @@ defineProps({
                                                 Chat
                                             </Link>
                                         </div>
-                                        <button class="w-full sm:w-auto px-4 py-2 bg-[#6981A4] text-white rounded-lg text-sm font-semibold hover:bg-[#5b7294] transition shadow-md shadow-[#6981A4]/20">
-                                            Konfirmasi
-                                        </button>
+                                        <Link :href="route('student.booking.show', booking.id)" class="w-full sm:w-auto text-center px-4 py-2 bg-[#6981A4] text-white rounded-lg text-sm font-semibold hover:bg-[#5b7294] transition shadow-md shadow-[#6981A4]/20">
+                                            Kelola Sesi &amp; PIN
+                                        </Link>
                                     </div>
                                 </div>
                             </div>
@@ -123,10 +132,10 @@ defineProps({
                                 <div class="w-16 h-16 bg-[#E5DB91]/20 rounded-full flex items-center justify-center mx-auto mb-4 text-[#9c8e23]">
                                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 </div>
-                                <h4 class="font-bold text-slate-800 mb-2">Jadwal Anda Masih Kosong</h4>
-                                <p class="text-sm text-slate-500 mb-4">Tambahkan slot waktu luang Anda agar murid dapat melihat dan memesan sesi.</p>
+                                <h4 class="font-bold text-slate-800 mb-2">Jadwal Operasional</h4>
+                                <p class="text-sm text-slate-500 mb-4">Pastikan jam luang Anda selalu terisi agar murid dapat melakukan reservasi tepat waktu.</p>
                                 <button class="px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-semibold hover:bg-slate-700 transition w-full">
-                                    Atur Jadwal Sekarang
+                                    Atur Jadwal Mengajar
                                 </button>
                             </div>
                         </div>

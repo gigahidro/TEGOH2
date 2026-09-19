@@ -1,9 +1,11 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 const props = defineProps({
     booking: Object,
+    isTutor: Boolean,
 });
 
 const statusLabels = {
@@ -11,7 +13,7 @@ const statusLabels = {
     'PAID': { label: 'Terbayar (Escrow Ditahan)', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
     'CONFIRMED_BY_TUTOR': { label: 'Terkonfirmasi Tentor', bg: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-200' },
     'IN_PROGRESS': { label: 'Sesi Berlangsung', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
-    'COMPLETED': { label: 'Selesai', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
+    'COMPLETED': { label: 'Selesai (Escrow Dicairkan)', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
     'CANCELLED': { label: 'Dibatalkan', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
     'DISPUTED': { label: 'Dalam Dispute', bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
 };
@@ -23,10 +25,47 @@ const currentStatus = statusLabels[props.booking.status] || {
     border: 'border-slate-200'
 };
 
+const tutorPinInput = ref('');
+
 const simulatePayment = () => {
     if (confirm('Simulasikan pembayaran lunas untuk pesanan ini?')) {
         router.post(route('student.booking.mock_pay', props.booking.id));
     }
+};
+
+const checkinByTutor = () => {
+    if (confirm('Tandai bahwa Anda telah tiba di lokasi murid dan memulai sesi?')) {
+        router.post(route('booking.checkin', props.booking.id));
+    }
+};
+
+const confirmByStudent = () => {
+    if (confirm('Konfirmasi bahwa sesi bimbingan telah selesai dengan baik?')) {
+        router.post(route('booking.confirm', props.booking.id));
+    }
+};
+
+const confirmByTutor = () => {
+    if (!tutorPinInput.value) {
+        alert('Masukkan 6 digit PIN dari murid terlebih dahulu!');
+        return;
+    }
+    router.post(route('booking.confirm', props.booking.id), {
+        pin: tutorPinInput.value
+    });
+};
+
+// Form Review
+const reviewForm = useForm({
+    rating: 5,
+    comment: '',
+});
+
+const submitReview = () => {
+    reviewForm.post(route('booking.review', props.booking.id), {
+        preserveScroll: true,
+        onSuccess: () => reviewForm.reset('comment'),
+    });
 };
 </script>
 
@@ -61,11 +100,143 @@ const simulatePayment = () => {
                     <p class="text-xs text-slate-600 mt-1">Selesaikan pembayaran untuk mengamankan slot belajar dengan tentor.</p>
                 </div>
                 <button
+                    v-if="!isTutor"
                     @click="simulatePayment"
                     class="px-6 py-3 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition whitespace-nowrap cursor-pointer"
                 >
                     💳 Simulasikan Bayar (QRIS / Midtrans)
                 </button>
+            </div>
+
+            <!-- Handshake / Check-in & PIN Banner -->
+            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div>
+                        <div class="text-xs font-black uppercase tracking-wider text-slate-400">Verifikasi Kehadiran &amp; Selesai Sesi</div>
+                        <h3 class="text-lg font-black text-slate-800 mt-1">Konfirmasi Dua Pihak (Escrow Safe)</h3>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed max-w-lg">
+                            PIN ini digunakan untuk memastikan sesi tatap muka benar-benar terlaksana. Dana baru akan dicairkan ke dompet tentor begitu kedua pihak mengonfirmasi.
+                        </p>
+                        
+                        <!-- Status konfirmasi badge -->
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.checked_in_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
+                                📍 Check-in Tentor: {{ booking.checked_in_at ? 'Sudah' : 'Belum' }}
+                            </span>
+                            <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.student_confirmed_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
+                                🙋 Konfirmasi Murid: {{ booking.student_confirmed_at ? 'Selesai' : 'Menunggu' }}
+                            </span>
+                            <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.tutor_confirmed_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
+                                🧑‍🏫 Konfirmasi Tentor: {{ booking.tutor_confirmed_at ? 'Selesai' : 'Menunggu' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- PIN Box & Actions -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center sm:min-w-[220px]">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">6-Digit PIN Murid</div>
+                        <div class="text-3xl font-black font-mono tracking-widest text-[#6981A4] my-2 bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+                            {{ booking.checkin_pin }}
+                        </div>
+                        <div class="text-[10px] text-slate-500">Tunjukkan PIN ini ke tentor setelah selesai belajar.</div>
+                    </div>
+                </div>
+
+                <!-- Action Controls depending on role -->
+                <div class="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-end items-center">
+                    <!-- Sisi Tentor: Tombol Check-in -->
+                    <div v-if="isTutor && !booking.checked_in_at">
+                        <button
+                            @click="checkinByTutor"
+                            class="px-5 py-2.5 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition"
+                        >
+                            📍 Saya Sudah Tiba (Check-in)
+                        </button>
+                    </div>
+
+                    <!-- Sisi Tentor: Input PIN Murid & Konfirmasi -->
+                    <div v-if="isTutor && !booking.tutor_confirmed_at" class="flex gap-2 w-full sm:w-auto">
+                        <input
+                            type="text"
+                            v-model="tutorPinInput"
+                            placeholder="Input 6 digit PIN murid"
+                            maxlength="6"
+                            class="text-xs font-mono font-bold tracking-wider rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] py-2 px-3 w-44"
+                        />
+                        <button
+                            @click="confirmByTutor"
+                            class="px-5 py-2.5 bg-[#E5DB91] text-[#7a6e17] font-black text-xs rounded-xl shadow-md hover:bg-[#d8cd70] transition whitespace-nowrap"
+                        >
+                            Verifikasi Selesai &amp; Cairkan
+                        </button>
+                    </div>
+
+                    <!-- Sisi Murid: Konfirmasi Selesai -->
+                    <div v-if="!isTutor && !booking.student_confirmed_at">
+                        <button
+                            @click="confirmByStudent"
+                            class="px-6 py-3 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition"
+                        >
+                            ✅ Konfirmasi Sesi Selesai
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPLETED: Review Section (Khusus Murid) -->
+            <div v-if="booking.status === 'COMPLETED' && !isTutor" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm">
+                <div v-if="booking.review">
+                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">Ulasan Anda untuk Sesi Ini</h2>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <div class="flex items-center gap-1 text-amber-400 mb-2">
+                            <span v-for="star in 5" :key="star" :class="star <= booking.review.rating ? 'text-amber-400' : 'text-slate-200'">★</span>
+                            <span class="text-xs font-bold text-slate-700 ml-2">{{ booking.review.rating }}.0 / 5.0</span>
+                        </div>
+                        <p class="text-xs text-slate-600 italic">"{{ booking.review.comment || 'Tidak ada komentar tertulis.' }}"</p>
+                    </div>
+                </div>
+                <div v-else>
+                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-1">Beri Penilaian &amp; Ulasan</h2>
+                    <h3 class="text-lg font-black text-slate-800 mb-4">Bagaimana pengalaman belajar dengan {{ booking.tutor?.user?.name }}?</h3>
+
+                    <form @submit.prevent="submitReview" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Rating Bintang</label>
+                            <div class="flex gap-2">
+                                <button
+                                    type="button"
+                                    v-for="r in [1, 2, 3, 4, 5]"
+                                    :key="r"
+                                    @click="reviewForm.rating = r"
+                                    :class="[
+                                        'w-10 h-10 rounded-xl font-black text-sm border flex items-center justify-center transition',
+                                        reviewForm.rating >= r ? 'bg-amber-400 text-white border-amber-400 shadow-sm' : 'bg-slate-50 text-slate-400 border-slate-200'
+                                    ]"
+                                >
+                                    {{ r }}★
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Ulasan / Masukan</label>
+                            <textarea
+                                v-model="reviewForm.comment"
+                                rows="2"
+                                placeholder="Ceritakan bagaimana cara mengajar tentor, ketepatan waktu, dan pemahaman materi..."
+                                class="w-full text-xs rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50"
+                            ></textarea>
+                        </div>
+
+                        <button
+                            type="submit"
+                            :disabled="reviewForm.processing"
+                            class="px-6 py-2.5 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md hover:bg-[#586e8d] transition disabled:opacity-50"
+                        >
+                            Kirim Ulasan
+                        </button>
+                    </form>
+                </div>
             </div>
 
             <!-- Main Content Card -->
@@ -98,10 +269,6 @@ const simulatePayment = () => {
                             <div class="flex justify-between">
                                 <span class="text-slate-500 font-semibold">Waktu:</span>
                                 <span class="font-black text-slate-800">{{ booking.start_time?.slice(0, 5) }} - {{ booking.end_time?.slice(0, 5) }} WIB ({{ booking.total_hours }} Jam)</span>
-                            </div>
-                            <div v-if="booking.checkin_pin" class="flex justify-between pt-1 border-t border-slate-200">
-                                <span class="text-slate-500 font-semibold">PIN Check-in Sesi:</span>
-                                <span class="font-mono font-black text-[#6981A4] tracking-wider">{{ booking.checkin_pin }}</span>
                             </div>
                         </div>
                     </div>
@@ -138,19 +305,25 @@ const simulatePayment = () => {
 
                 <!-- Rincian Biaya & Transaksi -->
                 <div class="p-6 sm:p-8">
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Rincian Pembayaran</h2>
+                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Rincian Pembayaran &amp; Escrow</h2>
                     <div class="space-y-2 text-sm">
                         <div class="flex justify-between text-slate-600">
                             <span>Biaya Belajar ({{ booking.total_hours }} Jam)</span>
                             <span class="font-bold text-slate-800">Rp {{ parseInt(booking.tutor_earnings).toLocaleString('id-ID') }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>Biaya Layanan Platform (Escrow)</span>
+                            <span>Biaya Layanan Platform</span>
                             <span class="font-bold text-slate-800">Rp {{ parseInt(booking.platform_fee).toLocaleString('id-ID') }}</span>
                         </div>
                         <div class="flex justify-between text-base font-black pt-3 border-t border-slate-100 text-slate-900">
                             <span>Total Pembayaran</span>
                             <span class="text-[#6981A4] text-xl">Rp {{ parseInt(booking.total_amount).toLocaleString('id-ID') }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs pt-2 border-t border-slate-100">
+                            <span class="text-slate-500">Status Dana Escrow:</span>
+                            <span :class="booking.transaction?.escrow_status === 'DISBURSED' ? 'text-green-600 font-bold' : 'text-blue-600 font-bold'">
+                                {{ booking.transaction?.escrow_status === 'DISBURSED' ? 'Tercairkan ke Dompet Tentor' : 'Ditahan Aman (HELD)' }}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -162,7 +335,7 @@ const simulatePayment = () => {
                     :href="route('chat.show', booking.id)"
                     class="px-6 py-3.5 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition text-center flex items-center justify-center gap-2"
                 >
-                    💬 Buka Ruang Chat Tentor
+                    💬 Buka Ruang Chat {{ isTutor ? 'Murid' : 'Tentor' }}
                 </Link>
             </div>
         </div>

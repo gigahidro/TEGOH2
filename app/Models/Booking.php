@@ -66,6 +66,11 @@ class Booking extends Model
         return $this->hasOne(Transaction::class, 'booking_id');
     }
 
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class, 'booking_id');
+    }
+
     public function messages(): HasMany
     {
         return $this->hasMany(ChatMessage::class, 'booking_id');

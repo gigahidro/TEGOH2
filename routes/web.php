@@ -73,11 +73,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/search', [StudentController::class, 'search'])->name('student.search');
     Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->name('student.tutor_profile');
 
-    // Booking Flow
+    // Booking & Escrow Flow
     Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->name('student.booking.create');
     Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
     Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
     Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
+    Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
+    Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+    Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

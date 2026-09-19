@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Bookings\CreateBookingAction;
+use App\Actions\Bookings\CheckinBookingAction;
+use App\Actions\Bookings\ConfirmBookingAction;
+use App\Actions\Reviews\CreateReviewAction;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\TutorProfile;
@@ -57,7 +60,7 @@ class BookingController extends Controller
 
     public function show($id)
     {
-        $booking = Booking::with(['tutor.user', 'student', 'district', 'transaction'])
+        $booking = Booking::with(['tutor.user', 'student', 'district', 'transaction', 'review'])
             ->findOrFail($id);
 
         $user = auth()->user();
@@ -72,7 +75,39 @@ class BookingController extends Controller
 
         return Inertia::render('Student/Booking/Show', [
             'booking' => $booking,
+            'isTutor' => $isTutor,
         ]);
+    }
+
+    public function checkin(Request $request, $id, CheckinBookingAction $action)
+    {
+        $booking = Booking::with('tutor')->findOrFail($id);
+        $action->execute($booking, $request->user());
+
+        return back()->with('success', 'Berhasil melakukan check-in sesi belajar!');
+    }
+
+    public function confirm(Request $request, $id, ConfirmBookingAction $action)
+    {
+        $booking = Booking::with(['tutor', 'transaction'])->findOrFail($id);
+        $pin = $request->input('pin');
+
+        $action->execute($booking, $request->user(), $pin);
+
+        return back()->with('success', 'Konfirmasi sesi belajar berhasil dicatat!');
+    }
+
+    public function review(Request $request, $id, CreateReviewAction $action)
+    {
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $booking = Booking::with('tutor')->findOrFail($id);
+        $action->execute($booking, $request->user(), $validated);
+
+        return back()->with('success', 'Terima kasih atas ulasan dan rating Anda!');
     }
 
     public function mockPay($id)
