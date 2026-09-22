@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TutorController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Foundation\Application;
@@ -26,6 +27,7 @@ Route::get('/dashboard', function () {
         $tutorProfile = DB::table('tutor_profiles')->where('user_id', $user->id)->first();
         
         $upcomingBookings = [];
+        $activeSlots = [];
         if ($tutorProfile) {
             $upcomingBookings = DB::table('bookings')
                 ->join('users', 'bookings.student_id', '=', 'users.id')
@@ -33,11 +35,18 @@ Route::get('/dashboard', function () {
                 ->select('bookings.*', 'users.name as student_name', 'users.phone as student_phone')
                 ->orderBy('scheduled_date', 'asc')
                 ->get();
+
+            $activeSlots = DB::table('availability_slots')
+                ->where('tutor_id', $tutorProfile->id)
+                ->where('is_active', true)
+                ->orderBy('day_of_week', 'asc')
+                ->get();
         }
 
         return Inertia::render('Tutor/Dashboard', [
             'profile' => $tutorProfile,
-            'upcomingBookings' => $upcomingBookings
+            'upcomingBookings' => $upcomingBookings,
+            'activeSlots' => $activeSlots,
         ]);
     }
 
@@ -81,6 +90,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
+
+    // Tutor Schedule (Availability Slots) & Payouts
+    Route::get('/tutor/schedule', [TutorController::class, 'schedule'])->name('tutor.schedule');
+    Route::post('/tutor/schedule', [TutorController::class, 'updateSchedule'])->name('tutor.schedule.update');
+    Route::get('/tutor/payouts', [TutorController::class, 'payouts'])->name('tutor.payouts');
+    Route::post('/tutor/payouts', [TutorController::class, 'requestPayout'])->name('tutor.payouts.request');
+    Route::post('/admin/payouts/{id}/process', [TutorController::class, 'processPayout'])->name('admin.payouts.process');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

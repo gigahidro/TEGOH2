@@ -6,7 +6,21 @@ import { computed } from 'vue';
 const props = defineProps({
     tutor: Object,
     districts: Array,
+    activeSlots: {
+        type: Array,
+        default: () => [],
+    }
 });
+
+const dayNames = {
+    0: 'Minggu',
+    1: 'Senin',
+    2: 'Selasa',
+    3: 'Rabu',
+    4: 'Kamis',
+    5: 'Jumat',
+    6: 'Sabtu',
+};
 
 const form = useForm({
     tutor_id: props.tutor.id,
@@ -97,9 +111,25 @@ const submit = () => {
                         <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-100">
                             <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-full bg-[#6981A4]/10 text-[#6981A4] flex items-center justify-center text-sm font-black">2</span>
-                                Waktu & Durasi Belajar
+                                Waktu &amp; Durasi Belajar
                             </h2>
                             <p class="text-xs text-slate-500 mb-4">Tentukan hari dan jam bimbingan yang diinginkan.</p>
+
+                            <!-- Availability hint -->
+                            <div v-if="activeSlots && activeSlots.length > 0" class="mb-5 p-3.5 bg-blue-50/70 border border-blue-100 rounded-2xl">
+                                <div class="text-xs font-bold text-blue-900 mb-1.5 flex items-center gap-1.5">
+                                    <span>🗓️ Jadwal Luang {{ tutor.tutor_name || tutor.name }}:</span>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span
+                                        v-for="slot in activeSlots"
+                                        :key="slot.id"
+                                        class="px-2.5 py-1 bg-white text-blue-800 text-[11px] font-semibold rounded-lg border border-blue-100 shadow-2xs"
+                                    >
+                                        {{ dayNames[slot.day_of_week] }} ({{ slot.start_time.substring(0, 5) }} - {{ slot.end_time.substring(0, 5) }})
+                                    </span>
+                                </div>
+                            </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>

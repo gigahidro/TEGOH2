@@ -44,9 +44,17 @@ class BookingController extends Controller
                 ->get();
         }
 
+        // Ambil jadwal ketersediaan tentor
+        $activeSlots = DB::table('availability_slots')
+            ->where('tutor_id', $tutor_id)
+            ->where('is_active', true)
+            ->orderBy('day_of_week')
+            ->get();
+
         return Inertia::render('Student/Booking/Create', [
             'tutor' => $tutor,
             'districts' => $districts,
+            'activeSlots' => $activeSlots,
         ]);
     }
 
