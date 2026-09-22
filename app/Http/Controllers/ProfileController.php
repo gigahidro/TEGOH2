@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Avatars\DeleteAvatarAction;
+use App\Actions\Avatars\UpdateAvatarAction;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\UpdateAvatarRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,15 +44,46 @@ class ProfileController extends Controller
     }
 
     /**
+     * Upload or update user's avatar.
+     */
+    public function updateAvatar(
+        UpdateAvatarRequest $request,
+        UpdateAvatarAction $action
+    ): RedirectResponse {
+        $action->execute($request->user(), $request->file('avatar'));
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'Foto profil berhasil diperbarui!');
+    }
+
+    /**
+     * Delete user's avatar.
+     */
+    public function deleteAvatar(
+        Request $request,
+        DeleteAvatarAction $action
+    ): RedirectResponse {
+        $action->execute($request->user());
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'Foto profil berhasil dihapus.');
+    }
+
+    /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
-    {
+    public function destroy(
+        Request $request,
+        DeleteAvatarAction $deleteAvatar
+    ): RedirectResponse {
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
+
+        // Hapus file avatar sebelum record user dihapus
+        $deleteAvatar->execute($user);
 
         Auth::logout();
 

@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
 defineProps({
@@ -21,11 +22,16 @@ defineProps({
         </div>
 
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 pb-12">
-            <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
                 <div class="p-8 sm:p-12 flex flex-col sm:flex-row gap-8">
                     <!-- Avatar & Quick Info -->
                     <div class="flex-shrink-0 flex flex-col items-center sm:items-start text-center sm:text-left">
-                        <img :src="'https://ui-avatars.com/api/?name='+tutor.name+'&size=200&background=E5DB91&color=000'" class="w-32 h-32 sm:w-48 sm:h-48 rounded-2xl shadow-md border-4 border-white" />
+                        <UserAvatar
+                            :src="tutor.avatar_full_url"
+                            :name="tutor.name"
+                            size="2xl"
+                            class="sm:w-40 sm:h-40 shadow-md border-4 border-white"
+                        />
                         <div class="mt-6 w-full">
                             <h2 class="text-2xl font-bold text-slate-800">{{ tutor.name }}</h2>
                             <p class="text-slate-500 font-medium">{{ tutor.university }}</p>

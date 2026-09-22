@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentController;
-use App\Http\Controllers\TutorController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -32,9 +32,13 @@ Route::get('/dashboard', function () {
             $upcomingBookings = DB::table('bookings')
                 ->join('users', 'bookings.student_id', '=', 'users.id')
                 ->where('bookings.tutor_id', $tutorProfile->id)
-                ->select('bookings.*', 'users.name as student_name', 'users.phone as student_phone')
+                ->select('bookings.*', 'users.name as student_name', 'users.phone as student_phone', 'users.avatar_url as student_avatar_url')
                 ->orderBy('scheduled_date', 'asc')
-                ->get();
+                ->get()
+                ->map(function ($b) {
+                    $b->student_avatar_full_url = $b->student_avatar_url ? asset('storage/' . $b->student_avatar_url) : null;
+                    return $b;
+                });
 
             $activeSlots = DB::table('availability_slots')
                 ->where('tutor_id', $tutorProfile->id)
@@ -55,16 +59,24 @@ Route::get('/dashboard', function () {
         ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
         ->where('bookings.student_id', $user->id)
-        ->select('bookings.*', 'users.name as tutor_name', 'tutor_profiles.university', 'tutor_profiles.major')
+        ->select('bookings.*', 'users.name as tutor_name', 'users.avatar_url as tutor_avatar_url', 'tutor_profiles.university', 'tutor_profiles.major')
         ->orderBy('scheduled_date', 'asc')
-        ->get();
+        ->get()
+        ->map(function ($b) {
+            $b->tutor_avatar_full_url = $b->tutor_avatar_url ? asset('storage/' . $b->tutor_avatar_url) : null;
+            return $b;
+        });
 
     $recommendedTutors = DB::table('tutor_profiles')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
         ->where('tutor_profiles.verification_status', 'APPROVED')
-        ->select('tutor_profiles.*', 'users.name')
+        ->select('tutor_profiles.*', 'users.name', 'users.avatar_url')
         ->limit(2)
-        ->get();
+        ->get()
+        ->map(function ($t) {
+            $t->avatar_full_url = $t->avatar_url ? asset('storage/' . $t->avatar_url) : null;
+            return $t;
+        });
 
     $materials = DB::table('materials')
         ->orderBy('created_at', 'desc')
@@ -98,10 +110,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/tutor/payouts', [TutorController::class, 'requestPayout'])->name('tutor.payouts.request');
     Route::post('/admin/payouts/{id}/process', [TutorController::class, 'processPayout'])->name('admin.payouts.process');
 
+    // User Profile & Avatar
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar'])->name('profile.avatar.delete');
+    Route::delete('/profile/destroy', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Chat
     Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
     Route::get('/chat/{booking_id}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{booking_id}', [ChatController::class, 'store'])->name('chat.store');

@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -260,9 +261,10 @@ const submit = () => {
                     <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
                         <div class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Tentor Terpilih</div>
                         <div class="flex items-center gap-4">
-                            <img
-                                :src="'https://ui-avatars.com/api/?name=' + (tutor.tutor_name || tutor.name) + '&size=120&background=E5DB91&color=000'"
-                                class="w-16 h-16 rounded-2xl shadow-sm border-2 border-white"
+                            <UserAvatar
+                                :src="tutor.avatar_full_url"
+                                :name="tutor.tutor_name || tutor.name"
+                                size="lg"
                             />
                             <div>
                                 <h3 class="font-black text-slate-800 text-base leading-snug">{{ tutor.tutor_name || tutor.name }}</h3>

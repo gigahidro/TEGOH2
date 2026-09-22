@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -246,9 +247,10 @@ const submitReview = () => {
                     <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Informasi Sesi Belajar</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div class="flex items-center gap-4">
-                            <img
-                                :src="'https://ui-avatars.com/api/?name=' + (booking.tutor?.user?.name || 'Tentor') + '&size=120&background=E5DB91&color=000'"
-                                class="w-16 h-16 rounded-2xl shadow-sm border-2 border-white"
+                            <UserAvatar
+                                :src="booking.tutor?.user?.avatar_full_url"
+                                :name="booking.tutor?.user?.name || 'Tentor'"
+                                size="lg"
                             />
                             <div>
                                 <h3 class="font-black text-slate-800 text-base">{{ booking.tutor?.user?.name }}</h3>

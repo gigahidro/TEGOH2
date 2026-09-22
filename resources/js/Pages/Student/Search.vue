@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import UserAvatar from '@/Components/UserAvatar.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 const props = defineProps({
@@ -16,7 +17,7 @@ const submitSearch = () => {
 </script>
 
 <template>
-    <Head title="Hasil Pencarian" />
+    <Head title="Hasil Pencarian Tentor" />
 
     <AuthenticatedLayout>
         <div class="py-6 bg-slate-50 min-h-screen">
@@ -55,7 +56,7 @@ const submitSearch = () => {
                         class="bg-white border border-slate-100 p-5 rounded-2xl hover:shadow-lg transition cursor-pointer flex flex-col justify-between"
                     >
                         <div class="flex gap-4">
-                            <img :src="'https://ui-avatars.com/api/?name='+tutor.name+'&background=E5DB91&color=000'" class="w-16 h-16 rounded-full object-cover" />
+                            <UserAvatar :src="tutor.avatar_full_url" :name="tutor.name" size="lg" />
                             <div>
                                 <h4 class="font-bold text-lg text-slate-800">{{ tutor.name }}</h4>
                                 <p class="text-sm text-slate-500">{{ tutor.university }} - {{ tutor.major }}</p>

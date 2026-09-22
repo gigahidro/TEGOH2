@@ -5,6 +5,7 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { Link } from '@inertiajs/vue3';
 
 const showingNavigationDropdown = ref(false);
@@ -12,19 +13,19 @@ const showingNavigationDropdown = ref(false);
 
 <template>
     <div>
-        <div class="min-h-screen bg-gray-100">
+        <div class="min-h-screen bg-slate-50">
             <nav
-                class="border-b border-gray-100 bg-white"
+                class="border-b border-slate-200/80 bg-white sticky top-0 z-40"
             >
                 <!-- Primary Navigation Menu -->
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="flex h-16 justify-between">
-                        <div class="flex">
+                    <div class="flex h-16 justify-between items-center">
+                        <div class="flex items-center">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
                                 <Link :href="route('dashboard')">
                                     <ApplicationLogo
-                                        class="block h-9 w-auto fill-current text-gray-800"
+                                        class="block h-9 w-auto rounded-lg shadow-sm"
                                     />
                                 </Link>
                             </div>
@@ -39,6 +40,27 @@ const showingNavigationDropdown = ref(false);
                                 >
                                     Dashboard
                                 </NavLink>
+                                <NavLink
+                                    v-if="$page.props.auth.user.role === 'STUDENT'"
+                                    :href="route('student.search')"
+                                    :active="route().current('student.search')"
+                                >
+                                    Cari Tentor
+                                </NavLink>
+                                <NavLink
+                                    v-if="$page.props.auth.user.role === 'TUTOR'"
+                                    :href="route('tutor.schedule')"
+                                    :active="route().current('tutor.schedule')"
+                                >
+                                    Jadwal Mengajar
+                                </NavLink>
+                                <NavLink
+                                    v-if="$page.props.auth.user.role === 'TUTOR'"
+                                    :href="route('tutor.payouts')"
+                                    :active="route().current('tutor.payouts')"
+                                >
+                                    Dompet &amp; Payout
+                                </NavLink>
                             </div>
                         </div>
 
@@ -50,12 +72,17 @@ const showingNavigationDropdown = ref(false);
                                         <span class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none"
+                                                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none shadow-sm"
                                             >
-                                                {{ $page.props.auth.user.name }}
+                                                <UserAvatar
+                                                    :src="$page.props.auth.user.avatar_full_url"
+                                                    :name="$page.props.auth.user.name"
+                                                    size="sm"
+                                                />
+                                                <span>{{ $page.props.auth.user.name }}</span>
 
                                                 <svg
-                                                    class="-me-0.5 ms-2 h-4 w-4"
+                                                    class="-me-0.5 ms-1 h-4 w-4 text-slate-400"
                                                     xmlns="http://www.w3.org/2000/svg"
                                                     viewBox="0 0 20 20"
                                                     fill="currentColor"
@@ -74,7 +101,7 @@ const showingNavigationDropdown = ref(false);
                                         <DropdownLink
                                             :href="route('profile.edit')"
                                         >
-                                            Profile
+                                            Profil &amp; Foto
                                         </DropdownLink>
                                         <DropdownLink
                                             :href="route('logout')"
@@ -90,13 +117,11 @@ const showingNavigationDropdown = ref(false);
 
                     </div>
                 </div>
-
-                <!-- Hamburger dihapus karena kita pakai Bottom Nav di Mobile -->
             </nav>
 
             <!-- Page Heading -->
             <header
-                class="bg-white shadow"
+                class="bg-white border-b border-slate-100 shadow-sm"
                 v-if="$slots.header"
             >
                 <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -110,29 +135,35 @@ const showingNavigationDropdown = ref(false);
             </main>
 
             <!-- Mobile Bottom Navigation Bar -->
-            <div class="sm:hidden fixed bottom-0 left-0 z-50 w-full h-16 bg-white border-t border-gray-200 flex justify-around items-center px-2 pb-1 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-                <Link :href="route('dashboard')" class="flex flex-col items-center justify-center w-full h-full text-[#6981A4] group">
-                    <svg class="w-6 h-6 mb-1" :class="route().current('dashboard') ? 'text-[#6981A4]' : 'text-gray-400 group-hover:text-[#6981A4]'" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('dashboard') ? 'text-[#6981A4]' : 'text-gray-400 group-hover:text-[#6981A4]'">Beranda</span>
+            <div class="sm:hidden fixed bottom-0 left-0 z-50 w-full h-16 bg-white border-t border-slate-200 flex justify-around items-center px-2 pb-1 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+                <Link :href="route('dashboard')" class="flex flex-col items-center justify-center w-full h-full group">
+                    <svg class="w-5 h-5 mb-1" :class="route().current('dashboard') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                    <span class="text-[10px] font-semibold" :class="route().current('dashboard') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'">Beranda</span>
                 </Link>
 
                 <Link :href="route('chats.index')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <svg class="w-6 h-6 mb-1" :class="route().current('chats.*') || route().current('chat.*') ? 'text-[#6981A4]' : 'text-gray-400 group-hover:text-[#6981A4]'" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('chats.*') || route().current('chat.*') ? 'text-[#6981A4]' : 'text-gray-400 group-hover:text-[#6981A4]'">Chat</span>
+                    <svg class="w-5 h-5 mb-1" :class="route().current('chats.*') || route().current('chat.*') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                    <span class="text-[10px] font-semibold" :class="route().current('chats.*') || route().current('chat.*') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'">Chat</span>
                 </Link>
 
-                <Link href="#" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-[#6981A4] group">
-                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <span class="text-[10px] font-semibold">Jadwal</span>
+                <Link
+                    :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.schedule') : route('dashboard')"
+                    class="flex flex-col items-center justify-center w-full h-full group"
+                >
+                    <svg class="w-5 h-5 mb-1" :class="route().current('tutor.schedule') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span class="text-[10px] font-semibold" :class="route().current('tutor.schedule') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'">Jadwal</span>
                 </Link>
 
                 <Link :href="route('profile.edit')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <svg class="w-6 h-6 mb-1" :class="route().current('profile.edit') ? 'text-[#6981A4]' : 'text-gray-400 group-hover:text-[#6981A4]'" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('profile.edit') ? 'text-[#6981A4]' : 'text-gray-400 group-hover:text-[#6981A4]'">Profil</span>
+                    <UserAvatar
+                        :src="$page.props.auth.user.avatar_full_url"
+                        :name="$page.props.auth.user.name"
+                        size="xs"
+                        class="mb-0.5"
+                    />
+                    <span class="text-[10px] font-semibold" :class="route().current('profile.edit') ? 'text-[#6981A4]' : 'text-slate-400 group-hover:text-[#6981A4]'">Profil</span>
                 </Link>
             </div>
         </div>
     </div>
 </template>
-
-

@@ -29,10 +29,22 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        $avatarFullUrl = null;
+        if ($user && $user->avatar_url) {
+            $avatarFullUrl = asset('storage/' . $user->avatar_url) . '?v=' . ($user->updated_at ? $user->updated_at->timestamp : time());
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? array_merge($user->toArray(), [
+                    'avatar_full_url' => $avatarFullUrl,
+                ]) : null,
+            ],
+            'flash' => [
+                'status' => session('status'),
             ],
         ];
     }

@@ -25,7 +25,11 @@ class StudentController extends Controller
                       ->orWhere('tutor_profiles.major', 'like', "%{$query}%");
                 }
             })
-            ->get();
+            ->get()
+            ->map(function ($tutor) {
+                $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
+                return $tutor;
+            });
 
         return Inertia::render('Student/Search', [
             'tutors' => $tutors,
@@ -43,8 +47,19 @@ class StudentController extends Controller
 
         if (!$tutor) return abort(404);
 
-        // Ambil riwayat review (dummy untuk sekarang, bisa query ke tabel reviews)
-        $reviews = [];
+        $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
+
+        // Ambil riwayat review
+        $reviews = DB::table('reviews')
+            ->join('users', 'reviews.student_id', '=', 'users.id')
+            ->where('reviews.tutor_id', $id)
+            ->select('reviews.*', 'users.name as student_name', 'users.avatar_url as student_avatar_url')
+            ->orderBy('reviews.created_at', 'desc')
+            ->get()
+            ->map(function ($rev) {
+                $rev->student_avatar_full_url = $rev->student_avatar_url ? asset('storage/' . $rev->student_avatar_url) : null;
+                return $rev;
+            });
 
         return Inertia::render('Student/TutorProfile', [
             'tutor' => $tutor,

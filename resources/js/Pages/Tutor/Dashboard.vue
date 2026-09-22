@@ -1,5 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -99,6 +100,7 @@ const statusBadge = (status) => {
                                     Belum ada murid yang memesan sesi untuk saat ini.
                                 </div>
                                 <div v-for="booking in upcomingBookings" :key="booking.id" class="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-5 bg-white rounded-xl border border-slate-200 shadow-sm mb-4">
+                                    <UserAvatar :src="booking.student_avatar_full_url" :name="booking.student_name" size="lg" />
                                     <div class="flex-1">
                                         <div class="flex items-center gap-2 mb-2">
                                             <span class="px-2 py-0.5 bg-[#6981A4]/10 text-[#6981A4] text-xs font-bold rounded">{{ booking.subject_name }}</span>
