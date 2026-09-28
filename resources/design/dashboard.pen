@@ -3,69 +3,169 @@
   "children": [
     {
       "type": "frame",
-      "id": "student-dashboard-frame",
+      "id": "screen-student-desktop",
+      "name": "1. Dashboard Murid (Desktop 1440x960)",
       "x": 0,
       "y": 0,
-      "name": "TEGOH Student Dashboard",
       "width": 1440,
-      "height": 900,
+      "height": 960,
       "clip": true,
       "fill": "#F8FAFC",
       "layout": "vertical",
-      "gap": 32,
-      "padding": [
-        32,
-        48
-      ],
       "children": [
         {
           "type": "frame",
-          "id": "header-section",
-          "name": "Header & Search",
+          "id": "st-nav",
+          "name": "Top Navigation Bar",
           "width": "fill_container",
-          "layout": "vertical",
-          "gap": 16,
+          "height": 64,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#E2E8F0"
+          },
+          "layout": "horizontal",
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "padding": [
+            0,
+            48
+          ],
           "children": [
             {
-              "type": "text",
-              "id": "welcome-title",
-              "name": "Welcome Title",
-              "content": "Halo, Murid! Mau belajar apa hari ini?",
-              "fontFamily": "Inter",
-              "fontSize": 24,
-              "fontWeight": "700",
-              "fill": "#1E293B"
+              "type": "frame",
+              "id": "st-nav-left",
+              "name": "Logo & Links",
+              "layout": "horizontal",
+              "gap": 32,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "st-brand",
+                  "name": "Brand Logo",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "st-logo-icon",
+                      "name": "Logo Box",
+                      "width": 36,
+                      "height": 36,
+                      "fill": "#6981A4",
+                      "cornerRadius": 10,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "st-logo-t",
+                          "content": "T",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "800",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "st-logo-text",
+                      "content": "TEGOH",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "800",
+                      "fill": "#1E293B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "st-links",
+                  "name": "Nav Links",
+                  "layout": "horizontal",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "st-link-dash",
+                      "name": "Dashboard Link",
+                      "content": "Dashboard",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "fill": "#6981A4"
+                    },
+                    {
+                      "type": "text",
+                      "id": "st-link-search",
+                      "name": "Cari Tentor Link",
+                      "content": "Cari Tentor",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "fill": "#64748B"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "frame",
-              "id": "search-bar",
-              "name": "Search Bar",
-              "width": 640,
-              "height": 56,
-              "fill": "#FFFFFF",
-              "cornerRadius": 16,
+              "id": "st-nav-user",
+              "name": "User Profile Dropdown",
+              "layout": "horizontal",
+              "gap": 10,
+              "alignItems": "center",
+              "padding": [
+                6,
+                12
+              ],
+              "cornerRadius": 12,
               "stroke": {
                 "align": "inside",
                 "thickness": 1,
                 "fill": "#E2E8F0"
               },
-              "layout": "horizontal",
-              "alignItems": "center",
-              "padding": [
-                12,
-                20
-              ],
-              "gap": 12,
+              "fill": "#FFFFFF",
               "children": [
                 {
+                  "type": "frame",
+                  "id": "st-user-avatar",
+                  "name": "Avatar",
+                  "width": 30,
+                  "height": 30,
+                  "cornerRadius": 15,
+                  "fill": "#6981A4",
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "st-avatar-initial",
+                      "content": "AR",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
                   "type": "text",
-                  "id": "search-placeholder",
-                  "name": "Search Placeholder",
-                  "content": "Cari tentor Matematika, Fisika, atau lokasi Anda...",
+                  "id": "st-user-name",
+                  "content": "Ahmad Rizky",
                   "fontFamily": "Inter",
                   "fontSize": 14,
-                  "fontWeight": "400",
-                  "fill": "#94A3B8"
+                  "fontWeight": "600",
+                  "fill": "#334155"
                 }
               ]
             }
@@ -73,134 +173,2314 @@
         },
         {
           "type": "frame",
-          "id": "stats-row",
-          "name": "Overview Cards",
+          "id": "st-header",
+          "name": "Page Header Banner",
           "width": "fill_container",
-          "layout": "horizontal",
-          "gap": 24,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#F1F5F9"
+          },
+          "padding": [
+            24,
+            48
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "st-welcome-heading",
+              "name": "Greeting",
+              "content": "Halo, Ahmad Rizky! Mau belajar apa hari ini?",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "fill": "#1E293B"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "st-body",
+          "name": "Dashboard Body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 28,
+          "padding": [
+            32,
+            48
+          ],
           "children": [
             {
               "type": "frame",
-              "id": "card-upcoming",
-              "name": "Card Sesi Mendatang",
-              "width": 380,
-              "height": 180,
+              "id": "st-search-bar",
+              "name": "Search Bar Component",
+              "width": 640,
+              "height": 54,
               "fill": "#FFFFFF",
               "cornerRadius": 16,
               "stroke": {
                 "align": "inside",
                 "thickness": 1,
-                "fill": "#E2E8F0"
+                "fill": "#CBD5E1"
               },
-              "layout": "vertical",
-              "gap": 12,
+              "layout": "horizontal",
+              "justifyContent": "space_between",
+              "alignItems": "center",
               "padding": [
-                24,
-                24
+                8,
+                10,
+                8,
+                20
               ],
               "children": [
                 {
                   "type": "text",
-                  "id": "card-upcoming-title",
-                  "name": "Title",
-                  "content": "Sesi Belajar Mendatang",
+                  "id": "st-search-text",
+                  "content": "\ud83d\udd0d  Cari tentor Matematika, Fisika, atau lokasi Anda...",
                   "fontFamily": "Inter",
-                  "fontSize": 16,
-                  "fontWeight": "700",
-                  "fill": "#1E293B"
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "fill": "#64748B"
+                },
+                {
+                  "type": "frame",
+                  "id": "st-search-btn",
+                  "name": "Button Cari",
+                  "fill": "#6981A4",
+                  "cornerRadius": 12,
+                  "padding": [
+                    10,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "st-search-btn-txt",
+                      "content": "Cari",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "st-stats-row",
+              "name": "Quick Action Cards",
+              "width": "fill_container",
+              "layout": "horizontal",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "st-act-search",
+                  "name": "Card Cari Tentor Baru",
+                  "width": 430,
+                  "height": 96,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "layout": "horizontal",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "padding": [
+                    20,
+                    24
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "st-icon-search-circle",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 24,
+                      "fill": "#EEF2F6",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ico-1",
+                          "content": "\ud83d\udd0d",
+                          "fontSize": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "st-act-s-desc",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "st-act-s-t",
+                          "content": "Cari Tentor Baru \u2192",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "st-act-s-p",
+                          "content": "Temukan pengajar terbaik di sekitarmu",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fill": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "st-act-session",
+                  "name": "Card Sesi Bimbingan",
+                  "width": 430,
+                  "height": 96,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "layout": "horizontal",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "padding": [
+                    20,
+                    24
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "st-icon-cal-circle",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 24,
+                      "fill": "#FEF9C3",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ico-2",
+                          "content": "\ud83d\udcc5",
+                          "fontSize": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "st-act-c-desc",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "st-act-c-t",
+                          "content": "Sesi Bimbingan",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "st-act-c-p",
+                          "content": "1 jadwal aktif terdaftar",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fill": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "st-act-mat",
+                  "name": "Card Materi Belajar",
+                  "width": 430,
+                  "height": 96,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "layout": "horizontal",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "padding": [
+                    20,
+                    24
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "st-icon-book-circle",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 24,
+                      "fill": "#EEF2F6",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ico-3",
+                          "content": "\ud83d\udcda",
+                          "fontSize": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "st-act-m-desc",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "st-act-m-t",
+                          "content": "Materi & Bank Soal",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "st-act-m-p",
+                          "content": "Modul & Latihan Soal SMA",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fill": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "st-grid-layout",
+              "name": "Main Columns Grid",
+              "width": "fill_container",
+              "layout": "horizontal",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "st-col-left",
+                  "name": "Left Column",
+                  "width": 880,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "st-box-sessions",
+                      "name": "Jadwal Sesi Mendatang Box",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "#E2E8F0"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "st-sess-header",
+                          "name": "Box Header",
+                          "width": "fill_container",
+                          "padding": [
+                            16,
+                            24
+                          ],
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "bottom": 1
+                            },
+                            "fill": "#F1F5F9"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "st-sh-txt",
+                              "content": "Jadwal Sesi Mendatang",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "fill": "#1E293B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "st-sess-item",
+                          "name": "Booking Item Row",
+                          "width": "fill_container",
+                          "padding": [
+                            20,
+                            24
+                          ],
+                          "layout": "horizontal",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "st-tutor-info",
+                              "name": "Tutor Info",
+                              "layout": "horizontal",
+                              "gap": 16,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "t-av-1",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "fill": "#6981A4",
+                                  "layout": "horizontal",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "av-t-1",
+                                      "content": "BS",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "t-txt-1",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "t-name-1",
+                                      "content": "Budi Santoso, S.Si (Matematika SMA)",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "fill": "#1E293B"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "t-sched-1",
+                                      "content": "\ud83d\udcc5 28 Sep 2026 \u2022 15:00 - 17:00 WIB",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 13,
+                                      "fill": "#64748B"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "badge-paid",
+                                      "fill": "#DCFCE7",
+                                      "cornerRadius": 10,
+                                      "padding": [
+                                        2,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bp-txt",
+                                          "content": "PAID",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "fill": "#15803D"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "btn-checkin",
+                              "name": "Check-in Button",
+                              "fill": "#6981A4",
+                              "cornerRadius": 10,
+                              "padding": [
+                                10,
+                                18
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "bci-txt",
+                                  "content": "Check-in / Kelola Sesi",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "600",
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "st-box-rec",
+                      "name": "Rekomendasi Tentor Box",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "#E2E8F0"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "st-rec-h",
+                          "width": "fill_container",
+                          "layout": "horizontal",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "padding": [
+                            16,
+                            24
+                          ],
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "bottom": 1
+                            },
+                            "fill": "#F1F5F9"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rh-t",
+                              "content": "Rekomendasi Tentor",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "fill": "#1E293B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rh-l",
+                              "content": "Lihat Semua \u2192",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "fill": "#6981A4"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "st-rec-grid",
+                          "width": "fill_container",
+                          "layout": "horizontal",
+                          "gap": 16,
+                          "padding": [
+                            20,
+                            24
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tutor-c-1",
+                              "width": 406,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 14,
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 1,
+                                "fill": "#E2E8F0"
+                              },
+                              "padding": [
+                                16,
+                                16
+                              ],
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tc-top-1",
+                                  "layout": "horizontal",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tc-av-1",
+                                      "width": 40,
+                                      "height": 40,
+                                      "cornerRadius": 20,
+                                      "fill": "#5B7294",
+                                      "layout": "horizontal",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tca-1",
+                                          "content": "SN",
+                                          "fill": "#FFFFFF",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "tc-info-1",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tcn-1",
+                                          "content": "Sarah Nabila, S.Pd",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "700",
+                                          "fill": "#1E293B"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tcu-1",
+                                          "content": "Universitas Indonesia - Fisika",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fill": "#64748B"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "tc-bot-1",
+                                  "width": "fill_container",
+                                  "layout": "horizontal",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tc-rate-1",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tc-star-1",
+                                          "content": "\u2605 4.9 (18 ulasan)",
+                                          "fontSize": 12,
+                                          "fill": "#64748B"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tc-pr-1",
+                                          "content": "Rp 85.000 / jam",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "700",
+                                          "fill": "#6981A4"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "btn-view-1",
+                                      "fill": "#6981A4",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        6,
+                                        14
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bvt-1",
+                                          "content": "Lihat Profil",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "700",
+                                          "fill": "#FFFFFF"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tutor-c-2",
+                              "width": 406,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 14,
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 1,
+                                "fill": "#E2E8F0"
+                              },
+                              "padding": [
+                                16,
+                                16
+                              ],
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tc-top-2",
+                                  "layout": "horizontal",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tc-av-2",
+                                      "width": 40,
+                                      "height": 40,
+                                      "cornerRadius": 20,
+                                      "fill": "#6981A4",
+                                      "layout": "horizontal",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tca-2",
+                                          "content": "DP",
+                                          "fill": "#FFFFFF",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "tc-info-2",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tcn-2",
+                                          "content": "Dimas Pratama",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "700",
+                                          "fill": "#1E293B"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tcu-2",
+                                          "content": "ITB - Teknik Elektro",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fill": "#64748B"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "tc-bot-2",
+                                  "width": "fill_container",
+                                  "layout": "horizontal",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tc-rate-2",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tc-star-2",
+                                          "content": "\u2605 5.0 (24 ulasan)",
+                                          "fontSize": 12,
+                                          "fill": "#64748B"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tc-pr-2",
+                                          "content": "Rp 100.000 / jam",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "700",
+                                          "fill": "#6981A4"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "btn-view-2",
+                                      "fill": "#6981A4",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        6,
+                                        14
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bvt-2",
+                                          "content": "Lihat Profil",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "700",
+                                          "fill": "#FFFFFF"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "st-col-right",
+                  "name": "Right Column",
+                  "width": 440,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "st-box-mat",
+                      "name": "Materi Terbaru Box",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "#E2E8F0"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "st-mat-h",
+                          "width": "fill_container",
+                          "padding": [
+                            16,
+                            20
+                          ],
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "bottom": 1
+                            },
+                            "fill": "#F1F5F9"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mh-t",
+                              "content": "Materi & Modul Terbaru",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "fill": "#1E293B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "st-mat-item-1",
+                          "width": "fill_container",
+                          "padding": [
+                            16,
+                            20
+                          ],
+                          "layout": "horizontal",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "bottom": 1
+                            },
+                            "fill": "#F8FAFC"
+                          },
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pdf-box-1",
+                              "width": 40,
+                              "height": 40,
+                              "cornerRadius": 8,
+                              "fill": "#FEE2E2",
+                              "layout": "horizontal",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pb-1",
+                                  "content": "PDF",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "fill": "#DC2626"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mat-info-1",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mi-t-1",
+                                  "content": "Ringkasan Rumus Integral & Turunan",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "fill": "#1E293B"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "mi-p-1",
+                                  "content": "Materi \u2022 Matematika SMA XII",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fill": "#64748B"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "st-mat-item-2",
+                          "width": "fill_container",
+                          "padding": [
+                            16,
+                            20
+                          ],
+                          "layout": "horizontal",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pdf-box-2",
+                              "width": 40,
+                              "height": 40,
+                              "cornerRadius": 8,
+                              "fill": "#FEE2E2",
+                              "layout": "horizontal",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pb-2",
+                                  "content": "PDF",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "fill": "#DC2626"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mat-info-2",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mi-t-2",
+                                  "content": "Bank Soal UTBK SNBT Skolastik 2026",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "fill": "#1E293B"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "mi-p-2",
+                                  "content": "Bank Soal \u2022 Skolastik & Penalaran",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fill": "#64748B"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "screen-tutor-desktop",
+      "name": "2. Dashboard Tentor (Desktop 1440x960)",
+      "x": 1520,
+      "y": 0,
+      "width": 1440,
+      "height": 960,
+      "clip": true,
+      "fill": "#F8FAFC",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "tu-nav",
+          "name": "Top Navigation Bar",
+          "width": "fill_container",
+          "height": 64,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#E2E8F0"
+          },
+          "layout": "horizontal",
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "padding": [
+            0,
+            48
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "tu-nav-left",
+              "name": "Logo & Links",
+              "layout": "horizontal",
+              "gap": 32,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tu-brand",
+                  "name": "Brand Logo",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tu-logo-icon",
+                      "name": "Logo Box",
+                      "width": 36,
+                      "height": 36,
+                      "fill": "#6981A4",
+                      "cornerRadius": 10,
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tu-logo-t",
+                          "content": "T",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "800",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "tu-logo-text",
+                      "content": "TEGOH",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "800",
+                      "fill": "#1E293B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tu-links",
+                  "layout": "horizontal",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tu-l-1",
+                      "content": "Dashboard",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "fill": "#6981A4"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tu-l-2",
+                      "content": "Jadwal Mengajar",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "fill": "#64748B"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tu-l-3",
+                      "content": "Dompet & Payout",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "fill": "#64748B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tu-nav-user",
+              "layout": "horizontal",
+              "gap": 10,
+              "alignItems": "center",
+              "padding": [
+                6,
+                12
+              ],
+              "cornerRadius": 12,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#E2E8F0"
+              },
+              "fill": "#FFFFFF",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tu-user-avatar",
+                  "width": 30,
+                  "height": 30,
+                  "cornerRadius": 15,
+                  "fill": "#6981A4",
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tu-av-txt",
+                      "content": "DP",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "fill": "#FFFFFF"
+                    }
+                  ]
                 },
                 {
                   "type": "text",
-                  "id": "card-upcoming-desc",
-                  "name": "Description",
-                  "content": "Belum ada sesi aktif. Cari tentor terbaik untuk mulai belajar.",
+                  "id": "tu-user-name",
+                  "content": "Dimas Pratama",
                   "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "fill": "#334155"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "tu-header",
+          "name": "Header Banner",
+          "width": "fill_container",
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#F1F5F9"
+          },
+          "layout": "horizontal",
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "padding": [
+            24,
+            48
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "tu-h-txt",
+              "content": "Halo, Tentor Dimas Pratama! \ud83c\udf93",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "fill": "#1E293B"
+            },
+            {
+              "type": "frame",
+              "id": "tu-badge-verif",
+              "fill": "#DCFCE7",
+              "cornerRadius": 999,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#BBF7D0"
+              },
+              "padding": [
+                6,
+                16
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "tb-txt",
+                  "content": "\u2713 Verified Tutor",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "fill": "#15803D"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "tu-body",
+          "name": "Tutor Body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 28,
+          "padding": [
+            32,
+            48
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "tu-stats-row",
+              "name": "Stats Cards",
+              "width": "fill_container",
+              "layout": "horizontal",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tu-stat-wallet",
+                  "name": "Wallet Card",
+                  "width": 430,
+                  "height": 120,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "padding": [
+                    20,
+                    24
+                  ],
+                  "layout": "horizontal",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tu-w-icon",
+                      "width": 52,
+                      "height": 52,
+                      "cornerRadius": 26,
+                      "fill": "#DCFCE7",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "twi",
+                          "content": "\ud83d\udcb0",
+                          "fontSize": 22
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tu-w-info",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "twt-1",
+                          "content": "Saldo Dompet (Siap Cair)",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fill": "#64748B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "twt-2",
+                          "content": "Rp 1.250.000",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "800",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "twt-3",
+                          "content": "Tarik Saldo Dana \u2192",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "700",
+                          "fill": "#6981A4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tu-stat-sessions",
+                  "name": "Total Sessions Card",
+                  "width": 430,
+                  "height": 120,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "padding": [
+                    20,
+                    24
+                  ],
+                  "layout": "horizontal",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tu-s-icon",
+                      "width": 52,
+                      "height": 52,
+                      "cornerRadius": 26,
+                      "fill": "#FEF9C3",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tsi",
+                          "content": "\ud83d\udcc5",
+                          "fontSize": 22
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tu-s-info",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tst-1",
+                          "content": "Total Sesi Bimbingan",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fill": "#64748B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tst-2",
+                          "content": "8 Sesi",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "800",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tst-3",
+                          "content": "2 sesi aktif pekan ini",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fill": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tu-stat-rating",
+                  "name": "Rating Card",
+                  "width": 430,
+                  "height": 120,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "padding": [
+                    20,
+                    24
+                  ],
+                  "layout": "horizontal",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tu-r-icon",
+                      "width": 52,
+                      "height": 52,
+                      "cornerRadius": 26,
+                      "fill": "#EEF2F6",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tri",
+                          "content": "\u2b50",
+                          "fontSize": 22
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tu-r-info",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "trt-1",
+                          "content": "Rating Rata-rata",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fill": "#64748B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "trt-2",
+                          "content": "4.9 / 5.0",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "800",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "trt-3",
+                          "content": "Berdasarkan 24 ulasan murid",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fill": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tu-grid-layout",
+              "name": "Tutor Main Grid",
+              "width": "fill_container",
+              "layout": "horizontal",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tu-col-left",
+                  "name": "Permintaan & Jadwal Sesi",
+                  "width": 880,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tu-box-h",
+                      "width": "fill_container",
+                      "padding": [
+                        16,
+                        24
+                      ],
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": {
+                          "bottom": 1
+                        },
+                        "fill": "#F1F5F9"
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tbh-t",
+                          "content": "Permintaan & Jadwal Sesi",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "fill": "#1E293B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tu-booking-item",
+                      "width": "fill_container",
+                      "padding": [
+                        20,
+                        24
+                      ],
+                      "layout": "horizontal",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tu-b-left",
+                          "layout": "horizontal",
+                          "gap": 16,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "st-av-row",
+                              "width": 48,
+                              "height": 48,
+                              "cornerRadius": 24,
+                              "fill": "#6981A4",
+                              "layout": "horizontal",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "star-txt",
+                                  "content": "SM",
+                                  "fill": "#FFFFFF",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tu-b-details",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "badges-row",
+                                  "layout": "horizontal",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "bg-sub",
+                                      "fill": "#EEF2F6",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        2,
+                                        8
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "sub-txt",
+                                          "content": "Fisika SMA",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "fill": "#6981A4"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "bg-pd",
+                                      "fill": "#DCFCE7",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        2,
+                                        8
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "pd-txt",
+                                          "content": "PAID",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "fill": "#15803D"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b-st-name",
+                                  "content": "Siti Maharani",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "fill": "#1E293B"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b-st-time",
+                                  "content": "\ud83d\udcc5 28 Sep 2026 \u2022 15:00 - 17:00 WIB",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fill": "#64748B"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b-st-addr",
+                                  "content": "\ud83d\udccd Jl. Dago Asri No. 12, Coblong, Bandung",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fill": "#64748B"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b-st-earn",
+                                  "content": "Pendapatan Bersih: Rp 160.000",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "800",
+                                  "fill": "#15803D"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tu-b-actions",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tu-row-btns",
+                              "layout": "horizontal",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "btn-map",
+                                  "fill": "#F1F5F9",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    14
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bm-txt",
+                                      "content": "Peta",
+                                      "fontSize": 12,
+                                      "fontWeight": "600",
+                                      "fill": "#334155"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "btn-chat",
+                                  "fill": "#DBEAFE",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    14
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bc-txt",
+                                      "content": "Chat",
+                                      "fontSize": 12,
+                                      "fontWeight": "600",
+                                      "fill": "#1D4ED8"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "btn-kelola",
+                              "fill": "#6981A4",
+                              "cornerRadius": 10,
+                              "padding": [
+                                10,
+                                18
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "bk-txt",
+                                  "content": "Kelola Sesi & PIN",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tu-col-right",
+                  "name": "Ketersediaan Mengajar",
+                  "width": 440,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E2E8F0"
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tu-right-h",
+                      "width": "fill_container",
+                      "layout": "horizontal",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": {
+                          "bottom": 1
+                        },
+                        "fill": "#F1F5F9"
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "trh-t",
+                          "content": "Ketersediaan Mengajar",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "trh-l",
+                          "content": "Edit",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "fill": "#6981A4"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tu-slots-list",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": [
+                        20,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "slot-1",
+                          "width": "fill_container",
+                          "fill": "#F8FAFC",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E2E8F0"
+                          },
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "layout": "horizontal",
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s1-d",
+                              "content": "Senin",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "fill": "#334155"
+                            },
+                            {
+                              "type": "text",
+                              "id": "s1-t",
+                              "content": "15:00 - 17:00 WIB",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "fill": "#64748B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "slot-2",
+                          "width": "fill_container",
+                          "fill": "#F8FAFC",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E2E8F0"
+                          },
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "layout": "horizontal",
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s2-d",
+                              "content": "Rabu",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "fill": "#334155"
+                            },
+                            {
+                              "type": "text",
+                              "id": "s2-t",
+                              "content": "16:00 - 18:00 WIB",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "fill": "#64748B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "slot-3",
+                          "width": "fill_container",
+                          "fill": "#F8FAFC",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E2E8F0"
+                          },
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "layout": "horizontal",
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s3-d",
+                              "content": "Sabtu",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "fill": "#334155"
+                            },
+                            {
+                              "type": "text",
+                              "id": "s3-t",
+                              "content": "09:00 - 12:00 WIB",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "fill": "#64748B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "btn-manage-slots",
+                          "width": "fill_container",
+                          "fill": "#F1F5F9",
+                          "cornerRadius": 10,
+                          "padding": [
+                            12,
+                            14
+                          ],
+                          "layout": "horizontal",
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bms-txt",
+                              "content": "\u2699\ufe0f Kelola Jam Luang",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "fill": "#334155"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "screen-student-mobile",
+      "name": "3. Dashboard Murid (Mobile 390x844)",
+      "x": 3040,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "clip": true,
+      "fill": "#F8FAFC",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "mb-top-bar",
+          "width": "fill_container",
+          "height": 56,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#E2E8F0"
+          },
+          "layout": "horizontal",
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "padding": [
+            0,
+            16
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "mb-logo",
+              "layout": "horizontal",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mb-lbox",
+                  "width": 28,
+                  "height": 28,
+                  "fill": "#6981A4",
+                  "cornerRadius": 8,
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mbl-t",
+                      "content": "T",
+                      "fill": "#FFFFFF",
+                      "fontSize": 16,
+                      "fontWeight": "800"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "mb-title",
+                  "content": "TEGOH",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "800",
+                  "fill": "#1E293B"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mb-av",
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 16,
+              "fill": "#6981A4",
+              "layout": "horizontal",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mba-t",
+                  "content": "AR",
+                  "fill": "#FFFFFF",
+                  "fontSize": 12,
+                  "fontWeight": "700"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "mb-scroll-content",
+          "width": "fill_container",
+          "height": 724,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": [
+            16,
+            16
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "mb-hi",
+              "content": "Halo, Ahmad! \ud83d\udc4b",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "700",
+              "fill": "#1E293B"
+            },
+            {
+              "type": "frame",
+              "id": "mb-search",
+              "width": "fill_container",
+              "height": 44,
+              "fill": "#FFFFFF",
+              "cornerRadius": 12,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#CBD5E1"
+              },
+              "layout": "horizontal",
+              "alignItems": "center",
+              "padding": [
+                0,
+                14
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mbs-txt",
+                  "content": "\ud83d\udd0d Cari tentor...",
                   "fontSize": 13,
-                  "fontWeight": "400",
                   "fill": "#64748B"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "card-recommended",
-              "name": "Card Rekomendasi Tentor",
-              "width": 380,
-              "height": 180,
+              "id": "mb-card-sess",
+              "width": "fill_container",
               "fill": "#FFFFFF",
-              "cornerRadius": 16,
+              "cornerRadius": 14,
               "stroke": {
                 "align": "inside",
                 "thickness": 1,
                 "fill": "#E2E8F0"
               },
-              "layout": "vertical",
-              "gap": 12,
               "padding": [
-                24,
-                24
+                16,
+                16
               ],
+              "layout": "vertical",
+              "gap": 10,
               "children": [
                 {
                   "type": "text",
-                  "id": "card-recommended-title",
-                  "name": "Title",
-                  "content": "Rekomendasi Tentor",
+                  "id": "mcs-t",
+                  "content": "Sesi Belajar Terdekat",
                   "fontFamily": "Inter",
-                  "fontSize": 16,
+                  "fontSize": 14,
                   "fontWeight": "700",
                   "fill": "#1E293B"
                 },
                 {
+                  "type": "frame",
+                  "id": "mb-cs-row",
+                  "layout": "horizontal",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mb-t-av",
+                      "width": 36,
+                      "height": 36,
+                      "cornerRadius": 18,
+                      "fill": "#6981A4",
+                      "layout": "horizontal",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mb-tat",
+                          "content": "BS",
+                          "fill": "#FFFFFF",
+                          "fontSize": 12,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mb-t-desc",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mb-tn",
+                          "content": "Budi Santoso (Matematika)",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "fill": "#1E293B"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mb-tt",
+                          "content": "28 Sep \u2022 15:00 WIB",
+                          "fontSize": 11,
+                          "fill": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mb-btn-ci",
+                  "width": "fill_container",
+                  "fill": "#6981A4",
+                  "cornerRadius": 8,
+                  "padding": [
+                    8,
+                    0
+                  ],
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mb-cit",
+                      "content": "Check-in Sekarang",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "mb-bottom-nav",
+          "name": "Mobile Bottom Navigation Bar",
+          "width": "fill_container",
+          "height": 64,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "top": 1
+            },
+            "fill": "#E2E8F0"
+          },
+          "layout": "horizontal",
+          "justifyContent": "space_around",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "nav-tab-1",
+              "layout": "vertical",
+              "gap": 2,
+              "alignItems": "center",
+              "children": [
+                {
                   "type": "text",
-                  "id": "card-recommended-desc",
-                  "name": "Description",
-                  "content": "Temukan tentor terverifikasi dengan rating tinggi.",
-                  "fontFamily": "Inter",
-                  "fontSize": 13,
-                  "fontWeight": "400",
+                  "id": "ico-tab-1",
+                  "content": "\ud83c\udfe0",
+                  "fontSize": 16
+                },
+                {
+                  "type": "text",
+                  "id": "lbl-tab-1",
+                  "content": "Beranda",
+                  "fontSize": 10,
+                  "fontWeight": "700",
+                  "fill": "#6981A4"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nav-tab-2",
+              "layout": "vertical",
+              "gap": 2,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ico-tab-2",
+                  "content": "\ud83d\udcac",
+                  "fontSize": 16
+                },
+                {
+                  "type": "text",
+                  "id": "lbl-tab-2",
+                  "content": "Chat",
+                  "fontSize": 10,
+                  "fontWeight": "500",
                   "fill": "#64748B"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "card-materials",
-              "name": "Card Modul Materi",
-              "width": 380,
-              "height": 180,
-              "fill": "#FFFFFF",
-              "cornerRadius": 16,
-              "stroke": {
-                "align": "inside",
-                "thickness": 1,
-                "fill": "#E2E8F0"
-              },
+              "id": "nav-tab-3",
               "layout": "vertical",
-              "gap": 12,
-              "padding": [
-                24,
-                24
-              ],
+              "gap": 2,
+              "alignItems": "center",
               "children": [
                 {
                   "type": "text",
-                  "id": "card-materials-title",
-                  "name": "Title",
-                  "content": "Modul & Materi",
-                  "fontFamily": "Inter",
-                  "fontSize": 16,
-                  "fontWeight": "700",
-                  "fill": "#1E293B"
+                  "id": "ico-tab-3",
+                  "content": "\ud83d\udcc5",
+                  "fontSize": 16
                 },
                 {
                   "type": "text",
-                  "id": "card-materials-desc",
-                  "name": "Description",
-                  "content": "Akses rangkuman rumus dan latihan soal terbaru.",
-                  "fontFamily": "Inter",
-                  "fontSize": 13,
-                  "fontWeight": "400",
+                  "id": "lbl-tab-3",
+                  "content": "Jadwal",
+                  "fontSize": 10,
+                  "fontWeight": "500",
+                  "fill": "#64748B"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nav-tab-4",
+              "layout": "vertical",
+              "gap": 2,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ico-tab-4",
+                  "content": "\ud83d\udc64",
+                  "fontSize": 16
+                },
+                {
+                  "type": "text",
+                  "id": "lbl-tab-4",
+                  "content": "Profil",
+                  "fontSize": 10,
+                  "fontWeight": "500",
                   "fill": "#64748B"
                 }
               ]
