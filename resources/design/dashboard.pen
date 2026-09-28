@@ -1,80 +1,70 @@
 {
-  "version": 1,
-  "variables": {
-    "color.primary": {
-      "type": "color",
-      "value": "#6981A4"
-    },
-    "color.primary-hover": {
-      "type": "color",
-      "value": "#5B7294"
-    },
-    "color.background": {
-      "type": "color",
-      "value": "#F8FAFC"
-    },
-    "color.card": {
-      "type": "color",
-      "value": "#FFFFFF"
-    },
-    "color.text-main": {
-      "type": "color",
-      "value": "#1E293B"
-    },
-    "color.text-muted": {
-      "type": "color",
-      "value": "#64748B"
-    }
-  },
+  "version": "2.11",
   "children": [
     {
-      "id": "student-dashboard-frame",
-      "name": "TEGOH Student Dashboard",
       "type": "frame",
+      "id": "student-dashboard-frame",
       "x": 0,
       "y": 0,
+      "name": "TEGOH Student Dashboard",
       "width": 1440,
       "height": 900,
+      "clip": true,
       "fill": "#F8FAFC",
       "layout": "vertical",
       "gap": 32,
-      "padding": [32, 48, 48, 48],
+      "padding": [
+        32,
+        48
+      ],
       "children": [
         {
+          "type": "frame",
           "id": "header-section",
           "name": "Header & Search",
-          "type": "frame",
+          "width": "fill_container",
           "layout": "vertical",
           "gap": 16,
-          "width": "fill_parent",
           "children": [
             {
-              "id": "welcome-title",
               "type": "text",
+              "id": "welcome-title",
+              "name": "Welcome Title",
               "content": "Halo, Murid! Mau belajar apa hari ini?",
+              "fontFamily": "Inter",
               "fontSize": 24,
-              "fontWeight": "bold",
+              "fontWeight": "700",
               "fill": "#1E293B"
             },
             {
+              "type": "frame",
               "id": "search-bar",
               "name": "Search Bar",
-              "type": "frame",
-              "layout": "horizontal",
-              "cornerRadius": 16,
-              "fill": "#FFFFFF",
-              "stroke": "#E2E8F0",
-              "padding": [12, 16, 12, 16],
-              "gap": 12,
               "width": 640,
               "height": 56,
+              "fill": "#FFFFFF",
+              "cornerRadius": 16,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#E2E8F0"
+              },
+              "layout": "horizontal",
               "alignItems": "center",
+              "padding": [
+                12,
+                20
+              ],
+              "gap": 12,
               "children": [
                 {
-                  "id": "search-placeholder",
                   "type": "text",
+                  "id": "search-placeholder",
+                  "name": "Search Placeholder",
                   "content": "Cari tentor Matematika, Fisika, atau lokasi Anda...",
+                  "fontFamily": "Inter",
                   "fontSize": 14,
+                  "fontWeight": "400",
                   "fill": "#94A3B8"
                 }
               ]
@@ -82,99 +72,135 @@
           ]
         },
         {
+          "type": "frame",
           "id": "stats-row",
           "name": "Overview Cards",
-          "type": "frame",
+          "width": "fill_container",
           "layout": "horizontal",
           "gap": 24,
-          "width": "fill_parent",
           "children": [
             {
+              "type": "frame",
               "id": "card-upcoming",
               "name": "Card Sesi Mendatang",
-              "type": "frame",
-              "cornerRadius": 16,
-              "fill": "#FFFFFF",
-              "stroke": "#E2E8F0",
-              "padding": [24, 24, 24, 24],
-              "layout": "vertical",
-              "gap": 12,
               "width": 380,
               "height": 180,
+              "fill": "#FFFFFF",
+              "cornerRadius": 16,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#E2E8F0"
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                24,
+                24
+              ],
               "children": [
                 {
-                  "id": "card-upcoming-title",
                   "type": "text",
+                  "id": "card-upcoming-title",
+                  "name": "Title",
                   "content": "Sesi Belajar Mendatang",
+                  "fontFamily": "Inter",
                   "fontSize": 16,
-                  "fontWeight": "bold",
+                  "fontWeight": "700",
                   "fill": "#1E293B"
                 },
                 {
-                  "id": "card-upcoming-desc",
                   "type": "text",
+                  "id": "card-upcoming-desc",
+                  "name": "Description",
                   "content": "Belum ada sesi aktif. Cari tentor terbaik untuk mulai belajar.",
+                  "fontFamily": "Inter",
                   "fontSize": 13,
+                  "fontWeight": "400",
                   "fill": "#64748B"
                 }
               ]
             },
             {
+              "type": "frame",
               "id": "card-recommended",
               "name": "Card Rekomendasi Tentor",
-              "type": "frame",
-              "cornerRadius": 16,
-              "fill": "#FFFFFF",
-              "stroke": "#E2E8F0",
-              "padding": [24, 24, 24, 24],
-              "layout": "vertical",
-              "gap": 12,
               "width": 380,
               "height": 180,
+              "fill": "#FFFFFF",
+              "cornerRadius": 16,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#E2E8F0"
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                24,
+                24
+              ],
               "children": [
                 {
-                  "id": "card-recommended-title",
                   "type": "text",
+                  "id": "card-recommended-title",
+                  "name": "Title",
                   "content": "Rekomendasi Tentor",
+                  "fontFamily": "Inter",
                   "fontSize": 16,
-                  "fontWeight": "bold",
+                  "fontWeight": "700",
                   "fill": "#1E293B"
                 },
                 {
-                  "id": "card-recommended-desc",
                   "type": "text",
+                  "id": "card-recommended-desc",
+                  "name": "Description",
                   "content": "Temukan tentor terverifikasi dengan rating tinggi.",
+                  "fontFamily": "Inter",
                   "fontSize": 13,
+                  "fontWeight": "400",
                   "fill": "#64748B"
                 }
               ]
             },
             {
-              "id": "card-materials",
-              "name": "Card Materi Belajar",
               "type": "frame",
-              "cornerRadius": 16,
-              "fill": "#FFFFFF",
-              "stroke": "#E2E8F0",
-              "padding": [24, 24, 24, 24],
-              "layout": "vertical",
-              "gap": 12,
+              "id": "card-materials",
+              "name": "Card Modul Materi",
               "width": 380,
               "height": 180,
+              "fill": "#FFFFFF",
+              "cornerRadius": 16,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#E2E8F0"
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                24,
+                24
+              ],
               "children": [
                 {
-                  "id": "card-materials-title",
                   "type": "text",
+                  "id": "card-materials-title",
+                  "name": "Title",
                   "content": "Modul & Materi",
+                  "fontFamily": "Inter",
                   "fontSize": 16,
-                  "fontWeight": "bold",
+                  "fontWeight": "700",
                   "fill": "#1E293B"
                 },
                 {
-                  "id": "card-materials-desc",
                   "type": "text",
+                  "id": "card-materials-desc",
+                  "name": "Description",
                   "content": "Akses rangkuman rumus dan latihan soal terbaru.",
+                  "fontFamily": "Inter",
                   "fontSize": 13,
+                  "fontWeight": "400",
                   "fill": "#64748B"
                 }
               ]
