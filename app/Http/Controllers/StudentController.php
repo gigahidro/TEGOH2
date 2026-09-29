@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CoverageDistrict;
 use App\Models\TutorProfile;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -31,7 +32,6 @@ class StudentController extends Controller
         $subject = $request->input('subject', '');
         $districtId = $request->input('district_id');
 
-        // Jika murid sedang login dan belum memilih filter distrik manual, gunakan distrik domisili murid
         $user = auth()->user();
         $isDefaultDistrict = false;
         if (!$request->has('district_id') && $user && $user->role === 'STUDENT' && $user->district_id) {
@@ -74,7 +74,6 @@ class StudentController extends Controller
             $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
             $tutor->subjects_list = is_string($tutor->subjects) ? json_decode($tutor->subjects, true) : ($tutor->subjects ?? []);
             
-            // Ambil daftar nama distrik yang dicakup tentor
             $districts = DB::table('tutor_coverage_areas')
                 ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
                 ->where('tutor_coverage_areas.tutor_id', $tutor->id)
@@ -117,7 +116,6 @@ class StudentController extends Controller
         $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
         $tutor->subjects_list = is_string($tutor->subjects) ? json_decode($tutor->subjects, true) : ($tutor->subjects ?? []);
 
-        // Ambil jangkauan distrik
         $coverageDistricts = DB::table('tutor_coverage_areas')
             ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
             ->where('tutor_coverage_areas.tutor_id', $id)
@@ -125,14 +123,12 @@ class StudentController extends Controller
             ->get();
         $tutor->coverage_districts = $coverageDistricts;
 
-        // Ambil jadwal ketersediaan jam (heatmap)
         $availabilitySlots = DB::table('availability_slots')
             ->where('tutor_id', $id)
             ->where('is_active', true)
             ->orderBy('day_of_week', 'asc')
             ->get();
 
-        // Ambil riwayat review
         $reviews = DB::table('reviews')
             ->join('users', 'reviews.student_id', '=', 'users.id')
             ->where('reviews.tutor_id', $id)
@@ -148,6 +144,105 @@ class StudentController extends Controller
             'tutor' => $tutor,
             'availabilitySlots' => $availabilitySlots,
             'reviews' => $reviews
+        ]);
+    }
+
+    /**
+     * Halaman Jadwal Belajar Siswa (Figma: Jadwal siswa.png).
+     */
+    public function schedule(Request $request)
+    {
+        $user = auth()->user();
+        if ($user->role === 'TUTOR') {
+            return redirect()->route('tutor.schedule');
+        }
+
+        // Tanggal yang dipilih (default hari ini)
+        $selectedDateStr = $request->query('date', Carbon::today()->toDateString());
+        try {
+            $selectedDate = Carbon::parse($selectedDateStr);
+        } catch (\Exception $e) {
+            $selectedDate = Carbon::today();
+        }
+
+        // Tentukan awal minggu (Senin) dan akhir minggu (Minggu)
+        $startOfWeek = $selectedDate->copy()->startOfWeek(Carbon::MONDAY);
+        $endOfWeek = $selectedDate->copy()->endOfWeek(Carbon::SUNDAY);
+
+        // Ambil semua booking murid dalam rentang minggu tersebut untuk penanda dot
+        $weekBookings = DB::table('bookings')
+            ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
+            ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
+            ->where('bookings.student_id', $user->id)
+            ->whereBetween('bookings.scheduled_date', [$startOfWeek->toDateString(), $endOfWeek->toDateString()])
+            ->select('bookings.*', 'users.name as tutor_name', 'users.avatar_url as tutor_avatar_url')
+            ->get();
+
+        $indonesianDayShort = [
+            1 => 'SEN',
+            2 => 'SEL',
+            3 => 'RAB',
+            4 => 'KAM',
+            5 => 'JUM',
+            6 => 'SAB',
+            0 => 'MIN',
+        ];
+
+        $indonesianMonths = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
+        // Buat 7 hari strip kalender horizontal
+        $weekDays = [];
+        for ($i = 0; $i < 7; $i++) {
+            $dayDate = $startOfWeek->copy()->addDays($i);
+            $dayDateStr = $dayDate->toDateString();
+            $dayOfWeek = $dayDate->dayOfWeek; // 0=Sunday, 1=Monday...
+
+            $hasBookings = $weekBookings->where('scheduled_date', $dayDateStr)->count();
+
+            $weekDays[] = [
+                'day_short' => $indonesianDayShort[$dayOfWeek] ?? 'HARI',
+                'day_number' => $dayDate->format('d'),
+                'full_date' => $dayDateStr,
+                'is_today' => $dayDate->isToday(),
+                'is_selected' => $dayDateStr === $selectedDate->toDateString(),
+                'has_bookings' => $hasBookings > 0,
+                'bookings_count' => $hasBookings,
+            ];
+        }
+
+        // Ambil booking spesifik pada hari yang dipilih
+        $dayBookings = DB::table('bookings')
+            ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
+            ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
+            ->where('bookings.student_id', $user->id)
+            ->where('bookings.scheduled_date', $selectedDate->toDateString())
+            ->select('bookings.*', 'users.name as tutor_name', 'users.phone as tutor_phone', 'users.avatar_url as tutor_avatar_url', 'tutor_profiles.university', 'tutor_profiles.major')
+            ->orderBy('bookings.start_time', 'asc')
+            ->get()
+            ->map(function ($b) {
+                $b->tutor_avatar_full_url = $b->tutor_avatar_url ? asset('storage/' . $b->tutor_avatar_url) : null;
+                return $b;
+            });
+
+        // Bulan & Tahun Label (misal: "September 2026")
+        $monthYearLabel = ($indonesianMonths[$selectedDate->month] ?? $selectedDate->format('F')) . ' ' . $selectedDate->year;
+
+        // Tanggal navigasi sebelumnya dan selanjutnya (lompat 7 hari)
+        $prevWeekDate = $selectedDate->copy()->subDays(7)->toDateString();
+        $nextWeekDate = $selectedDate->copy()->addDays(7)->toDateString();
+
+        return Inertia::render('Student/Schedule', [
+            'weekDays' => $weekDays,
+            'selectedDate' => $selectedDate->toDateString(),
+            'monthYearLabel' => $monthYearLabel,
+            'prevWeekDate' => $prevWeekDate,
+            'nextWeekDate' => $nextWeekDate,
+            'dayBookings' => $dayBookings,
+            'totalWeekBookings' => $weekBookings->count(),
         ]);
     }
 }

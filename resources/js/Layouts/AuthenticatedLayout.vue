@@ -13,86 +13,113 @@ const showingNavigationDropdown = ref(false);
 
 <template>
     <div>
-        <div class="min-h-screen bg-slate-50">
-            <nav
-                class="border-b border-slate-200/80 bg-white sticky top-0 z-40"
-            >
-                <!-- Primary Navigation Menu -->
+        <div class="min-h-screen bg-[#F4F7FB]">
+            <!-- Desktop Top Navigation Bar -->
+            <nav class="border-b border-slate-200/80 bg-white sticky top-0 z-40 shadow-xs">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between items-center">
                         <div class="flex items-center">
-                            <!-- Logo -->
+                            <!-- Logo Brand -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')">
-                                    <div class="flex items-center gap-2">
-                                        <div class="w-9 h-9 bg-[#355982] rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-xs">
-                                            TGO
-                                        </div>
+                                <Link :href="route('dashboard')" class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 bg-[#355982] rounded-xl flex items-center justify-center text-white font-black text-sm shadow-xs tracking-wider">
+                                        TGO
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
                                         <span class="font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
+                                        <span class="hidden md:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#355982] border border-blue-200/60 uppercase">
+                                            {{ $page.props.auth.user.role === 'TUTOR' ? 'Tentor' : 'Siswa' }}
+                                        </span>
                                     </div>
                                 </Link>
                             </div>
 
-                            <!-- Navigation Links -->
-                            <div
-                                class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex"
-                            >
+                            <!-- Desktop Navigation Links -->
+                            <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
                                     :href="route('dashboard')"
                                     :active="route().current('dashboard')"
                                 >
-                                    Dashboard
+                                    Beranda
                                 </NavLink>
-                                <NavLink
-                                    v-if="$page.props.auth.user.role === 'STUDENT'"
-                                    :href="route('student.search')"
-                                    :active="route().current('student.search')"
-                                >
-                                    Cari Tentor
-                                </NavLink>
-                                <NavLink
-                                    v-if="$page.props.auth.user.role === 'TUTOR'"
-                                    :href="route('tutor.schedule')"
-                                    :active="route().current('tutor.schedule')"
-                                >
-                                    Jadwal Mengajar
-                                </NavLink>
-                                <NavLink
-                                    v-if="$page.props.auth.user.role === 'TUTOR'"
-                                    :href="route('tutor.settings')"
-                                    :active="route().current('tutor.settings')"
-                                >
-                                    Mapel &amp; Zonasi
-                                </NavLink>
-                                <NavLink
-                                    v-if="$page.props.auth.user.role === 'TUTOR'"
-                                    :href="route('tutor.payouts')"
-                                    :active="route().current('tutor.payouts')"
-                                >
-                                    Dompet &amp; Payout
-                                </NavLink>
+
+                                <!-- STUDENT LINKS -->
+                                <template v-if="$page.props.auth.user.role === 'STUDENT'">
+                                    <NavLink
+                                        :href="route('bank_soal.index')"
+                                        :active="route().current('bank_soal.*')"
+                                    >
+                                        Bank Soal
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('student.schedule')"
+                                        :active="route().current('student.schedule')"
+                                    >
+                                        Jadwal Belajar
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('student.search')"
+                                        :active="route().current('student.search')"
+                                    >
+                                        Cari Tentor
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('chats.index')"
+                                        :active="route().current('chats.*') || route().current('chat.*')"
+                                    >
+                                        Pesan
+                                    </NavLink>
+                                </template>
+
+                                <!-- TUTOR LINKS -->
+                                <template v-if="$page.props.auth.user.role === 'TUTOR'">
+                                    <NavLink
+                                        :href="route('tutor.schedule')"
+                                        :active="route().current('tutor.schedule')"
+                                    >
+                                        Jadwal Mengajar
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('tutor.settings')"
+                                        :active="route().current('tutor.settings')"
+                                    >
+                                        Mapel &amp; Zonasi
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('tutor.payouts')"
+                                        :active="route().current('tutor.payouts')"
+                                    >
+                                        Dompet &amp; Payout
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('chats.index')"
+                                        :active="route().current('chats.*') || route().current('chat.*')"
+                                    >
+                                        Pesan
+                                    </NavLink>
+                                </template>
                             </div>
                         </div>
 
+                        <!-- Right Profile Dropdown Menu -->
                         <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                            <!-- Settings Dropdown -->
                             <div class="relative ms-3">
                                 <Dropdown align="right" width="48">
                                     <template #trigger>
                                         <span class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none shadow-sm"
+                                                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 focus:outline-none shadow-xs"
                                             >
                                                 <UserAvatar
                                                     :src="$page.props.auth.user.avatar_full_url"
                                                     :name="$page.props.auth.user.name"
-                                                    size="sm"
+                                                    size="xs"
                                                 />
-                                                <span>{{ $page.props.auth.user.name }}</span>
+                                                <span class="max-w-[120px] truncate">{{ $page.props.auth.user.name }}</span>
 
                                                 <svg
-                                                    class="-me-0.5 ms-1 h-4 w-4 text-slate-400"
+                                                    class="-me-0.5 ms-1 h-3.5 w-3.5 text-slate-400"
                                                     xmlns="http://www.w3.org/2000/svg"
                                                     viewBox="0 0 20 20"
                                                     fill="currentColor"
@@ -108,9 +135,7 @@ const showingNavigationDropdown = ref(false);
                                     </template>
 
                                     <template #content>
-                                        <DropdownLink
-                                            :href="route('profile.edit')"
-                                        >
+                                        <DropdownLink :href="route('profile.edit')">
                                             Profil &amp; Alamat
                                         </DropdownLink>
                                         <DropdownLink
@@ -118,6 +143,12 @@ const showingNavigationDropdown = ref(false);
                                             :href="route('tutor.settings')"
                                         >
                                             Mapel &amp; Zonasi Ajar
+                                        </DropdownLink>
+                                        <DropdownLink
+                                            v-if="$page.props.auth.user.role === 'STUDENT'"
+                                            :href="route('student.schedule')"
+                                        >
+                                            Jadwal Belajar
                                         </DropdownLink>
                                         <DropdownLink
                                             :href="route('logout')"
@@ -135,60 +166,109 @@ const showingNavigationDropdown = ref(false);
                 </div>
             </nav>
 
-            <!-- Page Heading -->
+            <!-- Page Heading Optional Slot -->
             <header
-                class="bg-white border-b border-slate-100 shadow-sm"
+                class="bg-white border-b border-slate-100 shadow-2xs"
                 v-if="$slots.header"
             >
-                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
                     <slot name="header" />
                 </div>
             </header>
 
-            <!-- Page Content -->
-            <main class="pb-20 sm:pb-0">
+            <!-- Page Main Content Area (padding bottom on mobile for floating bar) -->
+            <main class="pb-24 sm:pb-10">
                 <slot />
             </main>
 
-            <!-- Mobile Bottom Navigation Bar -->
-            <div class="sm:hidden fixed bottom-0 left-0 z-50 w-full h-16 bg-white border-t border-slate-200 flex justify-around items-center px-2 pb-1 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
-                <Link :href="route('dashboard')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <svg class="w-5 h-5 mb-1" :class="route().current('dashboard') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('dashboard') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'">Beranda</span>
-                </Link>
+            <!-- ========================================================= -->
+            <!-- FLOATING 5-TAB BOTTOM NAVIGATION BAR (FIGMA PROTOTYPE SPEC) -->
+            <!-- ========================================================= -->
+            <div class="sm:hidden fixed bottom-3 inset-x-3 z-50">
+                <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl p-1.5 shadow-2xl shadow-blue-950/15 flex items-center justify-around">
+                    <!-- TAB 1: BERANDA -->
+                    <Link
+                        :href="route('dashboard')"
+                        :class="[
+                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            route().current('dashboard')
+                                ? 'bg-[#355982] text-white shadow-xs'
+                                : 'text-slate-500 hover:text-slate-900'
+                        ]"
+                    >
+                        <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                        </svg>
+                        <span class="text-[9px] font-bold">Beranda</span>
+                    </Link>
 
-                <Link v-if="$page.props.auth.user.role === 'STUDENT'" :href="route('student.search')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <svg class="w-5 h-5 mb-1" :class="route().current('student.search') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('student.search') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'">Cari Tentor</span>
-                </Link>
+                    <!-- TAB 2: BANK SOAL (OR MAPEL/ZONASI FOR TUTOR) -->
+                    <Link
+                        :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.settings') : route('bank_soal.index')"
+                        :class="[
+                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            ($page.props.auth.user.role === 'TUTOR' ? route().current('tutor.settings') : route().current('bank_soal.*'))
+                                ? 'bg-[#355982] text-white shadow-xs'
+                                : 'text-slate-500 hover:text-slate-900'
+                        ]"
+                    >
+                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <span class="text-[9px] font-bold">{{ $page.props.auth.user.role === 'TUTOR' ? 'Zonasi' : 'Bank Soal' }}</span>
+                    </Link>
 
-                <Link v-if="$page.props.auth.user.role === 'TUTOR'" :href="route('tutor.settings')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <svg class="w-5 h-5 mb-1" :class="route().current('tutor.settings') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('tutor.settings') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'">Zonasi</span>
-                </Link>
+                    <!-- TAB 3: PESAN (CHAT) -->
+                    <Link
+                        :href="route('chats.index')"
+                        :class="[
+                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            (route().current('chats.*') || route().current('chat.*'))
+                                ? 'bg-[#355982] text-white shadow-xs'
+                                : 'text-slate-500 hover:text-slate-900'
+                        ]"
+                    >
+                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span class="text-[9px] font-bold">Pesan</span>
+                    </Link>
 
-                <Link :href="route('chats.index')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <svg class="w-5 h-5 mb-1" :class="route().current('chats.*') || route().current('chat.*') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('chats.*') || route().current('chat.*') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'">Pesan</span>
-                </Link>
+                    <!-- TAB 4: JADWAL -->
+                    <Link
+                        :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.schedule') : route('student.schedule')"
+                        :class="[
+                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            (route().current('student.schedule') || route().current('tutor.schedule'))
+                                ? 'bg-[#355982] text-white shadow-xs'
+                                : 'text-slate-500 hover:text-slate-900'
+                        ]"
+                    >
+                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span class="text-[9px] font-bold">Jadwal</span>
+                    </Link>
 
-                <Link
-                    :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.schedule') : route('dashboard')"
-                    class="flex flex-col items-center justify-center w-full h-full group"
-                >
-                    <svg class="w-5 h-5 mb-1" :class="route().current('tutor.schedule') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <span class="text-[10px] font-semibold" :class="route().current('tutor.schedule') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'">Jadwal</span>
-                </Link>
-
-                <Link :href="route('profile.edit')" class="flex flex-col items-center justify-center w-full h-full group">
-                    <UserAvatar
-                        :src="$page.props.auth.user.avatar_full_url"
-                        :name="$page.props.auth.user.name"
-                        size="xs"
-                        class="mb-0.5"
-                    />
-                    <span class="text-[10px] font-semibold" :class="route().current('profile.edit') ? 'text-[#355982]' : 'text-slate-400 group-hover:text-[#355982]'">Profil</span>
-                </Link>
+                    <!-- TAB 5: PROFIL -->
+                    <Link
+                        :href="route('profile.edit')"
+                        :class="[
+                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            route().current('profile.*')
+                                ? 'bg-[#355982] text-white shadow-xs'
+                                : 'text-slate-500 hover:text-slate-900'
+                        ]"
+                    >
+                        <UserAvatar
+                            :src="$page.props.auth.user.avatar_full_url"
+                            :name="$page.props.auth.user.name"
+                            size="xs"
+                            class="mb-0.5"
+                        />
+                        <span class="text-[9px] font-bold">Profil</span>
+                    </Link>
+                </nav>
             </div>
         </div>
     </div>

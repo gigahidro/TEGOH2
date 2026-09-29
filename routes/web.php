@@ -5,6 +5,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\BankSoalController;
 use App\Models\CoverageDistrict;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -103,7 +104,6 @@ Route::get('/dashboard', function () {
         ->where('tutor_profiles.verification_status', 'APPROVED')
         ->select('tutor_profiles.*', 'users.name', 'users.avatar_url');
 
-    // Jika murid punya distrik, prioritaskan tentor yang mencakup distrik tersebut
     if ($user->district_id) {
         $recommendedQuery->orderByRaw("(SELECT count(*) FROM tutor_coverage_areas WHERE tutor_coverage_areas.tutor_id = tutor_profiles.id AND tutor_coverage_areas.district_id = ?) DESC", [$user->district_id]);
     }
@@ -140,6 +140,13 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/search', [StudentController::class, 'search'])->name('student.search');
     Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->name('student.tutor_profile');
+
+    // Bank Soal & Modul Belajar (Figma Screen)
+    Route::get('/bank-soal', [BankSoalController::class, 'index'])->name('bank_soal.index');
+    Route::get('/bank-soal/{id}/download', [BankSoalController::class, 'download'])->name('bank_soal.download');
+
+    // Jadwal Belajar Siswa (Figma Screen)
+    Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
 
     // Booking & Escrow Flow
     Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->name('student.booking.create');
