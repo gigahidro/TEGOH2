@@ -3,45 +3,164 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\CoverageDistrict;
+use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    protected array $availableSubjects = [
+        'Matematika SMA',
+        'Fisika SMA',
+        'Kimia SMA',
+        'Biologi SMA',
+        'Bahasa Inggris SMA',
+        'Bahasa Indonesia SMA',
+        'Ekonomi SMA',
+        'Geografi SMA',
+        'Sosiologi SMA',
+        'Sejarah SMA',
+        'Persiapan UTBK/SNBT',
+    ];
+
     /**
      * Display the registration view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Auth/Register');
+        $role = strtoupper($request->query('role', 'STUDENT'));
+        if (!in_array($role, ['STUDENT', 'TUTOR'])) {
+            $role = 'STUDENT';
+        }
+
+        $districts = CoverageDistrict::where('is_active', true)
+            ->orderBy('city')
+            ->orderBy('district_name')
+            ->get(['id', 'province', 'city', 'district_name']);
+
+        return Inertia::render('Auth/Register', [
+            'initialRole' => $role,
+            'districts' => $districts,
+            'availableSubjects' => $this->availableSubjects,
+        ]);
     }
 
     /**
      * Handle an incoming registration request.
-     *
-     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        $role = strtoupper($request->input('role', 'STUDENT'));
+        if (!in_array($role, ['STUDENT', 'TUTOR'])) {
+            $role = 'STUDENT';
+        }
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        if ($role === 'TUTOR') {
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+                'phone' => 'required|string|max:25',
+                'password' => ['required', 'confirmed', Rules\Password::defaults()],
+                'university' => 'required|string|max:150',
+                'major' => 'required|string|max:150',
+                'semester' => 'required|integer|min:1|max:14',
+                'hourly_rate' => 'required|numeric|min:25000|max:1000000',
+                'bio' => 'nullable|string|max:1000',
+                'cv_file' => 'required|file|mimes:pdf|max:10240', // Max 10MB PDF
+                'subjects' => 'required|array|min:1',
+                'subjects.*' => 'string|max:100',
+                'coverage_district_ids' => 'required|array|min:1',
+                'coverage_district_ids.*' => 'exists:coverage_districts,id',
+            ], [
+                'cv_file.required' => 'Wajib mengunggah file CV (format PDF).',
+                'cv_file.mimes' => 'Format file CV harus berupa dokumen PDF.',
+                'cv_file.max' => 'Ukuran file CV maksimal 10MB.',
+                'subjects.required' => 'Pilih minimal satu mata pelajaran yang siap diajar.',
+                'coverage_district_ids.required' => 'Pilih minimal satu zona/kecamatan jangkauan ajar.',
+            ]);
+
+            // Simpan file CV
+            $cvPath = $request->file('cv_file')->store('tutor_cvs', 'public');
+
+            $user = User::create([
+                'id' => (string) Str::uuid(),
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'TUTOR',
+                'status' => 'ACTIVE',
+                'email_verified_at' => now(),
+            ]);
+
+            $tutorProfile = TutorProfile::create([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'university' => $validated['university'],
+                'major' => $validated['major'],
+                'semester' => $validated['semester'],
+                'student_card_url' => null,
+                'cv_url' => $cvPath,
+                'bio' => $validated['bio'] ?? null,
+                'subjects' => $validated['subjects'],
+                'hourly_rate' => $validated['hourly_rate'],
+                'verification_status' => 'PENDING',
+                'rating_avg' => 0.00,
+                'total_reviews' => 0,
+                'wallet_balance' => 0.00,
+            ]);
+
+            // Masukkan zona jangkauan ajar
+            foreach ($validated['coverage_district_ids'] as $districtId) {
+                DB::table('tutor_coverage_areas')->insert([
+                    'id' => (string) Str::uuid(),
+                    'tutor_id' => $tutorProfile->id,
+                    'district_id' => $districtId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        } else {
+            // Role STUDENT
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+                'phone' => 'nullable|string|max:25',
+                'password' => ['required', 'confirmed', Rules\Password::defaults()],
+                'district_id' => 'required|exists:coverage_districts,id',
+                'address' => 'required|string|max:500',
+                'school_name' => 'nullable|string|max:150',
+                'grade' => 'nullable|string|max:50',
+            ], [
+                'district_id.required' => 'Pilih zona/kecamatan domisili Anda.',
+                'address.required' => 'Alamat lengkap bimbingan wajib diisi.',
+            ]);
+
+            $user = User::create([
+                'id' => (string) Str::uuid(),
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'password' => Hash::make($validated['password']),
+                'role' => 'STUDENT',
+                'status' => 'ACTIVE',
+                'email_verified_at' => now(),
+                'district_id' => $validated['district_id'],
+                'address' => $validated['address'],
+                'school_name' => $validated['school_name'] ?? null,
+                'grade' => $validated['grade'] ?? null,
+            ]);
+        }
 
         event(new Registered($user));
 

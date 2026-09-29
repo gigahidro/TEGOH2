@@ -10,10 +10,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -25,6 +27,16 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->role === 'ADMIN';
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(CoverageDistrict::class, 'district_id');
+    }
+
+    public function tutorProfile(): HasOne
+    {
+        return $this->hasOne(TutorProfile::class, 'user_id');
     }
 
     protected function avatarFullUrl(): Attribute

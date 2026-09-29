@@ -4,7 +4,7 @@ import AvatarUploader from '@/Components/AvatarUploader.vue';
 import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 
 defineProps({
     mustVerifyEmail: {
@@ -13,45 +13,59 @@ defineProps({
     status: {
         type: String,
     },
+    districts: {
+        type: Array,
+        default: () => [],
+    },
 });
 </script>
 
 <template>
-    <Head title="Profile" />
+    <Head title="Profil & Pengaturan Akun" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                Profile
-            </h2>
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold leading-tight text-slate-800">
+                    Profil &amp; Pengaturan Akun
+                </h2>
+
+                <Link
+                    v-if="$page.props.auth.user.role === 'TUTOR'"
+                    :href="route('tutor.settings')"
+                    class="px-4 py-2 rounded-xl bg-[#355982] text-white text-xs font-bold hover:bg-[#284464] transition shadow-xs"
+                >
+                    Pengaturan Mapel &amp; Zonasi Ajar →
+                </Link>
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+        <div class="py-10 bg-[#F4F7FB] min-h-screen">
+            <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
                 <!-- ── Avatar Uploader ── -->
-                <div class="bg-white p-6 shadow sm:rounded-lg flex flex-col items-center">
-                    <h3 class="text-base font-semibold text-gray-700 mb-4">Foto Profil</h3>
+                <div class="bg-white p-6 shadow-sm border border-slate-200/80 rounded-3xl flex flex-col items-center">
+                    <h3 class="text-base font-bold text-slate-800 mb-4">Foto Profil</h3>
                     <AvatarUploader />
                 </div>
 
-                <!-- ── Update Profile Info ── -->
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
+                <!-- ── Update Profile & Zonasi Info ── -->
+                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 rounded-3xl">
                     <UpdateProfileInformationForm
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
-                        class="max-w-xl"
+                        :districts="districts"
                     />
                 </div>
 
                 <!-- ── Update Password ── -->
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                    <UpdatePasswordForm class="max-w-xl" />
+                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 rounded-3xl">
+                    <UpdatePasswordForm />
                 </div>
 
                 <!-- ── Delete Account ── -->
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                    <DeleteUserForm class="max-w-xl" />
+                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 rounded-3xl">
+                    <DeleteUserForm />
                 </div>
 
             </div>

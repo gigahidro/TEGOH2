@@ -5,6 +5,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
+use App\Models\CoverageDistrict;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,12 @@ Route::get('/dashboard', function () {
         
         $upcomingBookings = [];
         $activeSlots = [];
+        $coveredDistricts = [];
+
         if ($tutorProfile) {
+            $tutorProfile->cv_full_url = $tutorProfile->cv_url ? asset('storage/' . $tutorProfile->cv_url) : null;
+            $tutorProfile->subjects_list = is_string($tutorProfile->subjects) ? json_decode($tutorProfile->subjects, true) : ($tutorProfile->subjects ?? []);
+
             $upcomingBookings = DB::table('bookings')
                 ->join('users', 'bookings.student_id', '=', 'users.id')
                 ->where('bookings.tutor_id', $tutorProfile->id)
@@ -45,16 +51,41 @@ Route::get('/dashboard', function () {
                 ->where('is_active', true)
                 ->orderBy('day_of_week', 'asc')
                 ->get();
+
+            $coveredDistricts = DB::table('tutor_coverage_areas')
+                ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
+                ->where('tutor_coverage_areas.tutor_id', $tutorProfile->id)
+                ->pluck('coverage_districts.district_name')
+                ->toArray();
         }
 
         return Inertia::render('Tutor/Dashboard', [
             'profile' => $tutorProfile,
             'upcomingBookings' => $upcomingBookings,
             'activeSlots' => $activeSlots,
+            'coveredDistricts' => $coveredDistricts,
         ]);
     }
 
     // --- DATA UNTUK MURID ---
+    $studentDistrict = $user->district_id ? DB::table('coverage_districts')->where('id', $user->district_id)->first() : null;
+
+    $districts = DB::table('coverage_districts')
+        ->where('is_active', true)
+        ->orderBy('city')
+        ->orderBy('district_name')
+        ->get(['id', 'city', 'district_name']);
+
+    $availableSubjects = [
+        'Matematika SMA',
+        'Fisika SMA',
+        'Kimia SMA',
+        'Biologi SMA',
+        'Bahasa Inggris SMA',
+        'Bahasa Indonesia SMA',
+        'Persiapan UTBK/SNBT',
+    ];
+
     $upcomingBookings = DB::table('bookings')
         ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
@@ -67,28 +98,44 @@ Route::get('/dashboard', function () {
             return $b;
         });
 
-    $recommendedTutors = DB::table('tutor_profiles')
+    $recommendedQuery = DB::table('tutor_profiles')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
         ->where('tutor_profiles.verification_status', 'APPROVED')
-        ->select('tutor_profiles.*', 'users.name', 'users.avatar_url')
-        ->limit(2)
+        ->select('tutor_profiles.*', 'users.name', 'users.avatar_url');
+
+    // Jika murid punya distrik, prioritaskan tentor yang mencakup distrik tersebut
+    if ($user->district_id) {
+        $recommendedQuery->orderByRaw("(SELECT count(*) FROM tutor_coverage_areas WHERE tutor_coverage_areas.tutor_id = tutor_profiles.id AND tutor_coverage_areas.district_id = ?) DESC", [$user->district_id]);
+    }
+
+    $recommendedTutors = $recommendedQuery->orderBy('tutor_profiles.rating_avg', 'desc')
+        ->limit(4)
         ->get()
         ->map(function ($t) {
             $t->avatar_full_url = $t->avatar_url ? asset('storage/' . $t->avatar_url) : null;
+            $t->subjects_list = is_string($t->subjects) ? json_decode($t->subjects, true) : ($t->subjects ?? []);
+            $t->coverage_names = DB::table('tutor_coverage_areas')
+                ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
+                ->where('tutor_coverage_areas.tutor_id', $t->id)
+                ->pluck('coverage_districts.district_name')
+                ->toArray();
             return $t;
         });
 
     $materials = DB::table('materials')
         ->orderBy('created_at', 'desc')
-        ->limit(2)
+        ->limit(4)
         ->get();
 
     return Inertia::render('Student/Dashboard', [
         'upcomingBookings' => $upcomingBookings,
         'recommendedTutors' => $recommendedTutors,
         'materials' => $materials,
+        'studentDistrict' => $studentDistrict,
+        'districts' => $districts,
+        'availableSubjects' => $availableSubjects,
     ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/search', [StudentController::class, 'search'])->name('student.search');
@@ -103,12 +150,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
 
-    // Tutor Schedule (Availability Slots) & Payouts
+    // Tutor Schedule (Availability Slots), Payouts, & Settings (Mapel, Zonasi Ajar, CV)
     Route::get('/tutor/schedule', [TutorController::class, 'schedule'])->name('tutor.schedule');
     Route::post('/tutor/schedule', [TutorController::class, 'updateSchedule'])->name('tutor.schedule.update');
     Route::get('/tutor/payouts', [TutorController::class, 'payouts'])->name('tutor.payouts');
     Route::post('/tutor/payouts', [TutorController::class, 'requestPayout'])->name('tutor.payouts.request');
     Route::post('/admin/payouts/{id}/process', [TutorController::class, 'processPayout'])->name('admin.payouts.process');
+    Route::get('/tutor/settings', [TutorController::class, 'settings'])->name('tutor.settings');
+    Route::post('/tutor/settings', [TutorController::class, 'updateSettings'])->name('tutor.settings.update');
 
     // User Profile & Avatar
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -24,15 +24,20 @@ class TutorProfileForm
                 TextInput::make('semester')
                     ->required()
                     ->numeric(),
-                Textarea::make('student_card_url')
-                    ->required()
+                TextInput::make('cv_url')
+                    ->label('Path Dokumen CV')
                     ->columnSpanFull(),
                 Textarea::make('bio')
                     ->columnSpanFull(),
                 TextInput::make('hourly_rate')
                     ->required()
                     ->numeric(),
-                TextInput::make('verification_status')
+                Select::make('verification_status')
+                    ->options([
+                        'PENDING' => 'PENDING (Menunggu Verifikasi)',
+                        'APPROVED' => 'APPROVED (Disetujui)',
+                        'REJECTED' => 'REJECTED (Ditolak)',
+                    ])
                     ->required()
                     ->default('PENDING'),
                 Textarea::make('verification_note')

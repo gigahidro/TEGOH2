@@ -16,11 +16,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $role = strtoupper($request->query('role', ''));
+
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'initialRole' => in_array($role, ['STUDENT', 'TUTOR']) ? $role : 'STUDENT',
         ]);
     }
 

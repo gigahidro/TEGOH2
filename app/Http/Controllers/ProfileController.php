@@ -6,6 +6,7 @@ use App\Actions\Avatars\DeleteAvatarAction;
 use App\Actions\Avatars\UpdateAvatarAction;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateAvatarRequest;
+use App\Models\CoverageDistrict;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,9 +22,15 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        $districts = CoverageDistrict::where('is_active', true)
+            ->orderBy('city')
+            ->orderBy('district_name')
+            ->get(['id', 'city', 'district_name']);
+
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
+            'districts' => $districts,
         ]);
     }
 
@@ -40,7 +47,8 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return Redirect::route('profile.edit')
+            ->with('status', 'Informasi profil dan domisili berhasil diperbarui!');
     }
 
     /**

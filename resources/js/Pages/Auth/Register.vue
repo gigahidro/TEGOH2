@@ -1,17 +1,103 @@
 <script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
+import { ref, computed } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+
+const props = defineProps({
+    initialRole: {
+        type: String,
+        default: 'STUDENT',
+    },
+    districts: {
+        type: Array,
+        default: () => [],
+    },
+    availableSubjects: {
+        type: Array,
+        default: () => [],
+    },
+});
+
+const activeRole = ref(props.initialRole === 'TUTOR' ? 'TUTOR' : 'STUDENT');
 
 const form = useForm({
+    role: activeRole.value,
+    // Common fields
     name: '',
     email: '',
+    phone: '',
     password: '',
     password_confirmation: '',
+    // Student specific
+    district_id: '',
+    address: '',
+    school_name: '',
+    grade: 'Kelas 11 SMA',
+    // Tutor specific
+    university: '',
+    major: '',
+    semester: 6,
+    hourly_rate: 75000,
+    bio: '',
+    cv_file: null,
+    subjects: ['Matematika SMA'],
+    coverage_district_ids: [],
 });
+
+const switchRole = (role) => {
+    activeRole.value = role;
+    form.role = role;
+};
+
+// Handle CV file selection
+const cvFileName = ref('');
+const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        if (file.type !== 'application/pdf') {
+            alert('File CV wajib berformat PDF!');
+            e.target.value = '';
+            cvFileName.value = '';
+            form.cv_file = null;
+            return;
+        }
+        form.cv_file = file;
+        cvFileName.value = file.name;
+    }
+};
+
+const toggleSubject = (subj) => {
+    const idx = form.subjects.indexOf(subj);
+    if (idx > -1) {
+        if (form.subjects.length > 1) {
+            form.subjects.splice(idx, 1);
+        } else {
+            alert('Minimal pilih satu mata pelajaran!');
+        }
+    } else {
+        form.subjects.push(subj);
+    }
+};
+
+const toggleDistrict = (distId) => {
+    const idx = form.coverage_district_ids.indexOf(distId);
+    if (idx > -1) {
+        form.coverage_district_ids.splice(idx, 1);
+    } else {
+        form.coverage_district_ids.push(distId);
+    }
+};
+
+const selectAllDistricts = () => {
+    if (form.coverage_district_ids.length === props.districts.length) {
+        form.coverage_district_ids = [];
+    } else {
+        form.coverage_district_ids = props.districts.map(d => d.id);
+    }
+};
 
 const submit = () => {
     form.post(route('register'), {
@@ -21,93 +107,414 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Register" />
+    <div class="min-h-screen bg-[#F4F7FB] py-10 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white">
+        <Head :title="activeRole === 'TUTOR' ? 'Pendaftaran Tentor (Expert)' : 'Pendaftaran Murid (Learner)'" />
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="name" value="Name" />
-
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                />
-
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <Link
-                    :href="route('login')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Already registered?
+        <div class="max-w-2xl mx-auto">
+            <!-- Header Brand & Back Link -->
+            <div class="flex items-center justify-between mb-8">
+                <Link :href="'/'" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#355982] transition">
+                    <span>←</span> Kembali ke Pemilihan Role
                 </Link>
 
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Register
-                </PrimaryButton>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-[#355982] rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-xs">
+                        TGO
+                    </div>
+                    <span class="font-extrabold text-lg tracking-wider text-[#355982]">TEGOH</span>
+                </div>
             </div>
-        </form>
-    </GuestLayout>
+
+            <!-- Role Switcher Tabs -->
+            <div class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-8 shadow-inner">
+                <button
+                    type="button"
+                    @click="switchRole('STUDENT')"
+                    :class="[
+                        'flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2',
+                        activeRole === 'STUDENT'
+                            ? 'bg-white text-[#355982] shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
+                    ]"
+                >
+                    <span>📖</span> Daftar sebagai Murid
+                </button>
+                <button
+                    type="button"
+                    @click="switchRole('TUTOR')"
+                    :class="[
+                        'flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2',
+                        activeRole === 'TUTOR'
+                            ? 'bg-white text-[#355982] shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
+                    ]"
+                >
+                    <span>🎓</span> Daftar sebagai Tentor
+                </button>
+            </div>
+
+            <!-- Card Container -->
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-blue-900/5 border border-slate-200/80">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-extrabold text-slate-900">
+                        {{ activeRole === 'STUDENT' ? 'Formulir Registrasi Murid' : 'Formulir Pendaftaran Tentor' }}
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-600">
+                        {{ activeRole === 'STUDENT'
+                            ? 'Lengkapi data domisili zonasi agar kami dapat menampilkan tentor terbaik di sekitar tempat tinggal Anda.'
+                            : 'Unggah berkas CV dan tentukan zonasi ajar Anda untuk verifikasi tim Admin TEGOH.' }}
+                    </p>
+                </div>
+
+                <form @submit.prevent="submit" class="space-y-6">
+                    <!-- SECTION 1: DATA AKUN DASAR -->
+                    <div class="space-y-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#355982] border-b pb-2">
+                            1. Informasi Akun & Kontak
+                        </h3>
+
+                        <div>
+                            <InputLabel for="name" value="Nama Lengkap" />
+                            <TextInput
+                                id="name"
+                                type="text"
+                                class="mt-1 block w-full rounded-xl"
+                                v-model="form.name"
+                                required
+                                autofocus
+                                autocomplete="name"
+                                :placeholder="activeRole === 'STUDENT' ? 'Contoh: Aditya Pratama' : 'Contoh: Siti Aminah, S.Pd'"
+                            />
+                            <InputError class="mt-2" :message="form.errors.name" />
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <InputLabel for="email" value="Email Aktif" />
+                                <TextInput
+                                    id="email"
+                                    type="email"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.email"
+                                    required
+                                    autocomplete="username"
+                                    placeholder="nama@email.com"
+                                />
+                                <InputError class="mt-2" :message="form.errors.email" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="phone" value="No. WhatsApp / Telepon" />
+                                <TextInput
+                                    id="phone"
+                                    type="text"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.phone"
+                                    :required="activeRole === 'TUTOR'"
+                                    placeholder="081234567890"
+                                />
+                                <InputError class="mt-2" :message="form.errors.phone" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <InputLabel for="password" value="Kata Sandi" />
+                                <TextInput
+                                    id="password"
+                                    type="password"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.password"
+                                    required
+                                    autocomplete="new-password"
+                                    placeholder="Minimal 8 karakter"
+                                />
+                                <InputError class="mt-2" :message="form.errors.password" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="password_confirmation" value="Konfirmasi Sandi" />
+                                <TextInput
+                                    id="password_confirmation"
+                                    type="password"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.password_confirmation"
+                                    required
+                                    autocomplete="new-password"
+                                    placeholder="Ulangi kata sandi"
+                                />
+                                <InputError class="mt-2" :message="form.errors.password_confirmation" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2A: KHUSUS FORM MURID (STUDENT) -->
+                    <div v-if="activeRole === 'STUDENT'" class="space-y-4 pt-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#355982] border-b pb-2">
+                            2. Zonasi Domisili & Sekolah
+                        </h3>
+
+                        <!-- Dropdown Zonasi Kecamatan -->
+                        <div>
+                            <InputLabel for="district_id" value="Pilih Zona Domisili / Kecamatan" />
+                            <select
+                                id="district_id"
+                                v-model="form.district_id"
+                                required
+                                class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
+                            >
+                                <option value="" disabled>-- Pilih Kecamatan Domisili Anda --</option>
+                                <option v-for="d in districts" :key="d.id" :value="d.id">
+                                    {{ d.city }} - {{ d.district_name }}
+                                </option>
+                            </select>
+                            <p class="mt-1.5 text-xs text-slate-500">
+                                💡 Tentor di sekitar zona ini akan langsung direkomendasikan untuk bimbingan tatap muka. Anda dapat mengubah zona ini kapan saja di pengaturan akun.
+                            </p>
+                            <InputError class="mt-2" :message="form.errors.district_id" />
+                        </div>
+
+                        <!-- Alamat Lengkap Titik Belajar -->
+                        <div>
+                            <InputLabel for="address" value="Alamat Lengkap Rumah / Titik Belajar" />
+                            <textarea
+                                id="address"
+                                v-model="form.address"
+                                required
+                                rows="3"
+                                class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
+                                placeholder="Contoh: Jl. Ir. Sutami No. 36A, RT 02 / RW 04, Kel. Jebres (patokan: pagar hitam dekat minimarket)"
+                            ></textarea>
+                            <InputError class="mt-2" :message="form.errors.address" />
+                        </div>
+
+                        <!-- Info Sekolah & Jenjang -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <InputLabel for="school_name" value="Asal Sekolah (Opsional)" />
+                                <TextInput
+                                    id="school_name"
+                                    type="text"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.school_name"
+                                    placeholder="Contoh: SMA Negeri 1 Surakarta"
+                                />
+                                <InputError class="mt-2" :message="form.errors.school_name" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="grade" value="Jenjang / Kelas" />
+                                <select
+                                    id="grade"
+                                    v-model="form.grade"
+                                    class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
+                                >
+                                    <option value="Kelas 10 SMA">Kelas 10 SMA</option>
+                                    <option value="Kelas 11 SMA">Kelas 11 SMA</option>
+                                    <option value="Kelas 12 SMA">Kelas 12 SMA</option>
+                                    <option value="Alumni / Persiapan UTBK">Alumni / Persiapan UTBK</option>
+                                </select>
+                                <InputError class="mt-2" :message="form.errors.grade" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2B: KHUSUS FORM TENTOR (TUTOR) -->
+                    <div v-if="activeRole === 'TUTOR'" class="space-y-5 pt-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#355982] border-b pb-2">
+                            2. Profil Akademik & Berkas CV
+                        </h3>
+
+                        <!-- Kampus, Jurusan, Semester -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="sm:col-span-2">
+                                <InputLabel for="university" value="Perguruan Tinggi / Universitas" />
+                                <TextInput
+                                    id="university"
+                                    type="text"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.university"
+                                    required
+                                    placeholder="Contoh: Universitas Sebelas Maret (UNS)"
+                                />
+                                <InputError class="mt-2" :message="form.errors.university" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="semester" value="Semester Aktif" />
+                                <TextInput
+                                    id="semester"
+                                    type="number"
+                                    min="1"
+                                    max="14"
+                                    class="mt-1 block w-full rounded-xl"
+                                    v-model="form.semester"
+                                    required
+                                />
+                                <InputError class="mt-2" :message="form.errors.semester" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <InputLabel for="major" value="Program Studi / Jurusan" />
+                            <TextInput
+                                id="major"
+                                type="text"
+                                class="mt-1 block w-full rounded-xl"
+                                v-model="form.major"
+                                required
+                                placeholder="Contoh: Pendidikan Fisika / Matematika"
+                            />
+                            <InputError class="mt-2" :message="form.errors.major" />
+                        </div>
+
+                        <!-- Upload CV Berkas PDF -->
+                        <div>
+                            <InputLabel for="cv_file" value="Upload Dokumen CV (PDF)" />
+                            <div class="mt-1 flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 rounded-2xl hover:border-[#355982] transition bg-slate-50/50">
+                                <input
+                                    type="file"
+                                    id="cv_file"
+                                    accept=".pdf"
+                                    @change="handleFileChange"
+                                    class="hidden"
+                                />
+                                <label for="cv_file" class="cursor-pointer flex flex-col items-center">
+                                    <div class="w-12 h-12 rounded-full bg-blue-50 text-[#355982] flex items-center justify-center text-xl mb-2">
+                                        📄
+                                    </div>
+                                    <span class="text-sm font-semibold text-[#355982] hover:underline">
+                                        {{ cvFileName ? 'Ganti File: ' + cvFileName : 'Pilih Berkas CV Anda (.pdf)' }}
+                                    </span>
+                                    <span class="text-xs text-slate-500 mt-1">Maksimal 10MB • Format PDF</span>
+                                </label>
+                            </div>
+                            <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
+                                🔒 <strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.
+                            </p>
+                            <InputError class="mt-2" :message="form.errors.cv_file" />
+                        </div>
+
+                        <!-- Pilihan Mata Pelajaran -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <InputLabel value="Mata Pelajaran yang Siap Diajar" />
+                                <span class="text-xs font-semibold text-[#355982]">{{ form.subjects.length }} dipilih</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button
+                                    type="button"
+                                    v-for="s in availableSubjects"
+                                    :key="s"
+                                    @click="toggleSubject(s)"
+                                    :class="[
+                                        'py-2 px-3 rounded-xl text-xs font-medium text-left border transition flex items-center justify-between',
+                                        form.subjects.includes(s)
+                                            ? 'bg-blue-50 border-[#355982] text-[#355982] font-semibold'
+                                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                                    ]"
+                                >
+                                    <span>{{ s }}</span>
+                                    <span v-if="form.subjects.includes(s)" class="text-[#355982] font-bold">✓</span>
+                                </button>
+                            </div>
+                            <InputError class="mt-2" :message="form.errors.subjects" />
+                        </div>
+
+                        <!-- Pilihan Zonasi Wilayah Ajar -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <div>
+                                    <InputLabel value="Pilihan Wilayah Jangkauan Ajar (Zonasi)" />
+                                    <p class="text-xs text-slate-500">Pilih kecamatan yang sanggup Anda datangi untuk sesi tatap muka.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    @click="selectAllDistricts"
+                                    class="text-xs font-semibold text-[#355982] hover:underline"
+                                >
+                                    {{ form.coverage_district_ids.length === districts.length ? 'Batal Semua' : 'Pilih Semua' }}
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 border rounded-xl bg-slate-50">
+                                <button
+                                    type="button"
+                                    v-for="d in districts"
+                                    :key="d.id"
+                                    @click="toggleDistrict(d.id)"
+                                    :class="[
+                                        'py-2 px-3 rounded-xl text-xs font-medium text-left border transition flex items-center justify-between',
+                                        form.coverage_district_ids.includes(d.id)
+                                            ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-semibold'
+                                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                                    ]"
+                                >
+                                    <span class="truncate">{{ d.city }} - {{ d.district_name }}</span>
+                                    <span v-if="form.coverage_district_ids.includes(d.id)" class="text-emerald-600 font-bold ml-1">✓</span>
+                                </button>
+                            </div>
+                            <InputError class="mt-2" :message="form.errors.coverage_district_ids" />
+                        </div>
+
+                        <!-- Tarif Per Jam -->
+                        <div>
+                            <InputLabel for="hourly_rate" value="Tarif Bimbingan Per Jam (Rp)" />
+                            <div class="mt-1 relative rounded-xl shadow-xs">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 text-sm">
+                                    Rp
+                                </div>
+                                <TextInput
+                                    id="hourly_rate"
+                                    type="number"
+                                    step="5000"
+                                    min="25000"
+                                    max="1000000"
+                                    class="pl-10 block w-full rounded-xl"
+                                    v-model="form.hourly_rate"
+                                    required
+                                />
+                            </div>
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" @click="form.hourly_rate = 50000" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Rp 50.000</button>
+                                <button type="button" @click="form.hourly_rate = 75000" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Rp 75.000</button>
+                                <button type="button" @click="form.hourly_rate = 100000" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Rp 100.000</button>
+                            </div>
+                            <InputError class="mt-2" :message="form.errors.hourly_rate" />
+                        </div>
+
+                        <!-- Bio / Pengalaman -->
+                        <div>
+                            <InputLabel for="bio" value="Bio & Pengalaman Mengajar Singkat" />
+                            <textarea
+                                id="bio"
+                                v-model="form.bio"
+                                rows="3"
+                                class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
+                                placeholder="Contoh: Berpengalaman mengajar bimbingan belajar privat SMA selama 2 tahun dengan fokus persiapan olimpiade dan UTBK SNBT..."
+                            ></textarea>
+                            <InputError class="mt-2" :message="form.errors.bio" />
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <Link
+                            :href="route('login', { role: activeRole })"
+                            class="text-sm font-semibold text-slate-600 hover:text-[#355982] underline"
+                        >
+                            Sudah memiliki akun? Masuk di sini
+                        </Link>
+
+                        <PrimaryButton
+                            class="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-sm shadow-md"
+                            :class="{ 'opacity-25': form.processing }"
+                            :disabled="form.processing"
+                        >
+                            {{ activeRole === 'STUDENT' ? 'Daftar Akun Murid' : 'Kirim Pendaftaran Tentor' }}
+                        </PrimaryButton>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </template>
