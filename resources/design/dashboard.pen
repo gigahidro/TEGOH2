@@ -1,5 +1,5 @@
 {
-  "version": "2.11",
+  "version": "2.19",
   "children": [
     {
       "type": "frame",
@@ -88,7 +88,7 @@
                 {
                   "type": "text",
                   "id": "hs-bell-ico",
-                  "content": "\ud83d\udd14",
+                  "content": "🔔",
                   "fontSize": 16
                 }
               ]
@@ -151,7 +151,7 @@
                 {
                   "type": "text",
                   "id": "hs-sc-ico",
-                  "content": "\ud83d\udd0d",
+                  "content": "🔍",
                   "fontSize": 16
                 },
                 {
@@ -211,7 +211,7 @@
                     {
                       "type": "text",
                       "id": "hs-loc-arr",
-                      "content": "\u25bc",
+                      "content": "▼",
                       "fontSize": 10,
                       "fill": "#64748B"
                     }
@@ -265,7 +265,7 @@
                     {
                       "type": "text",
                       "id": "hs-subj-arr",
-                      "content": "\u25bc",
+                      "content": "▼",
                       "fontSize": 10,
                       "fill": "#64748B"
                     }
@@ -289,7 +289,7 @@
                 {
                   "type": "text",
                   "id": "hs-bc-ico",
-                  "content": "\ud83d\udd0d",
+                  "content": "🔍",
                   "fontSize": 14
                 },
                 {
@@ -406,7 +406,7 @@
                         {
                           "type": "text",
                           "id": "hs-t1-rate",
-                          "content": "\u2605 4.9 \u2022 32 Sesi Selesai",
+                          "content": "★ 4.9 • 32 Sesi Selesai",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600",
@@ -435,7 +435,7 @@
                         {
                           "type": "text",
                           "id": "pl-1",
-                          "content": "\ud83d\udccd Sukoharjo",
+                          "content": "📍 Sukoharjo",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fill": "#1E293B"
@@ -455,7 +455,7 @@
                         {
                           "type": "text",
                           "id": "pl-2",
-                          "content": "\ud83d\udccd Colomadu",
+                          "content": "📍 Colomadu",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fill": "#1E293B"
@@ -475,7 +475,7 @@
                         {
                           "type": "text",
                           "id": "pl-3",
-                          "content": "\ud83d\udccd Solo Baru",
+                          "content": "📍 Solo Baru",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fill": "#1E293B"
@@ -667,7 +667,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-0-0",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -689,7 +689,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-0-1",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -711,7 +711,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-0-2",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -761,7 +761,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-1-0",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -783,7 +783,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-1-1",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -805,7 +805,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-1-2",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -855,7 +855,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-2-0",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -877,7 +877,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-2-1",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -899,7 +899,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-2-2",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -949,7 +949,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-3-0",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -971,7 +971,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-3-1",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -993,7 +993,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-3-2",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1043,7 +1043,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-4-0",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1065,7 +1065,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-4-1",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1087,7 +1087,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-4-2",
-                                  "content": "\u2713",
+                                  "content": "✓",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1137,7 +1137,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-5-0",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1159,7 +1159,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-5-1",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1181,7 +1181,7 @@
                                 {
                                   "type": "text",
                                   "id": "hs-t1-sched-txt-5-2",
-                                  "content": "\u2014",
+                                  "content": "—",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "700",
@@ -1275,7 +1275,7 @@
                     {
                       "type": "text",
                       "id": "hs-t1-mi",
-                      "content": "\ud83d\udcac",
+                      "content": "💬",
                       "fontSize": 14
                     },
                     {
@@ -1331,7 +1331,7 @@
                 {
                   "type": "text",
                   "id": "hs-nav-ico-beranda",
-                  "content": "\ud83c\udfe0",
+                  "content": "🏠",
                   "fontSize": 14
                 },
                 {
@@ -1360,7 +1360,7 @@
                 {
                   "type": "text",
                   "id": "hs-nav-ico-bank_soal",
-                  "content": "\ud83d\udcd6",
+                  "content": "📖",
                   "fontSize": 15
                 },
                 {
@@ -1389,7 +1389,7 @@
                 {
                   "type": "text",
                   "id": "hs-nav-ico-pesan",
-                  "content": "\ud83d\udcac",
+                  "content": "💬",
                   "fontSize": 15
                 },
                 {
@@ -1418,7 +1418,7 @@
                 {
                   "type": "text",
                   "id": "hs-nav-ico-jadwal",
-                  "content": "\ud83d\udcc5",
+                  "content": "📅",
                   "fontSize": 15
                 },
                 {
@@ -1447,7 +1447,7 @@
                 {
                   "type": "text",
                   "id": "hs-nav-ico-profil",
-                  "content": "\ud83d\udc64",
+                  "content": "👤",
                   "fontSize": 15
                 },
                 {
@@ -1469,7 +1469,7 @@
       "type": "frame",
       "id": "screen-home-tentor",
       "name": "2. Home Tentor (Figma Design)",
-      "x": 480,
+      "x": 510,
       "y": 0,
       "width": 430,
       "height": 1320,
@@ -1566,7 +1566,7 @@
                 {
                   "type": "text",
                   "id": "ht-bell-ico",
-                  "content": "\ud83d\udd14",
+                  "content": "🔔",
                   "fontSize": 16
                 }
               ]
@@ -1607,7 +1607,7 @@
                 {
                   "type": "text",
                   "id": "ht-w-eye",
-                  "content": "\ud83d\udc41",
+                  "content": "👁",
                   "fontSize": 16
                 }
               ]
@@ -1637,7 +1637,7 @@
                 {
                   "type": "text",
                   "id": "ht-wt-ico",
-                  "content": "\ud83d\udcb3",
+                  "content": "💳",
                   "fontSize": 14
                 },
                 {
@@ -1690,7 +1690,7 @@
                     {
                       "type": "text",
                       "id": "ht-red-dot",
-                      "content": "\ud83d\udd34",
+                      "content": "🔴",
                       "fontSize": 10
                     },
                     {
@@ -1741,7 +1741,7 @@
             {
               "type": "text",
               "id": "ht-nc-stud",
-              "content": "Bersama: Fadilaa \u2022 Offline Tatap Muka",
+              "content": "Bersama: Fadilaa • Offline Tatap Muka",
               "fontFamily": "Inter",
               "fontSize": 13,
               "fill": "#64748B"
@@ -1858,7 +1858,7 @@
                             {
                               "type": "text",
                               "id": "r1-time",
-                              "content": "\ud83d\udcc5 Besok, 14:00 WIB",
+                              "content": "📅 Besok, 14:00 WIB",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fill": "#64748B"
@@ -1961,7 +1961,7 @@
                         {
                           "type": "text",
                           "id": "bci-1",
-                          "content": "\ud83d\udcac",
+                          "content": "💬",
                           "fontSize": 13
                         },
                         {
@@ -2053,7 +2053,7 @@
                             {
                               "type": "text",
                               "id": "r2-time",
-                              "content": "\ud83d\udcc5 Lusa, 16:30 WIB",
+                              "content": "📅 Lusa, 16:30 WIB",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fill": "#64748B"
@@ -2156,7 +2156,7 @@
                         {
                           "type": "text",
                           "id": "bci-2",
-                          "content": "\ud83d\udcac",
+                          "content": "💬",
                           "fontSize": 13
                         },
                         {
@@ -2214,7 +2214,7 @@
                 {
                   "type": "text",
                   "id": "ht-nav-ico-beranda",
-                  "content": "\ud83c\udfe0",
+                  "content": "🏠",
                   "fontSize": 14
                 },
                 {
@@ -2243,7 +2243,7 @@
                 {
                   "type": "text",
                   "id": "ht-nav-ico-bank_soal",
-                  "content": "\ud83d\udcd6",
+                  "content": "📖",
                   "fontSize": 15
                 },
                 {
@@ -2272,7 +2272,7 @@
                 {
                   "type": "text",
                   "id": "ht-nav-ico-pesan",
-                  "content": "\ud83d\udcac",
+                  "content": "💬",
                   "fontSize": 15
                 },
                 {
@@ -2301,7 +2301,7 @@
                 {
                   "type": "text",
                   "id": "ht-nav-ico-jadwal",
-                  "content": "\ud83d\udcc5",
+                  "content": "📅",
                   "fontSize": 15
                 },
                 {
@@ -2330,7 +2330,7 @@
                 {
                   "type": "text",
                   "id": "ht-nav-ico-profil",
-                  "content": "\ud83d\udc64",
+                  "content": "👤",
                   "fontSize": 15
                 },
                 {
@@ -2352,7 +2352,7 @@
       "type": "frame",
       "id": "screen-pilih-role",
       "name": "3. Pilih Role (Figma Design)",
-      "x": 960,
+      "x": 1020,
       "y": 0,
       "width": 430,
       "height": 900,
@@ -2456,7 +2456,7 @@
                     {
                       "type": "text",
                       "id": "pli",
-                      "content": "\ud83d\udcd6",
+                      "content": "📖",
                       "fontSize": 20
                     }
                   ]
@@ -2538,7 +2538,7 @@
                     {
                       "type": "text",
                       "id": "pei",
-                      "content": "\ud83c\udf96\ufe0f",
+                      "content": "🎖️",
                       "fontSize": 20
                     }
                   ]
@@ -2586,7 +2586,7 @@
       "type": "frame",
       "id": "screen-jadwal-siswa",
       "name": "4. Jadwal Siswa (Figma Design)",
-      "x": 1440,
+      "x": 1530,
       "y": 0,
       "width": 430,
       "height": 950,
@@ -2635,7 +2635,7 @@
             {
               "type": "text",
               "id": "js-close-btn",
-              "content": "\u2715",
+              "content": "✕",
               "fontSize": 18,
               "fill": "#64748B"
             }
@@ -2679,7 +2679,7 @@
                 {
                   "type": "text",
                   "id": "js-arrows",
-                  "content": "\u2039   \u203a",
+                  "content": "‹   ›",
                   "fontFamily": "Inter",
                   "fontSize": 16,
                   "fontWeight": "700",
@@ -2872,7 +2872,7 @@
                 {
                   "type": "text",
                   "id": "js-ai",
-                  "content": "\ud83d\udcc5",
+                  "content": "📅",
                   "fontSize": 16
                 },
                 {
@@ -2998,7 +2998,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-0-0",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3020,7 +3020,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-0-1",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3042,7 +3042,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-0-2",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3092,7 +3092,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-1-0",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3114,7 +3114,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-1-1",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3136,7 +3136,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-1-2",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3186,7 +3186,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-2-0",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3208,7 +3208,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-2-1",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3230,7 +3230,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-2-2",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3280,7 +3280,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-3-0",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3302,7 +3302,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-3-1",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3324,7 +3324,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-3-2",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3374,7 +3374,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-4-0",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3396,7 +3396,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-4-1",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3418,7 +3418,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-4-2",
-                              "content": "\u2713",
+                              "content": "✓",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3468,7 +3468,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-5-0",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3490,7 +3490,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-5-1",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3512,7 +3512,7 @@
                             {
                               "type": "text",
                               "id": "js-grid-txt-5-2",
-                              "content": "\u2014",
+                              "content": "—",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "700",
@@ -3628,7 +3628,7 @@
                 {
                   "type": "text",
                   "id": "js-nav-ico-beranda",
-                  "content": "\ud83c\udfe0",
+                  "content": "🏠",
                   "fontSize": 15
                 },
                 {
@@ -3657,7 +3657,7 @@
                 {
                   "type": "text",
                   "id": "js-nav-ico-bank_soal",
-                  "content": "\ud83d\udcd6",
+                  "content": "📖",
                   "fontSize": 15
                 },
                 {
@@ -3686,7 +3686,7 @@
                 {
                   "type": "text",
                   "id": "js-nav-ico-pesan",
-                  "content": "\ud83d\udcac",
+                  "content": "💬",
                   "fontSize": 15
                 },
                 {
@@ -3717,7 +3717,7 @@
                 {
                   "type": "text",
                   "id": "js-nav-ico-jadwal",
-                  "content": "\ud83d\udcc5",
+                  "content": "📅",
                   "fontSize": 14
                 },
                 {
@@ -3746,7 +3746,7 @@
                 {
                   "type": "text",
                   "id": "js-nav-ico-profil",
-                  "content": "\ud83d\udc64",
+                  "content": "👤",
                   "fontSize": 15
                 },
                 {
@@ -3768,7 +3768,7 @@
       "type": "frame",
       "id": "screen-bank-soal",
       "name": "5. Bank Soal (Figma Design)",
-      "x": 1920,
+      "x": 2040,
       "y": 0,
       "width": 430,
       "height": 1080,
@@ -3824,7 +3824,7 @@
                     {
                       "type": "text",
                       "id": "bsbi",
-                      "content": "\ud83d\udd14",
+                      "content": "🔔",
                       "fontSize": 15
                     }
                   ]
@@ -3917,7 +3917,7 @@
                     {
                       "type": "text",
                       "id": "ci-1",
-                      "content": "\ud83d\udcd0",
+                      "content": "📐",
                       "fontSize": 24
                     },
                     {
@@ -3960,7 +3960,7 @@
                     {
                       "type": "text",
                       "id": "ci-2",
-                      "content": "\ud83d\udd2c",
+                      "content": "🔬",
                       "fontSize": 24
                     },
                     {
@@ -4012,7 +4012,7 @@
                     {
                       "type": "text",
                       "id": "ci-3",
-                      "content": "\ud83d\udcda",
+                      "content": "📚",
                       "fontSize": 24
                     },
                     {
@@ -4055,7 +4055,7 @@
                     {
                       "type": "text",
                       "id": "ci-4",
-                      "content": "\ud83c\udf0d",
+                      "content": "🌍",
                       "fontSize": 24
                     },
                     {
@@ -4137,7 +4137,7 @@
                         {
                           "type": "text",
                           "id": "p1-i",
-                          "content": "\ud83d\udcdd",
+                          "content": "📝",
                           "fontSize": 20
                         }
                       ]
@@ -4160,7 +4160,7 @@
                         {
                           "type": "text",
                           "id": "p1-m",
-                          "content": "\u23f1 40 Menit \u2022 50 Pertanyaan",
+                          "content": "⏱ 40 Menit • 50 Pertanyaan",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fill": "#64748B"
@@ -4183,7 +4183,7 @@
                     {
                       "type": "text",
                       "id": "p1-pi",
-                      "content": "\u25b6",
+                      "content": "▶",
                       "fontSize": 13,
                       "fill": "#355982"
                     }
@@ -4231,7 +4231,7 @@
                         {
                           "type": "text",
                           "id": "p2-i",
-                          "content": "\ud83c\udfc6",
+                          "content": "🏆",
                           "fontSize": 20
                         }
                       ]
@@ -4254,7 +4254,7 @@
                         {
                           "type": "text",
                           "id": "p2-m",
-                          "content": "\u23f1 60 Menit \u2022 30 Soal HOTS",
+                          "content": "⏱ 60 Menit • 30 Soal HOTS",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fill": "#64748B"
@@ -4277,7 +4277,7 @@
                     {
                       "type": "text",
                       "id": "p2-pi",
-                      "content": "\u25b6",
+                      "content": "▶",
                       "fontSize": 13,
                       "fill": "#355982"
                     }
@@ -4323,7 +4323,7 @@
                 {
                   "type": "text",
                   "id": "bs-nav-ico-beranda",
-                  "content": "\ud83c\udfe0",
+                  "content": "🏠",
                   "fontSize": 15
                 },
                 {
@@ -4354,7 +4354,7 @@
                 {
                   "type": "text",
                   "id": "bs-nav-ico-bank_soal",
-                  "content": "\ud83d\udcd6",
+                  "content": "📖",
                   "fontSize": 14
                 },
                 {
@@ -4383,7 +4383,7 @@
                 {
                   "type": "text",
                   "id": "bs-nav-ico-pesan",
-                  "content": "\ud83d\udcac",
+                  "content": "💬",
                   "fontSize": 15
                 },
                 {
@@ -4412,7 +4412,7 @@
                 {
                   "type": "text",
                   "id": "bs-nav-ico-jadwal",
-                  "content": "\ud83d\udcc5",
+                  "content": "📅",
                   "fontSize": 15
                 },
                 {
@@ -4441,7 +4441,7 @@
                 {
                   "type": "text",
                   "id": "bs-nav-ico-profil",
-                  "content": "\ud83d\udc64",
+                  "content": "👤",
                   "fontSize": 15
                 },
                 {
@@ -4463,7 +4463,7 @@
       "type": "frame",
       "id": "screen-profil-siswa",
       "name": "6. Profil Siswa (Figma Design)",
-      "x": 2400,
+      "x": 2550,
       "y": 0,
       "width": 430,
       "height": 950,
@@ -4496,7 +4496,7 @@
             {
               "type": "text",
               "id": "ps-close",
-              "content": "\u2715",
+              "content": "✕",
               "fontSize": 18,
               "fill": "#64748B"
             }
@@ -4555,7 +4555,7 @@
             {
               "type": "text",
               "id": "ps-school",
-              "content": "SMA Negeri 1 Jakarta \u2022 Kelas 12 IPA 2",
+              "content": "SMA Negeri 1 Jakarta • Kelas 12 IPA 2",
               "fontFamily": "Inter",
               "fontSize": 12,
               "fill": "#64748B"
@@ -4604,7 +4604,7 @@
                     {
                       "type": "text",
                       "id": "me-i",
-                      "content": "\ud83d\udc64",
+                      "content": "👤",
                       "fontSize": 16
                     },
                     {
@@ -4621,7 +4621,7 @@
                 {
                   "type": "text",
                   "id": "me-a",
-                  "content": "\u203a",
+                  "content": "›",
                   "fontFamily": "Inter",
                   "fontSize": 18,
                   "fill": "#64748B"
@@ -4657,7 +4657,7 @@
                     {
                       "type": "text",
                       "id": "mh-i",
-                      "content": "\ud83d\udcdc",
+                      "content": "📜",
                       "fontSize": 16
                     },
                     {
@@ -4674,7 +4674,7 @@
                 {
                   "type": "text",
                   "id": "mh-a",
-                  "content": "\u203a",
+                  "content": "›",
                   "fontFamily": "Inter",
                   "fontSize": 18,
                   "fill": "#64748B"
@@ -4703,7 +4703,7 @@
                     {
                       "type": "text",
                       "id": "mn-i",
-                      "content": "\ud83d\udd14",
+                      "content": "🔔",
                       "fontSize": 16
                     },
                     {
@@ -4720,7 +4720,7 @@
                 {
                   "type": "text",
                   "id": "mn-a",
-                  "content": "\u203a",
+                  "content": "›",
                   "fontFamily": "Inter",
                   "fontSize": 18,
                   "fill": "#64748B"
@@ -4758,7 +4758,7 @@
                 {
                   "type": "text",
                   "id": "hlp-i",
-                  "content": "\u2753",
+                  "content": "❓",
                   "fontSize": 16
                 },
                 {
@@ -4775,7 +4775,7 @@
             {
               "type": "text",
               "id": "hlp-a",
-              "content": "\u203a",
+              "content": "›",
               "fontFamily": "Inter",
               "fontSize": 18,
               "fill": "#64748B"
@@ -4802,7 +4802,7 @@
             {
               "type": "text",
               "id": "lg-i",
-              "content": "\ud83d\udeaa",
+              "content": "🚪",
               "fontSize": 15
             },
             {
@@ -4852,7 +4852,7 @@
                 {
                   "type": "text",
                   "id": "ps-nav-ico-beranda",
-                  "content": "\ud83c\udfe0",
+                  "content": "🏠",
                   "fontSize": 15
                 },
                 {
@@ -4881,7 +4881,7 @@
                 {
                   "type": "text",
                   "id": "ps-nav-ico-bank_soal",
-                  "content": "\ud83d\udcd6",
+                  "content": "📖",
                   "fontSize": 15
                 },
                 {
@@ -4910,7 +4910,7 @@
                 {
                   "type": "text",
                   "id": "ps-nav-ico-pesan",
-                  "content": "\ud83d\udcac",
+                  "content": "💬",
                   "fontSize": 15
                 },
                 {
@@ -4939,7 +4939,7 @@
                 {
                   "type": "text",
                   "id": "ps-nav-ico-jadwal",
-                  "content": "\ud83d\udcc5",
+                  "content": "📅",
                   "fontSize": 15
                 },
                 {
@@ -4970,7 +4970,7 @@
                 {
                   "type": "text",
                   "id": "ps-nav-ico-profil",
-                  "content": "\ud83d\udc64",
+                  "content": "👤",
                   "fontSize": 14
                 },
                 {
@@ -4992,7 +4992,7 @@
       "type": "frame",
       "id": "screen-design-system",
       "name": "7. TeGOH Design Tokens & Palette",
-      "x": 2880,
+      "x": 3060,
       "y": 0,
       "width": 640,
       "height": 950,
