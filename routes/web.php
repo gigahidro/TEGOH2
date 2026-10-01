@@ -140,23 +140,6 @@ Route::get('/dashboard', function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/search', [StudentController::class, 'search'])->name('student.search');
-    Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->name('student.tutor_profile');
-
-    // Bank Soal & Modul Belajar (Figma Screen)
-    Route::get('/bank-soal', [BankSoalController::class, 'index'])->name('bank_soal.index');
-    Route::get('/bank-soal/{id}/download', [BankSoalController::class, 'download'])->name('bank_soal.download');
-
-    // Jadwal Belajar Siswa (Figma Screen)
-    Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
-
-    // Booking & Escrow Flow
-    Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->name('student.booking.create');
-    Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
-    Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
-    Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
-    Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
-    Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-    Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
 
     // Tutor Schedule (Availability Slots), Payouts, & Settings (Mapel, Zonasi Ajar, CV)
     Route::get('/tutor/schedule', [TutorController::class, 'schedule'])->name('tutor.schedule');
@@ -166,6 +149,25 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/payouts/{id}/process', [TutorController::class, 'processPayout'])->name('admin.payouts.process');
     Route::get('/tutor/settings', [TutorController::class, 'settings'])->name('tutor.settings');
     Route::post('/tutor/settings', [TutorController::class, 'updateSettings'])->name('tutor.settings.update');
+
+    // Public Tutor Profile & Booking for Student
+    Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->whereUuid('id')->name('student.tutor_profile');
+    Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->whereUuid('id')->name('student.booking.create');
+
+    // Bank Soal & Modul Belajar (Figma Screen)
+    Route::get('/bank-soal', [BankSoalController::class, 'index'])->name('bank_soal.index');
+    Route::get('/bank-soal/{id}/download', [BankSoalController::class, 'download'])->name('bank_soal.download');
+
+    // Jadwal Belajar Siswa (Figma Screen)
+    Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
+
+    // Booking & Escrow Flow
+    Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
+    Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
+    Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
+    Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
+    Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+    Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
 
     // User Profile Hub & Edit
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');

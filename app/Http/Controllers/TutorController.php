@@ -6,9 +6,11 @@ use App\Actions\Payouts\ProcessPayoutAction;
 use App\Actions\Payouts\RequestPayoutAction;
 use App\Actions\Tutors\UpdateAvailabilitySlotsAction;
 use App\Models\AvailabilitySlot;
+use App\Models\Booking;
 use App\Models\CoverageDistrict;
 use App\Models\Payout;
 use App\Models\TutorProfile;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -42,15 +44,94 @@ class TutorController extends Controller
         return $tutorProfile;
     }
 
-    public function schedule()
+    public function schedule(Request $request)
     {
         $tutorProfile = $this->getTutorProfile();
 
+        $selectedDateStr = $request->query('date', Carbon::today()->toDateString());
+        try {
+            $selectedDate = Carbon::parse($selectedDateStr);
+        } catch (\Exception $e) {
+            $selectedDate = Carbon::today();
+        }
+
+        // Tentukan awal minggu (Senin) dan akhir minggu (Minggu)
+        $startOfWeek = $selectedDate->copy()->startOfWeek(Carbon::MONDAY);
+        $endOfWeek = $selectedDate->copy()->endOfWeek(Carbon::SUNDAY);
+
+        // Ambil semua booking tentor dalam rentang minggu tersebut untuk penanda dot
+        $weekBookings = DB::table('bookings')
+            ->join('users', 'bookings.student_id', '=', 'users.id')
+            ->where('bookings.tutor_id', $tutorProfile->id)
+            ->whereBetween('bookings.scheduled_date', [$startOfWeek->toDateString(), $endOfWeek->toDateString()])
+            ->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS', 'COMPLETED'])
+            ->select('bookings.*', 'users.name as student_name', 'users.avatar_url as student_avatar_url')
+            ->get();
+
+        $indonesianDayShort = [
+            1 => 'SEN',
+            2 => 'SEL',
+            3 => 'RAB',
+            4 => 'KAM',
+            5 => 'JUM',
+            6 => 'SAB',
+            0 => 'MIN',
+        ];
+
+        $indonesianMonths = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
+        // Buat 7 hari strip kalender horizontal
+        $weekDays = [];
+        for ($i = 0; $i < 7; $i++) {
+            $dayDate = $startOfWeek->copy()->addDays($i);
+            $dayDateStr = $dayDate->toDateString();
+            $dayOfWeek = $dayDate->dayOfWeek; // 0=Sunday, 1=Monday...
+
+            $hasBookings = $weekBookings->where('scheduled_date', $dayDateStr)->count();
+
+            $weekDays[] = [
+                'day_short' => $indonesianDayShort[$dayOfWeek] ?? 'HARI',
+                'day_number' => $dayDate->format('d'),
+                'full_date' => $dayDateStr,
+                'is_today' => $dayDate->isToday(),
+                'is_selected' => $dayDateStr === $selectedDate->toDateString(),
+                'has_bookings' => $hasBookings > 0,
+                'bookings_count' => $hasBookings,
+            ];
+        }
+
+        // Ambil booking spesifik pada hari yang dipilih
+        $dayBookings = DB::table('bookings')
+            ->join('users', 'bookings.student_id', '=', 'users.id')
+            ->leftJoin('coverage_districts', 'bookings.district_id', '=', 'coverage_districts.id')
+            ->where('bookings.tutor_id', $tutorProfile->id)
+            ->where('bookings.scheduled_date', $selectedDate->toDateString())
+            ->select(
+                'bookings.*',
+                'users.name as student_name',
+                'users.phone as student_phone',
+                'users.avatar_url as student_avatar_url',
+                'users.school_name',
+                'users.grade',
+                'coverage_districts.district_name'
+            )
+            ->orderBy('bookings.start_time', 'asc')
+            ->get()
+            ->map(function ($b) {
+                $b->student_avatar_full_url = $b->student_avatar_url ? asset('storage/' . $b->student_avatar_url) : null;
+                $b->formatted_time = substr($b->start_time, 0, 5) . ' - ' . substr($b->end_time, 0, 5) . ' WIB';
+                return $b;
+            });
+
+        // Ambil ketersediaan rutin per hari
         $existingSlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)
             ->get()
             ->keyBy('day_of_week');
 
-        // Hari: 0=Minggu, 1=Senin, 2=Selasa, 3=Rabu, 4=Kamis, 5=Jumat, 6=Sabtu
         $dayNames = [
             0 => 'Minggu',
             1 => 'Senin',
@@ -73,9 +154,74 @@ class TutorController extends Controller
             ];
         }
 
+        // Hitung Matrix Ketersediaan untuk hari terpilih (Figma: Availability Matrix)
+        $dayOfWeekIndex = $selectedDate->dayOfWeek;
+        $daySlot = $existingSlots->get($dayOfWeekIndex);
+        $tutorStart = $daySlot && $daySlot->is_active ? substr($daySlot->start_time, 0, 5) : null;
+        $tutorEnd = $daySlot && $daySlot->is_active ? substr($daySlot->end_time, 0, 5) : null;
+
+        // Interval jam standar sesuai pola bimbingan tatap muka
+        $timeBlocks = [
+            ['start' => '08:00', 'end' => '10:00', 'label' => '08:00 - 10:00'],
+            ['start' => '10:00', 'end' => '12:00', 'label' => '10:00 - 12:00'],
+            ['start' => '12:00', 'end' => '14:00', 'label' => '12:00 - 14:00'],
+            ['start' => '14:00', 'end' => '16:00', 'label' => '14:00 - 16:00'],
+            ['start' => '16:00', 'end' => '18:00', 'label' => '16:00 - 18:00'],
+            ['start' => '18:00', 'end' => '20:00', 'label' => '18:00 - 20:00'],
+            ['start' => '20:00', 'end' => '22:00', 'label' => '20:00 - 22:00'],
+        ];
+
+        $matrix = [];
+        foreach ($timeBlocks as $block) {
+            $slotStart = $block['start'] . ':00';
+            $slotEnd = $block['end'] . ':00';
+
+            // Cek apakah ada booking overlapping
+            $bookedSession = $dayBookings->first(function ($b) use ($slotStart, $slotEnd) {
+                return $b->start_time < $slotEnd && $b->end_time > $slotStart && in_array($b->status, ['PAID', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS', 'COMPLETED']);
+            });
+
+            if ($bookedSession) {
+                $status = 'BOOKED';
+                $info = [
+                    'student_name' => $bookedSession->student_name,
+                    'subject_name' => $bookedSession->subject_name,
+                    'booking_id' => $bookedSession->id,
+                    'session_status' => $bookedSession->status,
+                ];
+            } elseif ($tutorStart && $tutorEnd && $block['start'] >= $tutorStart && $block['end'] <= $tutorEnd) {
+                $status = 'AVAILABLE';
+                $info = null;
+            } else {
+                $status = 'OFF';
+                $info = null;
+            }
+
+            $matrix[] = [
+                'time_label' => $block['label'],
+                'start_time' => $block['start'],
+                'end_time' => $block['end'],
+                'status' => $status,
+                'info' => $info,
+            ];
+        }
+
+        // Label bulan dan tahun
+        $monthYearLabel = ($indonesianMonths[$selectedDate->month] ?? $selectedDate->format('F')) . ' ' . $selectedDate->year;
+        $prevWeekDate = $selectedDate->copy()->subDays(7)->toDateString();
+        $nextWeekDate = $selectedDate->copy()->addDays(7)->toDateString();
+
         return Inertia::render('Tutor/Schedule', [
             'profile' => $tutorProfile,
             'initialSlots' => $slots,
+            'weekDays' => $weekDays,
+            'selectedDate' => $selectedDate->toDateString(),
+            'monthYearLabel' => $monthYearLabel,
+            'prevWeekDate' => $prevWeekDate,
+            'nextWeekDate' => $nextWeekDate,
+            'dayBookings' => $dayBookings,
+            'dayMatrix' => $matrix,
+            'totalWeekBookings' => $weekBookings->count(),
         ]);
     }
 
