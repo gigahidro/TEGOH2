@@ -141,12 +141,10 @@ onUnmounted(() => {
     <Head :title="`Obrolan - ${partnerName}`" />
 
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F4F7FB] pb-16 flex flex-col">
-            <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col h-[calc(100vh-140px)] sm:h-[calc(100vh-80px)] px-3 sm:px-6 pt-4">
-                <!-- Chat Window Container -->
-                <div class="flex-1 flex flex-col bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden relative">
-                    <!-- Top Navigation Bar -->
-                    <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 z-10">
+        <div class="h-full w-full bg-[#F4F7FB] flex flex-col overflow-hidden sm:p-4">
+            <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col min-h-0 bg-white sm:rounded-3xl shadow-sm border-x sm:border border-slate-200/80 overflow-hidden">
+                <!-- Top Navigation Bar (Fixed Top) -->
+                <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 z-10">
                         <div class="flex items-center gap-3 min-w-0">
                             <Link
                                 :href="route('chats.index')"
@@ -250,10 +248,10 @@ onUnmounted(() => {
                         </div>
                     </transition>
 
-                    <!-- Messages Scroll Area -->
+                    <!-- Messages Scroll Area (Only This Area Scrolls) -->
                     <div
                         ref="chatContainer"
-                        class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 bg-slate-50/70"
+                        class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3.5 bg-slate-50/70"
                     >
                         <!-- Empty Messages State -->
                         <div
@@ -347,6 +345,5 @@ onUnmounted(() => {
                     </div>
                 </div>
             </div>
-        </div>
     </AuthenticatedLayout>
 </template>

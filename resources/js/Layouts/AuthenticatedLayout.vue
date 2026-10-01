@@ -182,15 +182,15 @@ const showingNavigationDropdown = ref(false);
                 </div>
             </header>
 
-            <!-- Page Main Content Area (padding bottom on mobile for floating bar) -->
-            <main class="pb-24 sm:pb-10">
+            <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed height for 1-on-1 chat) -->
+            <main :class="route().current('chat.show') ? 'h-[calc(100dvh-64px)] overflow-hidden flex flex-col' : 'pb-24 sm:pb-10'">
                 <slot />
             </main>
 
             <!-- ========================================================= -->
             <!-- FLOATING 5-TAB BOTTOM NAVIGATION BAR (FIGMA PROTOTYPE SPEC) -->
             <!-- ========================================================= -->
-            <div class="sm:hidden fixed bottom-3 inset-x-3 z-50">
+            <div v-if="!route().current('chat.show')" class="sm:hidden fixed bottom-3 inset-x-3 z-50">
                 <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl p-1.5 shadow-2xl shadow-blue-950/15 flex items-center justify-around">
                     <!-- TAB 1: BERANDA -->
                     <Link
