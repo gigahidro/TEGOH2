@@ -26,17 +26,30 @@ defineProps({
     <AuthenticatedLayout>
         <template #header>
             <div class="flex items-center justify-between">
-                <h2 class="text-xl font-bold leading-tight text-slate-800">
-                    Profil &amp; Pengaturan Akun
-                </h2>
+                <div class="flex items-center gap-3">
+                    <Link
+                        :href="route('profile.show')"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition"
+                        title="Kembali ke Profil"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </Link>
+                    <h2 class="text-xl font-bold leading-tight text-slate-800">
+                        Edit Data &amp; Pengaturan Akun
+                    </h2>
+                </div>
 
-                <Link
-                    v-if="$page.props.auth.user.role === 'TUTOR'"
-                    :href="route('tutor.settings')"
-                    class="px-4 py-2 rounded-xl bg-[#355982] text-white text-xs font-bold hover:bg-[#284464] transition shadow-xs"
-                >
-                    Pengaturan Mapel &amp; Zonasi Ajar →
-                </Link>
+                <div class="flex items-center gap-2">
+                    <Link
+                        v-if="$page.props.auth.user.role === 'TUTOR'"
+                        :href="route('tutor.settings')"
+                        class="px-4 py-2 rounded-xl bg-[#355982] text-white text-xs font-bold hover:bg-[#284464] transition shadow-xs"
+                    >
+                        Pengaturan Mapel &amp; Zonasi Ajar →
+                    </Link>
+                </div>
             </div>
         </template>
 

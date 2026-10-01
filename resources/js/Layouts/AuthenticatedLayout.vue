@@ -135,8 +135,14 @@ const showingNavigationDropdown = ref(false);
                                     </template>
 
                                     <template #content>
+                                        <DropdownLink :href="route('profile.show')">
+                                            Profil Saya
+                                        </DropdownLink>
+                                        <DropdownLink :href="route('history.index')">
+                                            Riwayat Sesi
+                                        </DropdownLink>
                                         <DropdownLink :href="route('profile.edit')">
-                                            Profil &amp; Alamat
+                                            Edit Data &amp; Alamat
                                         </DropdownLink>
                                         <DropdownLink
                                             v-if="$page.props.auth.user.role === 'TUTOR'"
@@ -252,7 +258,7 @@ const showingNavigationDropdown = ref(false);
 
                     <!-- TAB 5: PROFIL -->
                     <Link
-                        :href="route('profile.edit')"
+                        :href="route('profile.show')"
                         :class="[
                             'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
                             route().current('profile.*')

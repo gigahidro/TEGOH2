@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\CoverageDistrict;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -18,11 +20,22 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        $district = CoverageDistrict::create([
+            'id' => (string) Str::uuid(),
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Selatan',
+            'district_name' => 'Tebet',
+            'is_active' => true,
+        ]);
+
         $response = $this->post('/register', [
+            'role' => 'STUDENT',
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'district_id' => $district->id,
+            'address' => 'Jl. Tebet Raya No. 12',
         ]);
 
         $this->assertAuthenticated();

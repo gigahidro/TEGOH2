@@ -6,6 +6,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BankSoalController;
+use App\Http\Controllers\HistoryController;
 use App\Models\CoverageDistrict;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -166,12 +167,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/tutor/settings', [TutorController::class, 'settings'])->name('tutor.settings');
     Route::post('/tutor/settings', [TutorController::class, 'updateSettings'])->name('tutor.settings.update');
 
-    // User Profile & Avatar
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    // User Profile Hub & Edit
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
     Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar'])->name('profile.avatar.delete');
-    Route::delete('/profile/destroy', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::delete('/profile/destroy', [ProfileController::class, 'destroy']);
+
+    // Riwayat Belajar & Sesi (History)
+    Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
 
     // Chat
     Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
