@@ -13,6 +13,7 @@ class Transaction extends Model
     protected $fillable = [
         'booking_id',
         'payment_gateway_ref',
+        'snap_token',
         'payment_method',
         'amount',
         'payment_status',

@@ -164,6 +164,7 @@ Route::middleware('auth')->group(function () {
     // Booking & Escrow Flow
     Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
     Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
+    Route::post('/booking/{id}/snap-token', [BookingController::class, 'getSnapToken'])->name('student.booking.snap_token');
     Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
     Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
@@ -186,5 +187,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/{booking_id}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{booking_id}', [ChatController::class, 'store'])->name('chat.store');
 });
+
+// Midtrans Payment Webhooks (No CSRF & No Session Auth required)
+Route::post('/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook');
+Route::post('/api/v1/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook.v1');
 
 require __DIR__.'/auth.php';

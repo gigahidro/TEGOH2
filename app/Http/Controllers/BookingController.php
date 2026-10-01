@@ -81,9 +81,35 @@ class BookingController extends Controller
             abort(403, 'Anda tidak memiliki akses ke rincian pesanan ini.');
         }
 
+        $snapToken = null;
+        if ($isStudent && $booking->status === 'PENDING_PAYMENT') {
+            $snapToken = app(\App\Services\MidtransService::class)->getOrCreateSnapToken($booking);
+        }
+
         return Inertia::render('Student/Booking/Show', [
             'booking' => $booking,
             'isTutor' => $isTutor,
+            'snapToken' => $snapToken,
+            'midtransClientKey' => config('services.midtrans.client_key'),
+            'midtransIsProduction' => (bool) config('services.midtrans.is_production', false),
+        ]);
+    }
+
+    public function getSnapToken($id, \App\Services\MidtransService $midtransService)
+    {
+        $booking = Booking::with(['student', 'transaction'])->findOrFail($id);
+        $user = auth()->user();
+
+        if ($booking->student_id !== $user->id) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        $snapToken = $midtransService->getOrCreateSnapToken($booking);
+
+        return response()->json([
+            'snap_token' => $snapToken,
+            'client_key' => config('services.midtrans.client_key'),
+            'is_production' => (bool) config('services.midtrans.is_production', false),
         ]);
     }
 

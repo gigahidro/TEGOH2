@@ -7,6 +7,9 @@ import { ref } from 'vue';
 const props = defineProps({
     booking: Object,
     isTutor: Boolean,
+    snapToken: String,
+    midtransClientKey: String,
+    midtransIsProduction: Boolean,
 });
 
 const statusLabels = {
@@ -27,6 +30,69 @@ const currentStatus = statusLabels[props.booking.status] || {
 };
 
 const tutorPinInput = ref('');
+const isPaying = ref(false);
+
+const loadSnapScript = () => {
+    return new Promise((resolve) => {
+        if (window.snap) {
+            resolve();
+            return;
+        }
+        const snapUrl = props.midtransIsProduction
+            ? 'https://app.midtrans.com/snap/snap.js'
+            : 'https://app.sandbox.midtrans.com/snap/snap.js';
+
+        const script = document.createElement('script');
+        script.src = snapUrl;
+        if (props.midtransClientKey) {
+            script.setAttribute('data-client-key', props.midtransClientKey);
+        }
+        script.onload = () => resolve();
+        script.onerror = () => resolve();
+        document.head.appendChild(script);
+    });
+};
+
+const payWithMidtrans = async () => {
+    isPaying.value = true;
+    try {
+        await loadSnapScript();
+
+        let token = props.snapToken;
+        if (!token) {
+            const res = await window.axios.post(route('student.booking.snap_token', props.booking.id));
+            token = res.data.snap_token;
+        }
+
+        if (!token || !window.snap) {
+            // Jika token belum terkonfigurasi (misal server key belum diset)
+            if (confirm('Konfigurasi Midtrans server key belum aktif atau token belum tersedia. Apakah ingin menyimulasikan pembayaran lunas?')) {
+                simulatePayment();
+            }
+            return;
+        }
+
+        window.snap.pay(token, {
+            onSuccess: function (result) {
+                router.reload({ preserveScroll: true });
+            },
+            onPending: function (result) {
+                router.reload({ preserveScroll: true });
+            },
+            onError: function (result) {
+                alert('Pembayaran Midtrans tidak berhasil atau dibatalkan.');
+            },
+            onClose: function () {
+                isPaying.value = false;
+            }
+        });
+    } catch (err) {
+        console.error(err);
+        alert('Terjadi kesalahan memuat pembayaran Midtrans.');
+    } finally {
+        isPaying.value = false;
+    }
+};
 
 const simulatePayment = () => {
     if (confirm('Simulasikan pembayaran lunas untuk pesanan ini?')) {
@@ -95,18 +161,35 @@ const submitReview = () => {
 
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6">
             <!-- Alert Banner jika masih PENDING_PAYMENT -->
-            <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-[#E5DB91]/30 border border-[#E5DB91] rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-[#355982]/20 rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
                 <div>
-                    <h3 class="font-black text-slate-800 text-base">Menunggu Pembayaran</h3>
-                    <p class="text-xs text-slate-600 mt-1">Selesaikan pembayaran untuk mengamankan slot belajar dengan tentor.</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">💳</span>
+                        <h3 class="font-black text-slate-900 text-base">Menunggu Pembayaran</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Selesaikan pembayaran dengan Midtrans (QRIS, GoPay, ShopeePay, Virtual Account BCA/Mandiri/BRI) untuk mengamankan slot belajar.
+                    </p>
                 </div>
-                <button
-                    v-if="!isTutor"
-                    @click="simulatePayment"
-                    class="px-6 py-3 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition whitespace-nowrap cursor-pointer"
-                >
-                    💳 Simulasikan Bayar (QRIS / Midtrans)
-                </button>
+                <div v-if="!isTutor" class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        @click="payWithMidtrans"
+                        :disabled="isPaying"
+                        class="px-6 py-3 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/25 hover:bg-[#284464] disabled:opacity-50 transition whitespace-nowrap cursor-pointer flex items-center gap-2"
+                    >
+                        <span v-if="isPaying" class="inline-block animate-spin">⏳</span>
+                        <span>Bayar Sekarang via Midtrans</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="simulatePayment"
+                        class="px-3.5 py-3 bg-white border border-slate-200 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-50 transition whitespace-nowrap cursor-pointer"
+                        title="Simulasi pelunasan instan khusus testing"
+                    >
+                        ⚡ Simulasi Bayar
+                    </button>
+                </div>
             </div>
 
             <!-- Handshake / Check-in & PIN Banner -->
