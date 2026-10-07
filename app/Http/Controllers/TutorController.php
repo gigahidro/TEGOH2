@@ -156,9 +156,10 @@ class TutorController extends Controller
 
         // Hitung Matrix Ketersediaan untuk hari terpilih (Figma: Availability Matrix)
         $dayOfWeekIndex = $selectedDate->dayOfWeek;
-        $daySlot = $existingSlots->get($dayOfWeekIndex);
-        $tutorStart = $daySlot && $daySlot->is_active ? substr($daySlot->start_time, 0, 5) : null;
-        $tutorEnd = $daySlot && $daySlot->is_active ? substr($daySlot->end_time, 0, 5) : null;
+        $activeDaySlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)
+            ->where('day_of_week', $dayOfWeekIndex)
+            ->where('is_active', true)
+            ->get();
 
         // Interval jam standar sesuai pola bimbingan tatap muka
         $timeBlocks = [
@@ -176,9 +177,15 @@ class TutorController extends Controller
             $slotStart = $block['start'] . ':00';
             $slotEnd = $block['end'] . ':00';
 
-            // Cek apakah ada booking overlapping
+            // Cek apakah ada booking murid yang bertabrakan dengan block ini
             $bookedSession = $dayBookings->first(function ($b) use ($slotStart, $slotEnd) {
                 return $b->start_time < $slotEnd && $b->end_time > $slotStart && in_array($b->status, ['PAID', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS', 'COMPLETED']);
+            });
+
+            $isWithinSlot = $activeDaySlots->contains(function ($s) use ($block) {
+                $sStart = substr($s->start_time, 0, 5);
+                $sEnd = substr($s->end_time, 0, 5);
+                return $block['start'] >= $sStart && $block['end'] <= $sEnd;
             });
 
             if ($bookedSession) {
@@ -189,7 +196,7 @@ class TutorController extends Controller
                     'booking_id' => $bookedSession->id,
                     'session_status' => $bookedSession->status,
                 ];
-            } elseif ($tutorStart && $tutorEnd && $block['start'] >= $tutorStart && $block['end'] <= $tutorEnd) {
+            } elseif ($isWithinSlot) {
                 $status = 'AVAILABLE';
                 $info = null;
             } else {

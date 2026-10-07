@@ -176,41 +176,54 @@ const dayLabels = {
                                 Tentor ini belum mengatur rincian matriks jam luang rutin. Anda tetap dapat mengajukan reservasi melalui tombol di atas.
                             </div>
 
-                            <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-1">
+                            <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 pt-1">
                                 <div
-                                    v-for="slot in availabilitySlots"
-                                    :key="slot.id"
-                                    class="p-3.5 rounded-2xl border transition duration-150 flex flex-col justify-between"
-                                    :class="slot.is_active ? 'bg-emerald-50/80 border-emerald-300 shadow-2xs' : 'bg-slate-50 border-slate-200/80 opacity-60'"
+                                    v-for="day in availabilitySlots"
+                                    :key="day.day_of_week"
+                                    class="p-4 rounded-2xl border transition duration-150 flex flex-col justify-between"
+                                    :class="day.is_active ? 'bg-emerald-50/80 border-emerald-300 shadow-2xs' : 'bg-slate-50 border-slate-200/80 opacity-60'"
                                 >
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-black text-slate-800">
-                                            {{ dayLabels[slot.day_of_week] }}
-                                        </span>
-                                        <span
-                                            class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                                            :class="slot.is_active ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-600'"
-                                        >
-                                            {{ slot.is_active ? 'Buka' : 'Tutup' }}
-                                        </span>
-                                    </div>
-
-                                    <div class="my-2.5">
-                                        <div v-if="slot.is_active" class="text-xs font-bold text-emerald-900 flex items-center gap-1">
-                                            <span>⏰</span>
-                                            <span>{{ slot.start_time.substring(0, 5) }} - {{ slot.end_time.substring(0, 5) }} WIB</span>
+                                    <div>
+                                        <div class="flex items-center justify-between pb-2 border-b" :class="day.is_active ? 'border-emerald-200/60' : 'border-slate-200/60'">
+                                            <span class="text-xs font-black text-slate-800">
+                                                {{ day.day_name || dayLabels[day.day_of_week] }}
+                                            </span>
+                                            <span
+                                                class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                                                :class="day.is_active ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-600'"
+                                            >
+                                                {{ day.is_active ? (day.total_sessions ? day.total_sessions + ' Sesi Buka' : 'Buka') : 'Libur' }}
+                                            </span>
                                         </div>
-                                        <div v-else class="text-[11px] text-slate-400 italic">
-                                            Tidak membuka sesi
+
+                                        <!-- Multi-sesi list per hari -->
+                                        <div class="my-3 space-y-1.5">
+                                            <template v-if="day.is_active && day.sessions && day.sessions.length > 0">
+                                                <div
+                                                    v-for="(session, sIdx) in day.sessions"
+                                                    :key="session.id || sIdx"
+                                                    class="text-[11px] font-semibold text-emerald-950 bg-white/80 border border-emerald-200/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between shadow-2xs"
+                                                >
+                                                    <span class="text-[10px] font-bold text-emerald-700">Sesi {{ sIdx + 1 }}</span>
+                                                    <span class="font-bold text-slate-800">{{ session.formatted_time || (session.start_time + ' - ' + session.end_time + ' WIB') }}</span>
+                                                </div>
+                                            </template>
+                                            <div v-else-if="day.is_active && day.start_time" class="text-xs font-bold text-emerald-900 flex items-center gap-1">
+                                                <span>⏰</span>
+                                                <span>{{ day.start_time.substring(0, 5) }} - {{ day.end_time.substring(0, 5) }} WIB</span>
+                                            </div>
+                                            <div v-else class="text-[11px] text-slate-400 italic py-1">
+                                                Tidak membuka sesi belajar
+                                            </div>
                                         </div>
                                     </div>
 
                                     <Link
-                                        v-if="slot.is_active"
+                                        v-if="day.is_active"
                                         :href="route('student.booking.create', tutor.id)"
-                                        class="mt-1 text-[11px] font-bold text-[#355982] hover:text-[#284464] hover:underline flex items-center justify-between pt-1 border-t border-emerald-200/60"
+                                        class="mt-1 text-[11px] font-bold text-[#355982] hover:text-[#284464] hover:underline flex items-center justify-between pt-2 border-t border-emerald-200/60"
                                     >
-                                        <span>Pesan sesi</span>
+                                        <span>Reservasi Sesi Ini</span>
                                         <span>→</span>
                                     </Link>
                                 </div>

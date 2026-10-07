@@ -122,13 +122,18 @@ const submit = () => {
                                     <span>🗓️ Jadwal Luang {{ tutor.tutor_name || tutor.name }}:</span>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
-                                    <span
+                                    <button
+                                        type="button"
                                         v-for="slot in activeSlots"
                                         :key="slot.id"
-                                        class="px-2.5 py-1 bg-white text-blue-800 text-[11px] font-semibold rounded-lg border border-blue-100 shadow-2xs"
+                                        @click="form.start_time = slot.start_time.substring(0, 5)"
+                                        class="px-2.5 py-1.5 bg-white hover:bg-blue-100/70 text-blue-800 text-[11px] font-semibold rounded-lg border border-blue-200 shadow-2xs transition flex items-center gap-1 cursor-pointer"
+                                        :class="form.start_time === slot.start_time.substring(0, 5) ? 'ring-2 ring-[#355982] bg-blue-50 font-bold' : ''"
+                                        :title="'Klik untuk memilih jam ' + slot.start_time.substring(0, 5)"
                                     >
-                                        {{ dayNames[slot.day_of_week] }} ({{ slot.start_time.substring(0, 5) }} - {{ slot.end_time.substring(0, 5) }})
-                                    </span>
+                                        <span>⏰</span>
+                                        <span>{{ dayNames[slot.day_of_week] }} ({{ slot.start_time.substring(0, 5) }} - {{ slot.end_time.substring(0, 5) }})</span>
+                                    </button>
                                 </div>
                             </div>
 

@@ -125,24 +125,41 @@ class StudentController extends Controller
 
         $rawSlots = DB::table('availability_slots')
             ->where('tutor_id', $id)
+            ->where('is_active', true)
+            ->orderBy('start_time', 'asc')
             ->get()
-            ->keyBy('day_of_week');
+            ->groupBy('day_of_week');
+
+        $dayNames = [
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            0 => 'Minggu',
+        ];
 
         $dayOrder = [1, 2, 3, 4, 5, 6, 0];
-        $availabilitySlots = [];
+        $availabilityDays = [];
         foreach ($dayOrder as $dayNum) {
-            if ($rawSlots->has($dayNum)) {
-                $availabilitySlots[] = $rawSlots->get($dayNum);
-            } else {
-                $availabilitySlots[] = (object) [
-                    'id' => 'day-' . $dayNum,
-                    'tutor_id' => $id,
-                    'day_of_week' => $dayNum,
-                    'start_time' => '00:00:00',
-                    'end_time' => '00:00:00',
-                    'is_active' => 0,
+            $slotsForDay = $rawSlots->get($dayNum, collect());
+            $sessions = $slotsForDay->map(function ($s) {
+                return [
+                    'id' => $s->id,
+                    'start_time' => substr($s->start_time, 0, 5),
+                    'end_time' => substr($s->end_time, 0, 5),
+                    'formatted_time' => substr($s->start_time, 0, 5) . ' - ' . substr($s->end_time, 0, 5) . ' WIB',
                 ];
-            }
+            })->values()->all();
+
+            $availabilityDays[] = [
+                'day_of_week' => $dayNum,
+                'day_name' => $dayNames[$dayNum],
+                'is_active' => count($sessions) > 0,
+                'total_sessions' => count($sessions),
+                'sessions' => $sessions,
+            ];
         }
 
         $reviews = DB::table('reviews')
@@ -158,7 +175,8 @@ class StudentController extends Controller
 
         return Inertia::render('Student/TutorProfile', [
             'tutor' => $tutor,
-            'availabilitySlots' => $availabilitySlots,
+            'availabilityDays' => $availabilityDays,
+            'availabilitySlots' => $availabilityDays,
             'reviews' => $reviews
         ]);
     }

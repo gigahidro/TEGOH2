@@ -39,7 +39,7 @@ class CreateBookingAction
         try {
             // Cek double-booking pada database (overlapping bookings yang aktif)
             $hasOverlap = Booking::where('tutor_id', $tutor->id)
-                ->where('scheduled_date', $scheduledDate)
+                ->whereDate('scheduled_date', $scheduledDate)
                 ->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'PENDING_PAYMENT'])
                 ->where(function ($query) use ($startTimeFormatted, $endTimeFormatted) {
                     $query->where('start_time', '<', $endTimeFormatted)
