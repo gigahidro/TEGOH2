@@ -47,16 +47,6 @@ const goToWeek = (targetDate) => {
         preserveScroll: true,
     });
 };
-
-// Availability timetable grid hours and days (Figma Spec)
-const timeSlots = ['08:00', '10:00', '12:00', '14:00', '16:00', '19:00'];
-const gridDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-// Static dummy pattern for availability grid representation
-const isSlotAvailable = (day, hour) => {
-    const hash = (day.charCodeAt(0) * 7 + parseInt(hour)) % 3;
-    return hash !== 0;
-};
 </script>
 
 <template>
@@ -218,74 +208,60 @@ const isSlotAvailable = (day, hour) => {
                     </div>
                 </div>
 
-                <!-- SECTION 3: AVAILABILITY TIMETABLE MATRIX (FIGMA SPEC) -->
+                <!-- SECTION 3: PANDUAN & KETENTUAN SESI BELAJAR -->
                 <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
-                    <div class="flex items-center justify-between border-b pb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="text-base text-[#355982]">📅</span>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-lg">🛡️</span>
                             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
-                                Matriks Ketersediaan Slot Belajar (Availability)
+                                Panduan Sesi Bimbingan Tatap Muka
                             </h2>
                         </div>
-
-                        <!-- Legend (Figma Color Coding) -->
-                        <div class="flex items-center gap-3 text-xs font-semibold">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-3.5 h-3.5 rounded-md bg-[#BFDCF0]"></span>
-                                <span class="text-slate-600">Booked/Off</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-3.5 h-3.5 rounded-md bg-[#95E589]"></span>
-                                <span class="text-slate-600">Available</span>
-                            </div>
-                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-[#355982] border border-blue-200">
+                            SOP Pembelajaran Aman
+                        </span>
                     </div>
 
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        Rentang jam bimbingan harian tentor TEGOH. Jam berwarna hijau menandakan slot siap dipesan untuk tatap muka.
-                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">🕒</span>
+                                <h3 class="text-xs font-bold text-slate-900">Ketepatan Waktu Sesi</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Mohon bersiap di lokasi bimbingan 10 menit sebelum jam mulai. Koordinasikan patokan alamat melalui fitur Chat sebelum tentor berangkat.
+                            </p>
+                        </div>
 
-                    <!-- Table Matrix -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-center border-collapse">
-                            <thead>
-                                <tr>
-                                    <th class="py-2 px-3 text-left text-xs font-bold text-slate-400 uppercase w-20">
-                                        Waktu
-                                    </th>
-                                    <th
-                                        v-for="day in gridDays"
-                                        :key="day"
-                                        class="py-2 px-2 text-xs font-bold text-slate-700"
-                                    >
-                                        {{ day }}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                <tr v-for="hour in timeSlots" :key="hour">
-                                    <td class="py-2.5 px-3 text-left text-xs font-bold text-slate-500 whitespace-nowrap">
-                                        {{ hour }}
-                                    </td>
-                                    <td
-                                        v-for="day in gridDays"
-                                        :key="day + hour"
-                                        class="p-1 sm:p-1.5"
-                                    >
-                                        <div
-                                            :class="[
-                                                'h-7 sm:h-8 rounded-xl transition duration-150 flex items-center justify-center text-[10px] font-bold shadow-2xs',
-                                                isSlotAvailable(day, hour)
-                                                    ? 'bg-[#95E589]/90 text-emerald-900 border border-[#85dc79]'
-                                                    : 'bg-[#BFDCF0]/80 text-blue-900 border border-[#a8ceea]'
-                                            ]"
-                                        >
-                                            <span class="opacity-75">{{ isSlotAvailable(day, hour) ? '✓' : '•' }}</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">🔑</span>
+                                <h3 class="text-xs font-bold text-slate-900">Keamanan PIN Penyelesaian</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Jangan pernah memberikan 6 digit PIN tatap muka kepada siapa pun sebelum sesi belajar tatap muka benar-benar selesai dilaksanakan.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">💬</span>
+                                <h3 class="text-xs font-bold text-slate-900">Komunikasi Materi &amp; Target</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Anda dapat mengirimkan modul, tugas sekolah, atau kisi-kisi ujian ke tentor melalui fitur pesan untuk persiapan bimbingan yang optimal.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">💳</span>
+                                <h3 class="text-xs font-bold text-slate-900">Proteksi Garansi Escrow</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Seluruh pembayaran ditahan aman oleh sistem Escrow TEGOH. Jika sesi bimbingan dibatalkan sesuai ketentuan, dana Anda terlindungi penuh.
+                            </p>
+                        </div>
                     </div>
                 </div>
 

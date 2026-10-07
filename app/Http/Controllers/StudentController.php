@@ -123,11 +123,27 @@ class StudentController extends Controller
             ->get();
         $tutor->coverage_districts = $coverageDistricts;
 
-        $availabilitySlots = DB::table('availability_slots')
+        $rawSlots = DB::table('availability_slots')
             ->where('tutor_id', $id)
-            ->where('is_active', true)
-            ->orderBy('day_of_week', 'asc')
-            ->get();
+            ->get()
+            ->keyBy('day_of_week');
+
+        $dayOrder = [1, 2, 3, 4, 5, 6, 0];
+        $availabilitySlots = [];
+        foreach ($dayOrder as $dayNum) {
+            if ($rawSlots->has($dayNum)) {
+                $availabilitySlots[] = $rawSlots->get($dayNum);
+            } else {
+                $availabilitySlots[] = (object) [
+                    'id' => 'day-' . $dayNum,
+                    'tutor_id' => $id,
+                    'day_of_week' => $dayNum,
+                    'start_time' => '00:00:00',
+                    'end_time' => '00:00:00',
+                    'is_active' => 0,
+                ];
+            }
+        }
 
         $reviews = DB::table('reviews')
             ->join('users', 'reviews.student_id', '=', 'users.id')
