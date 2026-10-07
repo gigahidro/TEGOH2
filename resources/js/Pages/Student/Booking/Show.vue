@@ -8,6 +8,7 @@ const props = defineProps({
     booking: Object,
     isTutor: Boolean,
     snapToken: String,
+    snapRedirectUrl: String,
     expiresAt: String,
     invoiceNumber: String,
     midtransClientKey: String,
@@ -72,6 +73,8 @@ onMounted(() => {
     if (props.booking.status === 'PENDING_PAYMENT') {
         updateCountdown();
         timerInterval = setInterval(updateCountdown, 1000);
+        // Preload Snap script di background
+        loadSnapScript();
     }
 });
 
@@ -96,6 +99,14 @@ const loadSnapScript = () => {
             ? 'https://app.midtrans.com/snap/snap.js'
             : 'https://app.sandbox.midtrans.com/snap/snap.js';
 
+        // Cek jika script sudah ada di DOM
+        const existingScript = document.querySelector(`script[src*="snap.js"]`);
+        if (existingScript) {
+            existingScript.addEventListener('load', () => resolve());
+            setTimeout(resolve, 500);
+            return;
+        }
+
         const script = document.createElement('script');
         script.src = snapUrl;
         if (props.midtransClientKey) {
@@ -107,45 +118,69 @@ const loadSnapScript = () => {
     });
 };
 
-// Pay via Midtrans Snap
+// Pay via Midtrans Snap (with direct fallback redirection)
 const payWithMidtrans = async () => {
     isPaying.value = true;
     statusCheckMessage.value = '';
+
     try {
         await loadSnapScript();
 
         let token = props.snapToken;
+        let redirectUrl = props.snapRedirectUrl;
+
         if (!token) {
             const res = await window.axios.post(route('student.booking.snap_token', props.booking.id));
             token = res.data.snap_token;
+            redirectUrl = res.data.redirect_url;
         }
 
-        if (!token || !window.snap) {
-            if (confirm('Kunci Midtrans belum aktif atau token belum tersedia. Apakah ingin menyimulasikan pembayaran lunas untuk pengujian?')) {
-                simulatePayment();
-            }
+        if (!token) {
+            alert('Token pembayaran belum siap. Silakan klik tombol Cek Status atau muat ulang halaman.');
+            isPaying.value = false;
             return;
         }
 
-        window.snap.pay(token, {
-            onSuccess: function () {
-                checkPaymentStatus();
-            },
-            onPending: function () {
-                checkPaymentStatus();
-            },
-            onError: function () {
-                alert('Pembayaran Midtrans tidak berhasil atau dibatalkan.');
-            },
-            onClose: function () {
-                isPaying.value = false;
-            }
-        });
+        if (!redirectUrl) {
+            const isProd = props.midtransIsProduction;
+            redirectUrl = isProd
+                ? `https://app.midtrans.com/snap/v4/redirection/${token}`
+                : `https://app.sandbox.midtrans.com/snap/v4/redirection/${token}`;
+        }
+
+        // Coba buka via Snap Popup
+        if (window.snap && typeof window.snap.pay === 'function') {
+            window.snap.pay(token, {
+                onSuccess: function () {
+                    checkPaymentStatus();
+                },
+                onPending: function () {
+                    checkPaymentStatus();
+                },
+                onError: function () {
+                    alert('Pembayaran Midtrans tidak berhasil atau dibatalkan.');
+                },
+                onClose: function () {
+                    isPaying.value = false;
+                }
+            });
+        } else {
+            // Fallback otomatis jika script Snap diblokir adblocker
+            console.warn('Snap SDK tidak terdeteksi, mengalihkan ke halaman pembayaran langsung...');
+            window.open(redirectUrl, '_blank') || (window.location.href = redirectUrl);
+        }
     } catch (err) {
-        console.error(err);
-        alert('Terjadi kendala saat memuat pembayaran Midtrans. Coba beberapa saat lagi.');
+        console.error('Midtrans pay error:', err);
+        const fallbackUrl = props.snapRedirectUrl || (props.snapToken ? `https://app.sandbox.midtrans.com/snap/v4/redirection/${props.snapToken}` : null);
+        if (fallbackUrl) {
+            window.open(fallbackUrl, '_blank') || (window.location.href = fallbackUrl);
+        } else {
+            alert('Terjadi kendala saat memuat pembayaran Midtrans. Coba beberapa saat lagi.');
+        }
     } finally {
-        isPaying.value = false;
+        setTimeout(() => {
+            isPaying.value = false;
+        }, 1200);
     }
 };
 
@@ -302,12 +337,22 @@ const submitReview = () => {
                         <button
                             type="button"
                             @click="payWithMidtrans"
-                            :disabled="isPaying || isExpired"
+                            :disabled="isPaying"
                             class="flex-1 sm:flex-none px-7 py-3.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/25 hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center justify-center gap-2"
                         >
                             <span v-if="isPaying" class="inline-block animate-spin">⌛</span>
                             <span>💳 Bayar Sekarang via Midtrans</span>
                         </button>
+
+                        <a
+                            v-if="props.snapRedirectUrl || props.snapToken"
+                            :href="props.snapRedirectUrl || `https://app.sandbox.midtrans.com/snap/v4/redirection/${props.snapToken}`"
+                            target="_blank"
+                            class="px-4 py-3.5 bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs rounded-xl hover:bg-emerald-100 transition flex items-center gap-1.5 shadow-sm"
+                            title="Buka halaman pembayaran Midtrans di tab baru"
+                        >
+                            <span>↗️ Buka Tab Pembayaran</span>
+                        </a>
 
                         <button
                             type="button"

@@ -90,6 +90,13 @@ class BookingController extends Controller
             $snapToken = $midtransService->getOrCreateSnapToken($booking);
         }
 
+        $isProduction = (bool) config('services.midtrans.is_production', false);
+        $snapRedirectUrl = $snapToken
+            ? ($isProduction
+                ? "https://app.midtrans.com/snap/v4/redirection/{$snapToken}"
+                : "https://app.sandbox.midtrans.com/snap/v4/redirection/{$snapToken}")
+            : null;
+
         $expiresAt = $booking->created_at
             ? $booking->created_at->copy()->addMinutes(60)->toIso8601String()
             : null;
@@ -100,10 +107,11 @@ class BookingController extends Controller
             'booking' => $booking,
             'isTutor' => $isTutor,
             'snapToken' => $snapToken,
+            'snapRedirectUrl' => $snapRedirectUrl,
             'expiresAt' => $expiresAt,
             'invoiceNumber' => $invoiceNumber,
             'midtransClientKey' => config('services.midtrans.client_key'),
-            'midtransIsProduction' => (bool) config('services.midtrans.is_production', false),
+            'midtransIsProduction' => $isProduction,
         ]);
     }
 
@@ -182,11 +190,18 @@ class BookingController extends Controller
         }
 
         $snapToken = $midtransService->getOrCreateSnapToken($booking);
+        $isProduction = (bool) config('services.midtrans.is_production', false);
+        $redirectUrl = $snapToken
+            ? ($isProduction
+                ? "https://app.midtrans.com/snap/v4/redirection/{$snapToken}"
+                : "https://app.sandbox.midtrans.com/snap/v4/redirection/{$snapToken}")
+            : null;
 
         return response()->json([
             'snap_token' => $snapToken,
+            'redirect_url' => $redirectUrl,
             'client_key' => config('services.midtrans.client_key'),
-            'is_production' => (bool) config('services.midtrans.is_production', false),
+            'is_production' => $isProduction,
         ]);
     }
 
