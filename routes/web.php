@@ -191,7 +191,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Midtrans Payment Webhooks (No CSRF & No Session Auth required)
-Route::post('/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook');
-Route::post('/api/v1/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook.v1');
+Route::match(['get', 'post', 'head'], '/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook');
+Route::match(['get', 'post', 'head'], '/api/v1/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook.v1');
 
 require __DIR__.'/auth.php';

@@ -164,4 +164,27 @@ class MidtransPaymentTest extends TestCase
             'payment_status' => 'EXPIRED',
         ]);
     }
+
+    public function test_webhook_responds_200_to_get_probe(): void
+    {
+        $response = $this->get('/webhooks/payment/midtrans');
+        $response->assertOk();
+        $response->assertJson(['status' => 'ok']);
+    }
+
+    public function test_webhook_responds_200_to_empty_post_probe(): void
+    {
+        $response = $this->postJson('/webhooks/payment/midtrans', []);
+        $response->assertOk();
+        $response->assertJson(['status' => 'ok']);
+    }
+
+    public function test_webhook_responds_200_to_dummy_test_order(): void
+    {
+        $response = $this->postJson('/webhooks/payment/midtrans', [
+            'order_id' => 'test-notification-probe',
+        ]);
+        $response->assertOk();
+        $response->assertJson(['status' => 'ok', 'order_id' => 'test-notification-probe']);
+    }
 }
