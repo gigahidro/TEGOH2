@@ -165,6 +165,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
     Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
     Route::post('/booking/{id}/snap-token', [BookingController::class, 'getSnapToken'])->name('student.booking.snap_token');
+    Route::post('/booking/{id}/check-status', [BookingController::class, 'checkPaymentStatus'])->name('booking.check_status');
+    Route::post('/booking/{id}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
     Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
     Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');

@@ -2,36 +2,90 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 
 const props = defineProps({
     booking: Object,
     isTutor: Boolean,
     snapToken: String,
+    expiresAt: String,
+    invoiceNumber: String,
     midtransClientKey: String,
     midtransIsProduction: Boolean,
 });
 
 const statusLabels = {
     'PENDING_PAYMENT': { label: 'Menunggu Pembayaran', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
-    'PAID': { label: 'Terbayar (Escrow Ditahan)', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
+    'PAID': { label: 'Lunas (Escrow Ditahan)', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
     'CONFIRMED_BY_TUTOR': { label: 'Terkonfirmasi Tentor', bg: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-200' },
     'IN_PROGRESS': { label: 'Sesi Berlangsung', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
     'COMPLETED': { label: 'Selesai (Escrow Dicairkan)', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
-    'CANCELLED': { label: 'Dibatalkan', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
+    'CANCELLED': { label: 'Dibatalkan / Kedaluwarsa', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
     'DISPUTED': { label: 'Dalam Dispute', bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
 };
 
-const currentStatus = statusLabels[props.booking.status] || {
-    label: props.booking.status,
-    bg: 'bg-slate-100',
-    text: 'text-slate-700',
-    border: 'border-slate-200'
+const currentStatus = computed(() => {
+    return statusLabels[props.booking.status] || {
+        label: props.booking.status,
+        bg: 'bg-slate-100',
+        text: 'text-slate-700',
+        border: 'border-slate-200'
+    };
+});
+
+const isPaidOrHigher = computed(() => {
+    return ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'COMPLETED'].includes(props.booking.status);
+});
+
+// Format Rupiah Helper
+const formatRupiah = (val) => {
+    return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
 };
 
+// Countdown Timer logic
+const countdownText = ref('');
+const isExpired = ref(false);
+let timerInterval = null;
+
+const updateCountdown = () => {
+    if (!props.expiresAt || props.booking.status !== 'PENDING_PAYMENT') {
+        countdownText.value = '';
+        return;
+    }
+
+    const expiryTime = new Date(props.expiresAt).getTime();
+    const now = new Date().getTime();
+    const diff = expiryTime - now;
+
+    if (diff <= 0) {
+        countdownText.value = 'Waktu Habis';
+        isExpired.value = true;
+        if (timerInterval) clearInterval(timerInterval);
+    } else {
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        countdownText.value = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+};
+
+onMounted(() => {
+    if (props.booking.status === 'PENDING_PAYMENT') {
+        updateCountdown();
+        timerInterval = setInterval(updateCountdown, 1000);
+    }
+});
+
+onUnmounted(() => {
+    if (timerInterval) clearInterval(timerInterval);
+});
+
+// PIN Input & Verification
 const tutorPinInput = ref('');
 const isPaying = ref(false);
+const isCheckingStatus = ref(false);
+const statusCheckMessage = ref('');
 
+// Load Midtrans Snap SDK
 const loadSnapScript = () => {
     return new Promise((resolve) => {
         if (window.snap) {
@@ -53,8 +107,10 @@ const loadSnapScript = () => {
     });
 };
 
+// Pay via Midtrans Snap
 const payWithMidtrans = async () => {
     isPaying.value = true;
+    statusCheckMessage.value = '';
     try {
         await loadSnapScript();
 
@@ -65,21 +121,20 @@ const payWithMidtrans = async () => {
         }
 
         if (!token || !window.snap) {
-            // Jika token belum terkonfigurasi (misal server key belum diset)
-            if (confirm('Konfigurasi Midtrans server key belum aktif atau token belum tersedia. Apakah ingin menyimulasikan pembayaran lunas?')) {
+            if (confirm('Kunci Midtrans belum aktif atau token belum tersedia. Apakah ingin menyimulasikan pembayaran lunas untuk pengujian?')) {
                 simulatePayment();
             }
             return;
         }
 
         window.snap.pay(token, {
-            onSuccess: function (result) {
-                router.reload({ preserveScroll: true });
+            onSuccess: function () {
+                checkPaymentStatus();
             },
-            onPending: function (result) {
-                router.reload({ preserveScroll: true });
+            onPending: function () {
+                checkPaymentStatus();
             },
-            onError: function (result) {
+            onError: function () {
                 alert('Pembayaran Midtrans tidak berhasil atau dibatalkan.');
             },
             onClose: function () {
@@ -88,38 +143,69 @@ const payWithMidtrans = async () => {
         });
     } catch (err) {
         console.error(err);
-        alert('Terjadi kesalahan memuat pembayaran Midtrans.');
+        alert('Terjadi kendala saat memuat pembayaran Midtrans. Coba beberapa saat lagi.');
     } finally {
         isPaying.value = false;
     }
 };
 
+// Real-time Status Check to Server
+const checkPaymentStatus = async () => {
+    isCheckingStatus.value = true;
+    statusCheckMessage.value = '';
+    try {
+        const res = await window.axios.post(route('booking.check_status', props.booking.id));
+        statusCheckMessage.value = res.data.message || 'Status berhasil diperiksa.';
+        if (res.data.status !== props.booking.status) {
+            router.reload({ preserveScroll: true });
+        }
+    } catch (err) {
+        statusCheckMessage.value = 'Gagal memeriksa status pembayaran.';
+    } finally {
+        isCheckingStatus.value = false;
+    }
+};
+
+// Cancel Booking by Student
+const cancelBooking = () => {
+    if (confirm('Apakah Anda yakin ingin membatalkan pesanan bimbingan ini? Slot jadwal tentor akan dibebaskan kembali.')) {
+        router.post(route('booking.cancel', props.booking.id));
+    }
+};
+
+// Mock Payment for Staging / Dev Testing
 const simulatePayment = () => {
-    if (confirm('Simulasikan pembayaran lunas untuk pesanan ini?')) {
+    if (confirm('Simulasikan pembayaran lunas instan untuk pesanan ini?')) {
         router.post(route('student.booking.mock_pay', props.booking.id));
     }
 };
 
+// Actions during session
 const checkinByTutor = () => {
-    if (confirm('Tandai bahwa Anda telah tiba di lokasi murid dan memulai sesi?')) {
+    if (confirm('Tandai bahwa Anda telah tiba di lokasi murid dan memulai sesi belajar?')) {
         router.post(route('booking.checkin', props.booking.id));
     }
 };
 
 const confirmByStudent = () => {
-    if (confirm('Konfirmasi bahwa sesi bimbingan telah selesai dengan baik?')) {
+    if (confirm('Konfirmasi bahwa sesi bimbingan tatap muka telah selesai dengan baik?')) {
         router.post(route('booking.confirm', props.booking.id));
     }
 };
 
 const confirmByTutor = () => {
-    if (!tutorPinInput.value) {
-        alert('Masukkan 6 digit PIN dari murid terlebih dahulu!');
+    if (!tutorPinInput.value || tutorPinInput.value.trim().length !== 6) {
+        alert('Masukkan 6 digit PIN verifikasi yang diberikan oleh murid!');
         return;
     }
     router.post(route('booking.confirm', props.booking.id), {
-        pin: tutorPinInput.value
+        pin: tutorPinInput.value.trim()
     });
+};
+
+// Print E-Receipt
+const printReceipt = () => {
+    window.print();
 };
 
 // Form Review
@@ -140,7 +226,24 @@ const submitReview = () => {
     <Head :title="`Detail Pesanan - ${booking.booking_code}`" />
 
     <AuthenticatedLayout>
-        <div class="bg-[#6981A4] pt-8 pb-20">
+        <!-- Print Header Only (Visible on Print) -->
+        <div class="hidden print:block p-8 border-b border-slate-300">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-2xl font-black text-[#355982] tracking-tight">TEGOH.ID</h1>
+                    <p class="text-xs text-slate-500">Platform Bimbingan Belajar Tatap Muka Terpercaya</p>
+                </div>
+                <div class="text-right">
+                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-lg">
+                        BUKTI PEMBAYARAN RESMI
+                    </span>
+                    <p class="text-xs font-mono text-slate-600 mt-1">{{ invoiceNumber }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner Atas (Hidden on Print) -->
+        <div class="bg-[#355982] pt-8 pb-20 print:hidden">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <Link :href="route('dashboard')" class="text-white/80 hover:text-white flex items-center gap-2 text-sm font-semibold mb-4 transition">
                     &larr; Kembali ke Dashboard
@@ -148,9 +251,9 @@ const submitReview = () => {
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-widest text-[#E5DB91]">Kode Pemesanan</span>
-                        <h1 class="text-2xl sm:text-3xl font-black text-white mt-0.5">{{ booking.booking_code }}</h1>
+                        <h1 class="text-2xl sm:text-3xl font-black text-white mt-0.5 tracking-tight">{{ booking.booking_code }}</h1>
                     </div>
-                    <div>
+                    <div class="flex items-center gap-3">
                         <span :class="['px-4 py-2 rounded-2xl text-xs font-black border tracking-wide uppercase', currentStatus.bg, currentStatus.text, currentStatus.border]">
                             {{ currentStatus.label }}
                         </span>
@@ -159,116 +262,262 @@ const submitReview = () => {
             </div>
         </div>
 
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6">
-            <!-- Alert Banner jika masih PENDING_PAYMENT -->
-            <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-[#355982]/20 rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xl">💳</span>
-                        <h3 class="font-black text-slate-900 text-base">Menunggu Pembayaran</h3>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6 print:m-0 print:p-6 print:max-w-full">
+            <!-- ======================================================== -->
+            <!-- SECTION 1: MENUNGGU PEMBAYARAN (PENDING_PAYMENT)        -->
+            <!-- ======================================================== -->
+            <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">⏳</span>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-lg">Menunggu Pembayaran</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Selesaikan pembayaran sebelum slot jadwal tentor dilepas.</p>
+                            </div>
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-600 mt-1">
-                        Selesaikan pembayaran dengan Midtrans (QRIS, GoPay, ShopeePay, Virtual Account BCA/Mandiri/BRI) untuk mengamankan slot belajar.
-                    </p>
+
+                    <!-- Countdown Box -->
+                    <div v-if="countdownText" class="bg-amber-50/80 border border-amber-200 px-5 py-3 rounded-2xl flex items-center gap-3">
+                        <span class="text-xs font-bold text-amber-800">Sisa Waktu Bayar:</span>
+                        <span class="font-mono text-xl font-black text-amber-900 tracking-wider animate-pulse">{{ countdownText }}</span>
+                    </div>
                 </div>
-                <div v-if="!isTutor" class="flex flex-wrap items-center gap-2">
+
+                <!-- Payment Channels & Protection Info -->
+                <div class="my-6 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🛡️</span>
+                        <span><strong>Garansi Escrow TEGOH:</strong> Dana baru akan dicairkan ke tentor setelah sesi tatap muka selesai dilaksanakan.</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-bold text-slate-500">
+                        <span>Mendukung QRIS, GoPay, ShopeePay &amp; VA Bank</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons Sisi Murid -->
+                <div v-if="!isTutor" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <button
+                            type="button"
+                            @click="payWithMidtrans"
+                            :disabled="isPaying || isExpired"
+                            class="flex-1 sm:flex-none px-7 py-3.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/25 hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center justify-center gap-2"
+                        >
+                            <span v-if="isPaying" class="inline-block animate-spin">⌛</span>
+                            <span>💳 Bayar Sekarang via Midtrans</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="checkPaymentStatus"
+                            :disabled="isCheckingStatus"
+                            class="px-4 py-3.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5"
+                            title="Periksa konfirmasi pembayaran terbaru"
+                        >
+                            <span :class="{'animate-spin': isCheckingStatus}">🔄</span>
+                            <span>Cek Status</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="simulatePayment"
+                            class="px-3.5 py-3.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-200 transition cursor-pointer"
+                            title="Khusus pengujian staging: set lunas seketika"
+                        >
+                            ⚡ Simulasi Lunas (Dev)
+                        </button>
+                    </div>
+
                     <button
                         type="button"
-                        @click="payWithMidtrans"
-                        :disabled="isPaying"
-                        class="px-6 py-3 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/25 hover:bg-[#284464] disabled:opacity-50 transition whitespace-nowrap cursor-pointer flex items-center gap-2"
+                        @click="cancelBooking"
+                        class="text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline py-2 px-3 transition cursor-pointer"
                     >
-                        <span v-if="isPaying" class="inline-block animate-spin">⏳</span>
-                        <span>Bayar Sekarang via Midtrans</span>
+                        Batalkan Pesanan
                     </button>
-                    <button
-                        type="button"
-                        @click="simulatePayment"
-                        class="px-3.5 py-3 bg-white border border-slate-200 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-50 transition whitespace-nowrap cursor-pointer"
-                        title="Simulasi pelunasan instan khusus testing"
-                    >
-                        ⚡ Simulasi Bayar
-                    </button>
+                </div>
+
+                <!-- Status Check Feedback -->
+                <div v-if="statusCheckMessage" class="mt-4 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-xl text-xs font-medium">
+                    ℹ️ {{ statusCheckMessage }}
                 </div>
             </div>
 
-            <!-- Handshake / Check-in & PIN Banner -->
-            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <!-- ======================================================== -->
+            <!-- SECTION 2: BUKTI PEMBAYARAN & ESCROW (E-RECEIPT RESMI)    -->
+            <!-- ======================================================== -->
+            <div v-if="isPaidOrHigher" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:shadow-none print:border-none print:p-0">
+                <!-- Receipt Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
                     <div>
-                        <div class="text-xs font-black uppercase tracking-wider text-slate-400">Verifikasi Kehadiran &amp; Selesai Sesi</div>
-                        <h3 class="text-lg font-black text-slate-800 mt-1">Konfirmasi Dua Pihak (Escrow Safe)</h3>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed max-w-lg">
-                            PIN ini digunakan untuk memastikan sesi tatap muka benar-benar terlaksana. Dana baru akan dicairkan ke dompet tentor begitu kedua pihak mengonfirmasi.
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-black">✓</span>
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-700">Pembayaran Terverifikasi (Escrow Aktif)</span>
+                        </div>
+                        <h2 class="text-xl font-black text-slate-900 mt-1">Kwitansi Resmi Bimbingan Tatap Muka</h2>
+                        <p class="text-xs text-slate-500 font-mono mt-0.5">No. Faktur: {{ invoiceNumber }}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 print:hidden">
+                        <button
+                            type="button"
+                            @click="printReceipt"
+                            class="px-4 py-2.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        >
+                            <span>🖨️</span>
+                            <span>Cetak Kwitansi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Escrow Callout Badge -->
+                <div class="my-6 p-4 bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/80 rounded-2xl flex items-start gap-3">
+                    <span class="text-2xl shrink-0">🛡️</span>
+                    <div>
+                        <h4 class="text-xs font-black text-[#355982] uppercase tracking-wider">Jaminan Perlindungan Escrow TEGOH</h4>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            Dana bimbingan sebesar <strong>{{ formatRupiah(booking.total_amount) }}</strong> tersimpan aman di rekening penampung resmi TEGOH. Dana <strong>hanya akan dicairkan</strong> ke dompet tentor setelah sesi tatap muka selesai dan kedua belah pihak mengonfirmasi PIN verifikasi.
                         </p>
-                        
+                    </div>
+                </div>
+
+                <!-- Transaction Meta Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs mb-6">
+                    <div>
+                        <span class="text-slate-400 font-bold block text-[10px] uppercase">Metode Pembayaran</span>
+                        <span class="font-black text-slate-800">{{ booking.transaction?.payment_method || 'Midtrans Snap' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-bold block text-[10px] uppercase">Waktu Pembayaran</span>
+                        <span class="font-bold text-slate-700">{{ booking.transaction?.paid_at ? new Date(booking.transaction.paid_at).toLocaleString('id-ID') : 'Terkonfirmasi' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-bold block text-[10px] uppercase">Ref Gateway</span>
+                        <span class="font-mono text-slate-700 text-[11px]">{{ booking.transaction?.payment_gateway_ref || booking.booking_code }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-bold block text-[10px] uppercase">Status Dana</span>
+                        <span :class="['font-black', booking.transaction?.escrow_status === 'DISBURSED' ? 'text-emerald-600' : 'text-blue-600']">
+                            {{ booking.transaction?.escrow_status === 'DISBURSED' ? 'Tercairkan ke Tentor' : 'Ditahan Aman (HELD)' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- SECTION 3: PIN TATAP MUKA & VERIFIKASI KEHADIRAN          -->
+            <!-- ======================================================== -->
+            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-[#355982]">Validasi Tatap Muka</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Wajib Sesi Selesai</span>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-800">Verifikasi Dua Pihak (Selesai Bimbingan)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed max-w-lg">
+                            PIN 6 digit ini adalah kunci pencairan dana escrow. Murid memberikan PIN ini kepada tentor hanya setelah kegiatan bimbingan belajar tatap muka di rumah benar-benar selesai.
+                        </p>
+
                         <!-- Status konfirmasi badge -->
-                        <div class="flex flex-wrap gap-2 mt-3">
+                        <div class="flex flex-wrap gap-2 pt-2">
                             <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.checked_in_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                📍 Check-in Tentor: {{ booking.checked_in_at ? 'Sudah' : 'Belum' }}
+                                📍 Check-in Tentor: {{ booking.checked_in_at ? 'Sudah Tiba' : 'Menunggu Tiba' }}
                             </span>
                             <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.student_confirmed_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
                                 🙋 Konfirmasi Murid: {{ booking.student_confirmed_at ? 'Selesai' : 'Menunggu' }}
                             </span>
                             <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.tutor_confirmed_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                🧑‍🏫 Konfirmasi Tentor: {{ booking.tutor_confirmed_at ? 'Selesai' : 'Menunggu' }}
+                                🧑‍🏫 Verifikasi Tentor: {{ booking.tutor_confirmed_at ? 'Selesai' : 'Menunggu' }}
                             </span>
                         </div>
                     </div>
 
-                    <!-- PIN Box & Actions -->
-                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center sm:min-w-[220px]">
-                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">6-Digit PIN Murid</div>
-                        <div class="text-3xl font-black font-mono tracking-widest text-[#6981A4] my-2 bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+                    <!-- PIN Box Murid -->
+                    <div class="bg-gradient-to-b from-blue-50 to-indigo-50 p-5 rounded-2xl border border-[#355982]/20 flex flex-col items-center justify-center text-center md:min-w-[240px]">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-widest">6-Digit PIN Murid</span>
+                        <div class="text-3xl font-black font-mono tracking-widest text-[#355982] my-2 bg-white px-5 py-2 rounded-xl border border-slate-200/80 shadow-xs">
                             {{ booking.checkin_pin }}
                         </div>
-                        <div class="text-[10px] text-slate-500">Tunjukkan PIN ini ke tentor setelah selesai belajar.</div>
+                        <span class="text-[10px] text-slate-500 max-w-[200px]">Berikan ke tentor setelah selesai belajar di rumah.</span>
                     </div>
                 </div>
 
-                <!-- Action Controls depending on role -->
+                <!-- Action Controls Sesuai Peran -->
                 <div class="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-end items-center">
                     <!-- Sisi Tentor: Tombol Check-in -->
                     <div v-if="isTutor && !booking.checked_in_at">
                         <button
+                            type="button"
                             @click="checkinByTutor"
-                            class="px-5 py-2.5 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition"
+                            class="px-5 py-2.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#284464] transition cursor-pointer flex items-center gap-1.5"
                         >
-                            📍 Saya Sudah Tiba (Check-in)
+                            <span>📍</span>
+                            <span>Saya Sudah Tiba di Lokasi (Check-in)</span>
                         </button>
                     </div>
 
-                    <!-- Sisi Tentor: Input PIN Murid & Konfirmasi -->
+                    <!-- Sisi Tentor: Input PIN Murid & Konfirmasi Pencairan -->
                     <div v-if="isTutor && !booking.tutor_confirmed_at" class="flex gap-2 w-full sm:w-auto">
                         <input
                             type="text"
                             v-model="tutorPinInput"
-                            placeholder="Input 6 digit PIN murid"
+                            placeholder="6 digit PIN murid"
                             maxlength="6"
-                            class="text-xs font-mono font-bold tracking-wider rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] py-2 px-3 w-44"
+                            class="text-xs font-mono font-bold tracking-wider rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-44"
                         />
                         <button
+                            type="button"
                             @click="confirmByTutor"
-                            class="px-5 py-2.5 bg-[#E5DB91] text-[#7a6e17] font-black text-xs rounded-xl shadow-md hover:bg-[#d8cd70] transition whitespace-nowrap"
+                            class="px-5 py-2.5 bg-[#E5DB91] text-[#6b6013] font-black text-xs rounded-xl shadow-md hover:bg-[#d8cd70] transition whitespace-nowrap cursor-pointer"
                         >
-                            Verifikasi Selesai &amp; Cairkan
+                            Verifikasi PIN &amp; Cairkan
                         </button>
                     </div>
 
                     <!-- Sisi Murid: Konfirmasi Selesai -->
                     <div v-if="!isTutor && !booking.student_confirmed_at">
                         <button
+                            type="button"
                             @click="confirmByStudent"
-                            class="px-6 py-3 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition"
+                            class="px-6 py-3 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#284464] transition cursor-pointer flex items-center gap-2"
                         >
-                            ✅ Konfirmasi Sesi Selesai
+                            <span>✅</span>
+                            <span>Konfirmasi Sesi Selesai</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- COMPLETED: Review Section (Khusus Murid) -->
-            <div v-if="booking.status === 'COMPLETED' && !isTutor" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm">
+            <!-- ======================================================== -->
+            <!-- SECTION 4: PESANAN DIBATALKAN / EXPIRED                  -->
+            <!-- ======================================================== -->
+            <div v-if="booking.status === 'CANCELLED'" class="bg-rose-50 border border-rose-200 rounded-3xl p-6 sm:p-8 print:hidden">
+                <div class="flex items-start gap-4">
+                    <span class="text-3xl">⚠️</span>
+                    <div>
+                        <h3 class="font-black text-rose-900 text-lg">Pesanan Dibatalkan</h3>
+                        <p class="text-xs text-rose-700 mt-1 leading-relaxed">
+                            Pesanan ini telah dibatalkan atau melewati batas waktu pembayaran 60 menit. Slot jadwal tentor telah dibebaskan kembali. Anda dapat membuat pesanan baru kapan saja.
+                        </p>
+                        <div class="mt-4">
+                            <Link
+                                :href="route('tutor.show', booking.tutor_id)"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 text-white font-black text-xs rounded-xl hover:bg-rose-700 transition"
+                            >
+                                Pesan Ulang Sesi Belajar &rarr;
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- SECTION 5: REVIEW & ULASAN (JIKA SUDAH COMPLETED)         -->
+            <!-- ======================================================== -->
+            <div v-if="booking.status === 'COMPLETED' && !isTutor" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
                 <div v-if="booking.review">
                     <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">Ulasan Anda untuk Sesi Ini</h2>
                     <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
@@ -293,8 +542,8 @@ const submitReview = () => {
                                     :key="r"
                                     @click="reviewForm.rating = r"
                                     :class="[
-                                        'w-10 h-10 rounded-xl font-black text-sm border flex items-center justify-center transition',
-                                        reviewForm.rating >= r ? 'bg-amber-400 text-white border-amber-400 shadow-sm' : 'bg-slate-50 text-slate-400 border-slate-200'
+                                        'w-10 h-10 rounded-xl font-black text-sm border flex items-center justify-center transition cursor-pointer',
+                                        reviewForm.rating >= r ? 'bg-amber-400 text-white border-amber-400 shadow-xs' : 'bg-slate-50 text-slate-400 border-slate-200'
                                     ]"
                                 >
                                     {{ r }}★
@@ -308,14 +557,14 @@ const submitReview = () => {
                                 v-model="reviewForm.comment"
                                 rows="2"
                                 placeholder="Ceritakan bagaimana cara mengajar tentor, ketepatan waktu, dan pemahaman materi..."
-                                class="w-full text-xs rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50"
+                                class="w-full text-xs rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50"
                             ></textarea>
                         </div>
 
                         <button
                             type="submit"
                             :disabled="reviewForm.processing"
-                            class="px-6 py-2.5 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md hover:bg-[#586e8d] transition disabled:opacity-50"
+                            class="px-6 py-2.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md hover:bg-[#284464] transition disabled:opacity-50 cursor-pointer"
                         >
                             Kirim Ulasan
                         </button>
@@ -323,8 +572,10 @@ const submitReview = () => {
                 </div>
             </div>
 
-            <!-- Main Content Card -->
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden divide-y divide-slate-100">
+            <!-- ======================================================== -->
+            <!-- SECTION 6: INFORMASI SESI & RINCIAN BIAYA               -->
+            <!-- ======================================================== -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden divide-y divide-slate-100 print:shadow-none print:border-none">
                 <!-- Sesi & Tentor -->
                 <div class="p-6 sm:p-8">
                     <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Informasi Sesi Belajar</h2>
@@ -375,12 +626,12 @@ const submitReview = () => {
                             <div class="text-[11px] font-bold text-slate-400 uppercase">Catatan Rumah / Patokan</div>
                             <div class="text-xs text-slate-600 italic">{{ booking.address_notes }}</div>
                         </div>
-                        <div class="pt-2">
+                        <div class="pt-2 print:hidden">
                             <a
                                 :href="booking.gmaps_link"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#6981A4] border border-[#6981A4]/30 rounded-xl text-xs font-bold hover:bg-[#6981A4]/5 transition shadow-sm"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#355982] border border-[#355982]/30 rounded-xl text-xs font-bold hover:bg-[#355982]/5 transition shadow-2xs"
                             >
                                 🗺️ Buka Rute di Google Maps &rarr;
                             </a>
@@ -391,22 +642,22 @@ const submitReview = () => {
                 <!-- Rincian Biaya & Transaksi -->
                 <div class="p-6 sm:p-8">
                     <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Rincian Pembayaran &amp; Escrow</h2>
-                    <div class="space-y-2 text-sm">
+                    <div class="space-y-2.5 text-sm">
                         <div class="flex justify-between text-slate-600">
-                            <span>Biaya Belajar ({{ booking.total_hours }} Jam)</span>
-                            <span class="font-bold text-slate-800">Rp {{ parseInt(booking.tutor_earnings).toLocaleString('id-ID') }}</span>
+                            <span>Honor Sesi Belajar ({{ booking.total_hours }} Jam)</span>
+                            <span class="font-bold text-slate-800">{{ formatRupiah(booking.tutor_earnings) }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>Biaya Layanan Platform</span>
-                            <span class="font-bold text-slate-800">Rp {{ parseInt(booking.platform_fee).toLocaleString('id-ID') }}</span>
+                            <span>Biaya Layanan &amp; Asuransi Platform TEGOH</span>
+                            <span class="font-bold text-slate-800">{{ formatRupiah(booking.platform_fee) }}</span>
                         </div>
                         <div class="flex justify-between text-base font-black pt-3 border-t border-slate-100 text-slate-900">
                             <span>Total Pembayaran</span>
-                            <span class="text-[#6981A4] text-xl">Rp {{ parseInt(booking.total_amount).toLocaleString('id-ID') }}</span>
+                            <span class="text-[#355982] text-xl font-mono">{{ formatRupiah(booking.total_amount) }}</span>
                         </div>
                         <div class="flex justify-between text-xs pt-2 border-t border-slate-100">
                             <span class="text-slate-500">Status Dana Escrow:</span>
-                            <span :class="booking.transaction?.escrow_status === 'DISBURSED' ? 'text-green-600 font-bold' : 'text-blue-600 font-bold'">
+                            <span :class="booking.transaction?.escrow_status === 'DISBURSED' ? 'text-emerald-600 font-bold' : 'text-blue-600 font-bold'">
                                 {{ booking.transaction?.escrow_status === 'DISBURSED' ? 'Tercairkan ke Dompet Tentor' : 'Ditahan Aman (HELD)' }}
                             </span>
                         </div>
@@ -414,11 +665,11 @@ const submitReview = () => {
                 </div>
             </div>
 
-            <!-- Action Buttons Footer -->
-            <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+            <!-- Action Buttons Footer (Hidden on Print) -->
+            <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2 print:hidden">
                 <Link
                     :href="route('chat.show', booking.id)"
-                    class="px-6 py-3.5 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition text-center flex items-center justify-center gap-2"
+                    class="px-6 py-3.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#284464] transition text-center flex items-center justify-center gap-2"
                 >
                     💬 Buka Ruang Chat {{ isTutor ? 'Murid' : 'Tentor' }}
                 </Link>
@@ -426,3 +677,14 @@ const submitReview = () => {
         </div>
     </AuthenticatedLayout>
 </template>
+
+<style>
+@media print {
+    body {
+        background-color: white !important;
+    }
+    nav, header, footer {
+        display: none !important;
+    }
+}
+</style>

@@ -165,7 +165,7 @@ class MidtransService
         ];
     }
 
-    protected function markAsPaid(Booking $booking, ?Transaction $transaction, string $paymentType): void
+    public function markAsPaid(Booking $booking, ?Transaction $transaction, string $paymentType): void
     {
         $booking->update(['status' => 'PAID']);
 
@@ -175,6 +175,103 @@ class MidtransService
                 'payment_method' => strtoupper($paymentType),
                 'paid_at' => now(),
             ]);
+        }
+    }
+
+    /**
+     * Periksa apakah booking yang masih PENDING_PAYMENT sudah melewati batas waktu (60 menit).
+     * Jika ya, otomatis batalkan pesanan dan tandai transaksi sebagai EXPIRED agar slot tentor bebas.
+     */
+    public function checkAndExpireIfNeeded(Booking $booking): bool
+    {
+        if ($booking->status !== 'PENDING_PAYMENT') {
+            return false;
+        }
+
+        // Batas waktu pembayaran: 60 menit sejak booking dibuat
+        $expiryTime = $booking->created_at ? $booking->created_at->addMinutes(60) : now()->subMinute();
+
+        if ($expiryTime->isPast()) {
+            $booking->update(['status' => 'CANCELLED']);
+
+            if ($booking->transaction) {
+                $booking->transaction->update([
+                    'payment_status' => 'EXPIRED',
+                ]);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Cek status pembayaran secara real-time langsung ke API Midtrans.
+     */
+    public function checkStatusFromMidtrans(Booking $booking): array
+    {
+        // Pastikan relasi transaction termuat
+        $transaction = $booking->transaction;
+        $orderId = $transaction?->payment_gateway_ref ?? $booking->booking_code;
+
+        $serverKey = config('services.midtrans.server_key');
+        if (empty($serverKey)) {
+            return [
+                'status' => $booking->status,
+                'message' => 'Kunci API Midtrans belum dikonfigurasi di server.',
+            ];
+        }
+
+        try {
+            $statusObj = \Midtrans\Transaction::status($orderId);
+            $statusArr = (array) $statusObj;
+
+            $transactionStatus = $statusArr['transaction_status'] ?? null;
+            $fraudStatus = $statusArr['fraud_status'] ?? null;
+            $paymentType = $statusArr['payment_type'] ?? 'midtrans';
+
+            if ($transactionStatus === 'settlement' || ($transactionStatus === 'capture' && $fraudStatus === 'accept')) {
+                $this->markAsPaid($booking, $transaction, $paymentType);
+                return [
+                    'status' => 'PAID',
+                    'message' => 'Pembayaran berhasil diverifikasi! Dana telah diamankan di Escrow TEGOH.',
+                ];
+            }
+
+            if (in_array($transactionStatus, ['cancel', 'deny', 'expire'])) {
+                $booking->update(['status' => 'CANCELLED']);
+                if ($transaction) {
+                    $transaction->update([
+                        'payment_status' => $transactionStatus === 'expire' ? 'EXPIRED' : 'FAILED',
+                    ]);
+                }
+                return [
+                    'status' => 'CANCELLED',
+                    'message' => 'Transaksi telah dibatalkan atau kedaluwarsa di sistem Midtrans.',
+                ];
+            }
+
+            if ($transactionStatus === 'pending') {
+                return [
+                    'status' => 'PENDING_PAYMENT',
+                    'message' => 'Menunggu penyelesaian pembayaran dari Anda melalui kanal yang dipilih.',
+                ];
+            }
+
+            return [
+                'status' => $booking->status,
+                'message' => 'Status transaksi: ' . ($transactionStatus ?? 'belum ditemukan'),
+            ];
+        } catch (\Exception $e) {
+            Log::warning('Midtrans Status Check API Warning: ' . $e->getMessage(), [
+                'order_id' => $orderId,
+            ]);
+
+            return [
+                'status' => $booking->status,
+                'message' => 'Belum ada catatan transaksi pembayaran untuk pesanan ini di Midtrans.',
+            ];
         }
     }
 }

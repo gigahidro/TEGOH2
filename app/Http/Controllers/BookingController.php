@@ -66,7 +66,7 @@ class BookingController extends Controller
             ->with('success', 'Reservasi sesi belajar berhasil dibuat!');
     }
 
-    public function show($id)
+    public function show($id, \App\Services\MidtransService $midtransService)
     {
         $booking = Booking::with(['tutor.user', 'student', 'district', 'transaction', 'review'])
             ->findOrFail($id);
@@ -81,18 +81,95 @@ class BookingController extends Controller
             abort(403, 'Anda tidak memiliki akses ke rincian pesanan ini.');
         }
 
+        // Cek apakah booking sudah melewati batas waktu 60 menit
+        $midtransService->checkAndExpireIfNeeded($booking);
+        $booking->refresh();
+
         $snapToken = null;
         if ($isStudent && $booking->status === 'PENDING_PAYMENT') {
-            $snapToken = app(\App\Services\MidtransService::class)->getOrCreateSnapToken($booking);
+            $snapToken = $midtransService->getOrCreateSnapToken($booking);
         }
+
+        $expiresAt = $booking->created_at
+            ? $booking->created_at->copy()->addMinutes(60)->toIso8601String()
+            : null;
+
+        $invoiceNumber = 'INV/' . ($booking->created_at ? $booking->created_at->format('Ymd') : date('Ymd')) . '/' . $booking->booking_code;
 
         return Inertia::render('Student/Booking/Show', [
             'booking' => $booking,
             'isTutor' => $isTutor,
             'snapToken' => $snapToken,
+            'expiresAt' => $expiresAt,
+            'invoiceNumber' => $invoiceNumber,
             'midtransClientKey' => config('services.midtrans.client_key'),
             'midtransIsProduction' => (bool) config('services.midtrans.is_production', false),
         ]);
+    }
+
+    public function checkPaymentStatus($id, \App\Services\MidtransService $midtransService)
+    {
+        $booking = Booking::with(['transaction'])->findOrFail($id);
+        $user = auth()->user();
+
+        $isStudent = $booking->student_id === $user->id;
+        $isTutor = $booking->tutor && $booking->tutor->user_id === $user->id;
+        $isAdmin = $user->role === 'ADMIN';
+
+        if (!$isStudent && !$isTutor && !$isAdmin) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        if ($booking->status === 'PAID' || $booking->status === 'COMPLETED') {
+            return response()->json([
+                'status' => $booking->status,
+                'message' => 'Pembayaran telah lunas dan diamankan di Escrow TEGOH.',
+                'booking' => $booking,
+            ]);
+        }
+
+        // Cek kedaluwarsa 60 menit terlebih dahulu
+        if ($midtransService->checkAndExpireIfNeeded($booking)) {
+            return response()->json([
+                'status' => 'CANCELLED',
+                'message' => 'Batas waktu pembayaran (60 menit) telah habis. Pesanan telah dibatalkan.',
+                'booking' => $booking,
+            ]);
+        }
+
+        $result = $midtransService->checkStatusFromMidtrans($booking);
+        $booking->refresh();
+
+        return response()->json([
+            'status' => $booking->status,
+            'message' => $result['message'],
+            'booking' => $booking,
+        ]);
+    }
+
+    public function cancel($id)
+    {
+        $booking = Booking::with('transaction')->findOrFail($id);
+        $user = auth()->user();
+
+        if ($booking->student_id !== $user->id) {
+            abort(403, 'Hanya murid pembuat pesanan yang dapat membatalkan pesanan ini.');
+        }
+
+        if ($booking->status !== 'PENDING_PAYMENT') {
+            return back()->with('error', 'Hanya pesanan yang belum dibayar yang dapat dibatalkan secara langsung.');
+        }
+
+        $booking->update(['status' => 'CANCELLED']);
+
+        if ($booking->transaction) {
+            $booking->transaction->update([
+                'payment_status' => 'CANCELLED',
+            ]);
+        }
+
+        return redirect()->route('student.booking.show', $booking->id)
+            ->with('success', 'Pesanan berhasil dibatalkan. Slot jadwal tentor telah dibebaskan kembali.');
     }
 
     public function getSnapToken($id, \App\Services\MidtransService $midtransService)

@@ -43,7 +43,7 @@ class HistoryController extends Controller
             $counts = [
                 'all' => Booking::where('tutor_id', $tutorProfile->id)->count(),
                 'upcoming' => Booking::where('tutor_id', $tutorProfile->id)
-                    ->whereIn('status', ['PAID', 'CONFIRMED', 'CHECKED_IN'])
+                    ->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'])
                     ->count(),
                 'completed' => Booking::where('tutor_id', $tutorProfile->id)
                     ->where('status', 'COMPLETED')
@@ -60,7 +60,7 @@ class HistoryController extends Controller
             $counts = [
                 'all' => Booking::where('student_id', $user->id)->count(),
                 'upcoming' => Booking::where('student_id', $user->id)
-                    ->whereIn('status', ['PAID', 'CONFIRMED', 'CHECKED_IN'])
+                    ->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'])
                     ->count(),
                 'completed' => Booking::where('student_id', $user->id)
                     ->where('status', 'COMPLETED')
@@ -73,7 +73,7 @@ class HistoryController extends Controller
 
         // Apply tab filter
         if ($selectedTab === 'upcoming') {
-            $query->whereIn('status', ['PAID', 'CONFIRMED', 'CHECKED_IN']);
+            $query->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS']);
         } elseif ($selectedTab === 'completed') {
             $query->where('status', 'COMPLETED');
         } elseif ($selectedTab === 'cancelled') {
