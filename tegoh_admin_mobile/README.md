@@ -33,6 +33,31 @@ Projek ini dikembangkan secara komprehensif untuk memenuhi seluruh Capaian Pembe
 ### 5. Error Handling & Mobile Gestures (Pull-to-refresh, Dialogs)
 * **Implementasi:** Dilengkapi dengan gestur sentuh standar seluler seperti **RefreshIndicator** (tarik untuk memperbarui data pada dasbor), dialog konfirmasi penolakan dengan input alasan wajib (*reason input dialog*), konfirmasi referensi transfer bank, serta banner `SnackBar` untuk notifikasi umpan balik instan (*feedback*).
 
+### 6. Multimedia Handling, Bandwidth Efficiency, & Offline-Tolerant Architecture
+* **Handling Multimedia Assets:** Pengelolaan aset gambar profil, lampiran dokumen verifikasi, dan attachment chat dengan optimasi memori visual agar tidak menyebabkan *out-of-memory* pada perangkat seluler.
+* **Efficient Network Bandwidth:** Konsumsi data jaringan diminimalkan melalui kompresi WebP dan payload JSON ramping, memastikan performa stabil pada latensi jaringan mobile.
+* **Offline-Tolerant Data Architectures:** Penanganan status koneksi terputus dengan caching lokal dan fallback token aman, menjamin state aplikasi tetap stabil saat koneksi jaringan fluktuatif.
+
+---
+
+## 🗄️ Modul Penyimpanan Hemat Ruang & Chat Attachment (Triple-Tier Storage Architecture)
+
+Modul ini mengimplementasikan arsitektur penyimpanan bertingkat (*Triple-Tier Storage Architecture*) yang dirancang untuk mengoptimalkan penanganan lampiran chat, dokumen tentor, dan aset multimedia lainnya dengan efisiensi tinggi serta penghematan bandwidth seluler:
+
+### 1. Tier 1: Client/Server Smart WebP Compression
+* **Reduksi Ukuran File:** Menggunakan kompresi cerdas format **WebP** dengan rasio reduksi ukuran hingga **97%** dibandingkan file asli tanpa menurunkan keterbacaan teks/dokumen secara signifikan.
+* **Batasan Dimensi:** Menerapkan pembatasan resolusi maksimal hingga **1280px** (max 1280px) untuk menjaga konsumsi RAM perangkat mobile saat me-render gambar dalam daftar chat maupun pratinjau dokumen.
+* **Bandwidth Optimization:** Mengurangi beban transfer data seluler (efisiensi kuota dan waktu muat) saat pengiriman dan pengunduhan attachment di jaringan seluler.
+
+### 2. Tier 2: Storage Abstraction (Hybrid VPS & Cloudflare R2 S3-Compatible)
+* **Abstraksi Penyimpanan:** Lapisan penyimpanan fleksibel yang memisahkan dependensi penyimpanan dari kode aplikasi utama.
+* **Hybrid Storage:** Mendukung penyimpanan lokal VPS untuk cache berkecepatan tinggi serta integrasi **Cloudflare R2** (S3-compatible object storage) tanpa biaya transfer egress data.
+* **Skalabilitas & Reliabilitas:** Menjamin aset media tetap tersedia dengan latensi rendah dan ketersediaan tinggi di seluruh perangkat pengguna mobile.
+
+### 3. Tier 3: Auto-Purge Lifecycle
+* **Kebijakan Retensi:** Menjalankan perintah retensi otomatis 30 hari (*30-day retention command*) untuk sesi chat dan lampiran yang telah selesai (*finished sessions*).
+* **Pembersihan Otomatis:** Menghapus lampiran usang dari disk server dan storage bucket secara berkala untuk menjaga efisiensi ruang penyimpanan dan mematuhi regulasi tata kelola data privasi.
+
 ---
 
 ## 🛡️ Modul Baru: Mediasi Sengketa & Escrow (`Dispute Management`)

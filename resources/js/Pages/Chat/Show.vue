@@ -1,8 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -36,6 +36,13 @@ const showSessionBanner = ref(true);
 const chatContainer = ref(null);
 const localMessages = ref([...props.messages]);
 
+// Image attachment & preview states
+const selectedFile = ref(null);
+const filePreviewUrl = ref(null);
+const isUploading = ref(false);
+const lightboxImage = ref(null);
+const fileInput = ref(null);
+
 const scrollToBottom = () => {
     nextTick(() => {
         if (chatContainer.value) {
@@ -55,23 +62,108 @@ const pickPhrase = (phrase) => {
     inputMessage.value = phrase;
 };
 
+const triggerFileInput = () => {
+    if (fileInput.value) {
+        fileInput.value.click();
+    }
+};
+
+const formatFileSize = (bytes) => {
+    if (!bytes && bytes !== 0) return '';
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + ' KB';
+    }
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+};
+
+const processFile = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        alert('Hanya file gambar (JPEG, PNG, WEBP, GIF) yang diperbolehkan.');
+        return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        alert('Ukuran file maksimal adalah 10MB.');
+        return;
+    }
+    if (filePreviewUrl.value) {
+        URL.revokeObjectURL(filePreviewUrl.value);
+    }
+    selectedFile.value = file;
+    filePreviewUrl.value = URL.createObjectURL(file);
+};
+
+const handleFileSelect = (e) => {
+    const file = e.target?.files?.[0];
+    if (file) {
+        processFile(file);
+    }
+};
+
+const clearSelectedFile = () => {
+    if (filePreviewUrl.value) {
+        URL.revokeObjectURL(filePreviewUrl.value);
+    }
+    selectedFile.value = null;
+    filePreviewUrl.value = null;
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
+};
+
+const openLightbox = (url) => {
+    if (!url) return;
+    lightboxImage.value = url;
+};
+
+const closeLightbox = () => {
+    lightboxImage.value = null;
+};
+
+// Clipboard paste handler
+const handlePaste = (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+                e.preventDefault();
+                processFile(file);
+                break;
+            }
+        }
+    }
+};
+
+const handleKeydownGlobal = (e) => {
+    if (e.key === 'Escape' && lightboxImage.value) {
+        closeLightbox();
+    }
+};
+
 const sendMessage = () => {
     const text = inputMessage.value.trim();
-    if (!text || isSending.value) return;
+    const file = selectedFile.value;
+
+    if ((!text && !file) || isSending.value) return;
 
     isSending.value = true;
+    isUploading.value = !!file;
 
     // Optimistic message
     const now = new Date();
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
     const tempId = 'temp-' + Date.now();
+    const previewUrlSnapshot = filePreviewUrl.value;
 
     const tempMsg = {
         id: tempId,
         booking_id: props.bookingId,
         sender_id: props.currentUserId,
         message: text,
+        attachment_url: previewUrlSnapshot || null,
         formatted_time: `${hours}:${minutes}`,
         created_at: now.toISOString(),
         is_read: false,
@@ -79,11 +171,39 @@ const sendMessage = () => {
 
     localMessages.value.push(tempMsg);
     inputMessage.value = '';
+    // Clear preview & state for input
+    selectedFile.value = null;
+    filePreviewUrl.value = null;
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
     scrollToBottom();
 
-    axios.post(route('chat.store', props.bookingId), { message: text })
+    // Prepare payload
+    let payload;
+    let config = {};
+
+    if (file) {
+        const formData = new FormData();
+        if (text) formData.append('message', text);
+        formData.append('attachment', file);
+        payload = formData;
+        config = {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        };
+    } else {
+        payload = { message: text };
+    }
+
+    axios.post(route('chat.store', props.bookingId), payload, config)
         .then(response => {
             if (response.data && response.data.message) {
+                // If the optimistic message used an object URL, revoke it
+                if (previewUrlSnapshot && previewUrlSnapshot.startsWith('blob:')) {
+                    URL.revokeObjectURL(previewUrlSnapshot);
+                }
                 // Replace temp message with server saved message
                 const idx = localMessages.value.findIndex(m => m.id === tempId);
                 if (idx !== -1) {
@@ -96,10 +216,15 @@ const sendMessage = () => {
             // Remove optimistic message on error
             localMessages.value = localMessages.value.filter(m => m.id !== tempId);
             inputMessage.value = text;
+            if (file) {
+                selectedFile.value = file;
+                filePreviewUrl.value = previewUrlSnapshot;
+            }
             alert('Gagal mengirim pesan. Silakan coba kembali.');
         })
         .finally(() => {
             isSending.value = false;
+            isUploading.value = false;
             scrollToBottom();
         });
 };
@@ -114,6 +239,8 @@ const handleKeydown = (e) => {
 
 onMounted(() => {
     scrollToBottom();
+    window.addEventListener('paste', handlePaste);
+    window.addEventListener('keydown', handleKeydownGlobal);
 
     if (window.Echo) {
         window.Echo.private(`chat.${props.bookingId}`)
@@ -131,6 +258,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    window.removeEventListener('paste', handlePaste);
+    window.removeEventListener('keydown', handleKeydownGlobal);
+    if (filePreviewUrl.value) {
+        URL.revokeObjectURL(filePreviewUrl.value);
+    }
     if (window.Echo) {
         window.Echo.leave(`chat.${props.bookingId}`);
     }
@@ -145,205 +277,351 @@ onUnmounted(() => {
             <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col min-h-0 bg-white sm:rounded-3xl shadow-sm border-x sm:border border-slate-200/80 overflow-hidden">
                 <!-- Top Navigation Bar (Fixed Top) -->
                 <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 z-10">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <Link
-                                :href="route('chats.index')"
-                                class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
-                                title="Kembali ke Daftar Pesan"
-                            >
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </Link>
-
-                            <div class="relative shrink-0">
-                                <UserAvatar
-                                    :src="partnerAvatarUrl"
-                                    :name="partnerName"
-                                    size="sm"
-                                    class="ring-2 ring-slate-100"
-                                />
-                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white block"></span>
-                            </div>
-
-                            <div class="min-w-0">
-                                <h2 class="text-sm font-black text-slate-900 truncate">
-                                    {{ partnerName }}
-                                </h2>
-                                <p class="text-[11px] text-slate-500 truncate flex items-center gap-1">
-                                    <span class="text-emerald-600 font-bold">● Online</span>
-                                    <span v-if="partnerSubtext">• {{ partnerSubtext }}</span>
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Header Right Actions -->
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button
-                                type="button"
-                                @click="showSessionBanner = !showSessionBanner"
-                                :class="[
-                                    'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer',
-                                    showSessionBanner
-                                        ? 'bg-blue-50 text-[#355982] border border-blue-200/60'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                ]"
-                                title="Tampilkan Info Sesi"
-                            >
-                                <span>📋</span>
-                                <span class="hidden sm:inline">Info Sesi</span>
-                            </button>
-
-                            <Link
-                                :href="route('chats.index')"
-                                class="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 transition text-xs font-bold"
-                                title="Tutup"
-                            >
-                                ✕
-                            </Link>
-                        </div>
-                    </div>
-
-                    <!-- Collapsible Session Banner (Figma ATM) -->
-                    <transition
-                        enter-active-class="transition duration-200 ease-out"
-                        enter-from-class="transform -translate-y-2 opacity-0"
-                        enter-to-class="transform translate-y-0 opacity-100"
-                        leave-active-class="transition duration-150 ease-in"
-                        leave-from-class="transform translate-y-0 opacity-100"
-                        leave-to-class="transform -translate-y-2 opacity-0"
-                    >
-                        <div
-                            v-if="showSessionBanner && booking.id"
-                            class="bg-[#F8FAFC] border-b border-slate-200/80 p-3 sm:px-5 shrink-0 text-xs"
+                    <div class="flex items-center gap-3 min-w-0">
+                        <Link
+                            :href="route('chats.index')"
+                            class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
+                            title="Kembali ke Daftar Pesan"
                         >
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <div class="space-y-0.5">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-extrabold text-slate-900 text-xs">
-                                            📖 {{ booking.subject_name }}
-                                        </span>
-                                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
-                                            #{{ booking.booking_code }}
-                                        </span>
-                                        <span class="px-2 py-0.2 rounded-full text-[10px] font-black bg-blue-100 text-[#355982]">
-                                            {{ booking.status }}
-                                        </span>
-                                    </div>
-                                    <div class="text-slate-500 text-[11px] flex flex-wrap items-center gap-2">
-                                        <span>📅 {{ booking.scheduled_date }} ({{ booking.start_time }} - {{ booking.end_time }} WIB)</span>
-                                        <span v-if="booking.district_name">📍 Kec. {{ booking.district_name }}</span>
-                                    </div>
-                                </div>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </Link>
 
-                                <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
-                                    <Link
-                                        :href="route('student.booking.show', booking.id)"
-                                        class="px-3 py-1 rounded-lg bg-[#355982] text-white font-bold text-[11px] hover:bg-[#284464] transition"
-                                    >
-                                        Detail Pesanan →
-                                    </Link>
-                                </div>
-                            </div>
+                        <div class="relative shrink-0">
+                            <UserAvatar
+                                :src="partnerAvatarUrl"
+                                :name="partnerName"
+                                size="sm"
+                                class="ring-2 ring-slate-100"
+                            />
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white block"></span>
                         </div>
-                    </transition>
 
-                    <!-- Messages Scroll Area (Only This Area Scrolls) -->
-                    <div
-                        ref="chatContainer"
-                        class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3.5 bg-slate-50/70"
-                    >
-                        <!-- Empty Messages State -->
-                        <div
-                            v-if="localMessages.length === 0"
-                            class="h-full flex flex-col items-center justify-center text-center p-6"
-                        >
-                            <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center text-2xl mb-3">
-                                💬
-                            </div>
-                            <h4 class="text-sm font-bold text-slate-800">Mulai Percakapan</h4>
-                            <p class="text-xs text-slate-500 max-w-xs mt-1">
-                                Kirim pesan pertama untuk menyapa {{ partnerName }} dan mengoordinasikan jadwal bimbingan tatap muka.
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-black text-slate-900 truncate">
+                                {{ partnerName }}
+                            </h2>
+                            <p class="text-[11px] text-slate-500 truncate flex items-center gap-1">
+                                <span class="text-emerald-600 font-bold">● Online</span>
+                                <span v-if="partnerSubtext">• {{ partnerSubtext }}</span>
                             </p>
                         </div>
+                    </div>
 
-                        <!-- Message Bubbles -->
-                        <div
-                            v-for="msg in localMessages"
-                            :key="msg.id"
+                    <!-- Header Right Actions -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                            type="button"
+                            @click="showSessionBanner = !showSessionBanner"
                             :class="[
-                                'flex w-full',
-                                msg.sender_id === currentUserId ? 'justify-end' : 'justify-start'
+                                'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer',
+                                showSessionBanner
+                                    ? 'bg-blue-50 text-[#355982] border border-blue-200/60'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             ]"
+                            title="Tampilkan Info Sesi"
                         >
-                            <div
-                                :class="[
-                                    'max-w-[82%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm shadow-xs transition duration-150',
-                                    msg.sender_id === currentUserId
-                                        ? 'bg-[#355982] text-white rounded-br-xs'
-                                        : 'bg-white border border-slate-200/90 text-slate-900 rounded-bl-xs'
-                                ]"
-                            >
-                                <p class="whitespace-pre-wrap break-words leading-relaxed">
-                                    {{ msg.message }}
-                                </p>
+                            <span>📋</span>
+                            <span class="hidden sm:inline">Info Sesi</span>
+                        </button>
 
-                                <div
-                                    :class="[
-                                        'mt-1 flex items-center justify-end gap-1 text-[10px]',
-                                        msg.sender_id === currentUserId ? 'text-blue-100' : 'text-slate-400'
-                                    ]"
-                                >
-                                    <span>{{ msg.formatted_time || '' }}</span>
-                                    <span v-if="msg.sender_id === currentUserId" class="font-bold text-[11px]">
-                                        {{ msg.is_read ? '✓✓' : '✓' }}
+                        <Link
+                            :href="route('chats.index')"
+                            class="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 transition text-xs font-bold"
+                            title="Tutup"
+                        >
+                            ✕
+                        </Link>
+                    </div>
+                </div>
+
+                <!-- Collapsible Session Banner (Figma ATM) -->
+                <transition
+                    enter-active-class="transition duration-200 ease-out"
+                    enter-from-class="transform -translate-y-2 opacity-0"
+                    enter-to-class="transform translate-y-0 opacity-100"
+                    leave-active-class="transition duration-150 ease-in"
+                    leave-from-class="transform translate-y-0 opacity-100"
+                    leave-to-class="transform -translate-y-2 opacity-0"
+                >
+                    <div
+                        v-if="showSessionBanner && booking.id"
+                        class="bg-[#F8FAFC] border-b border-slate-200/80 p-3 sm:px-5 shrink-0 text-xs"
+                    >
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="space-y-0.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-extrabold text-slate-900 text-xs">
+                                        📖 {{ booking.subject_name }}
+                                    </span>
+                                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
+                                        #{{ booking.booking_code }}
+                                    </span>
+                                    <span class="px-2 py-0.2 rounded-full text-[10px] font-black bg-blue-100 text-[#355982]">
+                                        {{ booking.status }}
                                     </span>
                                 </div>
+                                <div class="text-slate-500 text-[11px] flex flex-wrap items-center gap-2">
+                                    <span>📅 {{ booking.scheduled_date }} ({{ booking.start_time }} - {{ booking.end_time }} WIB)</span>
+                                    <span v-if="booking.district_name">📍 Kec. {{ booking.district_name }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
+                                <Link
+                                    :href="route('student.booking.show', booking.id)"
+                                    class="px-3 py-1 rounded-lg bg-[#355982] text-white font-bold text-[11px] hover:bg-[#284464] transition"
+                                >
+                                    Detail Pesanan →
+                                </Link>
                             </div>
                         </div>
                     </div>
+                </transition>
 
-                    <!-- Quick Action Chips (Tutoring Context) -->
-                    <div class="px-4 py-2 bg-white border-t border-slate-100 overflow-x-auto whitespace-nowrap scrollbar-none flex items-center gap-1.5 shrink-0">
-                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0 mr-1">
-                            Pesan Cepat:
-                        </span>
-                        <button
-                            v-for="(phrase, idx) in quickPhrases"
-                            :key="idx"
-                            type="button"
-                            @click="pickPhrase(phrase)"
-                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
-                        >
-                            {{ phrase }}
-                        </button>
+                <!-- Messages Scroll Area (Only This Area Scrolls) -->
+                <div
+                    ref="chatContainer"
+                    class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3.5 bg-slate-50/70"
+                >
+                    <!-- Empty Messages State -->
+                    <div
+                        v-if="localMessages.length === 0"
+                        class="h-full flex flex-col items-center justify-center text-center p-6"
+                    >
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center text-2xl mb-3">
+                            💬
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-800">Mulai Percakapan</h4>
+                        <p class="text-xs text-slate-500 max-w-xs mt-1">
+                            Kirim pesan pertama untuk menyapa {{ partnerName }} dan mengoordinasikan jadwal bimbingan tatap muka.
+                        </p>
                     </div>
 
-                    <!-- Message Input Bar (Figma ATM) -->
-                    <div class="p-3 sm:p-4 bg-white border-t border-slate-100 shrink-0">
-                        <form @submit.prevent="sendMessage" class="flex items-center gap-2">
-                            <input
-                                type="text"
-                                v-model="inputMessage"
-                                @keydown="handleKeydown"
-                                placeholder="Ketik pesan koordinasi bimbingan..."
-                                autocomplete="off"
-                                :disabled="isSending"
-                                class="flex-1 py-3 px-4 rounded-2xl border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#355982] focus:ring focus:ring-[#355982]/20 transition"
-                            />
-                            <button
-                                type="submit"
-                                :disabled="!inputMessage.trim() || isSending"
-                                class="w-11 h-11 rounded-2xl bg-[#355982] text-white flex items-center justify-center hover:bg-[#284464] disabled:opacity-40 disabled:cursor-not-allowed transition shadow-xs cursor-pointer shrink-0"
-                                title="Kirim Pesan"
+                    <!-- Message Bubbles -->
+                    <div
+                        v-for="msg in localMessages"
+                        :key="msg.id"
+                        :class="[
+                            'flex w-full',
+                            msg.sender_id === currentUserId ? 'justify-end' : 'justify-start'
+                        ]"
+                    >
+                        <div
+                            :class="[
+                                'max-w-[82%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm shadow-xs transition duration-150',
+                                msg.sender_id === currentUserId
+                                    ? 'bg-[#355982] text-white rounded-br-xs'
+                                    : 'bg-white border border-slate-200/90 text-slate-900 rounded-bl-xs'
+                            ]"
+                        >
+                            <!-- Attachment Image if present -->
+                            <div v-if="msg.attachment_url" class="my-1">
+                                <img
+                                    :src="msg.attachment_url"
+                                    alt="Foto Soal / Catatan"
+                                    class="rounded-xl max-h-64 sm:max-h-80 w-auto object-cover cursor-pointer hover:opacity-95 transition"
+                                    @click="openLightbox(msg.attachment_url)"
+                                    loading="lazy"
+                                />
+                            </div>
+
+                            <!-- Text message underneath if msg.message -->
+                            <p v-if="msg.message" class="whitespace-pre-wrap break-words leading-relaxed">
+                                {{ msg.message }}
+                            </p>
+
+                            <div
+                                :class="[
+                                    'mt-1 flex items-center justify-end gap-1 text-[10px]',
+                                    msg.sender_id === currentUserId ? 'text-blue-100' : 'text-slate-400'
+                                ]"
                             >
-                                <svg class="w-5 h-5 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-                                </svg>
-                            </button>
-                        </form>
+                                <span>{{ msg.formatted_time || '' }}</span>
+                                <span v-if="msg.sender_id === currentUserId" class="font-bold text-[11px]">
+                                    {{ msg.is_read ? '✓✓' : '✓' }}
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Quick Action Chips (Tutoring Context) -->
+                <div class="px-4 py-2 bg-white border-t border-slate-100 overflow-x-auto whitespace-nowrap scrollbar-none flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0 mr-1">
+                        Pesan Cepat:
+                    </span>
+                    <button
+                        v-for="(phrase, idx) in quickPhrases"
+                        :key="idx"
+                        type="button"
+                        @click="pickPhrase(phrase)"
+                        class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
+                    >
+                        {{ phrase }}
+                    </button>
+                </div>
+
+                <!-- Live Attachment Preview Bar -->
+                <div
+                    v-if="selectedFile && filePreviewUrl"
+                    class="px-4 py-2.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="relative shrink-0 w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-white">
+                            <img
+                                :src="filePreviewUrl"
+                                alt="Preview lampiran"
+                                class="w-full h-full object-cover cursor-pointer"
+                                @click="openLightbox(filePreviewUrl)"
+                            />
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs">📷</span>
+                                <p class="text-xs font-bold text-slate-800 truncate max-w-[180px] sm:max-w-xs">
+                                    {{ selectedFile.name }}
+                                </p>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-medium">
+                                {{ formatFileSize(selectedFile.size) }}
+                                <span v-if="isUploading" class="text-[#355982] ml-1 font-semibold">• Mengunggah...</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="clearSelectedFile"
+                        :disabled="isSending"
+                        class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                        title="Batalkan lampiran gambar"
+                    >
+                        <span>✕</span>
+                        <span>Batalkan</span>
+                    </button>
+                </div>
+
+                <!-- Message Input Bar (Figma ATM) -->
+                <div class="p-3 sm:p-4 bg-white border-t border-slate-100 shrink-0">
+                    <!-- Hidden file input for image attachment -->
+                    <input
+                        type="file"
+                        ref="fileInput"
+                        accept="image/*"
+                        @change="handleFileSelect"
+                        class="hidden"
+                    />
+
+                    <form @submit.prevent="sendMessage" class="flex items-center gap-2">
+                        <!-- Attach Image Button -->
+                        <button
+                            type="button"
+                            @click="triggerFileInput"
+                            :disabled="isSending"
+                            class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-[#355982] flex items-center justify-center transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Lampirkan Foto Soal / Catatan"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
+                        </button>
+
+                        <input
+                            type="text"
+                            v-model="inputMessage"
+                            @keydown="handleKeydown"
+                            @paste="handlePaste"
+                            placeholder="Ketik pesan atau tempel foto soal..."
+                            autocomplete="off"
+                            :disabled="isSending"
+                            class="flex-1 py-3 px-4 rounded-2xl border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#355982] focus:ring focus:ring-[#355982]/20 transition"
+                        />
+
+                        <button
+                            type="submit"
+                            :disabled="(!inputMessage.trim() && !selectedFile) || isSending"
+                            class="w-11 h-11 rounded-2xl bg-[#355982] text-white flex items-center justify-center hover:bg-[#284464] disabled:opacity-40 disabled:cursor-not-allowed transition shadow-xs cursor-pointer shrink-0"
+                            :title="isSending ? 'Mengirim...' : 'Kirim Pesan'"
+                        >
+                            <svg v-if="!isSending" class="w-5 h-5 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                            </svg>
+                            <svg v-else class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
             </div>
+        </div>
+
+        <!-- Fullscreen Lightbox Modal (Teleport to body) -->
+        <Teleport to="body">
+            <transition
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+            >
+                <div
+                    v-if="lightboxImage"
+                    class="fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col items-center justify-between p-4 sm:p-6"
+                    @click.self="closeLightbox"
+                >
+                    <!-- Top Action Bar -->
+                    <div class="w-full max-w-5xl flex items-center justify-between z-10 shrink-0">
+                        <span class="text-xs sm:text-sm font-medium text-white/80">
+                            🔍 Pratinjau Foto Soal / Catatan
+                        </span>
+
+                        <div class="flex items-center gap-3">
+                            <a
+                                :href="lightboxImage"
+                                download="lampiran-chat-tegoh"
+                                target="_blank"
+                                class="px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer backdrop-blur-xs"
+                                title="Unduh Foto"
+                                @click.stop
+                            >
+                                <span>⬇</span>
+                                <span>Unduh Foto</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                @click="closeLightbox"
+                                class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-sm font-bold transition cursor-pointer backdrop-blur-xs"
+                                title="Tutup (Esc)"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Center Image Preview -->
+                    <div
+                        class="flex-1 w-full max-w-5xl flex items-center justify-center p-2 sm:p-4 min-h-0 cursor-zoom-out"
+                        @click.self="closeLightbox"
+                    >
+                        <img
+                            :src="lightboxImage"
+                            alt="Pratinjau Foto"
+                            class="max-w-full max-h-[80vh] sm:max-h-[85vh] object-contain rounded-2xl shadow-2xl transition cursor-default"
+                            @click.stop
+                        />
+                    </div>
+
+                    <!-- Bottom Subtext / Helper Hint -->
+                    <div class="text-[11px] text-white/50 text-center shrink-0">
+                        Klik area luar atau tekan <kbd class="px-1.5 py-0.5 rounded bg-white/20 text-white text-[10px] font-mono">Esc</kbd> untuk menutup
+                    </div>
+                </div>
+            </transition>
+        </Teleport>
     </AuthenticatedLayout>
 </template>

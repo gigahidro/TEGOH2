@@ -286,7 +286,13 @@ const totalUnread = computed(() => {
                                     <span v-if="chat.last_message_mine" class="text-[#355982] font-black text-xs inline-block">
                                         ✓✓
                                     </span>
-                                    <span class="truncate">{{ chat.last_message }}</span>
+                                    <template v-if="chat.last_message && chat.last_message.includes('📷')">
+                                        <span class="inline-flex items-center gap-1 font-semibold text-[#355982]">
+                                            <span class="text-xs">📷</span>
+                                            <span class="truncate">{{ chat.last_message.replace('📷', '').trim() || 'Foto' }}</span>
+                                        </span>
+                                    </template>
+                                    <span v-else class="truncate">{{ chat.last_message }}</span>
                                 </p>
 
                                 <span

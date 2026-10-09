@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('bookings:auto-release-escrow')->hourly();
+Schedule::command('chat:purge-old-attachments')->daily();

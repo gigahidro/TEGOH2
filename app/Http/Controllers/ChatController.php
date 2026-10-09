@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\ChatMessage;
 use App\Models\TutorProfile;
 use App\Models\User;
+use App\Services\ChatAttachmentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -90,6 +91,15 @@ class ChatController extends Controller
                 $formattedTime = Carbon::parse($booking->scheduled_date)->format('d M');
             }
 
+            $lastMessageText = 'Belum ada percakapan. Mulai kirim pesan!';
+            if ($lastMessage) {
+                if ($lastMessage->attachment_url && empty($lastMessage->message)) {
+                    $lastMessageText = '📷 [Foto Soal]';
+                } else {
+                    $lastMessageText = $lastMessage->message ?: '📷 [Foto Soal]';
+                }
+            }
+
             return [
                 'booking_id' => $booking->id,
                 'booking_code' => $booking->booking_code,
@@ -98,7 +108,7 @@ class ChatController extends Controller
                 'partner_subtext' => $partnerSubtext,
                 'subject_name' => $booking->subject_name,
                 'status' => $booking->status,
-                'last_message' => $lastMessage ? $lastMessage->message : 'Belum ada percakapan. Mulai kirim pesan!',
+                'last_message' => $lastMessageText,
                 'last_message_at' => $formattedTime,
                 'last_message_mine' => $lastMessage && $lastMessage->sender_id === $user->id,
                 'has_messages' => (bool) $lastMessage,
@@ -179,10 +189,11 @@ class ChatController extends Controller
     /**
      * Kirim pesan baru ke dalam sesi obrolan dan broadcast via Laravel Reverb.
      */
-    public function store(Request $request, $bookingId)
+    public function store(Request $request, $bookingId, ChatAttachmentService $attachmentService)
     {
         $request->validate([
-            'message' => ['required', 'string', 'max:2000'],
+            'message' => ['nullable', 'string', 'max:2000', 'required_without:attachment'],
+            'attachment' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:10240', 'required_without:message'],
         ]);
 
         $user = auth()->user();
@@ -195,10 +206,16 @@ class ChatController extends Controller
             abort(403, 'Anda tidak memiliki hak untuk mengirim pesan pada sesi ini.');
         }
 
+        $storedPath = null;
+        if ($request->hasFile('attachment')) {
+            $storedPath = $attachmentService->storeAndCompress($request->file('attachment'), $bookingId);
+        }
+
         $message = ChatMessage::create([
             'booking_id' => $bookingId,
             'sender_id' => $user->id,
-            'message' => $request->message,
+            'message' => $request->message ?? '',
+            'attachment_url' => $storedPath,
             'is_read' => false,
         ]);
 
