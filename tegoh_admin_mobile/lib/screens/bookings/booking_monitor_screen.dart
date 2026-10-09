@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../disputes/dispute_management_screen.dart';
 
 class BookingMonitorScreen extends StatefulWidget {
   const BookingMonitorScreen({Key? key}) : super(key: key);
@@ -281,8 +282,11 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                                   if (session.status == 'DISPUTE')
                                     ElevatedButton(
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Membuka panel resolusi sengketa admin.')),
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const DisputeManagementScreen(),
+                                          ),
                                         );
                                       },
                                       style: ElevatedButton.styleFrom(

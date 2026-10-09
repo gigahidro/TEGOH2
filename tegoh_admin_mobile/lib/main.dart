@@ -6,6 +6,9 @@ import 'providers/dashboard_provider.dart';
 import 'providers/tutor_provider.dart';
 import 'providers/payout_provider.dart';
 import 'providers/booking_provider.dart';
+import 'providers/dispute_provider.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/main_navigation_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +27,7 @@ class TegohAdminApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TutorProvider()),
         ChangeNotifierProvider(create: (_) => PayoutProvider()),
         ChangeNotifierProvider(create: (_) => BookingProvider()),
+        ChangeNotifierProvider(create: (_) => DisputeProvider()),
       ],
       child: MaterialApp(
         title: 'TEGOH Admin Console',
@@ -52,17 +56,9 @@ class AuthGate extends StatelessWidget {
           );
         }
         if (authProvider.isAuthenticated) {
-          return const Scaffold(
-            body: Center(
-              child: Text('TEGOH Admin Dashboard (Scaffolded successfully)'),
-            ),
-          );
+          return const MainNavigationScreen();
         } else {
-          return const Scaffold(
-            body: Center(
-              child: Text('TEGOH Admin Login Screen'),
-            ),
-          );
+          return const LoginScreen();
         }
       },
     );

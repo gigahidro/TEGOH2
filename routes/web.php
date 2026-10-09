@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BankSoalController;
@@ -171,6 +172,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
+    Route::post('/bookings/{id}/dispute', [DisputeController::class, 'store'])->name('booking.dispute');
+    Route::post('/booking/{id}/dispute', [DisputeController::class, 'store']);
 
     // User Profile Hub & Edit
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');

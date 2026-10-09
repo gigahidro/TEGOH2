@@ -35,6 +35,13 @@ Projek ini dikembangkan secara komprehensif untuk memenuhi seluruh Capaian Pembe
 
 ---
 
+## 🛡️ Modul Baru: Mediasi Sengketa & Escrow (`Dispute Management`)
+* **Model (`lib/models/dispute_item.dart`):** Menangani struktur data sengketa dengan field lengkap (`id`, `bookingId`, `bookingCode`, `raiserName`, `raiserRole`, `studentName`, `tutorName`, `subjectName`, `amount`, `reason`, `status`, `resolutionNote`, `createdAt`, `resolvedAt`) beserta pabrik `fromJson` dengan null safety yang handal.
+* **Provider (`lib/providers/dispute_provider.dart`):** Mengelola state pemanggilan API `GET /disputes` dan `POST /disputes/{id}/resolve` dengan payload keputusan (`REFUND` atau `RELEASE`) serta fallback mock data yang robust.
+* **Screen (`lib/screens/disputes/dispute_management_screen.dart`):** Menyediakan antarmuka penyelesaian sengketa dengan filter kategori (*Semua*, *Menunggu Mediasi/OPEN*, *Selesai/RESOLVED*), kartu rincian komplain, badge status berkode warna, dan aksi cepat refund/release dana escrow.
+
+---
+
 ## 🚀 Panduan Menjalankan Aplikasi
 
 ### Prasyarat Sistem

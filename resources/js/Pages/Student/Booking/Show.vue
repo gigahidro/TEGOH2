@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
+import Modal from '@/Components/Modal.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 
@@ -22,7 +23,7 @@ const statusLabels = {
     'IN_PROGRESS': { label: 'Sesi Berlangsung', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
     'COMPLETED': { label: 'Selesai (Escrow Dicairkan)', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
     'CANCELLED': { label: 'Dibatalkan / Kedaluwarsa', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
-    'DISPUTED': { label: 'Dalam Dispute', bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
+    'DISPUTED': { label: '⚠️ Sengketa Aktif', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-300' },
 };
 
 const currentStatus = computed(() => {
@@ -255,6 +256,102 @@ const submitReview = () => {
         onSuccess: () => reviewForm.reset('comment'),
     });
 };
+
+// ========================================================
+// Dispute Modal & Form Logic
+// ========================================================
+const showDisputeModal = ref(false);
+const disputeForm = useForm({
+    category: 'Tentor Tidak Hadir (No-Show)',
+    reason: '',
+});
+
+const disputeCategoryOptions = [
+    'Tentor Tidak Hadir (No-Show)',
+    'Terlambat >30 Menit',
+    'Materi Bimbingan Tidak Sesuai',
+    'Lainnya',
+];
+
+const isEligibleForDispute = computed(() => {
+    if (props.isTutor) return false;
+    if (props.booking.dispute) return false;
+    const status = props.booking.status;
+    const eligibleStatuses = ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'];
+    if (eligibleStatuses.includes(status)) return true;
+    if (status === 'COMPLETED' && !props.booking.review) return true;
+    return false;
+});
+
+const openDisputeModal = () => {
+    disputeForm.reset();
+    disputeForm.category = 'Tentor Tidak Hadir (No-Show)';
+    showDisputeModal.value = true;
+};
+
+const closeDisputeModal = () => {
+    showDisputeModal.value = false;
+};
+
+const submitDispute = () => {
+    disputeForm.post(route('booking.dispute', props.booking.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showDisputeModal.value = false;
+            disputeForm.reset();
+        },
+    });
+};
+
+const formatDisputeDate = (dateStr) => {
+    if (!dateStr) return '-';
+    try {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        }) + ' WIB';
+    } catch (e) {
+        return dateStr;
+    }
+};
+
+const isDisputeResolved = computed(() => {
+    if (!props.booking.dispute) return false;
+    return ['RESOLVED_REFUND', 'RESOLVED_RELEASE', 'REJECTED'].includes(props.booking.dispute.status) || Boolean(props.booking.dispute.resolved_at);
+});
+
+const disputeStatusLabel = computed(() => {
+    if (!props.booking.dispute) return '';
+    switch (props.booking.dispute.status) {
+        case 'OPEN':
+            return 'Menunggu Tinjauan Admin';
+        case 'UNDER_REVIEW':
+            return 'Sedang Ditinjau Admin';
+        case 'RESOLVED_REFUND':
+            return 'Selesai (Refund Disetujui)';
+        case 'RESOLVED_RELEASE':
+            return 'Selesai (Pencairan Disetujui)';
+        case 'REJECTED':
+            return 'Selesai (Sengketa Ditolak)';
+        default:
+            return props.booking.dispute.status;
+    }
+});
+
+const disputeConclusion = computed(() => {
+    if (!props.booking.dispute) return null;
+    if (props.booking.dispute.status === 'RESOLVED_REFUND') {
+        return 'Dana dikembalikan ke murid';
+    }
+    if (props.booking.dispute.status === 'RESOLVED_RELEASE') {
+        return 'Dana diteruskan ke tentor';
+    }
+    return null;
+});
 </script>
 
 <template>
@@ -537,6 +634,122 @@ const submitReview = () => {
             </div>
 
             <!-- ======================================================== -->
+            <!-- SECTION: DISPUTE / KENDALA (SENGKETA)                    -->
+            <!-- ======================================================== -->
+            <!-- 1. JIKA ADA SENGKETA (DISPUTE TELAH DIAJUKAN) -->
+            <div
+                v-if="booking.dispute"
+                :class="[
+                    'rounded-3xl p-6 sm:p-8 border shadow-sm print:hidden',
+                    ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)
+                        ? 'bg-amber-50/90 border-amber-300 text-amber-950'
+                        : (booking.dispute.status === 'RESOLVED_REFUND' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-emerald-50 border-emerald-300 text-emerald-950')
+                ]"
+            >
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-black/10">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl shrink-0">
+                            {{ ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status) ? '⚠️' : '⚖️' }}
+                        </span>
+                        <div>
+                            <span
+                                :class="[
+                                    'inline-block px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border',
+                                    ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)
+                                        ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                        : (booking.dispute.status === 'RESOLVED_REFUND' ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300')
+                                ]"
+                            >
+                                {{ ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status) ? 'SESI DALAM PROSES SENGKETA' : 'SENGKETA DISELESAIKAN' }}
+                            </span>
+                            <h3 class="text-lg font-black mt-1">Laporan Kendala / Sengketa Sesi</h3>
+                        </div>
+                    </div>
+
+                    <div class="text-xs font-bold">
+                        <span class="text-slate-500">Status Sengketa:</span>
+                        <span class="ml-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-slate-200 shadow-2xs font-extrabold">
+                            {{ disputeStatusLabel }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mt-5 space-y-4 text-xs">
+                    <!-- Reason and Date -->
+                    <div class="bg-white/90 p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-500 border-b border-slate-100 pb-2">
+                            <span class="font-bold uppercase tracking-wider text-[11px] text-slate-700">Rincian Kendala / Alasan:</span>
+                            <span class="text-[11px] font-medium">Tanggal Pengajuan: <strong class="text-slate-700">{{ formatDisputeDate(booking.dispute.created_at) }}</strong></span>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800 leading-relaxed pt-1 whitespace-pre-wrap">
+                            {{ booking.dispute.reason }}
+                        </p>
+                    </div>
+
+                    <!-- Escrow Notice if under review -->
+                    <div v-if="['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)" class="p-4 bg-amber-100/70 border border-amber-200/80 text-amber-900 rounded-2xl flex items-start gap-3">
+                        <span class="text-lg shrink-0">🛡️</span>
+                        <p class="leading-relaxed">
+                            <strong>Perlindungan Escrow:</strong> Dana pemesanan sesi ini telah dibekukan sementara di sistem penampung TEGOH hingga tim mediasi Admin menyelesaikan pemeriksaan kronologi kendala.
+                        </p>
+                    </div>
+
+                    <!-- Admin Resolution Note & Conclusion if resolved -->
+                    <div v-if="isDisputeResolved" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-bold mb-1">
+                                <span>📋</span>
+                                <span class="uppercase tracking-wider text-[11px]">Catatan Resolusi Admin:</span>
+                            </div>
+                            <p class="text-xs text-slate-700 italic bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+                                "{{ booking.dispute.resolution_note || 'Pemeriksaan sengketa telah selesai dan diverifikasi oleh Admin TEGOH.' }}"
+                            </p>
+                        </div>
+
+                        <div v-if="disputeConclusion" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-700">Kesimpulan / Keputusan:</span>
+                                <span :class="[
+                                    'px-3 py-1 rounded-xl text-xs font-black border',
+                                    booking.dispute.status === 'RESOLVED_REFUND' ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                ]">
+                                    {{ disputeConclusion }}
+                                </span>
+                            </div>
+                            <span v-if="booking.dispute.resolved_at" class="text-[11px] text-slate-400">
+                                Diselesaikan pada: {{ formatDisputeDate(booking.dispute.resolved_at) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. JIKA BELUM ADA DISPUTE & STATUS MEMENUHI SYARAT -->
+            <div
+                v-else-if="isEligibleForDispute"
+                class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm print:hidden flex flex-col sm:flex-row items-center justify-between gap-4"
+            >
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">⚠️</span>
+                        <h3 class="font-black text-slate-800 text-base">Mengalami Kendala pada Sesi Bimbingan?</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xl">
+                        Jika tentor tidak hadir, terlambat lebih dari 30 menit, atau materi tidak sesuai, Anda berhak mengajukan penengahan sengketa resmi ke Admin TEGOH.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    @click="openDisputeModal"
+                    class="px-5 py-3 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 font-black text-xs rounded-xl shadow-2xs transition whitespace-nowrap cursor-pointer flex items-center gap-2 shrink-0"
+                >
+                    <span>⚠️</span>
+                    <span>Laporkan Kendala / Ajukan Sengketa</span>
+                </button>
+            </div>
+
+            <!-- ======================================================== -->
             <!-- SECTION 4: PESANAN DIBATALKAN / EXPIRED                  -->
             <!-- ======================================================== -->
             <div v-if="booking.status === 'CANCELLED'" class="bg-rose-50 border border-rose-200 rounded-3xl p-6 sm:p-8 print:hidden">
@@ -720,6 +933,85 @@ const submitReview = () => {
                 </Link>
             </div>
         </div>
+
+        <!-- ======================================================== -->
+        <!-- MODAL: AJUKAN SENGKETA / KENDALA                         -->
+        <!-- ======================================================== -->
+        <Modal :show="showDisputeModal" @close="closeDisputeModal" maxWidth="lg">
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg">⚠️</span>
+                        <div>
+                            <h3 class="font-black text-slate-900 text-lg">Laporkan Kendala / Ajukan Sengketa</h3>
+                            <p class="text-xs text-slate-500">Pusat Mediasi &amp; Resolusi Escrow TEGOH</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeDisputeModal"
+                        class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1 cursor-pointer"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <form @submit.prevent="submitDispute" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Kendala</label>
+                        <select
+                            v-model="disputeForm.category"
+                            class="w-full text-xs font-bold rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 py-2.5 px-3 text-slate-800"
+                            required
+                        >
+                            <option v-for="cat in disputeCategoryOptions" :key="cat" :value="cat">
+                                {{ cat }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Detail Alasan / Penjelasan Kendala</label>
+                        <textarea
+                            v-model="disputeForm.reason"
+                            rows="4"
+                            placeholder="Jelaskan secara rinci kronologi kendala yang dihadapi..."
+                            class="w-full text-xs rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 p-3 leading-relaxed"
+                            required
+                        ></textarea>
+                        <div v-if="disputeForm.errors.reason" class="text-rose-600 text-[11px] mt-1 font-bold">
+                            {{ disputeForm.errors.reason }}
+                        </div>
+                    </div>
+
+                    <!-- Info Note -->
+                    <div class="p-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl text-xs flex items-start gap-3">
+                        <span class="text-lg shrink-0">🛡️</span>
+                        <p class="leading-relaxed font-medium">
+                            Mengajukan sengketa akan membekukan dana di sistem escrow hingga ditengahi oleh Admin.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button
+                            type="button"
+                            @click="closeDisputeModal"
+                            class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition cursor-pointer"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="disputeForm.processing || !disputeForm.reason.trim()"
+                            class="px-6 py-2.5 bg-rose-600 text-white font-black text-xs rounded-xl shadow-md hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
+                        >
+                            <span v-if="disputeForm.processing" class="inline-block animate-spin">⌛</span>
+                            <span>Kirim Laporan Sengketa</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </Modal>
     </AuthenticatedLayout>
 </template>
 

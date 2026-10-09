@@ -29,6 +29,8 @@ const getStatusBadge = (status) => {
             return { label: 'Menunggu Bayar', class: 'bg-orange-50 text-orange-700 border-orange-200/80' };
         case 'CANCELLED':
             return { label: 'Dibatalkan', class: 'bg-rose-50 text-rose-700 border-rose-200/80' };
+        case 'DISPUTED':
+            return { label: '⚠️ Sengketa Aktif', class: 'bg-amber-50 text-amber-800 border-amber-300 font-bold' };
         default:
             return { label: status, class: 'bg-slate-100 text-slate-700 border-slate-200' };
     }

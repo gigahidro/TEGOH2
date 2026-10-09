@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\Admin\AdminTutorController;
 use App\Http\Controllers\Api\Admin\AdminPayoutController;
 use App\Http\Controllers\Api\Admin\AdminBookingController;
+use App\Http\Controllers\Api\Admin\AdminDisputeController;
 
 Route::prefix('admin')->group(function () {
     // Public / Auth routes
@@ -27,5 +28,13 @@ Route::prefix('admin')->group(function () {
 
         Route::get('/bookings', [AdminBookingController::class, 'index']);
         Route::get('/bookings/{id}', [AdminBookingController::class, 'show']);
+
+        Route::get('/disputes', [AdminDisputeController::class, 'index']);
+        Route::post('/disputes/{id}/resolve', [AdminDisputeController::class, 'resolve']);
     });
+});
+
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/disputes', [AdminDisputeController::class, 'index']);
+    Route::post('/disputes/{id}/resolve', [AdminDisputeController::class, 'resolve']);
 });

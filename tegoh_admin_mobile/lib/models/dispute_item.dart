@@ -1,0 +1,113 @@
+class DisputeItem {
+  final String id;
+  final String bookingId;
+  final String bookingCode;
+  final String raiserName;
+  final String raiserRole;
+  final String studentName;
+  final String tutorName;
+  final String subjectName;
+  final double amount;
+  final String reason;
+  final String status; // 'OPEN', 'RESOLVED_REFUND', 'RESOLVED_RELEASE', 'REJECTED'
+  final String? resolutionNote;
+  final DateTime createdAt;
+  final DateTime? resolvedAt;
+
+  DisputeItem({
+    required this.id,
+    required this.bookingId,
+    required this.bookingCode,
+    required this.raiserName,
+    required this.raiserRole,
+    required this.studentName,
+    required this.tutorName,
+    required this.subjectName,
+    required this.amount,
+    required this.reason,
+    required this.status,
+    this.resolutionNote,
+    required this.createdAt,
+    this.resolvedAt,
+  });
+
+  factory DisputeItem.fromJson(Map<String, dynamic> json) {
+    return DisputeItem(
+      id: json['id']?.toString() ?? '',
+      bookingId: json['booking_id']?.toString() ?? json['bookingId']?.toString() ?? '',
+      bookingCode: json['booking_code']?.toString() ?? json['bookingCode']?.toString() ?? '',
+      raiserName: json['raiser_name']?.toString() ?? json['raiserName']?.toString() ?? '',
+      raiserRole: json['raiser_role']?.toString() ?? json['raiserRole']?.toString() ?? '',
+      studentName: json['student_name']?.toString() ?? json['studentName']?.toString() ?? '',
+      tutorName: json['tutor_name']?.toString() ?? json['tutorName']?.toString() ?? '',
+      subjectName: json['subject_name']?.toString() ?? json['subjectName']?.toString() ?? '',
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      reason: json['reason']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'OPEN',
+      resolutionNote: json['resolution_note']?.toString() ?? json['resolutionNote']?.toString(),
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
+          : (json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+              : DateTime.now()),
+      resolvedAt: json['resolved_at'] != null
+          ? DateTime.tryParse(json['resolved_at'].toString())
+          : (json['resolvedAt'] != null
+              ? DateTime.tryParse(json['resolvedAt'].toString())
+              : null),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'booking_id': bookingId,
+      'booking_code': bookingCode,
+      'raiser_name': raiserName,
+      'raiser_role': raiserRole,
+      'student_name': studentName,
+      'tutor_name': tutorName,
+      'subject_name': subjectName,
+      'amount': amount,
+      'reason': reason,
+      'status': status,
+      'resolution_note': resolutionNote,
+      'created_at': createdAt.toIso8601String(),
+      'resolved_at': resolvedAt?.toIso8601String(),
+    };
+  }
+
+  DisputeItem copyWith({
+    String? id,
+    String? bookingId,
+    String? bookingCode,
+    String? raiserName,
+    String? raiserRole,
+    String? studentName,
+    String? tutorName,
+    String? subjectName,
+    double? amount,
+    String? reason,
+    String? status,
+    String? resolutionNote,
+    DateTime? createdAt,
+    DateTime? resolvedAt,
+  }) {
+    return DisputeItem(
+      id: id ?? this.id,
+      bookingId: bookingId ?? this.bookingId,
+      bookingCode: bookingCode ?? this.bookingCode,
+      raiserName: raiserName ?? this.raiserName,
+      raiserRole: raiserRole ?? this.raiserRole,
+      studentName: studentName ?? this.studentName,
+      tutorName: tutorName ?? this.tutorName,
+      subjectName: subjectName ?? this.subjectName,
+      amount: amount ?? this.amount,
+      reason: reason ?? this.reason,
+      status: status ?? this.status,
+      resolutionNote: resolutionNote ?? this.resolutionNote,
+      createdAt: createdAt ?? this.createdAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+    );
+  }
+}
