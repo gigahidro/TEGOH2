@@ -18,10 +18,12 @@ class StoreBookingRequest extends FormRequest
             'district_id' => ['required', 'integer', 'exists:coverage_districts,id'],
             'subject_name' => ['required', 'string', 'max:100'],
             'learning_address' => ['required', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'gmaps_link' => [
                 'required',
                 'string',
-                'regex:/^https?:\\/\\/(www\\.)?(google\\.com\\/maps|maps\\.google\\.com|maps\\.app\\.goo\\.gl|goo\\.gl\\/maps)\\/.+$/',
+                'regex:/^https?:\\/\\/(www\\.)?(google\\.com\\/maps|maps\\.google\\.com|maps\\.app\\.goo\\.gl|goo\\.gl\\/maps)(\\/|\\?).+$/',
             ],
             'address_notes' => ['nullable', 'string', 'max:500'],
             'scheduled_date' => ['required', 'date', 'after_or_equal:today'],

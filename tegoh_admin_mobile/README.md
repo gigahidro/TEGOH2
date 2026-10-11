@@ -67,6 +67,12 @@ Modul ini mengimplementasikan arsitektur penyimpanan bertingkat (*Triple-Tier St
 
 ---
 
+## 🗺️ Modul Baru: Geolokasi & Navigasi Peta Interaktif (`Booking Monitor & GPS`)
+* **Model (`lib/models/booking_item.dart`):** Menambahkan field koordinat GPS (`latitude` dan `longitude` bertipe `double?`) beserta parsing null-safe menggunakan `double.tryParse(json['latitude'].toString())` untuk memastikan pembacaan koordinat lokasi les secara akurat.
+* **Screen & Dialog (`lib/screens/bookings/booking_monitor_screen.dart`):** Menampilkan titik koordinat GPS pada kartu ringkasan dan dialog detail pemesanan, lengkap dengan tombol navigasi langsung "Buka Titik Peta (Google Maps)" menggunakan pustaka `url_launcher` (`LaunchMode.externalApplication`) untuk memandu administrator atau pihak terkait menuju lokasi bimbingan secara real-time.
+
+---
+
 ## 🚀 Panduan Menjalankan Aplikasi
 
 ### Prasyarat Sistem

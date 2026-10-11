@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../models/booking_item.dart';
 import '../disputes/dispute_management_screen.dart';
 
 class BookingMonitorScreen extends StatefulWidget {
@@ -8,79 +10,94 @@ class BookingMonitorScreen extends StatefulWidget {
   State<BookingMonitorScreen> createState() => _BookingMonitorScreenState();
 }
 
-class BookingSessionItem {
-  final String id;
-  final String studentName;
-  final String tutorName;
-  final String subject;
-  final String dateTime;
-  final String status; // PAID, IN_PROGRESS, COMPLETED, DISPUTE
-  final bool pinCheckedIn;
-
-  BookingSessionItem({
-    required this.id,
-    required this.studentName,
-    required this.tutorName,
-    required this.subject,
-    required this.dateTime,
-    required this.status,
-    required this.pinCheckedIn,
-  });
-}
-
 class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
   String _selectedFilter = 'SEMUA';
 
-  final List<BookingSessionItem> _sessions = [
-    BookingSessionItem(
+  final List<BookingItem> _sessions = [
+    BookingItem(
       id: 'SES-901',
+      bookingCode: 'TGH-202610-001',
       studentName: 'Andi Pratama',
       tutorName: 'Dr. Ahmad Fauzi, M.Sc.',
-      subject: 'Matematika Lanjut',
-      dateTime: '09 Okt 2026, 15:30 - 17:00',
+      subjectName: 'Matematika Lanjut',
+      scheduledDate: '09 Okt 2026',
+      startTime: '15:30',
+      endTime: '17:00',
+      hourlyRate: 150000.0,
       status: 'IN_PROGRESS',
+      escrowStatus: 'held',
       pinCheckedIn: true,
+      latitude: -7.2797,
+      longitude: 112.7975,
     ),
-    BookingSessionItem(
+    BookingItem(
       id: 'SES-902',
+      bookingCode: 'TGH-202610-002',
       studentName: 'Clara Bella',
       tutorName: 'Siti Rahmawati, S.Pd.',
-      subject: 'Kimia Analitik',
-      dateTime: '09 Okt 2026, 13:00 - 14:30',
+      subjectName: 'Kimia Analitik',
+      scheduledDate: '09 Okt 2026',
+      startTime: '13:00',
+      endTime: '14:30',
+      hourlyRate: 140000.0,
       status: 'COMPLETED',
+      escrowStatus: 'released',
       pinCheckedIn: true,
+      latitude: -7.2575,
+      longitude: 112.7521,
     ),
-    BookingSessionItem(
+    BookingItem(
       id: 'SES-903',
+      bookingCode: 'TGH-202610-003',
       studentName: 'Dimas Anggara',
       tutorName: 'Rizky Pratama, S.Kom.',
-      subject: 'Algoritma Pemrograman',
-      dateTime: '09 Okt 2026, 10:00 - 11:30',
+      subjectName: 'Algoritma Pemrograman',
+      scheduledDate: '09 Okt 2026',
+      startTime: '10:00',
+      endTime: '11:30',
+      hourlyRate: 160000.0,
       status: 'PAID',
+      escrowStatus: 'held',
       pinCheckedIn: false,
+      latitude: -7.3112,
+      longitude: 112.7289,
     ),
-    BookingSessionItem(
+    BookingItem(
       id: 'SES-904',
+      bookingCode: 'TGH-202610-004',
       studentName: 'Jessica Wijaya',
       tutorName: 'Dewi Lestari, M.Hum.',
-      subject: 'Bahasa Inggris IELTS',
-      dateTime: '08 Okt 2026, 16:00 - 17:30',
+      subjectName: 'Bahasa Inggris IELTS',
+      scheduledDate: '08 Okt 2026',
+      startTime: '16:00',
+      endTime: '17:30',
+      hourlyRate: 175000.0,
       status: 'DISPUTE',
+      escrowStatus: 'held',
       pinCheckedIn: true,
+      latitude: -7.2654,
+      longitude: 112.7483,
     ),
-    BookingSessionItem(
+    BookingItem(
       id: 'SES-905',
+      bookingCode: 'TGH-202610-005',
       studentName: 'Fajar Nugraha',
       tutorName: 'Budi Santoso, S.T.',
-      subject: 'Matematika Diskrit',
-      dateTime: '08 Okt 2026, 14:00 - 15:30',
+      subjectName: 'Matematika Diskrit',
+      scheduledDate: '08 Okt 2026',
+      startTime: '14:00',
+      endTime: '15:30',
+      hourlyRate: 150000.0,
       status: 'COMPLETED',
+      escrowStatus: 'released',
       pinCheckedIn: true,
+      latitude: -7.2910,
+      longitude: 112.7388,
     ),
   ];
 
   Color _getStatusColor(String status) {
-    switch (status) {
+    switch (status.toUpperCase()) {
       case 'PAID':
         return Colors.blue;
       case 'IN_PROGRESS':
@@ -95,7 +112,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
   }
 
   String _getStatusLabel(String status) {
-    switch (status) {
+    switch (status.toUpperCase()) {
       case 'PAID':
         return 'Terkonfirmasi (Paid)';
       case 'IN_PROGRESS':
@@ -109,11 +126,248 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
     }
   }
 
+  Future<void> _openGoogleMaps(BuildContext context, double lat, double lng) async {
+    final Uri googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    try {
+      final launched = await launchUrl(
+        googleMapsUrl,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Tidak dapat membuka peta untuk koordinat ($lat, $lng)'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal membuka Google Maps: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showBookingDetailDialog(BuildContext context, BookingItem booking) {
+    final statusColor = _getStatusColor(booking.status);
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                booking.bookingCode.isNotEmpty ? booking.bookingCode : booking.id,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E3A8A),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: statusColor.withOpacity(0.4)),
+                ),
+                child: Text(
+                  _getStatusLabel(booking.status),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: statusColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  booking.subjectName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _buildDetailRow(Icons.calendar_today_outlined, 'Jadwal', booking.dateTime),
+                const SizedBox(height: 6),
+                _buildDetailRow(Icons.school_outlined, 'Tentor', booking.tutorName),
+                const SizedBox(height: 6),
+                _buildDetailRow(Icons.person_outline, 'Siswa', booking.studentName),
+                const SizedBox(height: 6),
+                _buildDetailRow(
+                  Icons.payments_outlined,
+                  'Tarif Sesi',
+                  'Rp ${booking.hourlyRate.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}',
+                ),
+                const SizedBox(height: 6),
+                _buildDetailRow(
+                  booking.pinCheckedIn ? Icons.verified : Icons.hourglass_empty,
+                  'Status Check-in',
+                  booking.pinCheckedIn ? 'PIN Terverifikasi' : 'Belum Check-in PIN',
+                  valueColor: booking.pinCheckedIn ? Colors.green.shade700 : Colors.orange.shade800,
+                ),
+                const Divider(height: 24),
+
+                // Geolocation & Interactive Map Booking CPMK Criteria
+                const Text(
+                  'Lokasi Bimbingan & Geolocation',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E3A8A),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (booking.latitude != null && booking.longitude != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: const [
+                            Icon(Icons.location_on, size: 16, color: Colors.redAccent),
+                            SizedBox(width: 6),
+                            Text(
+                              'Titik Koordinat GPS',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF475569),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        SelectableText(
+                          '${booking.latitude}, ${booking.longitude}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'monospace',
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _openGoogleMaps(context, booking.latitude!, booking.longitude!);
+                            },
+                            icon: const Icon(Icons.map_outlined, size: 16),
+                            label: const Text(
+                              'Buka Titik Peta (Google Maps)',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1E3A8A),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Row(
+                      children: const [
+                        Icon(Icons.location_off_outlined, size: 16, color: Color(0xFF94A3B8)),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Titik koordinat GPS tidak tersedia untuk sesi ini.',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Tutup'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailRow(IconData icon, String label, String value, {Color? valueColor}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 15, color: const Color(0xFF64748B)),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 90,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          ),
+        ),
+        const Text(': ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: valueColor ?? const Color(0xFF1E293B),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredSessions = _selectedFilter == 'SEMUA'
         ? _sessions
-        : _sessions.where((s) => s.status == _selectedFilter).toList();
+        : _sessions.where((s) => s.status.toUpperCase() == _selectedFilter).toList();
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -179,126 +433,199 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         elevation: 2,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    session.id,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: statusColor.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(color: statusColor.withOpacity(0.4)),
-                                    ),
-                                    child: Text(
-                                      _getStatusLabel(session.status),
-                                      style: TextStyle(
-                                        fontSize: 11,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => _showBookingDetailDialog(context, session),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      session.bookingCode.isNotEmpty ? session.bookingCode : session.id,
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: statusColor,
+                                        color: Color(0xFF64748B),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                session.subject,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E3A8A),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  const Icon(Icons.access_time, size: 14, color: Color(0xFF64748B)),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    session.dateTime,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Divider(height: 20),
-                              Row(
-                                children: [
-                                  const Icon(Icons.school_outlined, size: 16, color: Color(0xFF1E3A8A)),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Tentor: ${session.tutorName}',
-                                    style: const TextStyle(fontSize: 13),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  const Icon(Icons.person_outline, size: 16, color: Color(0xFF3B82F6)),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Siswa: ${session.studentName}',
-                                    style: const TextStyle(fontSize: 13),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.between,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        session.pinCheckedIn ? Icons.verified : Icons.hourglass_empty,
-                                        size: 16,
-                                        color: session.pinCheckedIn ? Colors.green : Colors.orange,
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: statusColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(color: statusColor.withOpacity(0.4)),
                                       ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        session.pinCheckedIn ? 'PIN Check-in Terverifikasi' : 'Belum Check-in PIN',
+                                      child: Text(
+                                        _getStatusLabel(session.status),
                                         style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: session.pinCheckedIn ? Colors.green.shade700 : Colors.orange.shade800,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: statusColor,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  if (session.status == 'DISPUTE')
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => const DisputeManagementScreen(),
-                                          ),
-                                        );
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.red.shade700,
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                      ),
-                                      child: const Text('Resolusi', style: TextStyle(fontSize: 12)),
                                     ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  session.subjectName,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF1E3A8A),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.access_time, size: 14, color: Color(0xFF64748B)),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      session.dateTime,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Divider(height: 20),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.school_outlined, size: 16, color: Color(0xFF1E3A8A)),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Tentor: ${session.tutorName}',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.person_outline, size: 16, color: Color(0xFF3B82F6)),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Siswa: ${session.studentName}',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+
+                                // GPS Coordinates & Map Button Section
+                                if (session.latitude != null && session.longitude != null) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.location_on, size: 15, color: Colors.redAccent),
+                                            const SizedBox(width: 6),
+                                            const Text(
+                                              'Titik Koordinat GPS: ',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF64748B),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Text(
+                                                '${session.latitude}, ${session.longitude}',
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Color(0xFF0F172A),
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton.icon(
+                                            onPressed: () => _openGoogleMaps(
+                                              context,
+                                              session.latitude!,
+                                              session.longitude!,
+                                            ),
+                                            icon: const Icon(Icons.map_outlined, size: 15),
+                                            label: const Text(
+                                              'Buka Titik Peta (Google Maps)',
+                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                            ),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: const Color(0xFF1E3A8A),
+                                              foregroundColor: Colors.white,
+                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ],
-                              ),
-                            ],
+
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          session.pinCheckedIn ? Icons.verified : Icons.hourglass_empty,
+                                          size: 16,
+                                          color: session.pinCheckedIn ? Colors.green : Colors.orange,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          session.pinCheckedIn ? 'PIN Check-in Terverifikasi' : 'Belum Check-in PIN',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: session.pinCheckedIn ? Colors.green.shade700 : Colors.orange.shade800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (session.status.toUpperCase() == 'DISPUTE')
+                                      ElevatedButton(
+                                        onPressed: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => const DisputeManagementScreen(),
+                                            ),
+                                          );
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.red.shade700,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        ),
+                                        child: const Text('Resolusi', style: TextStyle(fontSize: 12)),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );

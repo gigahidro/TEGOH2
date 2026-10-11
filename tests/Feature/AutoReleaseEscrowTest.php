@@ -40,7 +40,7 @@ class AutoReleaseEscrowTest extends TestCase
             'verification_status' => 'APPROVED',
         ]);
 
-        // Booking 1: Ended 25 hours ago, PAID status -> Eligible for auto-release
+        // Booking 1: Ended 2 days ago, PAID status -> Eligible for auto-release
         $bookingEligible = Booking::create([
             'id' => (string) Str::uuid(),
             'booking_code' => 'TGH-ELG01',
@@ -50,9 +50,9 @@ class AutoReleaseEscrowTest extends TestCase
             'subject_name' => 'Fisika SMA',
             'learning_address' => 'Jl. Mampang Prapatan',
             'gmaps_link' => 'https://maps.google.com/?q=mampang',
-            'scheduled_date' => now()->subHours(27)->toDateString(),
+            'scheduled_date' => now()->subDays(2)->toDateString(),
             'start_time' => '10:00:00',
-            'end_time' => '12:00:00', // Ended 25 hours ago
+            'end_time' => '12:00:00',
             'total_hours' => 2,
             'total_amount' => 205000,
             'platform_fee' => 5000,

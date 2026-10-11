@@ -84,6 +84,8 @@ class CreateBookingAction
                     'district_id' => $data['district_id'],
                     'subject_name' => $data['subject_name'],
                     'learning_address' => $data['learning_address'],
+                    'latitude' => $data['latitude'] ?? null,
+                    'longitude' => $data['longitude'] ?? null,
                     'gmaps_link' => $data['gmaps_link'],
                     'address_notes' => $data['address_notes'] ?? null,
                     'scheduled_date' => $scheduledDate,

@@ -19,6 +19,8 @@ class Booking extends Model
         'district_id',
         'subject_name',
         'learning_address',
+        'latitude',
+        'longitude',
         'gmaps_link',
         'address_notes',
         'scheduled_date',
@@ -37,6 +39,8 @@ class Booking extends Model
 
     protected $casts = [
         'scheduled_date' => 'date',
+        'latitude' => 'float',
+        'longitude' => 'float',
         'total_hours' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'platform_fee' => 'decimal:2',

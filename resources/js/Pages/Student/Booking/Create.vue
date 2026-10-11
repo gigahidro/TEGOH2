@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
+import LocationPicker from '@/Components/LocationPicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -28,6 +29,8 @@ const form = useForm({
     subject_name: 'Matematika',
     district_id: props.districts.length > 0 ? props.districts[0].id : '',
     learning_address: '',
+    latitude: null,
+    longitude: null,
     gmaps_link: '',
     address_notes: '',
     scheduled_date: new Date().toISOString().split('T')[0],
@@ -191,9 +194,23 @@ const submit = () => {
                                 <span class="w-7 h-7 rounded-full bg-[#6981A4]/10 text-[#6981A4] flex items-center justify-center text-sm font-black">3</span>
                                 Lokasi Belajar (Tatap Muka)
                             </h2>
-                            <p class="text-xs text-slate-500 mb-4">Pastikan alamat dan titik peta akurat agar tentor mudah tiba di lokasi.</p>
+                            <p class="text-xs text-slate-500 mb-4">Pilih titik lokasi rumah Anda pada peta interaktif atau deteksi otomatis.</p>
 
                             <div class="space-y-4">
+                                <!-- Leaflet Location Picker Component -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Titik Peta Lokasi Rumah</label>
+                                    <LocationPicker
+                                        v-model:latitude="form.latitude"
+                                        v-model:longitude="form.longitude"
+                                        v-model:address="form.learning_address"
+                                        :districts="districts"
+                                        :selectedDistrictId="form.district_id"
+                                        @districtSelected="(id) => form.district_id = id"
+                                    />
+                                    <p v-if="form.errors.latitude || form.errors.longitude" class="text-red-500 text-xs mt-1">Koordinat peta wajib dipilih.</p>
+                                </div>
+
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Kecamatan Domisili</label>
                                     <select
@@ -209,7 +226,7 @@ const submit = () => {
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap</label>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap (Nama Jalan, Nomor, RT/RW)</label>
                                     <textarea
                                         v-model="form.learning_address"
                                         rows="2"
@@ -222,14 +239,24 @@ const submit = () => {
 
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Tautan Google Maps</label>
-                                    <input
-                                        type="url"
-                                        v-model="form.gmaps_link"
-                                        placeholder="https://maps.app.goo.gl/... atau https://maps.google.com/..."
-                                        class="w-full text-sm rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium placeholder:text-slate-400"
-                                        required
-                                    />
-                                    <p class="text-[11px] text-slate-400 mt-1">Buka aplikasi Google Maps &gt; Bagikan &gt; Salin tautan titik rumah Anda.</p>
+                                    <div class="flex items-center gap-2">
+                                        <input
+                                            type="url"
+                                            v-model="form.gmaps_link"
+                                            readonly
+                                            placeholder="https://www.google.com/maps?q=..."
+                                            class="w-full text-xs rounded-xl border-slate-200 bg-slate-100 font-mono text-slate-600"
+                                        />
+                                        <a
+                                            v-if="form.gmaps_link"
+                                            :href="form.gmaps_link"
+                                            target="_blank"
+                                            class="px-3 py-2.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold hover:bg-blue-100 transition shrink-0"
+                                        >
+                                            🔗 Buka
+                                        </a>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-1">🔗 Tautan Google Maps otomatis dibuat dari titik peta yang Anda pilih.</p>
                                     <p v-if="form.errors.gmaps_link" class="text-red-500 text-xs mt-1">{{ form.errors.gmaps_link }}</p>
                                 </div>
 

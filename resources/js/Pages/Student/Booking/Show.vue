@@ -4,6 +4,16 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import Modal from '@/Components/Modal.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+// Fix Leaflet default icon issue
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+});
 
 const props = defineProps({
     booking: Object,
@@ -70,6 +80,45 @@ const updateCountdown = () => {
     }
 };
 
+const miniMapRef = ref(null);
+let miniMap = null;
+
+const bookingCoordinates = computed(() => {
+    if (props.booking.latitude && props.booking.longitude) {
+        return [Number(props.booking.latitude), Number(props.booking.longitude)];
+    }
+    if (props.booking.gmaps_link) {
+        const match = props.booking.gmaps_link.match(/q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || props.booking.gmaps_link.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+        if (match) {
+            return [Number(match[1]), Number(match[2])];
+        }
+    }
+    return null;
+});
+
+const initMiniMap = () => {
+    if (!miniMapRef.value || !bookingCoordinates.value) return;
+    const [lat, lng] = bookingCoordinates.value;
+
+    if (miniMap) {
+        miniMap.remove();
+        miniMap = null;
+    }
+
+    miniMap = L.map(miniMapRef.value, {
+        zoomControl: false,
+        attributionControl: false,
+        dragging: true,
+        scrollWheelZoom: false,
+    }).setView([lat, lng], 15);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+    }).addTo(miniMap);
+
+    L.marker([lat, lng]).addTo(miniMap);
+};
+
 onMounted(() => {
     if (props.booking.status === 'PENDING_PAYMENT') {
         updateCountdown();
@@ -77,10 +126,15 @@ onMounted(() => {
         // Preload Snap script di background
         loadSnapScript();
     }
+    initMiniMap();
 });
 
 onUnmounted(() => {
     if (timerInterval) clearInterval(timerInterval);
+    if (miniMap) {
+        miniMap.remove();
+        miniMap = null;
+    }
 });
 
 // PIN Input & Verification
@@ -872,6 +926,15 @@ const disputeConclusion = computed(() => {
                 <div class="p-6 sm:p-8">
                     <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Lokasi Belajar Tatap Muka</h2>
                     <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-3">
+                        <!-- Leaflet Mini Map -->
+                        <div v-if="bookingCoordinates" class="w-full h-[200px] rounded-2xl overflow-hidden border border-slate-200 relative shadow-2xs z-10 mb-4">
+                            <div ref="miniMapRef" class="w-full h-full"></div>
+                            <div class="absolute bottom-2.5 left-2.5 z-20 bg-slate-900/80 backdrop-blur-md text-white px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1.5 pointer-events-none">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>{{ bookingCoordinates[0] }}, {{ bookingCoordinates[1] }}</span>
+                            </div>
+                        </div>
+
                         <div>
                             <div class="text-[11px] font-bold text-slate-400 uppercase">Kecamatan</div>
                             <div class="text-sm font-bold text-slate-800">{{ booking.district?.district_name || '-' }}, {{ booking.district?.city || '-' }}</div>

@@ -10,6 +10,8 @@ class BookingSession {
   final double hourlyRate;
   final String status; // 'scheduled', 'completed', 'cancelled'
   final String escrowStatus; // 'held', 'released', 'refunded'
+  final double? latitude;
+  final double? longitude;
 
   BookingSession({
     required this.id,
@@ -23,6 +25,8 @@ class BookingSession {
     required this.hourlyRate,
     required this.status,
     required this.escrowStatus,
+    this.latitude,
+    this.longitude,
   });
 
   factory BookingSession.fromJson(Map<String, dynamic> json) {
@@ -38,6 +42,8 @@ class BookingSession {
       hourlyRate: (json['hourly_rate'] as num?)?.toDouble() ?? 0.0,
       status: json['status'] ?? 'scheduled',
       escrowStatus: json['escrow_status'] ?? 'held',
+      latitude: json['latitude'] != null ? double.tryParse(json['latitude'].toString()) : null,
+      longitude: json['longitude'] != null ? double.tryParse(json['longitude'].toString()) : null,
     );
   }
 
@@ -54,6 +60,8 @@ class BookingSession {
       'hourly_rate': hourlyRate,
       'status': status,
       'escrow_status': escrowStatus,
+      'latitude': latitude,
+      'longitude': longitude,
     };
   }
 }
