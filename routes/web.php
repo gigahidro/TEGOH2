@@ -10,17 +10,59 @@ use App\Http\Controllers\BankSoalController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\NotificationController;
 use App\Models\CoverageDistrict;
+use App\Models\TutorProfile;
+use App\Models\Booking;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    try {
+        $districts = CoverageDistrict::orderBy('city')->orderBy('district_name')->get(['id', 'district_name', 'city']);
+        $featuredTutors = TutorProfile::with('user')
+            ->where('verification_status', 'APPROVED')
+            ->orderByDesc('rating_avg')
+            ->take(4)
+            ->get()
+            ->map(function ($tutor) {
+                return [
+                    'id' => $tutor->id,
+                    'name' => $tutor->user->name ?? 'Tentor TEGOH',
+                    'avatar_url' => $tutor->user->avatar_url ? asset('storage/' . $tutor->user->avatar_url) : null,
+                    'university' => $tutor->university,
+                    'major' => $tutor->major,
+                    'hourly_rate' => (int) $tutor->hourly_rate,
+                    'rating_avg' => (float) $tutor->rating_avg,
+                    'total_reviews' => (int) $tutor->total_reviews,
+                    'subjects' => is_string($tutor->subjects) ? json_decode($tutor->subjects, true) : ($tutor->subjects ?? []),
+                    'bio' => $tutor->bio,
+                ];
+            });
+
+        $stats = [
+            'districts_count' => CoverageDistrict::count(),
+            'tutors_count' => TutorProfile::where('verification_status', 'APPROVED')->count(),
+            'completed_sessions' => Booking::where('status', 'COMPLETED')->count(),
+        ];
+    } catch (\Throwable $e) {
+        $districts = collect();
+        $featuredTutors = collect();
+        $stats = [
+            'districts_count' => 0,
+            'tutors_count' => 0,
+            'completed_sessions' => 0,
+        ];
+    }
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'districts' => $districts,
+        'featuredTutors' => $featuredTutors,
+        'stats' => $stats,
     ]);
 });
 
