@@ -32,8 +32,23 @@ class MessageSent implements ShouldBroadcastNow
      */
     public function broadcastOn(): array
     {
-        return [
+        $channels = [
             new PrivateChannel('chat.' . $this->chatMessage->booking_id),
         ];
+
+        // Siarkan juga ke seluruh booking terkait antara siswa dan tentor ini
+        $booking = $this->chatMessage->booking ?? \App\Models\Booking::find($this->chatMessage->booking_id);
+        if ($booking) {
+            $otherBookingIds = \App\Models\Booking::where('student_id', $booking->student_id)
+                ->where('tutor_id', $booking->tutor_id)
+                ->where('id', '!=', $booking->id)
+                ->pluck('id');
+
+            foreach ($otherBookingIds as $otherId) {
+                $channels[] = new PrivateChannel('chat.' . $otherId);
+            }
+        }
+
+        return $channels;
     }
 }

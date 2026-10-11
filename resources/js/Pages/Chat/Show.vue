@@ -28,6 +28,18 @@ const props = defineProps({
         default: '',
     },
     currentUserId: String,
+    sessions: {
+        type: Array,
+        default: () => [],
+    },
+    totalSessions: {
+        type: Number,
+        default: 1,
+    },
+    isTutor: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const inputMessage = ref('');
@@ -365,6 +377,24 @@ onUnmounted(() => {
                                 <div class="text-slate-500 text-[11px] flex flex-wrap items-center gap-2">
                                     <span>📅 {{ booking.scheduled_date }} ({{ booking.start_time }} - {{ booking.end_time }} WIB)</span>
                                     <span v-if="booking.district_name">📍 Kec. {{ booking.district_name }}</span>
+                                </div>
+                                <!-- Multi-session switcher if student and tutor have multiple bookings -->
+                                <div v-if="sessions && sessions.length > 1" class="flex items-center gap-1.5 pt-1 overflow-x-auto no-scrollbar">
+                                    <span class="text-[10px] font-bold text-slate-400 shrink-0">Sesi bimbingan:</span>
+                                    <Link
+                                        v-for="s in sessions"
+                                        :key="s.id"
+                                        :href="route('chat.show', s.id)"
+                                        :class="[
+                                            'px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap transition',
+                                            s.is_current
+                                                ? 'bg-[#355982] text-white shadow-xs'
+                                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                                        ]"
+                                        :title="s.subject_name"
+                                    >
+                                        #{{ s.booking_code }} ({{ s.status }})
+                                    </Link>
                                 </div>
                             </div>
 

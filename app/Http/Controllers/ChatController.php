@@ -32,43 +32,75 @@ class ChatController extends Controller
                     'isTutor' => true,
                 ]);
             }
-            $bookingsQuery->where('tutor_id', $tutorProfile->id)
-                ->with(['student.district']);
+            $bookings = Booking::where('tutor_id', $tutorProfile->id)
+                ->with(['student.district'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            // Opsi 2: Kelompokkan per lawan bicara (Murid)
+            $grouped = $bookings->groupBy('student_id');
         } else {
-            $bookingsQuery->where('student_id', $user->id)
-                ->with(['tutor.user']);
+            $bookings = Booking::where('student_id', $user->id)
+                ->with(['tutor.user'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            // Opsi 2: Kelompokkan per lawan bicara (Tentor)
+            $grouped = $bookings->groupBy('tutor_id');
         }
 
-        $bookings = $bookingsQuery->get();
+        $activeStatuses = ['IN_PROGRESS', 'CHECKED_IN', 'CONFIRMED', 'PAID', 'PENDING_CONFIRMATION', 'PENDING_PAYMENT'];
 
-        $chats = $bookings->map(function ($booking) use ($user, $isTutor) {
+        $chats = $grouped->map(function ($partnerBookings) use ($user, $isTutor, $activeStatuses) {
+            $bookingIds = $partnerBookings->pluck('id')->all();
+
+            // 1. Tentukan primary booking yang menjadi target ruang obrolan
+            // Prioritas 1: Sesi aktif yang jadwalnya terdekat
+            $primaryBooking = $partnerBookings
+                ->filter(fn ($b) => in_array($b->status, $activeStatuses))
+                ->sortBy('scheduled_date')
+                ->first();
+
+            // Prioritas 2: Jika tidak ada sesi aktif, pilih sesi non-cancelled paling baru
+            if (!$primaryBooking) {
+                $primaryBooking = $partnerBookings
+                    ->filter(fn ($b) => $b->status !== 'CANCELLED')
+                    ->sortByDesc('created_at')
+                    ->first();
+            }
+
+            // Prioritas 3: Fallback ke booking paling baru apapun statusnya
+            if (!$primaryBooking) {
+                $primaryBooking = $partnerBookings->sortByDesc('created_at')->first();
+            }
+
             // Partner info
             if ($isTutor) {
-                $partner = $booking->student;
+                $partner = $primaryBooking->student;
                 $partnerName = $partner ? $partner->name : 'Murid';
                 $partnerAvatar = $partner && $partner->avatar_url ? asset('storage/' . $partner->avatar_url) : null;
                 $partnerSubtext = ($partner?->school_name ?? 'Siswa SMA') . ($partner?->grade ? ' • ' . $partner->grade : '');
             } else {
-                $partner = $booking->tutor?->user;
+                $partner = $primaryBooking->tutor?->user;
                 $partnerName = $partner ? $partner->name : 'Tentor';
                 $partnerAvatar = $partner && $partner->avatar_url ? asset('storage/' . $partner->avatar_url) : null;
-                $partnerSubtext = ($booking->tutor?->university ?? 'Tentor Resmi') . ($booking->tutor?->major ? ' • ' . $booking->tutor->major : '');
+                $partnerSubtext = ($primaryBooking->tutor?->university ?? 'Tentor Resmi') . ($primaryBooking->tutor?->major ? ' • ' . $primaryBooking->tutor->major : '');
             }
 
-            // Pesan Terakhir
-            $lastMessage = ChatMessage::where('booking_id', $booking->id)
+            // Pesan Terakhir di seluruh booking dengan partner ini
+            $lastMessage = ChatMessage::whereIn('booking_id', $bookingIds)
                 ->orderBy('created_at', 'desc')
                 ->first();
 
-            // Hitung unread messages
-            $unreadCount = ChatMessage::where('booking_id', $booking->id)
+            // Hitung unread messages dari lawan bicara di seluruh booking dengan partner ini
+            $unreadCount = ChatMessage::whereIn('booking_id', $bookingIds)
                 ->where('sender_id', '!=', $user->id)
                 ->where('is_read', false)
                 ->count();
 
             // Format Waktu Pesan Terakhir
             $formattedTime = '';
-            $sortTimestamp = $booking->created_at ? $booking->created_at->timestamp : 0;
+            $sortTimestamp = $primaryBooking->created_at ? $primaryBooking->created_at->timestamp : 0;
 
             if ($lastMessage && $lastMessage->created_at) {
                 $createdAt = Carbon::parse($lastMessage->created_at);
@@ -87,8 +119,8 @@ class ChatController extends Controller
                 } else {
                     $formattedTime = $createdAt->format('d M');
                 }
-            } elseif ($booking->scheduled_date) {
-                $formattedTime = Carbon::parse($booking->scheduled_date)->format('d M');
+            } elseif ($primaryBooking->scheduled_date) {
+                $formattedTime = Carbon::parse($primaryBooking->scheduled_date)->format('d M');
             }
 
             $lastMessageText = 'Belum ada percakapan. Mulai kirim pesan!';
@@ -101,13 +133,14 @@ class ChatController extends Controller
             }
 
             return [
-                'booking_id' => $booking->id,
-                'booking_code' => $booking->booking_code,
+                'booking_id' => $primaryBooking->id,
+                'booking_code' => $primaryBooking->booking_code,
                 'partner_name' => $partnerName,
                 'partner_avatar_url' => $partnerAvatar,
                 'partner_subtext' => $partnerSubtext,
-                'subject_name' => $booking->subject_name,
-                'status' => $booking->status,
+                'subject_name' => $primaryBooking->subject_name,
+                'status' => $primaryBooking->status,
+                'total_sessions' => $partnerBookings->count(),
                 'last_message' => $lastMessageText,
                 'last_message_at' => $formattedTime,
                 'last_message_mine' => $lastMessage && $lastMessage->sender_id === $user->id,
@@ -139,8 +172,16 @@ class ChatController extends Controller
             abort(403, 'Anda tidak memiliki hak untuk mengakses ruang obrolan sesi ini.');
         }
 
+        // Ambil seluruh riwayat booking antara siswa dan tentor ini untuk continuous conversation thread
+        $relatedBookings = Booking::where('student_id', $booking->student_id)
+            ->where('tutor_id', $booking->tutor_id)
+            ->orderBy('scheduled_date', 'desc')
+            ->get();
+
+        $relatedBookingIds = $relatedBookings->pluck('id')->all();
+
         // Tandai seluruh pesan yang belum dibaca dari lawan bicara menjadi terbaca (is_read = true)
-        ChatMessage::where('booking_id', $bookingId)
+        ChatMessage::whereIn('booking_id', $relatedBookingIds)
             ->where('sender_id', '!=', $user->id)
             ->where('is_read', false)
             ->update(['is_read' => true]);
@@ -158,7 +199,8 @@ class ChatController extends Controller
             $partnerSubtext = ($partnerUser?->school_name ?? 'Siswa SMA') . ($partnerUser?->grade ? ' • ' . $partnerUser->grade : '');
         }
 
-        $messages = ChatMessage::where('booking_id', $bookingId)
+        // Muat seluruh pesan secara berurutan waktu (chronological order)
+        $messages = ChatMessage::whereIn('booking_id', $relatedBookingIds)
             ->orderBy('created_at', 'asc')
             ->get()
             ->map(function ($msg) {
@@ -178,11 +220,23 @@ class ChatController extends Controller
                 'status' => $booking->status,
                 'district_name' => $booking->district?->district_name,
             ],
+            'sessions' => $relatedBookings->map(function ($b) use ($bookingId) {
+                return [
+                    'id' => $b->id,
+                    'booking_code' => $b->booking_code,
+                    'subject_name' => $b->subject_name,
+                    'scheduled_date' => $b->scheduled_date ? Carbon::parse($b->scheduled_date)->format('d M') : '',
+                    'status' => $b->status,
+                    'is_current' => $b->id === $bookingId,
+                ];
+            })->all(),
+            'totalSessions' => $relatedBookings->count(),
             'messages' => $messages,
             'partnerName' => $partnerName,
             'partnerAvatarUrl' => $partnerAvatar,
             'partnerSubtext' => $partnerSubtext,
-            'currentUserId' => $user->id,
+            'currentUserId' => (string) $user->id,
+            'isTutor' => (bool) $isTutor,
         ]);
     }
 

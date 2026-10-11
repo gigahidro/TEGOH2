@@ -180,4 +180,144 @@ class ChatTest extends TestCase
         ]);
         $postResponse->assertForbidden();
     }
+
+    public function test_student_with_multiple_bookings_for_same_tutor_only_sees_one_chat_entry_grouped_by_tutor(): void
+    {
+        $data = $this->createTestData();
+        $student = $data['student'];
+        $tutorProfile = $data['tutorProfile'];
+        $district = $data['district'];
+        $booking1 = $data['booking'];
+
+        // Sesi kedua dengan tentor yang sama
+        Booking::create([
+            'id' => (string) Str::uuid(),
+            'booking_code' => 'TGO-CHAT2',
+            'student_id' => $student->id,
+            'tutor_id' => $tutorProfile->id,
+            'district_id' => $district->id,
+            'subject_name' => 'Fisika SMA',
+            'learning_address' => 'Jl. Tebet Raya No. 45',
+            'gmaps_link' => 'https://maps.google.com',
+            'scheduled_date' => now()->addDays(2)->toDateString(),
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+            'total_hours' => 2,
+            'total_amount' => 150000,
+            'platform_fee' => 15000,
+            'tutor_earnings' => 135000,
+            'status' => 'CONFIRMED',
+        ]);
+
+        $response = $this->actingAs($student)->get('/chats');
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Chat/Index')
+            // Hanya ada 1 entri chat untuk tentor tersebut meskipun ada 2 booking
+            ->has('chats', 1)
+            ->where('chats.0.partner_name', 'Sarah Wijaya')
+            ->where('chats.0.total_sessions', 2)
+        );
+    }
+
+    public function test_tutor_with_multiple_bookings_for_same_student_only_sees_one_chat_entry_grouped_by_student(): void
+    {
+        $data = $this->createTestData();
+        $student = $data['student'];
+        $tutorUser = $data['tutorUser'];
+        $tutorProfile = $data['tutorProfile'];
+        $district = $data['district'];
+
+        // Sesi kedua dengan siswa yang sama
+        Booking::create([
+            'id' => (string) Str::uuid(),
+            'booking_code' => 'TGO-CHAT-S2',
+            'student_id' => $student->id,
+            'tutor_id' => $tutorProfile->id,
+            'district_id' => $district->id,
+            'subject_name' => 'Kimia SMA',
+            'learning_address' => 'Jl. Tebet Raya No. 45',
+            'gmaps_link' => 'https://maps.google.com',
+            'scheduled_date' => now()->addDays(3)->toDateString(),
+            'start_time' => '13:00',
+            'end_time' => '15:00',
+            'total_hours' => 2,
+            'total_amount' => 150000,
+            'platform_fee' => 15000,
+            'tutor_earnings' => 135000,
+            'status' => 'CONFIRMED',
+        ]);
+
+        $response = $this->actingAs($tutorUser)->get('/chats');
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Chat/Index')
+            // Hanya ada 1 entri chat untuk murid tersebut
+            ->has('chats', 1)
+            ->where('chats.0.partner_name', 'Aditya Siswa')
+            ->where('chats.0.total_sessions', 2)
+            ->where('isTutor', true)
+        );
+    }
+
+    public function test_chat_room_shows_continuous_messages_from_all_related_bookings_between_counterparties(): void
+    {
+        $data = $this->createTestData();
+        $student = $data['student'];
+        $tutorUser = $data['tutorUser'];
+        $tutorProfile = $data['tutorProfile'];
+        $district = $data['district'];
+        $booking1 = $data['booking'];
+
+        // Booking 2
+        $booking2 = Booking::create([
+            'id' => (string) Str::uuid(),
+            'booking_code' => 'TGO-CHAT-S3',
+            'student_id' => $student->id,
+            'tutor_id' => $tutorProfile->id,
+            'district_id' => $district->id,
+            'subject_name' => 'Biologi SMA',
+            'learning_address' => 'Jl. Tebet Raya No. 45',
+            'gmaps_link' => 'https://maps.google.com',
+            'scheduled_date' => now()->addDays(4)->toDateString(),
+            'start_time' => '13:00',
+            'end_time' => '15:00',
+            'total_hours' => 2,
+            'total_amount' => 150000,
+            'platform_fee' => 15000,
+            'tutor_earnings' => 135000,
+            'status' => 'CONFIRMED',
+        ]);
+
+        // Pesan pada booking 1
+        ChatMessage::create([
+            'booking_id' => $booking1->id,
+            'sender_id' => $student->id,
+            'message' => 'Pesan dari sesi 1',
+            'is_read' => true,
+        ]);
+
+        // Pesan pada booking 2
+        ChatMessage::create([
+            'booking_id' => $booking2->id,
+            'sender_id' => $tutorUser->id,
+            'message' => 'Pesan dari sesi 2',
+            'is_read' => false,
+        ]);
+
+        // Siswa membuka ruang obrolan sesi 2
+        $response = $this->actingAs($student)->get("/chat/{$booking2->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Chat/Show')
+            // Menampilkan kedua pesan dari kedua sesi secara berkesinambungan
+            ->has('messages', 2)
+            ->where('messages.0.message', 'Pesan dari sesi 1')
+            ->where('messages.1.message', 'Pesan dari sesi 2')
+            ->where('totalSessions', 2)
+        );
+    }
 }

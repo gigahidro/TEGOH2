@@ -246,14 +246,23 @@ const totalUnread = computed(() => {
                         <div class="flex-1 min-w-0">
                             <!-- Row 1: Partner Name + Time -->
                             <div class="flex items-baseline justify-between gap-2">
-                                <h3
-                                    :class="[
-                                        'text-sm truncate transition group-hover:text-[#355982]',
-                                        chat.unread_count > 0 ? 'font-black text-slate-900' : 'font-bold text-slate-800'
-                                    ]"
-                                >
-                                    {{ chat.partner_name }}
-                                </h3>
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <h3
+                                        :class="[
+                                            'text-sm truncate transition group-hover:text-[#355982]',
+                                            chat.unread_count > 0 ? 'font-black text-slate-900' : 'font-bold text-slate-800'
+                                        ]"
+                                    >
+                                        {{ chat.partner_name }}
+                                    </h3>
+                                    <span
+                                        v-if="chat.total_sessions > 1"
+                                        class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0 border border-slate-200/70"
+                                        :title="chat.total_sessions + ' riwayat sesi bimbingan'"
+                                    >
+                                        {{ chat.total_sessions }} sesi
+                                    </span>
+                                </div>
                                 <span
                                     :class="[
                                         'text-[11px] whitespace-nowrap shrink-0',
@@ -264,10 +273,23 @@ const totalUnread = computed(() => {
                                 </span>
                             </div>
 
-                            <!-- Row 2: Subject Badge + Subtext -->
-                            <div class="flex items-center gap-1.5 mt-0.5 mb-1 text-xs">
+                            <!-- Row 2: Subject Badge + Status + Subtext -->
+                            <div class="flex items-center gap-1.5 mt-0.5 mb-1 text-xs flex-wrap">
                                 <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-[10px] font-extrabold truncate max-w-[140px] sm:max-w-xs">
                                     {{ chat.subject_name }}
+                                </span>
+                                <span
+                                    v-if="chat.status"
+                                    :class="[
+                                        'px-1.5 py-0.2 rounded text-[9px] font-bold uppercase shrink-0',
+                                        chat.status === 'CONFIRMED' || chat.status === 'PAID' ? 'bg-emerald-50 text-emerald-700' :
+                                        chat.status === 'IN_PROGRESS' || chat.status === 'CHECKED_IN' ? 'bg-blue-50 text-blue-700' :
+                                        chat.status === 'COMPLETED' ? 'bg-slate-100 text-slate-600' :
+                                        chat.status === 'CANCELLED' ? 'bg-rose-50 text-rose-600' :
+                                        'bg-amber-50 text-amber-700'
+                                    ]"
+                                >
+                                    {{ chat.status }}
                                 </span>
                                 <span v-if="chat.partner_subtext" class="text-slate-400 text-[11px] truncate">
                                     • {{ chat.partner_subtext }}
