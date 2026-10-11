@@ -51,6 +51,18 @@ class RaiseDisputeAction
                 ]);
             }
 
+            $booking->loadMissing(['student', 'tutor.user']);
+            $isStudent = $booking->student_id === $user->id;
+            $targetUser = $isStudent ? ($booking->tutor?->user) : $booking->student;
+            if ($targetUser) {
+                $targetUser->notify(new \App\Notifications\DisputeNotification($booking));
+            }
+
+            $admins = User::where('role', 'ADMIN')->get();
+            foreach ($admins as $admin) {
+                $admin->notify(new \App\Notifications\DisputeNotification($booking));
+            }
+
             return $dispute;
         });
     }

@@ -62,6 +62,10 @@ class ConfirmBookingAction
                 }
             }
 
+            if ($booking->student) {
+                $booking->student->notify(new \App\Notifications\BookingConfirmedNotification($booking));
+            }
+
             return $booking;
         });
     }

@@ -8,6 +8,7 @@ use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BankSoalController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\NotificationController;
 use App\Models\CoverageDistrict;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -191,6 +192,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
     Route::get('/chat/{booking_id}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{booking_id}', [ChatController::class, 'store'])->name('chat.store');
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
 });
 
 // Midtrans Payment Webhooks (No CSRF & No Session Auth required)

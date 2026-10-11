@@ -6,6 +6,7 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
+import NotificationBell from '@/Components/NotificationBell.vue';
 import { Link } from '@inertiajs/vue3';
 
 const showingNavigationDropdown = ref(false);
@@ -101,9 +102,13 @@ const showingNavigationDropdown = ref(false);
                             </div>
                         </div>
 
-                        <!-- Right Profile Dropdown Menu -->
-                        <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                            <div class="relative ms-3">
+                        <!-- Right Navbar: Notification Bell & Profile Dropdown -->
+                        <div class="flex items-center gap-1 sm:gap-3 sm:ms-6">
+                            <!-- Notification Bell (Desktop & Mobile Top Bar) -->
+                            <NotificationBell />
+
+                            <!-- Desktop Profile Dropdown Menu -->
+                            <div class="hidden sm:block relative">
                                 <Dropdown align="right" width="48">
                                     <template #trigger>
                                         <span class="inline-flex rounded-md">

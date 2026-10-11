@@ -287,7 +287,7 @@ class BookingController extends Controller
 
     public function mockPay($id)
     {
-        $booking = Booking::with('transaction')->findOrFail($id);
+        $booking = Booking::with(['transaction', 'tutor.user', 'student'])->findOrFail($id);
         $user = auth()->user();
 
         if ($booking->student_id !== $user->id) {
@@ -295,13 +295,7 @@ class BookingController extends Controller
         }
 
         if ($booking->status === 'PENDING_PAYMENT') {
-            $booking->update(['status' => 'PAID']);
-            if ($booking->transaction) {
-                $booking->transaction->update([
-                    'payment_status' => 'SETTLED',
-                    'paid_at' => now(),
-                ]);
-            }
+            app(\App\Services\MidtransService::class)->markAsPaid($booking, $booking->transaction, 'MOCK');
         }
 
         return redirect()->route('student.booking.show', $booking->id)

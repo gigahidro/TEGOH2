@@ -8,6 +8,7 @@ use App\Models\Payout;
 use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
@@ -33,6 +34,30 @@ class AdminDashboardController extends Controller
                 'total_revenue' => (float) $totalRevenue,
                 'pending_payouts_count' => $pendingPayoutsCount,
                 'pending_payouts_amount' => (float) $pendingPayoutsAmount,
+            ],
+        ]);
+    }
+
+    public function notifications(Request $request)
+    {
+        $notifications = DB::table('notifications')
+            ->latest()
+            ->limit(20)
+            ->get()
+            ->map(function ($item) {
+                $item->data = json_decode($item->data, true);
+                return $item;
+            });
+
+        $unreadCount = DB::table('notifications')
+            ->whereNull('read_at')
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'notifications' => $notifications,
+                'unread_count' => $unreadCount,
             ],
         ]);
     }

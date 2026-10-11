@@ -73,6 +73,23 @@ Modul ini mengimplementasikan arsitektur penyimpanan bertingkat (*Triple-Tier St
 
 ---
 
+## 🔔 Modul Notifikasi & Event-Driven Architecture (`Admin Notifications`)
+
+Modul ini mengimplementasikan alur notifikasi reaktif dan berbasis *event-driven architecture* untuk memantau aktivitas penting di platform TEGOH secara *real-time*:
+
+### 1. Workflow Notifikasi Reaktif & Event Triggers
+* **Payment Triggers (Escrow):** Menerima notifikasi instan saat pembayaran transaksi sukses diproses oleh payment gateway (Midtrans), mengamankan dana ke dalam sistem escrow, dan memicu notifikasi pembaruan status booking.
+* **Tutor Acceptance & Verification:** Memberi tahu administrator ketika tentor baru mendaftar atau mengunggah dokumen kredensial (KTM/Transkrip), mempercepat proses verifikasi (*approval/rejection*).
+* **Dispute Alerts:** Mengirimkan peringatan dini (*alert*) saat pengguna (Murid atau Tentor) mengajukan sengketa (*dispute*) terhadap suatu sesi les, memungkinkan tindakan mediasi secepatnya.
+* **Payout Dispatches:** Notifikasi otomatis terkait pengajuan pencairan dana (*payout request*) oleh tentor beserta status persetujuan transfer bank.
+
+### 2. Keterkaitan dengan CPMK Pemrograman Perangkat Bergerak
+* **Push & In-App Notification Mechanisms:** Integrasi REST API endpoint `/api/admin/notifications` yang mengembalikan daftar 20 notifikasi sistem terbaru beserta penghitung belum dibaca (*unread count*), mendemonstrasikan penanganan payload JSON bersarang (*nested data*) dan *badge notification count*.
+* **Asynchronous Event Handling:** Penanganan event sistem asinkron di backend Laravel dan konsumsi data reaktif di aplikasi Flutter.
+* **Reactive State Synchronization:** Penyegaran status UI otomatis dan pembaruan antrean notifikasi tanpa *refresh* manual penuh, memastikan administrator selalu mendapatkan informasi terbaru mengenai kesehatan operasional platform.
+
+---
+
 ## 🚀 Panduan Menjalankan Aplikasi
 
 ### Prasyarat Sistem

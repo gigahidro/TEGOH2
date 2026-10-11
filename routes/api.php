@@ -19,6 +19,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/auth/logout', [AdminAuthController::class, 'logout']);
 
         Route::get('/dashboard/stats', [AdminDashboardController::class, 'stats']);
+        Route::get('/notifications', [AdminDashboardController::class, 'notifications']);
 
         Route::get('/tutors/pending', [AdminTutorController::class, 'pending']);
         Route::post('/tutors/{id}/action', [AdminTutorController::class, 'action']);

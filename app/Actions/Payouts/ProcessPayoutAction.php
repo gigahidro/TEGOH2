@@ -33,6 +33,11 @@ class ProcessPayoutAction
                     'status' => 'COMPLETED',
                     'processed_at' => now(),
                 ]);
+
+                $payout->loadMissing('tutor.user');
+                if ($payout->tutor?->user) {
+                    $payout->tutor->user->notify(new \App\Notifications\PayoutApprovedNotification($payout));
+                }
             } elseif ($decision === 'REJECT') {
                 $payout->update([
                     'status' => 'REJECTED',

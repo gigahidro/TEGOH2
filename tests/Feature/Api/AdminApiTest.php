@@ -344,4 +344,45 @@ class AdminApiTest extends TestCase
                 ],
             ]);
     }
+
+    public function test_admin_can_fetch_recent_notifications_with_unread_count(): void
+    {
+        $admin = User::factory()->create(['role' => 'ADMIN']);
+        $student = User::factory()->create(['role' => 'STUDENT']);
+
+        // Insert dummy notifications
+        for ($i = 1; $i <= 25; $i++) {
+            \Illuminate\Support\Facades\DB::table('notifications')->insert([
+                'id' => (string) Str::uuid(),
+                'type' => 'App\Notifications\BookingStatusChanged',
+                'notifiable_type' => User::class,
+                'notifiable_id' => $student->id,
+                'data' => json_encode([
+                    'title' => "Notifikasi #{$i}",
+                    'message' => "Pesan notifikasi {$i}",
+                    'order' => $i,
+                ]),
+                'read_at' => $i <= 5 ? now() : null, // 20 unread, 5 read
+                'created_at' => now()->addMinutes($i),
+                'updated_at' => now()->addMinutes($i),
+            ]);
+        }
+
+        $response = $this->actingAs($admin, 'sanctum')->getJson('/api/admin/notifications');
+
+        $response->assertOk()
+            ->assertJsonStructure([
+                'success',
+                'data' => [
+                    'notifications',
+                    'unread_count',
+                ],
+            ]);
+
+        $this->assertTrue($response->json('success'));
+        $this->assertCount(20, $response->json('data.notifications'));
+        $this->assertEquals(20, $response->json('data.unread_count'));
+        // Verify most recent is first
+        $this->assertEquals(25, $response->json('data.notifications.0.data.order'));
+    }
 }

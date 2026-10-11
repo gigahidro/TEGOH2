@@ -176,6 +176,11 @@ class MidtransService
                 'paid_at' => now(),
             ]);
         }
+
+        $tutorUser = $booking->tutor?->user ?? $booking->tutor()->with('user')->first()?->user;
+        if ($tutorUser) {
+            $tutorUser->notify(new \App\Notifications\BookingPaidNotification($booking));
+        }
     }
 
     /**
