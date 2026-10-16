@@ -59,17 +59,19 @@ const goToWeek = (targetDate) => {
                 <!-- TOP BAR & CLOSE BUTTON (Figma Layout) -->
                 <div class="flex items-center justify-between">
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#355982] tracking-tight">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                             Jadwal Belajar
                         </h1>
                     </div>
 
                     <Link
                         :href="route('dashboard')"
-                        class="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center text-slate-500 hover:text-slate-800 shadow-xs transition"
-                        title="Kembali ke Dashboard"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-semibold text-slate-600 hover:text-slate-900 shadow-xs transition"
                     >
-                        ✕
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        <span>Dashboard</span>
                     </Link>
                 </div>
 
@@ -144,7 +146,11 @@ const goToWeek = (targetDate) => {
 
                     <!-- EMPTY STATE -->
                     <div v-if="dayBookings.length === 0" class="bg-white rounded-3xl p-8 text-center border border-slate-200/80 shadow-xs space-y-3">
-                        <div class="text-3xl">🗓️</div>
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
                         <h3 class="text-sm font-bold text-slate-800">
                             Tidak ada jadwal bimbingan pada tanggal ini
                         </h3>
@@ -153,7 +159,7 @@ const goToWeek = (targetDate) => {
                                 :href="route('student.search')"
                                 class="inline-block px-5 py-2.5 rounded-xl bg-[#355982] hover:bg-[#284464] text-white text-xs font-bold shadow-xs transition"
                             >
-                                Cari &amp; Booking Tentor →
+                                Cari &amp; Booking Tentor
                             </Link>
                         </div>
                     </div>
@@ -177,11 +183,17 @@ const goToWeek = (targetDate) => {
                                     <p class="text-xs font-semibold text-[#355982] mt-0.5">
                                         {{ b.subject_name }}
                                     </p>
-                                    <p class="text-xs text-slate-500 mt-1">
-                                        ⏰ {{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB
+                                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        {{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB
                                     </p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5 truncate max-w-sm">
-                                        📍 {{ b.learning_address }}
+                                    <p class="text-[11px] text-slate-400 mt-0.5 truncate max-w-sm flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        </svg>
+                                        {{ b.learning_address }}
                                     </p>
                                 </div>
                             </div>
@@ -208,7 +220,11 @@ const goToWeek = (targetDate) => {
                 <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-lg">🛡️</span>
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                            </div>
                             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
                                 Panduan Sesi Bimbingan Tatap Muka
                             </h2>
@@ -221,7 +237,9 @@ const goToWeek = (targetDate) => {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <span class="text-base">🕒</span>
+                                <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                                 <h3 class="text-xs font-bold text-slate-900">Ketepatan Waktu Sesi</h3>
                             </div>
                             <p class="text-xs text-slate-500 leading-relaxed">
@@ -231,7 +249,9 @@ const goToWeek = (targetDate) => {
 
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <span class="text-base">🔑</span>
+                                <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                </svg>
                                 <h3 class="text-xs font-bold text-slate-900">Keamanan PIN Penyelesaian</h3>
                             </div>
                             <p class="text-xs text-slate-500 leading-relaxed">
@@ -241,7 +261,9 @@ const goToWeek = (targetDate) => {
 
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <span class="text-base">💬</span>
+                                <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
                                 <h3 class="text-xs font-bold text-slate-900">Komunikasi Materi &amp; Target</h3>
                             </div>
                             <p class="text-xs text-slate-500 leading-relaxed">
@@ -251,7 +273,9 @@ const goToWeek = (targetDate) => {
 
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <span class="text-base">💳</span>
+                                <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
                                 <h3 class="text-xs font-bold text-slate-900">Proteksi Garansi Escrow</h3>
                             </div>
                             <p class="text-xs text-slate-500 leading-relaxed">
@@ -259,16 +283,6 @@ const goToWeek = (targetDate) => {
                             </p>
                         </div>
                     </div>
-                </div>
-
-                <!-- FOOTER FIGMA LINKS -->
-                <div class="pt-8 pb-4 text-center border-t border-slate-200/70 space-y-1 text-xs text-slate-400">
-                    <div class="flex items-center justify-center gap-4">
-                        <Link :href="'/'" class="hover:text-slate-600">Privacy Policy</Link>
-                        <span>•</span>
-                        <Link :href="'/'" class="hover:text-slate-600">Terms of Service</Link>
-                    </div>
-                    <p>© 2026 TEGOH (tegoh.id) — Platform Bimbingan Belajar Tatap Muka Terpercaya.</p>
                 </div>
 
             </div>

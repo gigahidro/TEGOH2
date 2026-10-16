@@ -124,7 +124,6 @@ const faqs = [
                             class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
                         >
                             <span>Dashboard ({{ $page.props.auth.user.name.split(' ')[0] }})</span>
-                            <span>→</span>
                         </Link>
                     </template>
                     <template v-else>
@@ -152,7 +151,7 @@ const faqs = [
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                     <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15]">
                         Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#355982] via-[#2A496C] to-emerald-600">
+                        <span class="text-[#355982]">
                             Datang ke Rumahmu
                         </span>
                     </h1>
@@ -161,16 +160,18 @@ const faqs = [
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                         <a
                             href="#search-section"
-                            class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[#355982] to-[#254264] text-white text-base font-extrabold rounded-2xl shadow-lg shadow-blue-900/25 hover:shadow-xl hover:shadow-blue-900/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 text-center flex items-center justify-center gap-2"
+                            class="w-full sm:w-auto px-7 py-3.5 bg-[#355982] text-white text-base font-extrabold rounded-2xl shadow-lg shadow-blue-900/25 hover:bg-[#284464] active:scale-[0.99] transition duration-200 text-center flex items-center justify-center gap-2"
                         >
-                            <span>🔍 Mulai Cari Tentor</span>
-                            <span>→</span>
+                            <svg class="w-5 h-5 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span>Mulai Cari Tentor</span>
                         </a>
                         <a
                             href="#roles"
-                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-2xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs"
+                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-2xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs flex items-center justify-center gap-2"
                         >
-                            🎓 Gabung Jadi Tentor
+                            <span>Gabung Jadi Tentor</span>
                         </a>
                     </div>
                 </div>
@@ -180,8 +181,10 @@ const faqs = [
                     <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
                         <div class="flex items-center justify-between mb-5">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-xl bg-blue-100 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
-                                    🎯
+                                <span class="w-9 h-9 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
                                 </span>
                                 <div>
                                     <h2 class="text-lg font-black text-slate-900">
@@ -199,7 +202,7 @@ const faqs = [
                         <form @submit.prevent="handleSearch" class="space-y-4">
                             <!-- Mata Pelajaran Input -->
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Mata Pelajaran SMA
                                 </label>
                                 <div class="relative">
@@ -209,7 +212,11 @@ const faqs = [
                                         placeholder="Contoh: Matematika, Fisika, Biologi..."
                                         class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#355982] focus:border-transparent transition"
                                     />
-                                    <span class="absolute left-3.5 top-3.5 text-slate-400 text-sm">📚</span>
+                                    <span class="absolute left-3.5 top-3.5 text-slate-400">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                        </svg>
+                                    </span>
                                 </div>
                             </div>
 
@@ -229,7 +236,7 @@ const faqs = [
 
                             <!-- Kecamatan / Zonasi Select -->
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Kecamatan Domisili (Soloraya)
                                 </label>
                                 <div class="relative">
@@ -246,17 +253,21 @@ const faqs = [
                                             {{ dist.district_name }} ({{ dist.city }})
                                         </option>
                                     </select>
-                                    <span class="absolute left-3.5 top-3.5 text-slate-400 text-sm">📍</span>
+                                    <span class="absolute left-3.5 top-3.5 text-slate-400">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                    </span>
                                 </div>
                             </div>
 
                             <!-- Submit Button -->
                             <button
                                 type="submit"
-                                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#355982] to-[#254264] hover:from-[#2a496c] hover:to-[#1d3550] text-white font-extrabold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
+                                class="w-full py-4 px-6 rounded-2xl bg-[#355982] hover:bg-[#284464] text-white font-extrabold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
                             >
                                 <span>Cari Tentor Sekarang</span>
-                                <span>→</span>
                             </button>
                         </form>
                     </div>
@@ -268,11 +279,8 @@ const faqs = [
         <section id="keunggulan" class="relative z-10 py-16 bg-white border-y border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-3xl mx-auto mb-14">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
-                        Keamanan & Kenyamanan Belajar
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
-                        Mengapa Belajar Tatap Muka di <span class="text-[#355982]">TEGOH</span> Jauh Lebih Aman?
+                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                        Mengapa Belajar Tatap Muka di TEGOH Jauh Lebih Aman?
                     </h2>
                     <p class="text-slate-600 mt-3 text-sm sm:text-base">
                         Kami memadukan kenyamanan belajar tatap muka di rumah dengan keamanan transaksi digital modern.
@@ -282,8 +290,10 @@ const faqs = [
                 <div class="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
                     <!-- Feature 1: Escrow -->
                     <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                            🛡️
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">
                             Sistem Pembayaran Escrow
@@ -295,8 +305,10 @@ const faqs = [
 
                     <!-- Feature 2: Anti No-Show & Dispute -->
                     <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
-                        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                            ⚖️
+                        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                            </svg>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">
                             Sengketa 1-Klik & Refund
@@ -312,10 +324,7 @@ const faqs = [
         <!-- CARA KERJA (HOW IT WORKS) -->
         <section id="how-it-works" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
-                    Alur Praktis & Transparan
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
                     4 Langkah Mudah Memulai Belajar
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -383,10 +392,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
                     <div>
-                        <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
-                            Pengajar Berprestasi
-                        </span>
-                        <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
+                        <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
                             Tentor Terverifikasi Siap Mengajar
                         </h2>
                         <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -398,7 +404,6 @@ const faqs = [
                         class="mt-4 sm:mt-0 inline-flex items-center gap-2 text-sm font-bold text-[#355982] hover:underline"
                     >
                         <span>Lihat Semua Tentor Soloraya</span>
-                        <span>→</span>
                     </Link>
                 </div>
 
@@ -467,7 +472,7 @@ const faqs = [
                                 :href="route('student.tutor_profile', tutor.id)"
                                 class="px-4 py-2 rounded-xl bg-[#355982] text-white text-xs font-bold shadow-sm hover:bg-[#284464] transition"
                             >
-                                Lihat Profil →
+                                Lihat Profil
                             </Link>
                         </div>
                     </div>
@@ -476,13 +481,10 @@ const faqs = [
         </section>
 
         <!-- BANK SOAL & MODUL UTBK CALLOUT -->
-        <section id="bank-soal" class="relative z-10 py-16 bg-gradient-to-br from-[#355982] to-[#1E3A5F] text-white">
+        <section id="bank-soal" class="relative z-10 py-16 bg-[#355982] text-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-8 space-y-4">
-                        <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 bg-white/15 backdrop-blur-xs rounded-full border border-white/20">
-                            📖 Fasilitas Siswa TEGOH
-                        </span>
                         <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
                             Akses Bank Soal & Rangkuman Materi SMA Gratis
                         </h2>
@@ -494,13 +496,15 @@ const faqs = [
                                 :href="route('bank_soal.index')"
                                 class="px-6 py-3 bg-white text-[#355982] text-sm font-black rounded-xl shadow-lg hover:bg-blue-50 transition"
                             >
-                                Jelajahi Bank Soal SMA →
+                                Jelajahi Bank Soal SMA
                             </Link>
                         </div>
                     </div>
                     <div class="lg:col-span-4 flex justify-center lg:justify-end">
-                        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center p-6 text-center shadow-xl">
-                            <span class="text-4xl sm:text-5xl mb-2">📚</span>
+                        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white/10 border border-white/20 flex flex-col items-center justify-center p-6 text-center shadow-xl">
+                            <svg class="w-10 h-10 text-white mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
                             <span class="text-sm font-extrabold">Bank Soal</span>
                             <span class="text-xs text-blue-200">Terbuka 24/7</span>
                         </div>
@@ -512,11 +516,8 @@ const faqs = [
         <!-- PILIH PERAN ANDA (ROLE CARDS) -->
         <section id="roles" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
-                    Mulai Perjalanan Anda
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
-                    Pilih Peran Anda di <span class="text-[#355982]">TEGOH</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                    Pilih Peran Anda di TEGOH
                 </h2>
             </div>
 
@@ -526,8 +527,10 @@ const faqs = [
                 <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center text-2xl group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
-                                📖
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
                             </div>
                             <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                 Murid / Siswa
@@ -547,7 +550,7 @@ const faqs = [
                             :href="route('register', { role: 'STUDENT' })"
                             class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
                         >
-                            Daftar sebagai Murid →
+                            Daftar sebagai Murid
                         </Link>
                         <Link
                             :href="route('login', { role: 'STUDENT' })"
@@ -562,8 +565,11 @@ const faqs = [
                 <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
-                                🎓
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                </svg>
                             </div>
                             <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-[#355982] border border-blue-200/60">
                                 Pengajar / Tentor
@@ -583,7 +589,7 @@ const faqs = [
                             :href="route('register', { role: 'TUTOR' })"
                             class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
                         >
-                            Daftar sebagai Tentor →
+                            Daftar sebagai Tentor
                         </Link>
                         <Link
                             :href="route('login', { role: 'TUTOR' })"
@@ -599,10 +605,7 @@ const faqs = [
         <!-- FAQ SECTION -->
         <section id="faq" class="relative z-10 py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
-                    Pertanyaan Umum
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
                     Frequently Asked Questions (FAQ)
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">

@@ -113,8 +113,11 @@ const submit = () => {
         <div class="max-w-2xl mx-auto">
             <!-- Header Brand & Back Link -->
             <div class="flex items-center justify-between mb-8">
-                <Link :href="'/'" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#355982] transition">
-                    <span>←</span> Kembali ke Pemilihan Role
+                <Link :href="'/'" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#355982] transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>Kembali ke Pemilihan Role</span>
                 </Link>
 
                 <div class="flex items-center gap-2">
@@ -135,7 +138,10 @@ const submit = () => {
                             : 'text-slate-600 hover:text-slate-900'
                     ]"
                 >
-                    <span>📖</span> Daftar sebagai Murid
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    Daftar sebagai Murid
                 </button>
                 <button
                     type="button"
@@ -147,7 +153,11 @@ const submit = () => {
                             : 'text-slate-600 hover:text-slate-900'
                     ]"
                 >
-                    <span>🎓</span> Daftar sebagai Tentor
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                    </svg>
+                    Daftar sebagai Tentor
                 </button>
             </div>
 
@@ -267,7 +277,7 @@ const submit = () => {
                                 </option>
                             </select>
                             <p class="mt-1.5 text-xs text-slate-500">
-                                💡 Tentor di sekitar zona ini akan langsung direkomendasikan untuk bimbingan tatap muka. Anda dapat mengubah zona ini kapan saja di pengaturan akun.
+                                Tentor di sekitar zona ini akan langsung direkomendasikan untuk bimbingan tatap muka. Anda dapat mengubah zona ini kapan saja di pengaturan akun.
                             </p>
                             <InputError class="mt-2" :message="form.errors.district_id" />
                         </div>
@@ -378,8 +388,10 @@ const submit = () => {
                                     class="hidden"
                                 />
                                 <label for="cv_file" class="cursor-pointer flex flex-col items-center">
-                                    <div class="w-12 h-12 rounded-full bg-blue-50 text-[#355982] flex items-center justify-center text-xl mb-2">
-                                        📄
+                                    <div class="w-12 h-12 rounded-full bg-blue-50 text-[#355982] flex items-center justify-center mb-2">
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
                                     </div>
                                     <span class="text-sm font-semibold text-[#355982] hover:underline">
                                         {{ cvFileName ? 'Ganti File: ' + cvFileName : 'Pilih Berkas CV Anda (.pdf)' }}
@@ -387,8 +399,8 @@ const submit = () => {
                                     <span class="text-xs text-slate-500 mt-1">Maksimal 10MB • Format PDF</span>
                                 </label>
                             </div>
-                            <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
-                                🔒 <strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.
+                            <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 flex items-start gap-2">
+                                <span><strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.</span>
                             </p>
                             <InputError class="mt-2" :message="form.errors.cv_file" />
                         </div>

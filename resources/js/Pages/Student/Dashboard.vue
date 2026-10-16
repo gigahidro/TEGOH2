@@ -57,7 +57,7 @@ const executeSearch = () => {
 
                     <div class="max-w-3xl relative z-10">
                         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                            Halo, {{ $page.props.auth.user.name }}! 👋
+                            Halo, {{ $page.props.auth.user.name }}!
                         </h1>
                         <p class="mt-2 text-sm sm:text-base text-blue-100">
                             Temukan tentor terbaik dari kampus terkemuka yang siap datang ke lokasi belajarmu hari ini.
@@ -66,8 +66,12 @@ const executeSearch = () => {
                         <!-- Zona Alamat Active Notification -->
                         <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
                             <span class="text-blue-200">Zonasi Alamat Anda:</span>
-                            <span v-if="studentDistrict" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/30">
-                                📍 {{ studentDistrict.city }} - {{ studentDistrict.district_name }}
+                            <span v-if="studentDistrict" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/30 flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                {{ studentDistrict.city }} - {{ studentDistrict.district_name }}
                             </span>
                             <span v-else class="text-amber-200 italic">
                                 Belum memilih zonasi domisili
@@ -124,7 +128,10 @@ const executeSearch = () => {
                                     type="submit"
                                     class="w-full py-3 px-4 rounded-xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5"
                                 >
-                                    <span>🔍</span> Cari
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    <span>Cari</span>
                                 </button>
                             </div>
                         </form>
@@ -134,18 +141,22 @@ const executeSearch = () => {
                 <!-- QUICK ACTIONS / SHORTCUTS -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <Link :href="route('student.search')" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition flex items-center gap-4 group">
-                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center text-2xl group-hover:scale-105 transition">
-                            🔍
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center group-hover:scale-105 transition">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
                         </div>
                         <div>
-                            <h3 class="font-bold text-sm text-slate-900 group-hover:text-[#355982] transition">Cari Semua Tentor &rarr;</h3>
+                            <h3 class="font-bold text-sm text-slate-900 group-hover:text-[#355982] transition">Cari Semua Tentor</h3>
                             <p class="text-xs text-slate-500">Filter berdasarkan zona &amp; mapel</p>
                         </div>
                     </Link>
 
                     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
-                            📅
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
                         </div>
                         <div>
                             <h3 class="font-bold text-sm text-slate-900">Sesi Bimbingan Aktif</h3>
@@ -154,8 +165,11 @@ const executeSearch = () => {
                     </div>
 
                     <Link :href="route('profile.edit')" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition flex items-center gap-4 group">
-                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl group-hover:scale-105 transition">
-                            📍
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                         </div>
                         <div>
                             <h3 class="font-bold text-sm text-slate-900 group-hover:text-[#355982] transition">Pengaturan Zonasi</h3>
@@ -179,10 +193,14 @@ const executeSearch = () => {
                             </div>
 
                             <div v-if="upcomingBookings.length === 0" class="text-center py-8">
-                                <div class="text-3xl mb-2">🗓️</div>
+                                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
                                 <p class="text-xs text-slate-500 mb-3">Belum ada bimbingan aktif.</p>
                                 <Link :href="route('student.search')" class="text-xs font-bold text-[#355982] hover:underline">
-                                    Cari tentor sekarang →
+                                    Cari tentor sekarang
                                 </Link>
                             </div>
 
@@ -200,8 +218,18 @@ const executeSearch = () => {
                                         </div>
                                     </div>
                                     <div class="text-[11px] text-slate-600 space-y-1 mb-3">
-                                        <div>📅 {{ b.scheduled_date }}</div>
-                                        <div>⏰ {{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB</div>
+                                        <div class="flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            {{ b.scheduled_date }}
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            {{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB
+                                        </div>
                                     </div>
                                     <Link
                                         :href="route('student.booking.show', b.id)"
@@ -248,14 +276,14 @@ const executeSearch = () => {
                                 </p>
                             </div>
                             <Link :href="route('student.search')" class="text-xs font-bold text-[#355982] hover:underline">
-                                Lihat Semua Tentor &rarr;
+                                Lihat Semua Tentor
                             </Link>
                         </div>
 
                         <div v-if="recommendedTutors.length === 0" class="bg-white rounded-3xl p-10 text-center border border-slate-200/80 shadow-xs">
                             <p class="text-sm text-slate-500">Belum ada tentor yang terdaftar di zonasi ini.</p>
                             <Link :href="route('student.search')" class="mt-2 inline-block text-xs font-bold text-[#355982] hover:underline">
-                                Buka katalog semua tentor →
+                                Buka katalog semua tentor
                             </Link>
                         </div>
 
@@ -284,7 +312,9 @@ const executeSearch = () => {
                                         </div>
 
                                         <div class="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200/60">
-                                            <span class="text-amber-500 text-xs">★</span>
+                                            <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                            </svg>
                                             <span class="text-xs font-bold text-amber-800">{{ Number(tutor.rating_avg).toFixed(1) }}</span>
                                         </div>
                                     </div>
@@ -316,9 +346,12 @@ const executeSearch = () => {
                                             <span
                                                 v-for="cName in (tutor.coverage_names || []).slice(0, 3)"
                                                 :key="cName"
-                                                class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-medium border border-emerald-200/60"
+                                                class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-medium border border-emerald-200/60 flex items-center gap-1"
                                             >
-                                                📍 {{ cName }}
+                                                <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                </svg>
+                                                {{ cName }}
                                             </span>
                                             <span
                                                 v-if="tutor.coverage_names && tutor.coverage_names.length > 3"
@@ -343,7 +376,7 @@ const executeSearch = () => {
                                         :href="route('student.tutor_profile', tutor.id)"
                                         class="px-3.5 py-1.5 rounded-xl bg-[#355982] hover:bg-[#284464] text-white text-xs font-bold transition shadow-xs"
                                     >
-                                        Lihat Profil →
+                                        Lihat Profil
                                     </Link>
                                 </div>
                             </div>
