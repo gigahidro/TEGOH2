@@ -593,25 +593,9 @@ const faqs = [
                         <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
                             Murid (Siswa SMA)
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+                        <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
                             Cari guru privat terbaik sesuai zonasi rumahmu dengan garansi pembayaran aman 100%.
                         </p>
-
-                        <!-- Key Benefits -->
-                        <div class="space-y-2 mb-6 text-xs sm:text-sm text-slate-700">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Filter tentor sesuai <strong>zonasi GPS rumah</strong></span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Jadwal fleksibel & jaminan <strong>Escrow aman</strong></span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Akses gratis latihan Bank Soal & UTBK</span>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="space-y-2 pt-4 border-t border-slate-100">
@@ -645,25 +629,9 @@ const faqs = [
                         <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
                             Tentor (Pengajar)
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+                        <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
                             Dapatkan penghasilan mengajar tatap muka dengan tarif dan jadwal yang kamu tentukan sendiri.
                         </p>
-
-                        <!-- Key Benefits -->
-                        <div class="space-y-2 mb-6 text-xs sm:text-sm text-slate-700">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Pilih sendiri <strong>mata pelajaran & zona ajar</strong></span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Atur tarif per jam & jam luang fleksibel</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Pencairan honor kilat langsung ke rekening</span>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="space-y-2 pt-4 border-t border-slate-100">
