@@ -57,14 +57,11 @@ const goToWeek = (targetDate) => {
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- TOP BAR & CLOSE BUTTON (Figma Layout) -->
-                <div class="flex items-start justify-between">
+                <div class="flex items-center justify-between">
                     <div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#355982] tracking-tight">
                             Jadwal Belajar
                         </h1>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                            Kelola sesi belajarmu dengan efisien.
-                        </p>
                     </div>
 
                     <Link

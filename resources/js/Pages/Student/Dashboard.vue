@@ -56,11 +56,6 @@ const executeSearch = () => {
                     <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
 
                     <div class="max-w-3xl relative z-10">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-blue-100 mb-4 backdrop-blur-xs">
-                            <span class="w-2 h-2 rounded-full bg-[#00D615]"></span>
-                            Bimbingan Tatap Muka Terpercaya
-                        </div>
-
                         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
                             Halo, {{ $page.props.auth.user.name }}! 👋
                         </h1>

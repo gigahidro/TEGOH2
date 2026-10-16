@@ -72,28 +72,8 @@ const closePreview = () => {
         <div class="py-6 sm:py-10 bg-[#F4F7FB] min-h-screen">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-                <!-- TOP BAR: HEADLINE & BRAND (Figma Style) -->
+                <!-- MOTIVATIONAL HEADLINE & SEARCH -->
                 <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-xs font-bold text-[#355982]">
-                            <span class="w-2 h-2 rounded-full bg-[#00D615]"></span>
-                            Bank Soal Terverifikasi SMA
-                        </div>
-
-                        <div class="flex items-center gap-3">
-                            <Link :href="route('dashboard')" class="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-[#355982] shadow-xs transition">
-                                🔔
-                            </Link>
-                            <UserAvatar
-                                :src="$page.props.auth.user.avatar_full_url"
-                                :name="$page.props.auth.user.name"
-                                size="md"
-                                class="shadow-xs border border-white"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- MOTIVATIONAL HEADLINE -->
                     <div class="text-center py-4 sm:py-6">
                         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
                             Terus Belajar,<br class="hidden sm:inline" />
