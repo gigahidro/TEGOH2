@@ -327,24 +327,18 @@ onUnmounted(() => {
                             type="button"
                             @click="showSessionBanner = !showSessionBanner"
                             :class="[
-                                'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer',
+                                'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer',
                                 showSessionBanner
                                     ? 'bg-blue-50 text-[#355982] border border-blue-200/60'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             ]"
                             title="Tampilkan Info Sesi"
                         >
-                            <span>📋</span>
+                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
                             <span class="hidden sm:inline">Info Sesi</span>
                         </button>
-
-                        <Link
-                            :href="route('chats.index')"
-                            class="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 transition text-xs font-bold"
-                            title="Tutup"
-                        >
-                            ✕
-                        </Link>
                     </div>
                 </div>
 
