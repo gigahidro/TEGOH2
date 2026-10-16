@@ -82,30 +82,6 @@ const faqs = [
         a: 'Cukup pilih "Daftar sebagai Tentor", lengkapi profil akademik, unggah CV/transkrip, tentukan mata pelajaran yang ingin diajarkan, atur zona wilayah kecamatan yang sanggup Anda jangkau, dan tetapkan tarif per jam Anda sendiri.'
     }
 ];
-
-const testimonials = [
-    {
-        name: 'Rian Prasetyo',
-        role: 'Siswa Kelas 12 SMA Negeri 1 Surakarta',
-        text: 'Sangat terbantu untuk persiapan UTBK SNBT Fisika! Tentornya sabar menjelaskan dari konsep dasar rumus dan siap datang ke rumah di Jebres tepat waktu.',
-        rating: 5,
-        avatar: '👨‍🎓',
-    },
-    {
-        name: 'Ibu Ratna Dewi',
-        role: 'Orang Tua Murid di Solo Baru (Grogol)',
-        text: 'Sebagai orang tua, fitur Escrow TEGOH memberikan rasa tenang luar biasa. Uang aman, tentor datang terverifikasi, dan ada PIN sesi saat mulai les.',
-        rating: 5,
-        avatar: '👩‍💼',
-    },
-    {
-        name: 'Farhan Maulana',
-        role: 'Siswa Kelas 11 SMA Batik 1 Surakarta',
-        text: 'Bisa konsultasi foto soal PR Matematika lewat chat sebelum sesi les dimulai! Format fotonya ringan dan cepat terbuka di HP.',
-        rating: 5,
-        avatar: '🧑‍💻',
-    }
-];
 </script>
 
 <template>
@@ -589,27 +565,24 @@ const testimonials = [
             </div>
         </section>
 
-        <!-- PILIH PERAN ANDA (ROLE CARDS FIGMA-STYLE ATM) -->
-        <section id="roles" class="relative z-10 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-14">
+        <!-- PILIH PERAN ANDA (ROLE CARDS) -->
+        <section id="roles" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
                     Mulai Perjalanan Anda
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
                     Pilih Peran Anda di <span class="text-[#355982]">TEGOH</span>
                 </h2>
-                <p class="text-slate-600 mt-2 text-sm sm:text-base">
-                    Apakah Anda siswa yang ingin meningkatkan prestasi, atau pengajar yang ingin berbagi ilmu?
-                </p>
             </div>
 
             <!-- Role Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                 <!-- Card 1: Murid (Learner) -->
-                <div class="bg-white rounded-3xl p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
                     <div>
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center text-3xl group-hover:scale-110 group-hover:bg-[#355982] group-hover:text-white transition duration-300 shadow-sm">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center text-2xl group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
                                 📖
                             </div>
                             <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
@@ -617,58 +590,51 @@ const testimonials = [
                             </span>
                         </div>
 
-                        <h3 class="text-2xl font-black text-slate-900 mb-1">
-                            Murid (Learner)
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+                            Murid (Siswa SMA)
                         </h3>
-                        <p class="text-sm font-bold text-[#355982] mb-3">
-                            Bimbingan Tatap Muka & Latihan Soal SMA
-                        </p>
-                        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                            Cari tentor privat berprestasi yang siap datang langsung ke lokasimu. Jadwalkan sesi belajar fleksibel dengan jaminan dana aman 100%.
+                        <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+                            Cari guru privat terbaik sesuai zonasi rumahmu dengan garansi pembayaran aman 100%.
                         </p>
 
                         <!-- Key Benefits -->
-                        <div class="space-y-3 mb-8">
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                        <div class="space-y-2 mb-6 text-xs sm:text-sm text-slate-700">
+                            <div class="flex items-center gap-2">
                                 <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Filter tentor sesuai <strong>zonasi alamat domisili</strong></span>
+                                <span>Filter tentor sesuai <strong>zonasi GPS rumah</strong></span>
                             </div>
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                            <div class="flex items-center gap-2">
                                 <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Cek matriks ketersediaan jam luang tentor</span>
+                                <span>Jadwal fleksibel & jaminan <strong>Escrow aman</strong></span>
                             </div>
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                            <div class="flex items-center gap-2">
                                 <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Akses gratis Bank Soal dan persiapan UTBK</span>
-                            </div>
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Pembayaran aman dengan proteksi sistem Escrow</span>
+                                <span>Akses gratis latihan Bank Soal & UTBK</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="space-y-3 pt-4 border-t border-slate-100">
+                    <div class="space-y-2 pt-4 border-t border-slate-100">
                         <Link
                             :href="route('register', { role: 'STUDENT' })"
-                            class="w-full flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
+                            class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
                         >
                             Daftar sebagai Murid →
                         </Link>
                         <Link
                             :href="route('login', { role: 'STUDENT' })"
-                            class="w-full flex items-center justify-center py-2.5 px-6 rounded-2xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition duration-200"
+                            class="w-full flex items-center justify-center py-2 px-5 text-slate-600 font-semibold text-xs hover:text-[#355982] transition duration-200"
                         >
-                            Sudah punya akun? Masuk Murid
+                            Sudah punya akun? Masuk
                         </Link>
                     </div>
                 </div>
 
                 <!-- Card 2: Tentor (Expert) -->
-                <div class="bg-white rounded-3xl p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
                     <div>
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:bg-[#355982] group-hover:text-white transition duration-300 shadow-sm">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
                                 🎓
                             </div>
                             <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-[#355982] border border-blue-200/60">
@@ -676,91 +642,43 @@ const testimonials = [
                             </span>
                         </div>
 
-                        <h3 class="text-2xl font-black text-slate-900 mb-1">
-                            Tentor (Expert)
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+                            Tentor (Pengajar)
                         </h3>
-                        <p class="text-sm font-bold text-[#355982] mb-3">
-                            Peluang Mengajar Fleksibel & Honor Transparan
-                        </p>
-                        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                            Bagikan ilmu akademismu untuk membantu siswa SMA. Tentukan mata pelajaran favoritmu, zona jangkauan ajar, dan atur tarif per jam secara mandiri.
+                        <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+                            Dapatkan penghasilan mengajar tatap muka dengan tarif dan jadwal yang kamu tentukan sendiri.
                         </p>
 
                         <!-- Key Benefits -->
-                        <div class="space-y-3 mb-8">
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                        <div class="space-y-2 mb-6 text-xs sm:text-sm text-slate-700">
+                            <div class="flex items-center gap-2">
                                 <span class="text-[#00D615] font-bold">✓</span>
                                 <span>Pilih sendiri <strong>mata pelajaran & zona ajar</strong></span>
                             </div>
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                            <div class="flex items-center gap-2">
                                 <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Verifikasi terpercaya dengan verifikasi identitas & CV</span>
+                                <span>Atur tarif per jam & jam luang fleksibel</span>
                             </div>
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                            <div class="flex items-center gap-2">
                                 <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Terima pesanan dengan tombol Terima/Tolak fleksibel</span>
-                            </div>
-                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                                <span class="text-[#00D615] font-bold">✓</span>
-                                <span>Pencairan honor kilat langsung ke rekening Anda</span>
+                                <span>Pencairan honor kilat langsung ke rekening</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="space-y-3 pt-4 border-t border-slate-100">
+                    <div class="space-y-2 pt-4 border-t border-slate-100">
                         <Link
                             :href="route('register', { role: 'TUTOR' })"
-                            class="w-full flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
+                            class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
                         >
                             Daftar sebagai Tentor →
                         </Link>
                         <Link
                             :href="route('login', { role: 'TUTOR' })"
-                            class="w-full flex items-center justify-center py-2.5 px-6 rounded-2xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition duration-200"
+                            class="w-full flex items-center justify-center py-2 px-5 text-slate-600 font-semibold text-xs hover:text-[#355982] transition duration-200"
                         >
-                            Sudah punya akun? Masuk Tentor
+                            Sudah punya akun? Masuk
                         </Link>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TESTIMONIALS -->
-        <section class="relative z-10 py-16 bg-white border-t border-slate-200/80">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-[#355982] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
-                        Ulasan Pengguna
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">
-                        Kisah Sukses Siswa & Orang Tua
-                    </h2>
-                    <p class="text-slate-600 mt-2 text-sm sm:text-base">
-                        Pengalaman nyata belajar tatap muka privat di kawasan Soloraya.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div
-                        v-for="(item, i) in testimonials"
-                        :key="i"
-                        class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 flex flex-col justify-between"
-                    >
-                        <div>
-                            <div class="flex items-center gap-1 text-amber-500 mb-4">
-                                <span v-for="s in item.rating" :key="s">★</span>
-                            </div>
-                            <p class="text-sm text-slate-700 italic mb-6 leading-relaxed">
-                                "{{ item.text }}"
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-3 pt-4 border-t border-slate-200">
-                            <span class="text-3xl">{{ item.avatar }}</span>
-                            <div>
-                                <h4 class="text-sm font-bold text-slate-900">{{ item.name }}</h4>
-                                <p class="text-xs text-slate-500">{{ item.role }}</p>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
