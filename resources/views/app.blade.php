@@ -30,6 +30,7 @@
         <meta name="twitter:image" content="https://tegoh.id/images/og-preview.png">
 
         <!-- Google Search Structured Data (Logo & Organization) -->
+        @verbatim
         <script type="application/ld+json">
         {
             "@context": "https://schema.org",
@@ -40,6 +41,7 @@
             "description": "Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya"
         }
         </script>
+        @endverbatim
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
