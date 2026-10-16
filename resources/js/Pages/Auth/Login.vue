@@ -48,7 +48,7 @@ const submit = () => {
 
                 <div class="flex items-center gap-2">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
-                    <span class="font-extrabold text-lg tracking-wider text-[#355982]">TEGOH</span>
+                    <span class="font-poppins font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                 </div>
             </div>
 

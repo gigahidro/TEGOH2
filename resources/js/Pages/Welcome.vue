@@ -101,7 +101,7 @@ const faqs = [
                 <!-- Brand Logo -->
                 <Link :href="'/'" class="flex items-center gap-3 group">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-11 h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
-                    <span class="text-2xl sm:text-[27px] font-black tracking-tight text-[#355982]">TEGOH</span>
+                    <span class="font-poppins font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                 </Link>
 
                 <!-- Desktop Quick Links -->
@@ -675,7 +675,7 @@ const faqs = [
                     <div class="md:col-span-2 space-y-4">
                         <div class="flex items-center gap-3">
                             <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-10 h-10 rounded-xl shadow-md object-contain" />
-                            <span class="text-2xl font-black text-white tracking-wider">TEGOH</span>
+                            <span class="font-poppins font-extrabold text-xl text-white tracking-wider">TEGOH</span>
                         </div>
                         <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
                             Platform bimbingan belajar tatap muka SMA di rumah pertama dengan jaminan escrow 100% dan pencarian tentor berbasis zonasi GPS di Soloraya.
