@@ -126,12 +126,7 @@ const testimonials = [
                 <Link :href="'/'" class="flex items-center gap-3 group">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-11 h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-2xl font-black tracking-wider text-[#355982]">TEGOH</span>
-                            <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-0.5 bg-blue-100 text-[#355982] rounded-full uppercase tracking-wider">
-                                Bimbel SMA
-                            </span>
-                        </div>
+                        <span class="text-2xl font-black tracking-wider text-[#355982]">TEGOH</span>
                         <p class="hidden sm:block text-[11px] font-medium text-slate-500">
                             Bimbingan Tatap Muka Terpercaya
                         </p>
