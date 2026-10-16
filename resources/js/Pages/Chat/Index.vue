@@ -52,43 +52,28 @@ const totalUnread = computed(() => {
     <AuthenticatedLayout>
         <div class="min-h-screen bg-[#F4F7FB] pb-24">
             <div class="max-w-3xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
-                <!-- Top Header (Figma ATM) -->
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                        <Link
-                            :href="route('dashboard')"
-                            class="p-2 -ml-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition"
-                            title="Kembali ke Dashboard"
-                        >
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </Link>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                                    Pesan
-                                </h1>
-                                <span
-                                    v-if="totalUnread > 0"
-                                    class="px-2 py-0.5 rounded-full text-xs font-black bg-[#355982] text-white shadow-xs"
-                                >
-                                    {{ totalUnread }} baru
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-500">
-                                Komunikasi langsung bimbingan tatap muka antara Siswa &amp; Tentor.
-                            </p>
-                        </div>
-                    </div>
-
+                <!-- Top Header -->
+                <div class="flex items-center gap-2 mb-4">
                     <Link
                         :href="route('dashboard')"
-                        class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:border-slate-400 transition shadow-xs text-sm font-bold"
-                        title="Tutup"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition"
+                        title="Kembali ke Dashboard"
                     >
-                        ✕
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
                     </Link>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                            Pesan
+                        </h1>
+                        <span
+                            v-if="totalUnread > 0"
+                            class="px-2 py-0.5 rounded-full text-xs font-black bg-[#355982] text-white shadow-xs"
+                        >
+                            {{ totalUnread }} baru
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Search Input Bar (Figma Style) -->
