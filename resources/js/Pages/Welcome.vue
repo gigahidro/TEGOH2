@@ -591,7 +591,7 @@ const faqs = [
                         </div>
 
                         <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
-                            Murid (Siswa SMA)
+                            Murid
                         </h3>
                         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
                             Cari guru privat terbaik sesuai zonasi rumahmu dengan garansi pembayaran aman 100%.
@@ -627,7 +627,7 @@ const faqs = [
                         </div>
 
                         <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
-                            Tentor (Pengajar)
+                            Tentor
                         </h3>
                         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
                             Dapatkan penghasilan mengajar tatap muka dengan tarif dan jadwal yang kamu tentukan sendiri.
