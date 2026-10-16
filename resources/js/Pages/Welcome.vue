@@ -88,13 +88,6 @@ const faqs = [
     <Head title="TEGOH - Bimbingan Belajar Tatap Muka SMA Terbaik di Rumahmu" />
 
     <div class="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-[#355982] selection:text-white flex flex-col relative overflow-x-clip">
-        <!-- Ambient Decorative Glows -->
-        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-            <div class="absolute -top-[12%] -left-[10%] w-[60%] h-[60%] bg-[#355982]/10 rounded-full blur-[140px]"></div>
-            <div class="absolute top-[25%] -right-[12%] w-[55%] h-[55%] bg-[#00D615]/10 rounded-full blur-[160px]"></div>
-            <div class="absolute top-[65%] -left-[10%] w-[45%] h-[45%] bg-[#355982]/5 rounded-full blur-[140px]"></div>
-        </div>
-
         <!-- Sticky Navigation Header -->
         <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all duration-200 shadow-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -178,7 +171,7 @@ const faqs = [
 
                 <!-- Right Column: Interactive Search & Booking Form (Zero Mockup!) -->
                 <div id="search-section" class="lg:col-span-5">
-                    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
+                    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
                         <div class="flex items-center justify-between mb-5">
                             <div class="flex items-center gap-2.5">
                                 <span class="w-9 h-9 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
@@ -190,10 +183,10 @@ const faqs = [
                                     <h2 class="text-lg font-black text-slate-900">
                                         Cari Tentor Zonasi
                                     </h2>
-                                    <p class="text-[11px] text-slate-500 font-medium">Temukan guru privat terdekat</p>
+                                    <p class="text-xs text-slate-600 font-medium">Temukan guru privat terdekat</p>
                                 </div>
                             </div>
-                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70 flex items-center gap-1.5 shadow-xs">
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70 flex items-center gap-1.5 shadow-xs">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                 Siap Datang
                             </span>
@@ -227,7 +220,7 @@ const faqs = [
                                     :key="sub"
                                     type="button"
                                     @click="selectSubjectTag(sub)"
-                                    class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition"
+                                    class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition"
                                     :class="selectedSubject === sub ? 'bg-[#355982] text-white border-[#355982]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
                                 >
                                     {{ sub }}
@@ -279,7 +272,7 @@ const faqs = [
         <section id="keunggulan" class="relative z-10 py-16 bg-white border-y border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-3xl mx-auto mb-14">
-                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                         Mengapa Belajar Tatap Muka di TEGOH Jauh Lebih Aman?
                     </h2>
                     <p class="text-slate-600 mt-3 text-sm sm:text-base">
@@ -324,7 +317,7 @@ const faqs = [
         <!-- CARA KERJA (HOW IT WORKS) -->
         <section id="how-it-works" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                     4 Langkah Mudah Memulai Belajar
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -392,7 +385,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
                     <div>
-                        <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                             Tentor Terverifikasi Siap Mengajar
                         </h2>
                         <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -462,10 +455,10 @@ const faqs = [
                         <!-- Price & Action -->
                         <div class="pt-4 border-t border-slate-200/80 flex items-center justify-between">
                             <div>
-                                <span class="text-[11px] text-slate-500 block">Tarif Bimbingan</span>
+                                <span class="text-xs text-slate-600 block">Tarif Bimbingan</span>
                                 <span class="text-base font-black text-slate-900">
                                     Rp {{ tutor.hourly_rate.toLocaleString('id-ID') }}
-                                    <span class="text-[11px] font-normal text-slate-500">/jam</span>
+                                    <span class="text-xs font-normal text-slate-500">/ jam</span>
                                 </span>
                             </div>
                             <Link
@@ -485,7 +478,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-8 space-y-4">
-                        <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
                             Akses Bank Soal & Rangkuman Materi SMA Gratis
                         </h2>
                         <p class="text-blue-100 text-sm sm:text-base max-w-2xl leading-relaxed">
@@ -516,7 +509,7 @@ const faqs = [
         <!-- PILIH PERAN ANDA (ROLE CARDS) -->
         <section id="roles" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                     Pilih Peran Anda di TEGOH
                 </h2>
             </div>
@@ -605,7 +598,7 @@ const faqs = [
         <!-- FAQ SECTION -->
         <section id="faq" class="relative z-10 py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                     Frequently Asked Questions (FAQ)
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">

@@ -48,13 +48,11 @@ const executeSearch = () => {
     <Head title="Beranda Murid - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="py-8 bg-[#F4F7FB] min-h-screen">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="py-5 sm:py-8 bg-[#F4F7FB] min-h-screen">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
                 <!-- HERO SECTION: GREETING & SEARCH CARD (Figma Home Siswa Style) -->
-                <div class="bg-gradient-to-br from-[#355982] to-[#243e5c] rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-blue-950/10 relative overflow-hidden">
-                    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
-
+                <div class="bg-gradient-to-br from-[#355982] to-[#243e5c] rounded-3xl p-5 sm:p-8 lg:p-10 text-white shadow-xl shadow-blue-950/10 relative overflow-hidden">
                     <div class="max-w-3xl relative z-10">
                         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
                             Halo, {{ $page.props.auth.user.name }}!
@@ -85,7 +83,7 @@ const executeSearch = () => {
                         <form @submit.prevent="executeSearch" class="mt-6 bg-white rounded-2xl p-3 sm:p-4 text-slate-800 shadow-lg grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                             <!-- Input Keyword -->
                             <div class="sm:col-span-4">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cari Kata Kunci</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Cari Kata Kunci</label>
                                 <input
                                     type="text"
                                     v-model="searchQuery"
@@ -96,7 +94,7 @@ const executeSearch = () => {
 
                             <!-- Filter Lokasi Zonasi -->
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Lokasi / Zonasi</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Lokasi / Zonasi</label>
                                 <select
                                     v-model="selectedDistrictId"
                                     class="w-full text-xs sm:text-sm font-semibold border-none bg-slate-50 rounded-xl p-2.5 focus:ring-2 focus:ring-[#355982] text-slate-800"
@@ -110,7 +108,7 @@ const executeSearch = () => {
 
                             <!-- Filter Mata Pelajaran -->
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Mata Pelajaran</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Mata Pelajaran</label>
                                 <select
                                     v-model="selectedSubject"
                                     class="w-full text-xs sm:text-sm font-semibold border-none bg-slate-50 rounded-xl p-2.5 focus:ring-2 focus:ring-[#355982] text-slate-800"
@@ -305,7 +303,7 @@ const executeSearch = () => {
                                                 <p class="text-[11px] text-slate-500 font-medium">
                                                     {{ tutor.university }}
                                                 </p>
-                                                <p class="text-[11px] text-slate-400">
+                                                <p class="text-xs text-slate-500">
                                                     {{ tutor.major }}
                                                 </p>
                                             </div>
@@ -321,18 +319,18 @@ const executeSearch = () => {
 
                                     <!-- Subjects Taught Badges -->
                                     <div class="mb-3">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Mapel:</span>
+                                        <span class="text-xs font-bold text-slate-600 block mb-1.5">Mapel:</span>
                                         <div class="flex flex-wrap gap-1.5">
                                             <span
                                                 v-for="subj in (tutor.subjects_list || []).slice(0, 3)"
                                                 :key="subj"
-                                                class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-[10px] font-bold"
+                                                class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-xs font-bold"
                                             >
                                                 {{ subj }}
                                             </span>
                                             <span
                                                 v-if="tutor.subjects_list && tutor.subjects_list.length > 3"
-                                                class="text-[10px] text-slate-400 font-bold self-center"
+                                                class="text-xs text-slate-500 font-semibold self-center"
                                             >
                                                 +{{ tutor.subjects_list.length - 3 }} lainnya
                                             </span>
@@ -341,12 +339,12 @@ const executeSearch = () => {
 
                                     <!-- Coverage Zones Badges -->
                                     <div class="mb-4">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Zonasi Ajar:</span>
+                                        <span class="text-xs font-bold text-slate-600 block mb-1.5">Zonasi Ajar:</span>
                                         <div class="flex flex-wrap gap-1">
                                             <span
                                                 v-for="cName in (tutor.coverage_names || []).slice(0, 3)"
                                                 :key="cName"
-                                                class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-medium border border-emerald-200/60 flex items-center gap-1"
+                                                class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200/60 flex items-center gap-1"
                                             >
                                                 <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -355,7 +353,7 @@ const executeSearch = () => {
                                             </span>
                                             <span
                                                 v-if="tutor.coverage_names && tutor.coverage_names.length > 3"
-                                                class="text-[10px] text-slate-400 self-center"
+                                                class="text-xs text-slate-500 self-center"
                                             >
                                                 +{{ tutor.coverage_names.length - 3 }} zona
                                             </span>
@@ -366,9 +364,9 @@ const executeSearch = () => {
                                 <!-- Footer: Rate & Action Button -->
                                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                                     <div>
-                                        <span class="text-[10px] text-slate-400 block">Tarif Bimbingan</span>
+                                        <span class="text-xs text-slate-600 block">Tarif Bimbingan</span>
                                         <span class="text-xs font-black text-[#355982]">
-                                            Rp {{ parseInt(tutor.hourly_rate).toLocaleString('id-ID') }} <span class="text-[10px] font-normal text-slate-500">/ jam</span>
+                                            Rp {{ parseInt(tutor.hourly_rate).toLocaleString('id-ID') }} <span class="text-xs font-normal text-slate-500">/ jam</span>
                                         </span>
                                     </div>
 

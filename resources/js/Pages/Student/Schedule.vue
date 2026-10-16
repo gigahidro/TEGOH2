@@ -53,7 +53,7 @@ const goToWeek = (targetDate) => {
     <Head title="Jadwal Belajar Siswa - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="py-6 sm:py-10 bg-[#F4F7FB] min-h-screen">
+        <div class="py-5 sm:py-8 bg-[#F4F7FB] min-h-screen">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- TOP BAR & CLOSE BUTTON (Figma Layout) -->
@@ -117,7 +117,7 @@ const goToWeek = (targetDate) => {
                                     : 'bg-slate-50/70 hover:bg-slate-100 text-slate-700 border border-slate-100'
                             ]"
                         >
-                            <span :class="['text-[10px] sm:text-xs font-bold uppercase tracking-wider', d.is_selected ? 'text-blue-100' : 'text-slate-400']">
+                            <span :class="['text-[10px] sm:text-xs font-bold uppercase tracking-wider', d.is_selected ? 'text-blue-100' : 'text-slate-500']">
                                 {{ d.day_short }}
                             </span>
                             <span :class="['text-base sm:text-xl font-extrabold mt-0.5', d.is_selected ? 'text-white' : 'text-slate-800']">
@@ -176,7 +176,7 @@ const goToWeek = (targetDate) => {
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <h3 class="text-sm font-bold text-slate-900">{{ b.tutor_name }}</h3>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#355982] border border-blue-200">
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#355982] border border-blue-200">
                                             {{ b.status }}
                                         </span>
                                     </div>
@@ -189,7 +189,7 @@ const goToWeek = (targetDate) => {
                                         </svg>
                                         {{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB
                                     </p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5 truncate max-w-sm flex items-center gap-1.5">
+                                    <p class="text-xs text-slate-500 mt-0.5 truncate max-w-sm flex items-center gap-1.5">
                                         <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                         </svg>
@@ -229,7 +229,7 @@ const goToWeek = (targetDate) => {
                                 Panduan Sesi Bimbingan Tatap Muka
                             </h2>
                         </div>
-                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-[#355982] border border-blue-200">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-[#355982] border border-blue-200">
                             SOP Pembelajaran Aman
                         </span>
                     </div>

@@ -69,13 +69,13 @@ const closePreview = () => {
     <Head title="Bank Soal & Modul Belajar - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="py-6 sm:py-10 bg-[#F4F7FB] min-h-screen">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="py-5 sm:py-8 bg-[#F4F7FB] min-h-screen">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
                 <!-- MOTIVATIONAL HEADLINE & SEARCH -->
                 <div class="space-y-4">
                     <div class="text-center py-4 sm:py-6">
-                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
                             Terus Belajar,<br class="hidden sm:inline" />
                             Raih Prestasimu.
                         </h1>
@@ -142,7 +142,7 @@ const closePreview = () => {
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
                                     Matematika
                                 </h3>
-                                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                                <p class="text-xs text-slate-600 mt-0.5">
                                     {{ subjectStats['Matematika']?.question_label || '450+ Soal' }}
                                 </p>
                             </div>
@@ -167,7 +167,7 @@ const closePreview = () => {
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
                                     IPA
                                 </h3>
-                                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                                <p class="text-xs text-slate-600 mt-0.5">
                                     {{ subjectStats['IPA']?.question_label || '320+ Soal' }}
                                 </p>
                             </div>
@@ -192,7 +192,7 @@ const closePreview = () => {
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
                                     Bahasa
                                 </h3>
-                                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                                <p class="text-xs text-slate-600 mt-0.5">
                                     {{ subjectStats['Bahasa']?.question_label || '280+ Soal' }}
                                 </p>
                             </div>
@@ -217,7 +217,7 @@ const closePreview = () => {
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
                                     IPS
                                 </h3>
-                                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                                <p class="text-xs text-slate-600 mt-0.5">
                                     {{ subjectStats['IPS']?.question_label || '190+ Soal' }}
                                 </p>
                             </div>
@@ -277,10 +277,10 @@ const closePreview = () => {
 
                                 <div class="min-w-0 space-y-1">
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-[10px] font-bold">
+                                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-xs font-bold">
                                             {{ item.subject_name }}
                                         </span>
-                                        <span class="text-[10px] font-semibold text-slate-400">
+                                        <span class="text-xs font-medium text-slate-500">
                                             {{ item.education_level }}
                                         </span>
                                     </div>
@@ -289,7 +289,7 @@ const closePreview = () => {
                                         {{ item.title }}
                                     </h3>
 
-                                    <p class="text-[11px] text-slate-500 truncate">
+                                    <p class="text-xs text-slate-500 truncate">
                                         {{ item.description || 'Latihan soal dan pembahasan ujian tatap muka SMA.' }}
                                     </p>
                                 </div>

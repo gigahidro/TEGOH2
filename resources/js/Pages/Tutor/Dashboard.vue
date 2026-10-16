@@ -46,13 +46,13 @@ const statusBadge = (status) => {
     <Head title="Dashboard Tentor - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="py-8 bg-[#F4F7FB] min-h-screen">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="py-5 sm:py-8 bg-[#F4F7FB] min-h-screen">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
 
                 <!-- STATUS VERIFIKASI CV ALERT BANNER -->
                 <div
                     v-if="profile && profile.verification_status === 'PENDING'"
-                    class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-3xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                     <div class="flex items-start gap-4">
                         <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
@@ -115,7 +115,7 @@ const statusBadge = (status) => {
                         <!-- STATS ROW -->
                         <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-100 text-center">
                             <div class="p-3 bg-slate-50 rounded-2xl">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Rating</span>
+                                <span class="text-xs font-bold text-slate-600 block mb-1">Rating</span>
                                 <span class="text-base font-extrabold text-slate-900 inline-flex items-center justify-center gap-1">
                                     <svg class="w-4 h-4 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -124,20 +124,18 @@ const statusBadge = (status) => {
                                 </span>
                             </div>
                             <div class="p-3 bg-slate-50 rounded-2xl">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sesi Selesai</span>
+                                <span class="text-xs font-bold text-slate-600 block mb-1">Sesi Selesai</span>
                                 <span class="text-base font-extrabold text-slate-900">{{ profile.total_reviews || 0 }}</span>
                             </div>
                             <div class="p-3 bg-slate-50 rounded-2xl">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Tarif / Jam</span>
+                                <span class="text-xs font-bold text-slate-600 block mb-1">Tarif / Jam</span>
                                 <span class="text-base font-extrabold text-[#355982]">Rp {{ parseInt(profile.hourly_rate || 75000).toLocaleString('id-ID') }}</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- KARTU SALDO ANDA (Deep Blue Solid Card - Figma Style) -->
-                    <div class="bg-gradient-to-br from-[#355982] to-[#243e5c] rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-950/10 flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute -right-6 -bottom-6 w-36 h-36 bg-white/5 rounded-full blur-xl pointer-events-none"></div>
-
+                    <div class="bg-gradient-to-br from-[#355982] to-[#243e5c] rounded-3xl p-5 sm:p-8 text-white shadow-xl shadow-blue-950/10 flex flex-col justify-between relative overflow-hidden">
                         <div>
                             <div class="flex items-center justify-between mb-4">
                                 <span class="text-xs font-bold uppercase tracking-wider text-blue-200">
@@ -187,7 +185,7 @@ const statusBadge = (status) => {
 
                         <!-- Subjects List -->
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                            <span class="text-xs font-bold text-slate-600 block mb-1.5">
                                 Mata Pelajaran:
                             </span>
                             <div class="flex flex-wrap gap-1.5">
@@ -203,14 +201,14 @@ const statusBadge = (status) => {
 
                         <!-- Coverage Districts -->
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                            <span class="text-xs font-bold text-slate-600 block mb-1.5">
                                 Wilayah Zonasi Jangkauan ({{ coveredDistricts.length }} Kecamatan):
                             </span>
                             <div class="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
                                 <span
                                     v-for="dName in coveredDistricts"
                                     :key="dName"
-                                    class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-semibold border border-emerald-200/70 flex items-center gap-1"
+                                    class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-200/70 flex items-center gap-1"
                                 >
                                     <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -251,7 +249,7 @@ const statusBadge = (status) => {
                                 </svg>
                             </div>
                             <p class="text-xs text-slate-500 mb-2">Belum ada pesanan bimbingan aktif saat ini.</p>
-                            <p class="text-[11px] text-slate-400">Pastikan jam ketersediaan dan zonasi ajar Anda sudah diaktifkan agar profil Anda dapat ditemukan murid.</p>
+                            <p class="text-xs text-slate-500">Pastikan jam ketersediaan dan zonasi ajar Anda sudah diaktifkan agar profil Anda dapat ditemukan murid.</p>
                         </div>
 
                         <div v-else class="space-y-3">
@@ -265,11 +263,11 @@ const statusBadge = (status) => {
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <h4 class="text-xs font-bold text-slate-900">{{ booking.student_name }}</h4>
-                                            <span :class="['px-2 py-0.5 rounded-full text-[10px] font-bold border', statusBadge(booking.status)]">
+                                            <span :class="['px-2 py-0.5 rounded-full text-xs font-bold border', statusBadge(booking.status)]">
                                                 {{ booking.status }}
                                             </span>
                                         </div>
-                                        <p class="text-[11px] text-slate-600 mt-0.5 font-medium flex items-center gap-1.5">
+                                        <p class="text-xs text-slate-600 mt-0.5 font-medium flex items-center gap-1.5">
                                             <span>{{ booking.subject_name }}</span>
                                             <span>•</span>
                                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -277,7 +275,7 @@ const statusBadge = (status) => {
                                             </svg>
                                             <span>{{ booking.scheduled_date }} ({{ booking.start_time.substring(0, 5) }} - {{ booking.end_time.substring(0, 5) }} WIB)</span>
                                         </p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5 truncate max-w-sm flex items-center gap-1">
+                                        <p class="text-xs text-slate-500 mt-0.5 truncate max-w-sm flex items-center gap-1">
                                             <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                             </svg>
