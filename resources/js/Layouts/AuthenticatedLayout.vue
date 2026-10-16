@@ -14,7 +14,7 @@ const showingNavigationDropdown = ref(false);
 
 <template>
     <div>
-        <div class="min-h-screen bg-[#F4F7FB]">
+        <div class="min-h-screen bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white">
             <!-- Desktop Top Navigation Bar -->
             <nav class="border-b border-slate-200/80 bg-white sticky top-0 z-40 shadow-xs">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
