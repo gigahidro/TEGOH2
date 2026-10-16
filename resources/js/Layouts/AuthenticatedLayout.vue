@@ -14,9 +14,15 @@ const showingNavigationDropdown = ref(false);
 
 <template>
     <div>
-        <div class="min-h-screen bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white">
-            <!-- Desktop Top Navigation Bar -->
-            <nav class="border-b border-slate-200/80 bg-white sticky top-0 z-40 shadow-xs">
+        <div :class="[
+            'bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white',
+            route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
+        ]">
+            <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->
+            <nav :class="[
+                'border-b border-slate-200/80 bg-white shadow-xs',
+                route().current('chat.show') ? 'hidden sm:block sticky top-0 z-40' : 'sticky top-0 z-40'
+            ]">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between items-center">
                         <div class="flex items-center">
@@ -185,8 +191,8 @@ const showingNavigationDropdown = ref(false);
                 </div>
             </header>
 
-            <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed height for 1-on-1 chat) -->
-            <main :class="route().current('chat.show') ? 'h-[calc(100dvh-64px)] overflow-hidden flex flex-col' : 'pb-24 sm:pb-10'">
+            <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed flex container for 1-on-1 chat) -->
+            <main :class="route().current('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : 'pb-24 sm:pb-10'">
                 <slot />
             </main>
 
