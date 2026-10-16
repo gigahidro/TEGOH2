@@ -259,11 +259,6 @@ const faqs = [
                                 <span>→</span>
                             </button>
                         </form>
-
-                        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                            <span>🔒 Dilindungi Garansi Escrow TEGOH</span>
-                            <span>📍 Penjemputan GPS Akurat</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -284,14 +279,14 @@ const faqs = [
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
                     <!-- Feature 1: Escrow -->
                     <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
                             🛡️
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">
-                            Garansi Escrow 100%
+                            Sistem Pembayaran Escrow
                         </h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
                             Dana bimbingan Anda ditahan aman di rekening penampung TEGOH. Honor baru dicairkan setelah kedua belah pihak mengonfirmasi sesi selesai.
@@ -308,32 +303,6 @@ const faqs = [
                         </h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
                             Jika tentor tidak hadir (no-show), laporkan sengketa langsung dari dashboard. Dana escrow dibekukan dan mediasi admin mengembalikan dana secara adil.
-                        </p>
-                    </div>
-
-                    <!-- Feature 3: GPS Leaflet -->
-                    <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-[#355982] flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                            📍
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">
-                            Peta Lokasi GPS Presisi
-                        </h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            Peta interaktif Leaflet OpenStreetMap gratis memudahkan murid menandai teras rumah dan memberi tentor navigasi Google Maps akurat.
-                        </p>
-                    </div>
-
-                    <!-- Feature 4: Chat Foto WebP -->
-                    <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                            💬
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">
-                            Tanya PR & Chat Realtime
-                        </h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            Kirim foto soal tugas di chat bimbingan. Kompresi otomatis WebP menyusutkan ukuran foto hingga 97% tanpa membebani kuota internet.
                         </p>
                     </div>
                 </div>
