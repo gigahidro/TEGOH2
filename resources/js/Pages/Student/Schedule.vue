@@ -56,23 +56,11 @@ const goToWeek = (targetDate) => {
         <div class="py-5 sm:py-8 bg-[#F4F7FB] min-h-screen">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-                <!-- TOP BAR & CLOSE BUTTON (Figma Layout) -->
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                            Jadwal Belajar
-                        </h1>
-                    </div>
-
-                    <Link
-                        :href="route('dashboard')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-semibold text-slate-600 hover:text-slate-900 shadow-xs transition"
-                    >
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </Link>
+                <!-- TOP BAR (HEADER) -->
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        Jadwal Belajar
+                    </h1>
                 </div>
 
                 <!-- SECTION 1: CALENDAR DATE STRIP (FIGMA SPEC) -->

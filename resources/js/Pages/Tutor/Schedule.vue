@@ -95,34 +95,13 @@ const formatRupiah = (val) => {
         <div class="min-h-screen bg-[#F4F7FB] pb-24">
             <div class="max-w-4xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
                 <!-- Top Navigation & Header (Figma Style) -->
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                        <Link
-                            :href="route('dashboard')"
-                            class="p-2 -ml-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition"
-                            title="Kembali ke Dashboard"
-                        >
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </Link>
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                                Jadwal Mengajar
-                            </h1>
-                            <p class="text-xs text-slate-500">
-                                Kelola sesi bimbingan tatap muka dan pantau ketersediaan waktu mengajar.
-                            </p>
-                        </div>
-                    </div>
-
-                    <Link
-                        :href="route('dashboard')"
-                        class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:border-slate-400 transition shadow-xs text-sm font-bold"
-                        title="Tutup"
-                    >
-                        ✕
-                    </Link>
+                <div class="mb-4">
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                        Jadwal Mengajar
+                    </h1>
+                    <p class="text-xs text-slate-500">
+                        Kelola sesi bimbingan tatap muka dan pantau ketersediaan waktu mengajar.
+                    </p>
                 </div>
 
                 <!-- Main View Tabs: Matriks & Sesi vs Atur Jam Luang -->
