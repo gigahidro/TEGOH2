@@ -118,9 +118,7 @@ const submit = () => {
                 </Link>
 
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 bg-[#355982] rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-xs">
-                        TGO
-                    </div>
+                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
                     <span class="font-extrabold text-lg tracking-wider text-[#355982]">TEGOH</span>
                 </div>
             </div>

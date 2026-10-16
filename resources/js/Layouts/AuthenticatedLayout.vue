@@ -23,9 +23,7 @@ const showingNavigationDropdown = ref(false);
                             <!-- Logo Brand -->
                             <div class="flex shrink-0 items-center">
                                 <Link :href="route('dashboard')" class="flex items-center gap-2.5">
-                                    <div class="w-9 h-9 bg-[#355982] rounded-xl flex items-center justify-center text-white font-black text-sm shadow-xs tracking-wider">
-                                        TGO
-                                    </div>
+                                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-9 h-9 rounded-xl shadow-xs object-contain" />
                                     <div class="flex items-center gap-1.5">
                                         <span class="font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                                         <span class="hidden md:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#355982] border border-blue-200/60 uppercase">

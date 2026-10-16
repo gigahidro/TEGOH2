@@ -124,9 +124,7 @@ const testimonials = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
                 <!-- Brand Logo -->
                 <Link :href="'/'" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 bg-[#355982] rounded-xl flex items-center justify-center text-white font-extrabold text-lg shadow-md group-hover:scale-105 transition duration-200 tracking-wider">
-                        TGO
-                    </div>
+                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-11 h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-2xl font-black tracking-wider text-[#355982]">TEGOH</span>
@@ -820,9 +818,7 @@ const testimonials = [
                     <!-- Col 1: Brand -->
                     <div class="md:col-span-2 space-y-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-[#355982] rounded-xl flex items-center justify-center text-white font-extrabold text-base">
-                                TGO
-                            </div>
+                            <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-10 h-10 rounded-xl shadow-md object-contain" />
                             <span class="text-2xl font-black text-white tracking-wider">TEGOH</span>
                         </div>
                         <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
