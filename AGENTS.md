@@ -45,3 +45,12 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+# Communication & Response Guidelines
+
+## Response Style
+- **Ringkas & To the Point**: Berikan penjelasan yang padat, jelas, dan langsung ke inti jawaban/solusi.
+- **Jangan Terlalu Rinci Memaparkan Langkah**: Hindari menjabarkan setiap langkah teknis kecil secara bertele-tele di chat, kecuali jika diminta secara eksplisit oleh user.
+- **Ringkasan Bersih**: Cukup berikan ringkasan perubahan yang jelas, tabel status/perubahan jika relevan, dan verifikasi akhir.
+- **Bahasa**: Gunakan Bahasa Indonesia yang santun, profesional, dan mudah dipahami.
+
