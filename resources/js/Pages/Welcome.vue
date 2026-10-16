@@ -174,11 +174,6 @@ const testimonials = [
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <!-- Left Column: Copywriting & Value Prop -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#355982] text-[11px] sm:text-sm font-bold shadow-xs max-w-full">
-                        <span class="w-2 h-2 shrink-0 rounded-full bg-[#00D615] animate-pulse"></span>
-                        <span class="truncate sm:whitespace-normal">Bimbel Tatap Muka Bergaransi Escrow Pertama di Soloraya</span>
-                    </div>
-
                     <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15]">
                         Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#355982] via-[#2A496C] to-emerald-600">
@@ -186,36 +181,66 @@ const testimonials = [
                         </span>
                     </h1>
 
+                    <!-- Trust Highlights Mini Badges -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 text-xs font-bold text-slate-600">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
+                            <span class="text-emerald-600">🛡️</span> Garansi Escrow 100%
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
+                            <span class="text-[#355982]">📍</span> Zonasi GPS Soloraya
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
+                            <span class="text-amber-500">⭐</span> Tentor Top PTN
+                        </span>
+                    </div>
+
                     <!-- Callout to Role Action -->
-                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                         <a
                             href="#search-section"
-                            class="w-full sm:w-auto px-7 py-3.5 bg-[#355982] text-white text-base font-bold rounded-2xl shadow-lg shadow-blue-900/20 hover:bg-[#284464] transition text-center"
+                            class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[#355982] to-[#254264] text-white text-base font-extrabold rounded-2xl shadow-lg shadow-blue-900/25 hover:shadow-xl hover:shadow-blue-900/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 text-center flex items-center justify-center gap-2"
                         >
-                            🔍 Mulai Cari Tentor Sekarang
+                            <span>🔍 Mulai Cari Tentor</span>
+                            <span>→</span>
                         </a>
                         <a
                             href="#roles"
-                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-2xl hover:bg-slate-50 transition text-center shadow-xs"
+                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-2xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs"
                         >
-                            🎓 Gabung Menjadi Tentor
+                            🎓 Gabung Jadi Tentor
                         </a>
+                    </div>
+
+                    <!-- Modern Social Proof -->
+                    <div class="pt-1 flex items-center justify-center lg:justify-start gap-3">
+                        <div class="flex -space-x-2">
+                            <span class="w-8 h-8 rounded-full ring-2 ring-white bg-[#355982] text-white flex items-center justify-center font-bold text-xs shadow-xs">🎓</span>
+                            <span class="w-8 h-8 rounded-full ring-2 ring-white bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">📚</span>
+                            <span class="w-8 h-8 rounded-full ring-2 ring-white bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">⭐</span>
+                        </div>
+                        <div class="text-xs text-slate-600 font-medium text-left">
+                            <span class="font-black text-slate-900">4.9/5.0</span> kepuasan murid & orang tua di Soloraya
+                        </div>
                     </div>
                 </div>
 
                 <!-- Right Column: Interactive Search & Booking Form (Zero Mockup!) -->
                 <div id="search-section" class="lg:col-span-5">
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
+                    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
                         <div class="flex items-center justify-between mb-5">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-blue-100 text-[#355982] flex items-center justify-center font-bold text-sm">
+                                <span class="w-9 h-9 rounded-xl bg-blue-100 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
                                     🎯
                                 </span>
-                                <h2 class="text-lg font-extrabold text-slate-900">
-                                    Cari Tentor Zonasi
-                                </h2>
+                                <div>
+                                    <h2 class="text-lg font-black text-slate-900">
+                                        Cari Tentor Zonasi
+                                    </h2>
+                                    <p class="text-[11px] text-slate-500 font-medium">Temukan guru privat terdekat</p>
+                                </div>
                             </div>
-                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60">
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70 flex items-center gap-1.5 shadow-xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                 Siap Datang
                             </span>
                         </div>
@@ -277,9 +302,9 @@ const testimonials = [
                             <!-- Submit Button -->
                             <button
                                 type="submit"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-[#355982] text-white font-black text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
+                                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#355982] to-[#254264] hover:from-[#2a496c] hover:to-[#1d3550] text-white font-extrabold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
                             >
-                                <span>Cari Tentor Tersedia</span>
+                                <span>Cari Tentor Sekarang</span>
                                 <span>→</span>
                             </button>
                         </form>
