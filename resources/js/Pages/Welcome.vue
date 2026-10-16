@@ -99,8 +99,8 @@ const faqs = [
         <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all duration-200 shadow-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
                 <!-- Brand Logo -->
-                <Link :href="'/'" class="flex items-center gap-3 group">
-                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-11 h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
+                <Link :href="'/'" class="flex items-center gap-2.5 sm:gap-3 group">
+                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
                     <span class="font-poppins font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                 </Link>
 
@@ -117,11 +117,11 @@ const faqs = [
                 </nav>
 
                 <!-- Auth CTA Buttons -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
                     <template v-if="$page.props.auth.user">
                         <Link
                             :href="route('dashboard')"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#355982] text-white text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
+                            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
                         >
                             <span>Dashboard ({{ $page.props.auth.user.name.split(' ')[0] }})</span>
                             <span>→</span>
@@ -130,13 +130,13 @@ const faqs = [
                     <template v-else>
                         <Link
                             :href="route('login')"
-                            class="px-4 py-2.5 text-sm font-bold text-slate-700 hover:text-[#355982] hover:bg-slate-100 rounded-xl transition"
+                            class="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-[#355982] hover:bg-slate-100 rounded-xl transition"
                         >
                             Masuk
                         </Link>
                         <a
                             href="#roles"
-                            class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-xl bg-[#355982] text-white text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
+                            class="inline-flex items-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
                         >
                             Daftar Sekarang
                         </a>
