@@ -154,9 +154,23 @@ const handleKeydownGlobal = (e) => {
     }
 };
 
-const sendMessage = () => {
-    const text = inputMessage.value.trim();
-    const file = selectedFile.value;
+const formatMessage = (text) => {
+    if (!text) return '';
+    const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    return escaped.replace(urlRegex, (url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="underline font-semibold hover:opacity-80 break-all">${url}</a>`;
+    });
+};
+
+const sendMessage = (customText = null) => {
+    const text = typeof customText === 'string' ? customText.trim() : inputMessage.value.trim();
+    const file = typeof customText === 'string' ? null : selectedFile.value;
 
     if ((!text && !file) || isSending.value) return;
 
@@ -182,12 +196,13 @@ const sendMessage = () => {
     };
 
     localMessages.value.push(tempMsg);
-    inputMessage.value = '';
-    // Clear preview & state for input
-    selectedFile.value = null;
-    filePreviewUrl.value = null;
-    if (fileInput.value) {
-        fileInput.value.value = '';
+    if (typeof customText !== 'string') {
+        inputMessage.value = '';
+        selectedFile.value = null;
+        filePreviewUrl.value = null;
+        if (fileInput.value) {
+            fileInput.value.value = '';
+        }
     }
     scrollToBottom();
 
@@ -247,6 +262,31 @@ const handleKeydown = (e) => {
         e.preventDefault();
         sendMessage();
     }
+};
+
+const shareAddress = () => {
+    if (isSending.value) return;
+    if (!props.booking.learning_address) {
+        alert('Alamat belajar belum diatur pada data pesanan ini.');
+        return;
+    }
+
+    if (!confirm('Kirim info alamat dan lokasi belajar Anda ke tentor?')) {
+        return;
+    }
+
+    let text = `Lokasi Belajar Tatap Muka:\n${props.booking.learning_address}`;
+    if (props.booking.district_name && !props.booking.learning_address.toLowerCase().includes(props.booking.district_name.toLowerCase())) {
+        text += ` (Kec. ${props.booking.district_name})`;
+    }
+    if (props.booking.address_notes) {
+        text += `\nPatokan: ${props.booking.address_notes}`;
+    }
+    if (props.booking.gmaps_link) {
+        text += `\nGoogle Maps: ${props.booking.gmaps_link}`;
+    }
+
+    sendMessage(text);
 };
 
 onMounted(() => {
@@ -368,9 +408,22 @@ onUnmounted(() => {
                                         {{ booking.status }}
                                     </span>
                                 </div>
-                                <div class="text-slate-500 text-[11px] flex flex-wrap items-center gap-2">
-                                    <span>📅 {{ booking.scheduled_date }} ({{ booking.start_time }} - {{ booking.end_time }} WIB)</span>
-                                    <span v-if="booking.district_name">📍 Kec. {{ booking.district_name }}</span>
+                                <div class="text-slate-500 text-xs flex flex-wrap items-center gap-2">
+                                    <span>{{ booking.scheduled_date }} ({{ booking.start_time }} - {{ booking.end_time }} WIB)</span>
+                                    <span v-if="booking.district_name">• Kec. {{ booking.district_name }}</span>
+                                </div>
+                                <div v-if="booking.learning_address" class="text-xs text-slate-700 flex flex-wrap items-center gap-1.5 pt-0.5">
+                                    <span class="font-bold">Alamat:</span>
+                                    <span class="truncate max-w-xs sm:max-w-md">{{ booking.learning_address }}</span>
+                                    <a
+                                        v-if="booking.gmaps_link"
+                                        :href="booking.gmaps_link"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-[#355982] underline font-bold hover:text-[#284464] shrink-0"
+                                    >
+                                        Buka Maps
+                                    </a>
                                 </div>
                                 <!-- Multi-session switcher if student and tutor have multiple bookings -->
                                 <div v-if="sessions && sessions.length > 1" class="flex items-center gap-1.5 pt-1 overflow-x-auto no-scrollbar">
@@ -452,9 +505,7 @@ onUnmounted(() => {
                             </div>
 
                             <!-- Text message underneath if msg.message -->
-                            <p v-if="msg.message" class="whitespace-pre-wrap break-words leading-relaxed">
-                                {{ msg.message }}
-                            </p>
+                            <p v-if="msg.message" v-html="formatMessage(msg.message)" class="whitespace-pre-wrap break-words leading-relaxed"></p>
 
                             <div
                                 :class="[
@@ -538,7 +589,7 @@ onUnmounted(() => {
                         class="hidden"
                     />
 
-                    <form @submit.prevent="sendMessage" class="flex items-center gap-2">
+                    <form @submit.prevent="sendMessage()" class="flex items-center gap-2">
                         <!-- Attach Image Button -->
                         <button
                             type="button"
@@ -549,6 +600,21 @@ onUnmounted(() => {
                         >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
+                        </button>
+
+                        <!-- Share Address Button (Student Only) -->
+                        <button
+                            v-if="!isTutor && booking.learning_address"
+                            type="button"
+                            @click="shareAddress"
+                            :disabled="isSending"
+                            class="w-11 h-11 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-200/70"
+                            title="Bagikan Alamat Belajar ke Tentor"
+                        >
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </button>
 

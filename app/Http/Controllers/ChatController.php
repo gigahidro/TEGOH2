@@ -219,6 +219,9 @@ class ChatController extends Controller
                 'end_time' => substr($booking->end_time, 0, 5),
                 'status' => $booking->status,
                 'district_name' => $booking->district?->district_name,
+                'learning_address' => $booking->learning_address,
+                'address_notes' => $booking->address_notes,
+                'gmaps_link' => $booking->gmaps_link ?: ($booking->latitude && $booking->longitude ? "https://maps.google.com/?q={$booking->latitude},{$booking->longitude}" : null),
             ],
             'sessions' => $relatedBookings->map(function ($b) use ($bookingId) {
                 return [
