@@ -184,35 +184,35 @@ const testimonials = [
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <!-- Left Column: Copywriting & Value Prop -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#355982] text-xs sm:text-sm font-bold shadow-xs">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#00D615] animate-pulse"></span>
-                        Platform Bimbel Tatap Muka Bergaransi Escrow Pertama di Soloraya
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#355982] text-[11px] sm:text-sm font-bold shadow-xs max-w-full">
+                        <span class="w-2 h-2 shrink-0 rounded-full bg-[#00D615] animate-pulse"></span>
+                        <span class="truncate sm:whitespace-normal">Bimbel Tatap Muka Bergaransi Escrow Pertama di Soloraya</span>
                     </div>
 
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15]">
                         Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#355982] via-[#2A496C] to-emerald-600">
                             Datang ke Rumahmu
                         </span>
                     </h1>
 
-                    <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                    <p class="text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                         Pilih tentor privat berprestasi dari kampus top (UNS, UGM) untuk kurikulum Merdeka & persiapan intensif UTBK/SNBT. Lokasi akurat via GPS dengan proteksi <strong>100% garansi dana aman</strong> sampai sesi selesai.
                     </p>
 
                     <!-- Trust Metric Badges -->
-                    <div class="pt-2 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg mx-auto lg:mx-0 border-y border-slate-200/80 py-4">
-                        <div>
-                            <div class="text-2xl sm:text-3xl font-black text-[#355982]">100%</div>
-                            <div class="text-xs font-semibold text-slate-500 mt-0.5">Garansi Escrow</div>
+                    <div class="pt-2 grid grid-cols-3 gap-2 sm:gap-6 max-w-lg mx-auto lg:mx-0 border-y border-slate-200/80 py-4">
+                        <div class="text-center sm:text-left">
+                            <div class="text-xl sm:text-3xl font-black text-[#355982]">100%</div>
+                            <div class="text-[10px] sm:text-xs font-semibold text-slate-500 mt-0.5">Garansi Escrow</div>
                         </div>
-                        <div class="border-x border-slate-200 px-2 sm:px-4">
-                            <div class="text-2xl sm:text-3xl font-black text-emerald-600">{{ stats.districts_count }} Zona</div>
-                            <div class="text-xs font-semibold text-slate-500 mt-0.5">Cakupan Soloraya</div>
+                        <div class="border-x border-slate-200 px-1 sm:px-4 text-center sm:text-left">
+                            <div class="text-xl sm:text-3xl font-black text-emerald-600">{{ stats.districts_count }} Zona</div>
+                            <div class="text-[10px] sm:text-xs font-semibold text-slate-500 mt-0.5">Soloraya</div>
                         </div>
-                        <div>
-                            <div class="text-2xl sm:text-3xl font-black text-amber-500">⭐ 4.9/5</div>
-                            <div class="text-xs font-semibold text-slate-500 mt-0.5">Kepuasan Siswa</div>
+                        <div class="text-center sm:text-left">
+                            <div class="text-xl sm:text-3xl font-black text-amber-500">⭐ 4.9/5</div>
+                            <div class="text-[10px] sm:text-xs font-semibold text-slate-500 mt-0.5">Kepuasan</div>
                         </div>
                     </div>
 
