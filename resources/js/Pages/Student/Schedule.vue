@@ -148,15 +148,14 @@ const goToWeek = (targetDate) => {
                         <h3 class="text-sm font-bold text-slate-800">
                             Tidak ada jadwal bimbingan pada tanggal ini
                         </h3>
-                        <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                            Ingin memesan bimbingan tatap muka dengan tentor favoritmu? Pilih tentor dan tentukan jam belajar sekarang.
-                        </p>
-                        <Link
-                            :href="route('student.search')"
-                            class="inline-block px-5 py-2.5 rounded-xl bg-[#355982] hover:bg-[#284464] text-white text-xs font-bold shadow-xs transition"
-                        >
-                            Cari &amp; Booking Tentor →
-                        </Link>
+                        <div>
+                            <Link
+                                :href="route('student.search')"
+                                class="inline-block px-5 py-2.5 rounded-xl bg-[#355982] hover:bg-[#284464] text-white text-xs font-bold shadow-xs transition"
+                            >
+                                Cari &amp; Booking Tentor →
+                            </Link>
+                        </div>
                     </div>
 
                     <!-- LIST ACTIVE SESSIONS -->
