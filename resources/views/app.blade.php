@@ -6,9 +6,40 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        <!-- Favicon -->
+        <!-- Favicon & Search Engine Icons -->
         <link rel="icon" type="image/x-icon" href="/favicon.ico">
-        <link rel="apple-touch-icon" href="/images/logo-color.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
+        <meta name="theme-color" content="#355982">
+
+        <!-- SEO & Social Search Preview (OpenGraph / Twitter) -->
+        <meta name="description" content="Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya. Temukan guru privat terpercaya datang langsung ke rumahmu.">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://tegoh.id/">
+        <meta property="og:title" content="TEGOH - Bimbingan Tatap Muka SMA Terbaik di Rumahmu">
+        <meta property="og:description" content="Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya. Temukan guru privat terpercaya datang langsung ke rumahmu.">
+        <meta property="og:image" content="https://tegoh.id/images/og-preview.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="TEGOH - Bimbingan Tatap Muka SMA Terbaik di Rumahmu">
+        <meta name="twitter:description" content="Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya.">
+        <meta name="twitter:image" content="https://tegoh.id/images/og-preview.png">
+
+        <!-- Google Search Structured Data (Logo & Organization) -->
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "EducationalOrganization",
+            "name": "TEGOH",
+            "url": "https://tegoh.id",
+            "logo": "https://tegoh.id/images/logo-color.png",
+            "description": "Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya"
+        }
+        </script>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
