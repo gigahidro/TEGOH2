@@ -204,6 +204,7 @@ const showingNavigationDropdown = ref(false);
                     <!-- TAB 1: BERANDA -->
                     <Link
                         :href="route('dashboard')"
+                        replace
                         :class="[
                             'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
                             route().current('dashboard')
@@ -220,6 +221,7 @@ const showingNavigationDropdown = ref(false);
                     <!-- TAB 2: BANK SOAL (OR MAPEL/ZONASI FOR TUTOR) -->
                     <Link
                         :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.settings') : route('bank_soal.index')"
+                        replace
                         :class="[
                             'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
                             ($page.props.auth.user.role === 'TUTOR' ? route().current('tutor.settings') : route().current('bank_soal.*'))
@@ -236,6 +238,7 @@ const showingNavigationDropdown = ref(false);
                     <!-- TAB 3: PESAN (CHAT) -->
                     <Link
                         :href="route('chats.index')"
+                        replace
                         :class="[
                             'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
                             (route().current('chats.*') || route().current('chat.*'))
@@ -252,6 +255,7 @@ const showingNavigationDropdown = ref(false);
                     <!-- TAB 4: JADWAL -->
                     <Link
                         :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.schedule') : route('student.schedule')"
+                        replace
                         :class="[
                             'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
                             (route().current('student.schedule') || route().current('tutor.schedule'))
@@ -268,6 +272,7 @@ const showingNavigationDropdown = ref(false);
                     <!-- TAB 5: PROFIL -->
                     <Link
                         :href="route('profile.show')"
+                        replace
                         :class="[
                             'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
                             route().current('profile.*')
