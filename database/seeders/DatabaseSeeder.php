@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'id' => $studentId,
-                'name' => 'Budi Siswa',
+                'name' => 'Budi',
                 'email' => 'budi@student.com',
                 'password' => Hash::make('password'),
                 'role' => 'STUDENT',

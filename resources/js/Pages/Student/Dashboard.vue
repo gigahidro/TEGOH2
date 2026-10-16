@@ -55,7 +55,7 @@ const executeSearch = () => {
                 <div class="bg-gradient-to-br from-[#355982] to-[#243e5c] rounded-3xl p-5 sm:p-8 lg:p-10 text-white shadow-xl shadow-blue-950/10 relative overflow-hidden">
                     <div class="max-w-3xl relative z-10">
                         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                            Halo, {{ $page.props.auth.user.name }}!
+                            Halo, {{ ($page.props.auth.user.name || '').replace(/\s+siswa$/i, '') }}!
                         </h1>
                         <p class="mt-2 text-sm sm:text-base text-blue-100">
                             Temukan tentor terbaik dari kampus terkemuka yang siap datang ke lokasi belajarmu hari ini.

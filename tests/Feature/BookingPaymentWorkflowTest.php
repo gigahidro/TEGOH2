@@ -36,7 +36,7 @@ class BookingPaymentWorkflowTest extends TestCase
         $otherStudent = User::factory()->create([
             'role' => 'STUDENT',
             'district_id' => $district->id,
-            'name' => 'Budi Siswa',
+            'name' => 'Budi',
             'email' => 'budi@tegoh.id',
         ]);
 
