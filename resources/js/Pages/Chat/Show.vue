@@ -74,6 +74,26 @@ const pickPhrase = (phrase) => {
     inputMessage.value = phrase;
 };
 
+const showAttachMenu = ref(false);
+
+const toggleAttachMenu = () => {
+    if (!props.isTutor && props.booking.learning_address) {
+        showAttachMenu.value = !showAttachMenu.value;
+    } else {
+        triggerFileInput();
+    }
+};
+
+const selectAttachPhoto = () => {
+    showAttachMenu.value = false;
+    triggerFileInput();
+};
+
+const selectAttachAddress = () => {
+    showAttachMenu.value = false;
+    shareAddress();
+};
+
 const triggerFileInput = () => {
     if (fileInput.value) {
         fileInput.value.click();
@@ -589,34 +609,76 @@ onUnmounted(() => {
                         class="hidden"
                     />
 
-                    <form @submit.prevent="sendMessage()" class="flex items-center gap-2">
-                        <!-- Attach Image Button -->
-                        <button
-                            type="button"
-                            @click="triggerFileInput"
-                            :disabled="isSending"
-                            class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-[#355982] flex items-center justify-center transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-                            title="Lampirkan Foto Soal / Catatan"
-                        >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                            </svg>
-                        </button>
+                    <!-- Backdrop for attachment popover -->
+                    <div
+                        v-if="showAttachMenu"
+                        class="fixed inset-0 z-30"
+                        @click="showAttachMenu = false"
+                    ></div>
 
-                        <!-- Share Address Button (Student Only) -->
-                        <button
-                            v-if="!isTutor && booking.learning_address"
-                            type="button"
-                            @click="shareAddress"
-                            :disabled="isSending"
-                            class="w-11 h-11 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-200/70"
-                            title="Bagikan Alamat Belajar ke Tentor"
-                        >
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </button>
+                    <form @submit.prevent="sendMessage()" class="flex items-center gap-2 relative">
+                        <!-- Popover Menu Anchor & Attachment Button -->
+                        <div class="relative shrink-0">
+                            <!-- Popover Menu Options -->
+                            <div
+                                v-if="showAttachMenu"
+                                class="absolute bottom-14 left-0 z-40 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-1.5 min-w-[210px] flex flex-col gap-1"
+                            >
+                                <!-- Option 1: Foto Soal -->
+                                <button
+                                    type="button"
+                                    @click="selectAttachPhoto"
+                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition text-left cursor-pointer group"
+                                >
+                                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#355982] flex items-center justify-center shrink-0 group-hover:bg-[#355982] group-hover:text-white transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-900 leading-tight">Foto Soal</p>
+                                        <p class="text-[10px] text-slate-500">Kamera atau galeri</p>
+                                    </div>
+                                </button>
+
+                                <!-- Option 2: Alamat Belajar -->
+                                <button
+                                    v-if="!isTutor && booking.learning_address"
+                                    type="button"
+                                    @click="selectAttachAddress"
+                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition text-left cursor-pointer group"
+                                >
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-900 leading-tight">Alamat Belajar</p>
+                                        <p class="text-[10px] text-slate-500">Lokasi & link Maps</p>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <!-- Single Combined Attachment Button -->
+                            <button
+                                type="button"
+                                @click="toggleAttachMenu"
+                                :disabled="isSending"
+                                :class="[
+                                    'w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
+                                    showAttachMenu
+                                        ? 'bg-[#355982] text-white shadow-md'
+                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-[#355982]'
+                                ]"
+                                title="Lampiran / Pilihan"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                </svg>
+                            </button>
+                        </div>
 
                         <input
                             type="text"
