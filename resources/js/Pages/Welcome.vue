@@ -157,21 +157,8 @@ const faqs = [
                         </span>
                     </h1>
 
-                    <!-- Trust Highlights Mini Badges -->
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 text-xs font-bold text-slate-600">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
-                            <span class="text-emerald-600">🛡️</span> Garansi Escrow 100%
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
-                            <span class="text-[#355982]">📍</span> Zonasi GPS Soloraya
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
-                            <span class="text-amber-500">⭐</span> Tentor Top PTN
-                        </span>
-                    </div>
-
                     <!-- Callout to Role Action -->
-                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                         <a
                             href="#search-section"
                             class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[#355982] to-[#254264] text-white text-base font-extrabold rounded-2xl shadow-lg shadow-blue-900/25 hover:shadow-xl hover:shadow-blue-900/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 text-center flex items-center justify-center gap-2"
@@ -185,18 +172,6 @@ const faqs = [
                         >
                             🎓 Gabung Jadi Tentor
                         </a>
-                    </div>
-
-                    <!-- Modern Social Proof -->
-                    <div class="pt-1 flex items-center justify-center lg:justify-start gap-3">
-                        <div class="flex -space-x-2">
-                            <span class="w-8 h-8 rounded-full ring-2 ring-white bg-[#355982] text-white flex items-center justify-center font-bold text-xs shadow-xs">🎓</span>
-                            <span class="w-8 h-8 rounded-full ring-2 ring-white bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">📚</span>
-                            <span class="w-8 h-8 rounded-full ring-2 ring-white bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">⭐</span>
-                        </div>
-                        <div class="text-xs text-slate-600 font-medium text-left">
-                            <span class="font-black text-slate-900">4.9/5.0</span> kepuasan murid & orang tua di Soloraya
-                        </div>
                     </div>
                 </div>
 
