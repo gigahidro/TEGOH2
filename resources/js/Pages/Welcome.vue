@@ -125,12 +125,7 @@ const testimonials = [
                 <!-- Brand Logo -->
                 <Link :href="'/'" class="flex items-center gap-3 group">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-11 h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
-                    <div>
-                        <span class="text-2xl font-black tracking-wider text-[#355982]">TEGOH</span>
-                        <p class="hidden sm:block text-[11px] font-medium text-slate-500">
-                            Bimbingan Tatap Muka Terpercaya
-                        </p>
-                    </div>
+                    <span class="text-2xl sm:text-[27px] font-black tracking-tight text-[#355982]">TEGOH</span>
                 </Link>
 
                 <!-- Desktop Quick Links -->
