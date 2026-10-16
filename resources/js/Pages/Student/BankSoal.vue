@@ -79,9 +79,6 @@ const closePreview = () => {
                             Terus Belajar,<br class="hidden sm:inline" />
                             Raih Prestasimu.
                         </h1>
-                        <p class="mt-2 text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
-                            Akses ratusan paket latihan soal prediksi UN, UTBK-SNBT, dan modul materi persiapan ujian tatap muka SMA.
-                        </p>
                     </div>
 
                     <!-- SEARCH BAR -->
