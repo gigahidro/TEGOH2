@@ -111,7 +111,7 @@ const testimonials = [
 <template>
     <Head title="TEGOH - Bimbingan Belajar Tatap Muka SMA Terbaik di Rumahmu" />
 
-    <div class="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-[#355982] selection:text-white flex flex-col relative overflow-x-hidden">
+    <div class="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-[#355982] selection:text-white flex flex-col relative overflow-x-clip">
         <!-- Ambient Decorative Glows -->
         <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <div class="absolute -top-[12%] -left-[10%] w-[60%] h-[60%] bg-[#355982]/10 rounded-full blur-[140px]"></div>
