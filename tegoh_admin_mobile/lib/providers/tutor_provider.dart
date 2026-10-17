@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_parser.dart';
 import '../models/pending_tutor.dart';
 
 class TutorProvider with ChangeNotifier {
@@ -19,42 +20,20 @@ class TutorProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await _apiClient.dio.get('/tutors/pending');
+      final response = await _apiClient.dio.get(
+        '/tutors/pending',
+        queryParameters: {'per_page': 50},
+      );
       if (response.statusCode == 200 && response.data != null) {
-        final List list = response.data['data'] ?? response.data;
-        _pendingTutors = list.map((e) => PendingTutor.fromJson(e)).toList();
+        final list = extractListFromPaginated(response.data);
+        _pendingTutors = list
+            .map((e) => PendingTutor.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
       } else {
-        _error = 'Gagal memuat calon tutor';
+        _error = 'Gagal memuat calon tentor';
       }
     } catch (e) {
-      // Mock data fallback for demonstration/scaffold
-      _pendingTutors = [
-        PendingTutor(
-          id: '1',
-          name: 'Ahmad Fauzi, S.Kom.',
-          email: 'ahmad.fauzi@ugm.ac.id',
-          phone: '+6281234567890',
-          university: 'Universitas Gadjah Mada',
-          major: 'Ilmu Komputer',
-          gpa: 3.88,
-          subjects: ['Struktur Data', 'Algoritma Pemrograman', 'Basis Data'],
-          cvUrl: 'https://tegoh.id/storage/cv/fauzi_cv.pdf',
-          submittedAt: DateTime.now().subtract(const Duration(days: 1)),
-        ),
-        PendingTutor(
-          id: '2',
-          name: 'Sarah Nabila Putri',
-          email: 'sarah.nabila@itb.ac.id',
-          phone: '+6282198765432',
-          university: 'Institut Teknologi Bandung',
-          major: 'Teknik Elektro',
-          gpa: 3.92,
-          subjects: ['Kalkulus Lanjut', 'Fisika Dasar', 'Sistem Digital'],
-          cvUrl: 'https://tegoh.id/storage/cv/sarah_cv.pdf',
-          submittedAt: DateTime.now().subtract(const Duration(days: 2)),
-        ),
-      ];
-      _error = null;
+      _error = 'Gagal memuat calon tentor: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -63,53 +42,72 @@ class TutorProvider with ChangeNotifier {
 
   Future<bool> approveTutor(String id) async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
 
     try {
-      final response = await _apiClient.dio.post('/tutors/$id/approve');
+      // Backend: POST /tutors/{id}/action { action: 'APPROVE' }
+      final response = await _apiClient.dio.post(
+        '/tutors/$id/action',
+        data: {'action': 'APPROVE'},
+      );
       if (response.statusCode == 200) {
         _pendingTutors.removeWhere((tutor) => tutor.id == id);
         _isLoading = false;
         notifyListeners();
         return true;
       }
-    } catch (e) {
-      // Optimistic update for mock
-      _pendingTutors.removeWhere((tutor) => tutor.id == id);
+      _error = 'Server menolak persetujuan tentor.';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
+    } catch (e) {
+      _error = _extractServerMessage(e) ?? 'Gagal menyetujui tentor: $e';
+      _isLoading = false;
+      notifyListeners();
+      return false;
     }
-
-    _isLoading = false;
-    notifyListeners();
-    return false;
   }
 
   Future<bool> rejectTutor(String id, {String? reason}) async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
 
     try {
-      final response = await _apiClient.dio.post('/tutors/$id/reject', data: {
-        'reason': reason ?? 'Kualifikasi belum memenuhi standar TEGOH',
-      });
+      // Backend: POST /tutors/{id}/action { action: 'REJECT', rejection_note }
+      final response = await _apiClient.dio.post(
+        '/tutors/$id/action',
+        data: {
+          'action': 'REJECT',
+          'rejection_note': reason ?? 'Kualifikasi belum memenuhi standar TEGOH',
+        },
+      );
       if (response.statusCode == 200) {
         _pendingTutors.removeWhere((tutor) => tutor.id == id);
         _isLoading = false;
         notifyListeners();
         return true;
       }
-    } catch (e) {
-      // Optimistic update for mock
-      _pendingTutors.removeWhere((tutor) => tutor.id == id);
+      _error = 'Server menolak penolakan tentor.';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
+    } catch (e) {
+      _error = _extractServerMessage(e) ?? 'Gagal menolak tentor: $e';
+      _isLoading = false;
+      notifyListeners();
+      return false;
     }
+  }
 
-    _isLoading = false;
-    notifyListeners();
-    return false;
+  String? _extractServerMessage(dynamic e) {
+    try {
+      final resp = (e as dynamic).response;
+      if (resp?.data is Map && resp.data['message'] != null) {
+        return resp.data['message'].toString();
+      }
+    } catch (_) {}
+    return null;
   }
 }

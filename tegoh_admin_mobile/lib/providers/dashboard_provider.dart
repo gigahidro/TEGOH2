@@ -20,31 +20,15 @@ class DashboardProvider with ChangeNotifier {
 
     try {
       final response = await _apiClient.dio.get('/dashboard/stats');
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data['data'] ?? response.data;
-        _stats = DashboardStats.fromJson(data);
+      if (response.statusCode == 200 && response.data?['success'] == true) {
+        _stats = DashboardStats.fromJson(
+          Map<String, dynamic>.from(response.data['data'] as Map),
+        );
       } else {
         _error = 'Gagal memuat statistik dashboard';
       }
     } catch (e) {
-      // Fallback mock stats for offline/scaffold preview
-      _stats = DashboardStats(
-        totalEscrow: 45200000.0,
-        totalRevenue: 125000000.0,
-        activeSessionsCount: 14,
-        pendingTutorsCount: 5,
-        pendingPayoutsCount: 3,
-        weeklyRevenue: [
-          WeeklyRevenue(day: 'Sen', amount: 1500000),
-          WeeklyRevenue(day: 'Sel', amount: 2300000),
-          WeeklyRevenue(day: 'Rab', amount: 1800000),
-          WeeklyRevenue(day: 'Kam', amount: 3200000),
-          WeeklyRevenue(day: 'Jum', amount: 4100000),
-          WeeklyRevenue(day: 'Sab', amount: 5600000),
-          WeeklyRevenue(day: 'Min', amount: 4800000),
-        ],
-      );
-      _error = null; // Clear error when fallback is provided
+      _error = 'Gagal memuat statistik: $e';
     } finally {
       _isLoading = false;
       notifyListeners();

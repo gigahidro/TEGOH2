@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/tutor_provider.dart';
+import '../providers/payout_provider.dart';
+import '../providers/booking_provider.dart';
+import '../providers/dispute_provider.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'tutors/tutor_verification_screen.dart';
 import 'payouts/payout_approval_screen.dart';
@@ -30,8 +34,36 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Muat data badge & monitor segera setelah login berhasil.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<TutorProvider>(context, listen: false).fetchPendingTutors();
+      Provider.of<PayoutProvider>(context, listen: false).fetchPayouts();
+      Provider.of<BookingProvider>(context, listen: false).fetchBookings();
+      Provider.of<DisputeProvider>(context, listen: false).fetchDisputes();
+    });
+  }
+
+  String get _avatarInitials {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final name = authProvider.currentUser?.name.trim() ?? '';
+    if (name.isEmpty) return 'AD';
+    final parts = name.split(RegExp(r'\s+'));
+    if (parts.length == 1) {
+      return parts[0].substring(0, 2).toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final tutorProvider = Provider.of<TutorProvider>(context);
+    final payoutProvider = Provider.of<PayoutProvider>(context);
+
+    final pendingTutorCount = tutorProvider.pendingTutors.length;
+    final pendingPayoutCount = payoutProvider.payouts.length;
 
     final List<Widget> _screens = [
       DashboardScreen(onNavigateTab: _onTabTapped),
@@ -56,7 +88,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 radius: 16,
                 backgroundColor: Colors.white,
                 child: Text(
-                  'AD',
+                  _avatarInitials,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -106,35 +138,43 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         unselectedItemColor: const Color(0xFF94A3B8),
         selectedFontSize: 12,
         unselectedFontSize: 11,
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.dashboard_outlined),
             activeIcon: Icon(Icons.dashboard),
             label: 'Dashboard',
           ),
           BottomNavigationBarItem(
-            icon: Badge(
-              label: Text('5'),
-              child: Icon(Icons.person_add_outlined),
-            ),
-            activeIcon: Badge(
-              label: Text('5'),
-              child: Icon(Icons.person_add),
-            ),
+            icon: pendingTutorCount > 0
+                ? Badge(
+                    label: Text('$pendingTutorCount'),
+                    child: const Icon(Icons.person_add_outlined),
+                  )
+                : const Icon(Icons.person_add_outlined),
+            activeIcon: pendingTutorCount > 0
+                ? Badge(
+                    label: Text('$pendingTutorCount'),
+                    child: const Icon(Icons.person_add),
+                  )
+                : const Icon(Icons.person_add),
             label: 'Tentor',
           ),
           BottomNavigationBarItem(
-            icon: Badge(
-              label: Text('6'),
-              child: Icon(Icons.payments_outlined),
-            ),
-            activeIcon: Badge(
-              label: Text('6'),
-              child: Icon(Icons.payments),
-            ),
+            icon: pendingPayoutCount > 0
+                ? Badge(
+                    label: Text('$pendingPayoutCount'),
+                    child: const Icon(Icons.payments_outlined),
+                  )
+                : const Icon(Icons.payments_outlined),
+            activeIcon: pendingPayoutCount > 0
+                ? Badge(
+                    label: Text('$pendingPayoutCount'),
+                    child: const Icon(Icons.payments),
+                  )
+                : const Icon(Icons.payments),
             label: 'Pencairan',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.event_note_outlined),
             activeIcon: Icon(Icons.event_note),
             label: 'Monitor',

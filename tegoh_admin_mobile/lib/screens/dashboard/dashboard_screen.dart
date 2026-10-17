@@ -3,6 +3,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../providers/dispute_provider.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../models/dashboard_stats.dart';
 import '../disputes/dispute_management_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -14,28 +17,40 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  bool _isLoading = false;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<DisputeProvider>(context, listen: false).fetchDisputes();
+      Provider.of<DashboardProvider>(context, listen: false).fetchStats();
     });
   }
 
   Future<void> _refreshData() async {
-    setState(() => _isLoading = true);
     await Provider.of<DisputeProvider>(context, listen: false).fetchDisputes();
-    await Future.delayed(const Duration(milliseconds: 800));
-    setState(() => _isLoading = false);
+    await Provider.of<DashboardProvider>(context, listen: false).fetchStats();
+  }
+
+  String _formatCompactCurrency(double value) {
+    if (value >= 1000000000) {
+      return 'Rp ${(value / 1000000000).toStringAsFixed(value % 1000000000 == 0 ? 0 : 1)} M';
+    }
+    if (value >= 1000000) {
+      return 'Rp ${(value / 1000000).toStringAsFixed(value % 1000000 == 0 ? 0 : 1)} jt';
+    }
+    if (value >= 1000) {
+      return 'Rp ${(value / 1000).toStringAsFixed(0)} rb';
+    }
+    return 'Rp ${value.toStringAsFixed(0)}';
   }
 
   @override
   Widget build(BuildContext context) {
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
     final disputeProvider = Provider.of<DisputeProvider>(context);
+    final dashboardProvider = Provider.of<DashboardProvider>(context);
     final openDisputesCount = disputeProvider.openDisputeCount;
+    final stats = dashboardProvider.stats;
 
     return RefreshIndicator(
       onRefresh: _refreshData,
@@ -61,17 +76,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
-                          'Selamat Datang, Admin TEGOH',
-                          style: TextStyle(
+                          'Selamat Datang, ${Provider.of<AuthProvider>(context, listen: false).currentUser?.name ?? 'Admin TEGOH'}',
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 6),
-                        Text(
+                        const SizedBox(height: 6),
+                        const Text(
                           'Sistem escrow & mediasi sengketa berjalan optimal hari ini.',
                           style: TextStyle(
                             color: Colors.white70,
@@ -91,6 +106,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 20),
 
+            if (dashboardProvider.error != null && stats == null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline, color: Colors.red.shade700, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        dashboardProvider.error!,
+                        style: TextStyle(color: Colors.red.shade800, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
             // Stat Cards Grid (2x2)
             GridView.count(
               crossAxisCount: 2,
@@ -102,7 +141,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 _buildStatCard(
                   title: 'Escrow Ditahan',
-                  value: currencyFormat.format(48500000),
+                  value: stats == null ? '-' : currencyFormat.format(stats.escrowHeldAmount),
                   icon: Icons.lock_clock,
                   color: Colors.amber.shade800,
                 ),
@@ -120,13 +159,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 _buildStatCard(
                   title: 'Pendapatan Bersih',
-                  value: currencyFormat.format(12400000),
+                  value: stats == null ? '-' : currencyFormat.format(stats.totalRevenue),
                   icon: Icons.account_balance_wallet,
                   color: Colors.green.shade700,
                 ),
                 _buildStatCard(
                   title: 'Payout Pending',
-                  value: '6 Permintaan',
+                  value: stats == null ? '-' : '${stats.pendingPayoutsCount} Permintaan',
                   icon: Icons.pending_actions,
                   color: Colors.orange.shade800,
                 ),
@@ -150,7 +189,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => widget.onNavigateTab(1), // Verifikasi Tentor
                     icon: const Icon(Icons.person_add_alt_1),
-                    label: const Text('Verifikasi Tentor (5)'),
+                    label: Text('Verifikasi Tentor (${stats?.pendingTutors ?? 0})'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1E3A8A),
                       foregroundColor: Colors.white,
@@ -166,7 +205,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => widget.onNavigateTab(2), // Pencairan Dana
                     icon: const Icon(Icons.payments_outlined),
-                    label: const Text('Pencairan (6)'),
+                    label: Text('Pencairan (${stats?.pendingPayoutsCount ?? 0})'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade700,
                       foregroundColor: Colors.white,
@@ -203,10 +242,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 28),
 
-            // Weekly Sessions Chart (`fl_chart`)
-            const Text(
-              'Grafik Sesi Les Mingguan',
-              style: TextStyle(
+            // Weekly Revenue Chart (`fl_chart`)
+            Text(
+              'Pendapatan Sesi Selesai - 7 Hari Terakhir',
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF1E3A8A),
@@ -228,94 +267,102 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ],
               ),
-              child: BarChart(
-                BarChartData(
-                  alignment: BarChartAlignment.spaceAround,
-                  maxY: 30,
-                  barTouchData: BarTouchData(enabled: true),
-                  titlesData: FlTitlesData(
-                    show: true,
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        getTitlesWidget: (double value, TitleMeta meta) {
-                          const style = TextStyle(
-                            color: Color(0xFF64748B),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          );
-                          String text;
-                          switch (value.toInt()) {
-                            case 0:
-                              text = 'Sen';
-                              break;
-                            case 1:
-                              text = 'Sel';
-                              break;
-                            case 2:
-                              text = 'Rab';
-                              break;
-                            case 3:
-                              text = 'Kam';
-                              break;
-                            case 4:
-                              text = 'Jum';
-                              break;
-                            case 5:
-                              text = 'Sab';
-                              break;
-                            case 6:
-                              text = 'Min';
-                              break;
-                            default:
-                              text = '';
-                        }
-                        return SideTitleWidget(
-                          axisSide: meta.axisSide,
-                          space: 4,
-                          child: Text(text, style: style),
-                        );
-                      },
-                      reservedSize: 28,
-                    ),
-                    leftTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 28,
-                        getTitlesWidget: (value, meta) {
-                          return Text(
-                            value.toInt().toString(),
-                            style: const TextStyle(
-                              color: Color(0xFF64748B),
-                              fontSize: 10,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  ),
-                  gridData: FlGridData(
-                    show: true,
-                    drawVerticalLine: false,
-                    horizontalInterval: 10,
-                  ),
-                  borderData: FlBorderData(show: false),
-                  barGroups: [
-                    BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 18, color: const Color(0xFF3B82F6), width: 16, borderRadius: BorderRadius.circular(4))]),
-                    BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 22, color: const Color(0xFF3B82F6), width: 16, borderRadius: BorderRadius.circular(4))]),
-                    BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 15, color: const Color(0xFF3B82F6), width: 16, borderRadius: BorderRadius.circular(4))]),
-                    BarChartGroupData(x: 3, barRods: [BarChartRodData(toY: 25, color: const Color(0xFF1E3A8A), width: 16, borderRadius: BorderRadius.circular(4))]),
-                    BarChartGroupData(x: 4, barRods: [BarChartRodData(toY: 28, color: const Color(0xFF1E3A8A), width: 16, borderRadius: BorderRadius.circular(4))]),
-                    BarChartGroupData(x: 5, barRods: [BarChartRodData(toY: 20, color: const Color(0xFF3B82F6), width: 16, borderRadius: BorderRadius.circular(4))]),
-                    BarChartGroupData(x: 6, barRods: [BarChartRodData(toY: 12, color: const Color(0xFF3B82F6), width: 16, borderRadius: BorderRadius.circular(4))]),
-                  ],
-                ),
-              ),
-            ),
+              child: _buildRevenueChart(stats?.weeklyRevenue ?? const []),            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildRevenueChart(List<WeeklyRevenue> weeklyRevenue) {
+    final items = weeklyRevenue;
+    if (items.isEmpty) {
+      return const Center(
+        child: Text(
+          'Belum ada pendapatan sesi selesai minggu ini.',
+          style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+        ),
+      );
+    }
+
+    final maxAmount = items
+        .map((e) => e.amount)
+        .reduce((a, b) => a > b ? a : b);
+    final maxY = maxAmount <= 0 ? 10.0 : maxAmount * 1.25;
+    final step = (maxY / 4).ceilToDouble();
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: maxY,
+        barTouchData: BarTouchData(enabled: true),
+        titlesData: FlTitlesData(
+          show: true,
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (double value, TitleMeta meta) {
+                const style = TextStyle(
+                  color: Color(0xFF64748B),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                );
+                final index = value.toInt();
+                final day = index >= 0 && index < items.length
+                    ? items[index].day
+                    : '';
+                if (day.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return SideTitleWidget(
+                  axisSide: meta.axisSide,
+                  space: 4,
+                  child: Text(day, style: style),
+                );
+              },
+              reservedSize: 28,
+            ),
+          ),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 48,
+              interval: step,
+              getTitlesWidget: (value, meta) {
+                return Text(
+                  _formatCompactCurrency(value),
+                  style: const TextStyle(
+                    color: Color(0xFF64748B),
+                    fontSize: 9,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                );
+              },
+            ),
+          ),
+          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: step,
+        ),
+        borderData: FlBorderData(show: false),
+        barGroups: List.generate(items.length, (i) {
+          final amount = items[i].amount;
+          return BarChartGroupData(
+            x: i,
+            barRods: [
+              BarChartRodData(
+                toY: amount,
+                color: const Color(0xFF3B82F6),
+                width: 16,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ],
+          );
+        }),
       ),
     );
   }

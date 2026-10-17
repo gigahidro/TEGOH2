@@ -281,7 +281,7 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
                                         children: [
                                           Row(
                                             children: [
-                                              const Icon(Icons.person_alert, size: 16, color: Colors.orange),
+                                              Icon(Icons.person, size: 16, color: Colors.orange),
                                               const SizedBox(width: 8),
                                               Text(
                                                 'Pelapor: ${dispute.raiserName} (${dispute.raiserRole})',

@@ -10,8 +10,8 @@ use App\Http\Controllers\Api\Admin\AdminBookingController;
 use App\Http\Controllers\Api\Admin\AdminDisputeController;
 
 Route::prefix('admin')->group(function () {
-    // Public / Auth routes
-    Route::post('/auth/login', [AdminAuthController::class, 'login']);
+    // Public / Auth routes (rate limited to prevent brute force)
+    Route::post('/auth/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1');
 
     // Protected admin routes
     Route::middleware(['auth:sanctum', \App\Http\Middleware\AdminApiMiddleware::class])->group(function () {
@@ -35,7 +35,3 @@ Route::prefix('admin')->group(function () {
     });
 });
 
-Route::middleware(['auth:sanctum'])->group(function () {
-    Route::get('/disputes', [AdminDisputeController::class, 'index']);
-    Route::post('/disputes/{id}/resolve', [AdminDisputeController::class, 'resolve']);
-});

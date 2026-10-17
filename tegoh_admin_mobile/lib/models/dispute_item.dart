@@ -32,16 +32,37 @@ class DisputeItem {
   });
 
   factory DisputeItem.fromJson(Map<String, dynamic> json) {
+    // Backend payload: Dispute { booking: { booking_code, subject_name,
+    // student, tutor: { user }, total_amount }, raiser, admin, reason,
+    // status, resolution_note, resolved_at, created_at }
+    final booking = json['booking'] as Map? ?? {};
+    final raiser = json['raiser'] as Map? ?? {};
+
     return DisputeItem(
       id: json['id']?.toString() ?? '',
-      bookingId: json['booking_id']?.toString() ?? json['bookingId']?.toString() ?? '',
-      bookingCode: json['booking_code']?.toString() ?? json['bookingCode']?.toString() ?? '',
-      raiserName: json['raiser_name']?.toString() ?? json['raiserName']?.toString() ?? '',
-      raiserRole: json['raiser_role']?.toString() ?? json['raiserRole']?.toString() ?? '',
-      studentName: json['student_name']?.toString() ?? json['studentName']?.toString() ?? '',
-      tutorName: json['tutor_name']?.toString() ?? json['tutorName']?.toString() ?? '',
-      subjectName: json['subject_name']?.toString() ?? json['subjectName']?.toString() ?? '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      bookingId: (booking['id'] ?? json['booking_id'])?.toString() ?? '',
+      bookingCode: booking['booking_code']?.toString() ??
+          json['booking_code']?.toString() ??
+          '',
+      raiserName: raiser['name']?.toString() ??
+          json['raiser_name']?.toString() ??
+          '',
+      raiserRole: raiser['role']?.toString() ??
+          json['raiser_role']?.toString() ??
+          '',
+      studentName: (booking['student'] as Map?)?['name']?.toString() ??
+          json['student_name']?.toString() ??
+          '',
+      tutorName: ((booking['tutor'] as Map?)?['user'] as Map?)?['name']
+              ?.toString() ??
+          json['tutor_name']?.toString() ??
+          '',
+      subjectName: booking['subject_name']?.toString() ??
+          json['subject_name']?.toString() ??
+          '',
+      amount: (booking['total_amount'] as num?)?.toDouble() ??
+          (json['amount'] as num?)?.toDouble() ??
+          0.0,
       reason: json['reason']?.toString() ?? '',
       status: json['status']?.toString() ?? 'OPEN',
       resolutionNote: json['resolution_note']?.toString() ?? json['resolutionNote']?.toString(),

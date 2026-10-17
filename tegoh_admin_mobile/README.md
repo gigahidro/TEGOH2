@@ -62,7 +62,7 @@ Modul ini mengimplementasikan arsitektur penyimpanan bertingkat (*Triple-Tier St
 
 ## 🛡️ Modul Baru: Mediasi Sengketa & Escrow (`Dispute Management`)
 * **Model (`lib/models/dispute_item.dart`):** Menangani struktur data sengketa dengan field lengkap (`id`, `bookingId`, `bookingCode`, `raiserName`, `raiserRole`, `studentName`, `tutorName`, `subjectName`, `amount`, `reason`, `status`, `resolutionNote`, `createdAt`, `resolvedAt`) beserta pabrik `fromJson` dengan null safety yang handal.
-* **Provider (`lib/providers/dispute_provider.dart`):** Mengelola state pemanggilan API `GET /disputes` dan `POST /disputes/{id}/resolve` dengan payload keputusan (`REFUND` atau `RELEASE`) serta fallback mock data yang robust.
+* **Provider (`lib/providers/dispute_provider.dart`):** Mengelola state pemanggilan API `GET /disputes` dan `POST /disputes/{id}/resolve` dengan payload keputusan (`REFUND` atau `RELEASE`).
 * **Screen (`lib/screens/disputes/dispute_management_screen.dart`):** Menyediakan antarmuka penyelesaian sengketa dengan filter kategori (*Semua*, *Menunggu Mediasi/OPEN*, *Selesai/RESOLVED*), kartu rincian komplain, badge status berkode warna, dan aksi cepat refund/release dana escrow.
 
 ---
@@ -115,9 +115,9 @@ Modul ini mengimplementasikan alur notifikasi reaktif dan berbasis *event-driven
    flutter run
    ```
 
-4. **Kredensial Login Demo:**
-   * **Email:** `admin@tegoh.id`
-   * **Password:** `password123`
+4. **Kredensial Login:**
+   * Gunakan akun `ADMIN` yang terdaftar di server produksi TEGOH.
+   * Kredensial tidak lagi di-hardcode di aplikasi maupun README demi keamanan.
 
 5. **Membangun APK Production (Android Release):**
    ```bash

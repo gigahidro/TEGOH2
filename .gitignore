@@ -25,3 +25,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Flutter
+tegoh_admin_mobile/.dart_tool/
+tegoh_admin_mobile/build/
+tegoh_admin_mobile/pubspec.lock

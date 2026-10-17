@@ -22,6 +22,28 @@ class AdminDashboardController extends Controller
         $totalRevenue = Booking::where('status', 'COMPLETED')->sum('total_amount');
         $pendingPayoutsCount = Payout::where('status', 'PENDING')->count();
         $pendingPayoutsAmount = Payout::where('status', 'PENDING')->sum('amount');
+        $escrowHeld = Booking::whereIn('status', ['PAID', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'])->sum('total_amount');
+        $activeSessions = Booking::whereIn('status', ['CHECKED_IN', 'IN_PROGRESS'])->count();
+
+        // Statistik pendapatan sesi selesai selama 7 hari terakhir, dikelompokkan per hari
+        $dayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        $startOfWeek = now()->subDays(6)->startOfDay();
+        $revenueByDay = Booking::where('status', 'COMPLETED')
+            ->whereBetween('scheduled_date', [$startOfWeek->toDateString(), now()->toDateString()])
+            ->selectRaw('DATE(scheduled_date) as date, SUM(total_amount) as amount')
+            ->groupBy('date')
+            ->pluck('amount', 'date');
+
+        $weeklyRevenue = collect(range(6, 0))->map(function ($offset) use ($dayLabels, $revenueByDay) {
+            $date = now()->subDays($offset)->toDateString();
+            $carbon = now()->startOfDay()->subDays($offset);
+
+            return [
+                'day' => $dayLabels[$carbon->dayOfWeek],
+                'date' => $date,
+                'amount' => (float) ($revenueByDay[$date] ?? 0),
+            ];
+        })->values();
 
         return response()->json([
             'success' => true,
@@ -34,6 +56,9 @@ class AdminDashboardController extends Controller
                 'total_revenue' => (float) $totalRevenue,
                 'pending_payouts_count' => $pendingPayoutsCount,
                 'pending_payouts_amount' => (float) $pendingPayoutsAmount,
+                'escrow_held_amount' => (float) $escrowHeld,
+                'active_sessions_count' => $activeSessions,
+                'weekly_revenue' => $weeklyRevenue,
             ],
         ]);
     }

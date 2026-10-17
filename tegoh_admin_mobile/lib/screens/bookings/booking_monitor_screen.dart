@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/booking_item.dart';
+import '../../providers/booking_provider.dart';
 import '../disputes/dispute_management_screen.dart';
 
 class BookingMonitorScreen extends StatefulWidget {
@@ -12,89 +14,21 @@ class BookingMonitorScreen extends StatefulWidget {
 
 class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
   String _selectedFilter = 'SEMUA';
+  bool _initialLoaded = false;
 
-  final List<BookingItem> _sessions = [
-    BookingItem(
-      id: 'SES-901',
-      bookingCode: 'TGH-202610-001',
-      studentName: 'Andi Pratama',
-      tutorName: 'Dr. Ahmad Fauzi, M.Sc.',
-      subjectName: 'Matematika Lanjut',
-      scheduledDate: '09 Okt 2026',
-      startTime: '15:30',
-      endTime: '17:00',
-      hourlyRate: 150000.0,
-      status: 'IN_PROGRESS',
-      escrowStatus: 'held',
-      pinCheckedIn: true,
-      latitude: -7.2797,
-      longitude: 112.7975,
-    ),
-    BookingItem(
-      id: 'SES-902',
-      bookingCode: 'TGH-202610-002',
-      studentName: 'Clara Bella',
-      tutorName: 'Siti Rahmawati, S.Pd.',
-      subjectName: 'Kimia Analitik',
-      scheduledDate: '09 Okt 2026',
-      startTime: '13:00',
-      endTime: '14:30',
-      hourlyRate: 140000.0,
-      status: 'COMPLETED',
-      escrowStatus: 'released',
-      pinCheckedIn: true,
-      latitude: -7.2575,
-      longitude: 112.7521,
-    ),
-    BookingItem(
-      id: 'SES-903',
-      bookingCode: 'TGH-202610-003',
-      studentName: 'Dimas Anggara',
-      tutorName: 'Rizky Pratama, S.Kom.',
-      subjectName: 'Algoritma Pemrograman',
-      scheduledDate: '09 Okt 2026',
-      startTime: '10:00',
-      endTime: '11:30',
-      hourlyRate: 160000.0,
-      status: 'PAID',
-      escrowStatus: 'held',
-      pinCheckedIn: false,
-      latitude: -7.3112,
-      longitude: 112.7289,
-    ),
-    BookingItem(
-      id: 'SES-904',
-      bookingCode: 'TGH-202610-004',
-      studentName: 'Jessica Wijaya',
-      tutorName: 'Dewi Lestari, M.Hum.',
-      subjectName: 'Bahasa Inggris IELTS',
-      scheduledDate: '08 Okt 2026',
-      startTime: '16:00',
-      endTime: '17:30',
-      hourlyRate: 175000.0,
-      status: 'DISPUTE',
-      escrowStatus: 'held',
-      pinCheckedIn: true,
-      latitude: -7.2654,
-      longitude: 112.7483,
-    ),
-    BookingItem(
-      id: 'SES-905',
-      bookingCode: 'TGH-202610-005',
-      studentName: 'Fajar Nugraha',
-      tutorName: 'Budi Santoso, S.T.',
-      subjectName: 'Matematika Diskrit',
-      scheduledDate: '08 Okt 2026',
-      startTime: '14:00',
-      endTime: '15:30',
-      hourlyRate: 150000.0,
-      status: 'COMPLETED',
-      escrowStatus: 'released',
-      pinCheckedIn: true,
-      latitude: -7.2910,
-      longitude: 112.7388,
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadBookings();
+    });
+  }
+
+  Future<void> _loadBookings() async {
+    final bookingProvider = Provider.of<BookingProvider>(context, listen: false);
+    await bookingProvider.fetchBookings();
+    if (mounted) setState(() => _initialLoaded = true);
+  }
 
   Color _getStatusColor(String status) {
     switch (status.toUpperCase()) {
@@ -365,23 +299,58 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bookingProvider = Provider.of<BookingProvider>(context);
+    final allSessions = bookingProvider.bookings;
     final filteredSessions = _selectedFilter == 'SEMUA'
-        ? _sessions
-        : _sessions.where((s) => s.status.toUpperCase() == _selectedFilter).toList();
+        ? allSessions
+        : allSessions.where((s) => s.status.toUpperCase() == _selectedFilter).toList();
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Monitor Sesi Les & Escrow',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1E3A8A),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Monitor Sesi Les & Escrow',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E3A8A),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.refresh, color: Color(0xFF1E3A8A), size: 20),
+                tooltip: 'Muat ulang',
+                onPressed: _loadBookings,
+              ),
+            ],
           ),
+          if (bookingProvider.error != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: Colors.red.shade700, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      bookingProvider.error!,
+                      style: TextStyle(color: Colors.red.shade800, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 12),
           // Filter Chips
           SingleChildScrollView(
@@ -414,16 +383,22 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
 
           // Sessions List
           Expanded(
-            child: filteredSessions.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Tidak ada sesi dengan status ini.',
-                      style: TextStyle(color: Color(0xFF64748B)),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: filteredSessions.length,
-                    itemBuilder: (context, index) {
+            child: bookingProvider.isLoading && !_initialLoaded
+                ? const Center(child: CircularProgressIndicator())
+                : filteredSessions.isEmpty
+                    ? Center(
+                        child: Text(
+                          bookingProvider.error != null
+                              ? 'Tidak dapat memuat data sesi.'
+                              : 'Tidak ada sesi dengan status ini.',
+                          style: const TextStyle(color: Color(0xFF64748B)),
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadBookings,
+                        child: ListView.builder(
+                          itemCount: filteredSessions.length,
+                          itemBuilder: (context, index) {
                       final session = filteredSessions[index];
                       final statusColor = _getStatusColor(session.status);
 
@@ -630,7 +605,8 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                         ),
                       );
                     },
-                  ),
+                          ),
+                      ),
           ),
         ],
       ),

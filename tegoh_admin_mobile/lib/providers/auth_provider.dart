@@ -5,7 +5,7 @@ import '../models/admin_user.dart';
 
 class AuthProvider with ChangeNotifier {
   final ApiClient _apiClient = ApiClient();
-  
+
   bool _isAuthenticated = false;
   bool _isLoading = false;
   String? _token;
@@ -16,7 +16,7 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get token => _token;
   AdminUser? get currentUser => _currentUser;
-  String? get error => _error;
+  String? get errorMessage => _error;
 
   AuthProvider() {
     checkAuth();
@@ -31,16 +31,23 @@ class AuthProvider with ChangeNotifier {
       _currentUser = await TokenStorage.getUser();
 
       if (_token != null && _token!.isNotEmpty) {
-        _isAuthenticated = true;
-        // Optionally verify token with backend /me endpoint
         try {
           final response = await _apiClient.dio.get('/auth/me');
           if (response.statusCode == 200 && response.data != null) {
-            _currentUser = AdminUser.fromJson(response.data['data'] ?? response.data);
+            final payload =
+                (response.data['data'] as Map?) ?? response.data;
+            _currentUser = AdminUser.fromJson(
+              Map<String, dynamic>.from(payload as Map),
+            );
             await TokenStorage.saveUser(_currentUser!);
           }
+          _isAuthenticated = true;
         } catch (_) {
-          // If offline or minor token check failure, keep cached session if token exists
+          // Token invalid / expired -> force re-login
+          await TokenStorage.clearToken();
+          _token = null;
+          _currentUser = null;
+          _isAuthenticated = false;
         }
       } else {
         _isAuthenticated = false;
@@ -66,17 +73,28 @@ class AuthProvider with ChangeNotifier {
         'password': password,
       });
 
+      // Backend shape: { success: true, data: { token, user: {...} } }
       if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        _token = data['token'] ?? data['access_token'] ?? 'mock_token';
-        
-        final userJson = data['user'] ?? {
-          'id': '1',
-          'name': 'TEGOH Super Admin',
-          'email': email,
-          'role': 'super_admin'
-        };
-        _currentUser = AdminUser.fromJson(userJson);
+        final payload = (response.data['data'] as Map?) ?? response.data;
+        final rawToken = payload['token'] ?? payload['access_token'];
+
+        if (rawToken == null || rawToken.toString().isEmpty) {
+          _error = 'Token tidak valid dari server.';
+          _isLoading = false;
+          notifyListeners();
+          return false;
+        }
+
+        _token = rawToken.toString();
+        final userJson = payload['user'];
+        _currentUser = userJson != null
+            ? AdminUser.fromJson(Map<String, dynamic>.from(userJson as Map))
+            : AdminUser(
+                id: '',
+                name: 'Admin TEGOH',
+                email: email,
+                role: 'ADMIN',
+              );
 
         await TokenStorage.saveToken(_token!);
         await TokenStorage.saveUser(_currentUser!);
@@ -85,31 +103,24 @@ class AuthProvider with ChangeNotifier {
         _isLoading = false;
         notifyListeners();
         return true;
-      } else {
-        _error = 'Login gagal. Periksa kembali kredensial Anda.';
+      }
+
+      _error = 'Login gagal. Periksa kembali kredensial Anda.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      // Dio error 401/403 dari server punya pesan dari Laravel
+      final dioResponse = (e as dynamic).response;
+      if (dioResponse?.data != null &&
+          dioResponse.data is Map &&
+          dioResponse.data['message'] != null) {
+        _error = dioResponse.data['message'].toString();
         _isLoading = false;
         notifyListeners();
         return false;
       }
-    } catch (e) {
-      // Fallback for standalone scaffolding test if API is not live yet
-      if (email == 'admin@tegoh.id' && password == 'password123') {
-        _token = 'mock_jwt_token_tegoh_admin';
-        _currentUser = AdminUser(
-          id: '1',
-          name: 'TEGOH Super Admin',
-          email: email,
-          role: 'super_admin',
-        );
-        await TokenStorage.saveToken(_token!);
-        await TokenStorage.saveUser(_currentUser!);
-        _isAuthenticated = true;
-        _isLoading = false;
-        notifyListeners();
-        return true;
-      }
-
-      _error = 'Terjadi kesalahan koneksi atau autentikasi: $e';
+      _error = 'Terjadi kesalahan koneksi ke server: $e';
       _isLoading = false;
       notifyListeners();
       return false;

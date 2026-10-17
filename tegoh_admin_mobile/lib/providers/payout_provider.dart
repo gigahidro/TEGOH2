@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_parser.dart';
 import '../models/payout_request.dart';
 
 class PayoutProvider with ChangeNotifier {
@@ -19,38 +20,23 @@ class PayoutProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await _apiClient.dio.get('/payouts/pending');
+      // Backend: GET /payouts?status=PENDING (paginated)
+      final response = await _apiClient.dio.get(
+        '/payouts',
+        queryParameters: {'status': 'PENDING', 'per_page': 50},
+      );
       if (response.statusCode == 200 && response.data != null) {
-        final List list = response.data['data'] ?? response.data;
-        _payouts = list.map((e) => PayoutRequest.fromJson(e)).toList();
+        final list = extractListFromPaginated(response.data);
+        _payouts = list
+            .map(
+              (e) => PayoutRequest.fromJson(Map<String, dynamic>.from(e as Map)),
+            )
+            .toList();
       } else {
         _error = 'Gagal memuat permintaan payout';
       }
     } catch (e) {
-      // Mock data fallback
-      _payouts = [
-        PayoutRequest(
-          id: 'pay-001',
-          tutorName: 'Budi Santoso, M.T.',
-          bankName: 'Bank Central Asia (BCA)',
-          accountNumber: '8830129841',
-          accountHolderName: 'BUDI SANTOSO',
-          amount: 1750000.0,
-          status: 'pending',
-          requestedAt: DateTime.now().subtract(const Duration(hours: 3)),
-        ),
-        PayoutRequest(
-          id: 'pay-002',
-          tutorName: 'Dewi Lestari, S.Si.',
-          bankName: 'Bank Mandiri',
-          accountNumber: '1370009182341',
-          accountHolderName: 'DEWI LESTARI',
-          amount: 850000.0,
-          status: 'pending',
-          requestedAt: DateTime.now().subtract(const Duration(hours: 6)),
-        ),
-      ];
-      _error = null;
+      _error = 'Gagal memuat permintaan payout: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -59,53 +45,73 @@ class PayoutProvider with ChangeNotifier {
 
   Future<bool> approvePayout(String id) async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
 
     try {
-      final response = await _apiClient.dio.post('/payouts/$id/approve');
+      // Backend: POST /payouts/{id}/action { action: 'APPROVE' }
+      final response = await _apiClient.dio.post(
+        '/payouts/$id/action',
+        data: {'action': 'APPROVE'},
+      );
       if (response.statusCode == 200) {
         _payouts.removeWhere((p) => p.id == id);
         _isLoading = false;
         notifyListeners();
         return true;
       }
-    } catch (e) {
-      // Optimistic update for mock
-      _payouts.removeWhere((p) => p.id == id);
+      _error = 'Server menolak persetujuan payout.';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
+    } catch (e) {
+      _error = _extractServerMessage(e) ?? 'Gagal menyetujui payout: $e';
+      _isLoading = false;
+      notifyListeners();
+      return false;
     }
-
-    _isLoading = false;
-    notifyListeners();
-    return false;
   }
 
   Future<bool> rejectPayout(String id, {String? reason}) async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
 
     try {
-      final response = await _apiClient.dio.post('/payouts/$id/reject', data: {
-        'reason': reason ?? 'Nomor rekening atau nama pemilik tidak sesuai',
-      });
+      // Backend: POST /payouts/{id}/action { action: 'REJECT', rejection_note }
+      final response = await _apiClient.dio.post(
+        '/payouts/$id/action',
+        data: {
+          'action': 'REJECT',
+          'rejection_note':
+              reason ?? 'Nomor rekening atau nama pemilik tidak sesuai',
+        },
+      );
       if (response.statusCode == 200) {
         _payouts.removeWhere((p) => p.id == id);
         _isLoading = false;
         notifyListeners();
         return true;
       }
-    } catch (e) {
-      // Optimistic update for mock
-      _payouts.removeWhere((p) => p.id == id);
+      _error = 'Server menolak penolakan payout.';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
+    } catch (e) {
+      _error = _extractServerMessage(e) ?? 'Gagal menolak payout: $e';
+      _isLoading = false;
+      notifyListeners();
+      return false;
     }
+  }
 
-    _isLoading = false;
-    notifyListeners();
-    return false;
+  String? _extractServerMessage(dynamic e) {
+    try {
+      final resp = (e as dynamic).response;
+      if (resp?.data is Map && resp.data['message'] != null) {
+        return resp.data['message'].toString();
+      }
+    } catch (_) {}
+    return null;
   }
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import '../../providers/payout_provider.dart';
+import '../../models/payout_request.dart';
 
 class PayoutApprovalScreen extends StatefulWidget {
   const PayoutApprovalScreen({Key? key}) : super(key: key);
@@ -8,85 +11,24 @@ class PayoutApprovalScreen extends StatefulWidget {
   State<PayoutApprovalScreen> createState() => _PayoutApprovalScreenState();
 }
 
-class PayoutRequestItem {
-  final String id;
-  final String tutorName;
-  final String bankName;
-  final String accountNumber;
-  final String accountHolder;
-  final double amount;
-  final String requestDate;
-
-  PayoutRequestItem({
-    required this.id,
-    required this.tutorName,
-    required this.bankName,
-    required this.accountNumber,
-    required this.accountHolder,
-    required this.amount,
-    required this.requestDate,
-  });
-}
-
 class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
-  final List<PayoutRequestItem> _payouts = [
-    PayoutRequestItem(
-      id: 'PAY-001',
-      tutorName: 'Dr. Ahmad Fauzi, M.Sc.',
-      bankName: 'BCA',
-      accountNumber: '8830129382',
-      accountHolder: 'Ahmad Fauzi',
-      amount: 2500000,
-      requestDate: '08 Okt 2026',
-    ),
-    PayoutRequestItem(
-      id: 'PAY-002',
-      tutorName: 'Siti Rahmawati, S.Pd.',
-      bankName: 'Mandiri',
-      accountNumber: '1370008829102',
-      accountHolder: 'Siti Rahmawati',
-      amount: 1850000,
-      requestDate: '08 Okt 2026',
-    ),
-    PayoutRequestItem(
-      id: 'PAY-003',
-      tutorName: 'Rizky Pratama, S.Kom.',
-      bankName: 'BRI',
-      accountNumber: '034101002938501',
-      accountHolder: 'Rizky Pratama',
-      amount: 3200000,
-      requestDate: '07 Okt 2026',
-    ),
-    PayoutRequestItem(
-      id: 'PAY-004',
-      tutorName: 'Dewi Lestari, M.Hum.',
-      bankName: 'BNI',
-      accountNumber: '0928172635',
-      accountHolder: 'Dewi Lestari',
-      amount: 1400000,
-      requestDate: '07 Okt 2026',
-    ),
-    PayoutRequestItem(
-      id: 'PAY-005',
-      tutorName: 'Budi Santoso, S.T.',
-      bankName: 'BCA',
-      accountNumber: '5270192834',
-      accountHolder: 'Budi Santoso',
-      amount: 2100000,
-      requestDate: '06 Okt 2026',
-    ),
-    PayoutRequestItem(
-      id: 'PAY-006',
-      tutorName: 'Maya Puspita, S.Psi.',
-      bankName: 'Mandiri',
-      accountNumber: '1280004918231',
-      accountHolder: 'Maya Puspita',
-      amount: 950000,
-      requestDate: '06 Okt 2026',
-    ),
-  ];
+  bool _initialLoaded = false;
 
-  void _confirmTransfer(PayoutRequestItem payout) {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadPayouts();
+    });
+  }
+
+  Future<void> _loadPayouts() async {
+    final payoutProvider = Provider.of<PayoutProvider>(context, listen: false);
+    await payoutProvider.fetchPayouts();
+    if (mounted) setState(() => _initialLoaded = true);
+  }
+
+  void _confirmTransfer(PayoutRequest payout) {
     final TextEditingController refController = TextEditingController();
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
@@ -117,20 +59,23 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade700, foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
               if (refController.text.trim().isEmpty) {
                 return;
               }
-              setState(() {
-                _payouts.removeWhere((p) => p.id == payout.id);
-              });
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Pencairan ${payout.id} dikonfirmasi berhasil! Ref: ${refController.text}'),
-                  backgroundColor: Colors.green,
-                ),
-              );
+              final payoutProvider = Provider.of<PayoutProvider>(context, listen: false);
+              final success = await payoutProvider.approvePayout(payout.id);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(success
+                        ? 'Pencairan untuk ${payout.tutorName} dikonfirmasi berhasil! Ref: ${refController.text.trim()}'
+                        : (payoutProvider.error ?? 'Gagal mengonfirmasi transfer.')),
+                    backgroundColor: success ? Colors.green : Colors.red,
+                  ),
+                );
+              }
             },
             child: const Text('Konfirmasi Sukses'),
           ),
@@ -139,7 +84,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
     );
   }
 
-  void _rejectPayout(PayoutRequestItem payout) {
+  void _rejectPayout(PayoutRequest payout) {
     final TextEditingController reasonController = TextEditingController();
     showDialog(
       context: context,
@@ -168,17 +113,23 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
               if (reasonController.text.trim().isEmpty) {
                 return;
               }
-              setState(() {
-                _payouts.removeWhere((p) => p.id == payout.id);
-              });
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Pencairan ${payout.id} ditolak.'), backgroundColor: Colors.red),
-              );
+              final payoutProvider = Provider.of<PayoutProvider>(context, listen: false);
+              final success = await payoutProvider.rejectPayout(payout.id, reason: reasonController.text.trim());
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(success
+                        ? 'Pencairan untuk ${payout.tutorName} ditolak.'
+                        : (payoutProvider.error ?? 'Gagal menolak pencairan.')),
+                    backgroundColor: success ? Colors.red : Colors.red.shade900,
+                  ),
+                );
+              }
             },
             child: const Text('Tolak'),
           ),
@@ -189,7 +140,10 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final payoutProvider = Provider.of<PayoutProvider>(context);
+    final payouts = payoutProvider.payouts;
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -200,7 +154,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Antrean Pencairan Dana (${_payouts.length})',
+                'Antrean Pencairan Dana (${payouts.length})',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -211,143 +165,177 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Expanded(
-            child: _payouts.isEmpty
-                ? const Center(
+          if (payoutProvider.error != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: Colors.red.shade700, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: Text(
-                      'Tidak ada permintaan pencairan dana yang pending.',
-                      style: TextStyle(color: Color(0xFF64748B)),
+                      payoutProvider.error!,
+                      style: TextStyle(color: Colors.red.shade800, fontSize: 12),
                     ),
-                  )
-                : ListView.builder(
-                    itemCount: _payouts.length,
-                    itemBuilder: (context, index) {
-                      final payout = _payouts[index];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                  ),
+                  TextButton(
+                    onPressed: _loadPayouts,
+                    child: const Text('Coba lagi'),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: payoutProvider.isLoading && !_initialLoaded
+                ? const Center(child: CircularProgressIndicator())
+                : payouts.isEmpty
+                    ? Center(
+                        child: Text(
+                          payoutProvider.error != null
+                              ? 'Tidak dapat memuat data pencairan.'
+                              : 'Tidak ada permintaan pencairan dana yang pending.',
+                          style: const TextStyle(color: Color(0xFF64748B)),
                         ),
-                        elevation: 2,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    payout.id,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                  Text(
-                                    payout.requestDate,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF94A3B8),
-                                    ),
-                                  ),
-                                ],
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadPayouts,
+                        child: ListView.builder(
+                          itemCount: payouts.length,
+                          itemBuilder: (context, index) {
+                            final payout = payouts[index];
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                payout.tutorName,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E3A8A),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
+                              elevation: 2,
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(Icons.account_balance_wallet_outlined, size: 20, color: Color(0xFF1E3A8A)),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${payout.bankName} - ${payout.accountNumber}',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
-                                            ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          payout.id.substring(0, payout.id.length > 8 ? 8 : payout.id.length).toUpperCase(),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF64748B),
                                           ),
-                                          Text(
-                                            'A.n. ${payout.accountHolder}',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Color(0xFF64748B),
+                                        ),
+                                        Text(
+                                          dateFormat.format(payout.requestedAt),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF94A3B8),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      payout.tutorName,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF1E3A8A),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF1F5F9),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Icons.account_balance_wallet_outlined, size: 20, color: Color(0xFF1E3A8A)),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  '${payout.bankName} - ${payout.accountNumber}',
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  'A.n. ${payout.accountHolderName}',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Color(0xFF64748B),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Text(
+                                          'Nominal Payout:',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                        Text(
+                                          currencyFormat.format(payout.amount),
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.green.shade800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const Divider(height: 24),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        OutlinedButton(
+                                          onPressed: () => _rejectPayout(payout),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.red,
+                                            side: const BorderSide(color: Colors.red),
+                                          ),
+                                          child: const Text('Tolak'),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        ElevatedButton(
+                                          onPressed: () => _confirmTransfer(payout),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.green.shade700,
+                                            foregroundColor: Colors.white,
+                                          ),
+                                          child: const Text('Konfirmasi Transfer'),
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Nominal Payout:',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                  Text(
-                                    currencyFormat.format(payout.amount),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.green.shade800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Divider(height: 24),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  OutlinedButton(
-                                    onPressed: () => _rejectPayout(payout),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.red,
-                                      side: const BorderSide(color: Colors.red),
-                                    ),
-                                    child: const Text('Tolak'),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  ElevatedButton(
-                                    onPressed: () => _confirmTransfer(payout),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.green.shade700,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                    child: const Text('Konfirmasi Transfer'),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
+                      ),
           ),
         ],
       ),
