@@ -449,88 +449,65 @@ onUnmounted(() => {
                 >
                     <div
                         v-if="showSessionBanner && booking.id"
-                        class="bg-slate-50/90 border-b border-slate-200/80 p-2.5 sm:p-3 shrink-0"
+                        class="bg-white border-b border-slate-200/80 px-3 py-2 shrink-0"
                     >
-                        <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs space-y-2">
-                            <!-- Top Bar: Subject, Code, Status & Detail Button -->
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <div class="w-7 h-7 rounded-lg bg-blue-50 text-[#355982] flex items-center justify-center shrink-0">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                        </svg>
-                                    </div>
-                                    <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
-                                        <span class="font-extrabold text-slate-900 text-xs truncate">
-                                            {{ booking.subject_name }}
-                                        </span>
-                                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/60 font-semibold">
-                                            #{{ booking.booking_code }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span :class="['px-2 py-0.5 rounded-full text-[10px] font-bold border', getBookingStatusBadge(booking.status)]">
-                                        {{ getBookingStatusLabel(booking.status) }}
+                        <div class="flex items-center gap-2">
+                            <!-- Info: Subject, Code, Schedule & Location -->
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="font-extrabold text-slate-900 text-xs truncate">
+                                        {{ booking.subject_name }}
                                     </span>
-                                    <Link
-                                        :href="route('student.booking.show', booking.id)"
-                                        class="px-2.5 py-1 rounded-lg bg-[#355982] hover:bg-[#284464] text-white font-bold text-[10px] transition flex items-center gap-1 shrink-0"
-                                    >
-                                        <span>Detail</span>
-                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    </Link>
+                                    <span class="font-mono text-[10px] font-semibold text-slate-500 shrink-0">
+                                        #{{ booking.booking_code }}
+                                    </span>
                                 </div>
-                            </div>
-
-                            <!-- Middle Bar: Schedule & Location -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-100 text-[11px] text-slate-600">
-                                <div class="flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
-                                    <span>{{ booking.scheduled_date }} • {{ booking.start_time }} - {{ booking.end_time }} WIB</span>
-                                </div>
-
-                                <div v-if="booking.district_name || booking.learning_address" class="flex items-center gap-1.5 min-w-0">
-                                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <span class="truncate">{{ booking.learning_address || ('Kec. ' + booking.district_name) }}</span>
+                                <div class="text-[11px] text-slate-500 truncate">
+                                    {{ booking.scheduled_date }} • {{ booking.start_time }} - {{ booking.end_time }} WIB
+                                    <template v-if="booking.learning_address || booking.district_name">
+                                        <span class="text-slate-300"> • </span>{{ booking.learning_address || ('Kec. ' + booking.district_name) }}
+                                    </template>
                                     <a
                                         v-if="booking.gmaps_link"
                                         :href="booking.gmaps_link"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="ml-auto text-[10px] text-[#355982] hover:text-[#284464] font-bold underline shrink-0"
+                                        class="text-[#355982] hover:text-[#284464] font-bold underline ml-1"
                                     >
                                         Maps
                                     </a>
                                 </div>
                             </div>
 
-                            <!-- Bottom Row: Multi-session pills (if any) -->
-                            <div v-if="sessions && sessions.length > 1" class="flex items-center gap-1.5 pt-1.5 border-t border-slate-100 overflow-x-auto no-scrollbar">
-                                <span class="text-[10px] font-bold text-slate-400 shrink-0">Sesi lain:</span>
-                                <Link
-                                    v-for="s in sessions"
-                                    :key="s.id"
-                                    :href="route('chat.show', s.id)"
-                                    :class="[
-                                        'px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap transition border',
-                                        s.is_current
-                                            ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
-                                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                                    ]"
-                                    :title="s.subject_name"
-                                >
-                                    #{{ s.booking_code }} ({{ getBookingStatusLabel(s.status) }})
-                                </Link>
-                            </div>
+                            <!-- Right: Status & Detail -->
+                            <span :class="['px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0', getBookingStatusBadge(booking.status)]">
+                                {{ getBookingStatusLabel(booking.status) }}
+                            </span>
+                            <Link
+                                :href="route('student.booking.show', booking.id)"
+                                class="px-2.5 py-1 rounded-lg bg-[#355982] hover:bg-[#284464] text-white font-bold text-[10px] transition shrink-0"
+                            >
+                                Detail
+                            </Link>
+                        </div>
+
+                        <!-- Other sessions -->
+                        <div v-if="sessions && sessions.length > 1" class="flex items-center gap-1.5 pt-1.5 mt-1.5 border-t border-slate-100 overflow-x-auto no-scrollbar">
+                            <span class="text-[10px] font-bold text-slate-400 shrink-0">Sesi lain:</span>
+                            <Link
+                                v-for="s in sessions"
+                                :key="s.id"
+                                :href="route('chat.show', s.id)"
+                                :class="[
+                                    'px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap transition border',
+                                    s.is_current
+                                        ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                ]"
+                                :title="s.subject_name"
+                            >
+                                #{{ s.booking_code }} ({{ getBookingStatusLabel(s.status) }})
+                            </Link>
                         </div>
                     </div>
                 </transition>
