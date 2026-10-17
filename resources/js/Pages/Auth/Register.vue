@@ -276,9 +276,6 @@ const submit = () => {
                                     {{ d.city }} - {{ d.district_name }}
                                 </option>
                             </select>
-                            <p class="mt-1.5 text-xs text-slate-500">
-                                Tentor di sekitar zona ini akan langsung direkomendasikan untuk bimbingan tatap muka. Anda dapat mengubah zona ini kapan saja di pengaturan akun.
-                            </p>
                             <InputError class="mt-2" :message="form.errors.district_id" />
                         </div>
 
