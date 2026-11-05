@@ -197,7 +197,7 @@ class DisputeTest extends TestCase
             'status' => 'OPEN',
         ]);
 
-        $response = $this->actingAs($admin, 'sanctum')->getJson('/api/disputes');
+        $response = $this->actingAs($admin, 'sanctum')->getJson('/api/admin/disputes');
 
         $response->assertOk()
             ->assertJson([
@@ -240,7 +240,7 @@ class DisputeTest extends TestCase
         ]);
         $booking->update(['status' => 'DISPUTED']);
 
-        $response = $this->actingAs($admin, 'sanctum')->postJson("/api/disputes/{$dispute->id}/resolve", [
+        $response = $this->actingAs($admin, 'sanctum')->postJson("/api/admin/disputes/{$dispute->id}/resolve", [
             'decision' => 'REFUND',
             'resolution_note' => 'Dana dikembalikan 100% kepada murid karena tentor terbukti absen.',
         ]);
@@ -286,7 +286,7 @@ class DisputeTest extends TestCase
         ]);
         $booking->update(['status' => 'DISPUTED']);
 
-        $response = $this->actingAs($admin, 'sanctum')->postJson("/api/disputes/{$dispute->id}/resolve", [
+        $response = $this->actingAs($admin, 'sanctum')->postJson("/api/admin/disputes/{$dispute->id}/resolve", [
             'decision' => 'RELEASE',
             'resolution_note' => 'Bukti pengajaran terverifikasi lengkap. Escrow diteruskan ke tentor.',
         ]);
