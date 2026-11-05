@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
+import SearchableSelect from '@/Components/SearchableSelect.vue';
 
 const props = defineProps({
     canLogin: {
@@ -41,6 +42,14 @@ const popularSubjects = [
     'Bahasa Inggris',
     'Persiapan UTBK/SNBT',
 ];
+
+const districtOptions = computed(() => [
+    { value: '', label: 'Semua Kecamatan Soloraya' },
+    ...props.districts.map((district) => ({
+        value: district.id,
+        label: `${district.district_name} (${district.city})`,
+    })),
+]);
 
 function handleSearch() {
     const params = {};
@@ -232,27 +241,20 @@ const faqs = [
                                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Kecamatan Domisili (Soloraya)
                                 </label>
-                                <div class="relative">
-                                    <select
-                                        v-model="selectedDistrictId"
-                                        class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#355982] focus:border-transparent transition bg-white"
-                                    >
-                                        <option value="">Semua Kecamatan Soloraya</option>
-                                        <option
-                                            v-for="dist in districts"
-                                            :key="dist.id"
-                                            :value="dist.id"
-                                        >
-                                            {{ dist.district_name }} ({{ dist.city }})
-                                        </option>
-                                    </select>
-                                    <span class="absolute left-3.5 top-3.5 text-slate-400">
+                                <SearchableSelect
+                                    v-model="selectedDistrictId"
+                                    :options="districtOptions"
+                                    placeholder="Semua Kecamatan Soloraya"
+                                    search-placeholder="Cari kecamatan atau kota..."
+                                    empty-text="Kecamatan tidak ditemukan"
+                                >
+                                    <template #icon>
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                         </svg>
-                                    </span>
-                                </div>
+                                    </template>
+                                </SearchableSelect>
                             </div>
 
                             <!-- Submit Button -->
