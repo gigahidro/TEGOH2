@@ -2,11 +2,22 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 const props = defineProps({
     profile: Object,
-    initialSlots: Array,
+    initialSlots: {
+        type: Array,
+        default: () => [],
+    },
+    weeklyGrid: {
+        type: Array,
+        default: () => [],
+    },
+    timeBlocks: {
+        type: Array,
+        default: () => [],
+    },
     weekDays: {
         type: Array,
         default: () => [],
@@ -29,42 +40,129 @@ const props = defineProps({
     },
 });
 
-// Tab Switch: 'matrix' (Visual Grid & Daily Sessions) vs 'routine' (Weekly Routine Setup)
-const activeTab = ref('matrix');
+// Tab Switch: 'grid' (Tabel Kotak Ketersediaan) vs 'agenda' (Daftar Booking Murid)
+const activeTab = ref('grid');
 
-// Weekly Routine Availability Form
-const form = useForm({
-    slots: JSON.parse(JSON.stringify(props.initialSlots || [])),
+// State Tabel Kotak Ketersediaan (Clone data awal)
+const grid = ref(JSON.parse(JSON.stringify(props.weeklyGrid || [])));
+const hasChanges = ref(false);
+
+// State untuk tampilan mobile: hari aktif yang dipilih (0..6)
+const mobileSelectedDayIndex = ref(0); // 0 = Senin di weeklyGrid
+
+// Total slot aktif saat ini
+const totalActiveSlots = computed(() => {
+    let count = 0;
+    grid.value.forEach(day => {
+        day.blocks.forEach(block => {
+            if (block.is_active) count++;
+        });
+    });
+    return count;
 });
 
-const applyPreset = (type) => {
-    form.slots.forEach(slot => {
-        if (type === 'ALL') {
-            slot.is_active = true;
-            slot.start_time = '15:00';
-            slot.end_time = '20:00';
-        } else if (type === 'WEEKDAYS') {
-            slot.is_active = slot.day_of_week >= 1 && slot.day_of_week <= 5;
-            slot.start_time = '16:00';
-            slot.end_time = '21:00';
-        } else if (type === 'WEEKEND') {
-            slot.is_active = slot.day_of_week === 0 || slot.day_of_week === 6;
-            slot.start_time = '09:00';
-            slot.end_time = '17:00';
-        }
-    });
+// Toggle kotak jam (Klik pada sel)
+const toggleCell = (dayIdx, blockIdx) => {
+    const cell = grid.value[dayIdx].blocks[blockIdx];
+    if (cell.is_booked) {
+        alert('Slot waktu ini sudah dipesan oleh murid (' + (cell.booked_info?.student_name || 'Murid') + ') dan tidak dapat dimatikan.');
+        return;
+    }
+    cell.is_active = !cell.is_active;
+    hasChanges.value = true;
 };
 
-const submitRoutine = () => {
+// Toggle seluruh jam pada satu hari tertentu
+const toggleEntireDay = (dayIdx) => {
+    const day = grid.value[dayIdx];
+    const allActive = day.blocks.every(b => b.is_active || b.is_booked);
+    day.blocks.forEach(b => {
+        if (!b.is_booked) {
+            b.is_active = !allActive;
+        }
+    });
+    hasChanges.value = true;
+};
+
+// Preset Cepat (Quick Actions)
+const applyPreset = (presetType) => {
+    grid.value.forEach(day => {
+        const isWeekday = day.day_of_week >= 1 && day.day_of_week <= 5;
+        const isWeekend = day.day_of_week === 6 || day.day_of_week === 0;
+
+        day.blocks.forEach(block => {
+            if (block.is_booked) return; // Jangan ubah slot yang sudah terisi murid
+
+            if (presetType === 'WEEKDAY_EVENING') {
+                // Hari kerja jam sore dan malam
+                if (isWeekday && (block.block_id === 'sore' || block.block_id === 'malam1')) {
+                    block.is_active = true;
+                } else if (isWeekday) {
+                    block.is_active = false;
+                } else {
+                    block.is_active = false;
+                }
+            } else if (presetType === 'WEEKEND_DAY') {
+                // Akhir pekan jam pagi dan siang
+                if (isWeekend && (block.block_id === 'pagi1' || block.block_id === 'pagi2' || block.block_id === 'siang')) {
+                    block.is_active = true;
+                } else if (isWeekend) {
+                    block.is_active = false;
+                }
+            } else if (presetType === 'ALL') {
+                block.is_active = true;
+            } else if (presetType === 'CLEAR') {
+                block.is_active = false;
+            }
+        });
+    });
+    hasChanges.value = true;
+};
+
+// Salin jadwal hari ini ke semua hari kerja (Senin - Jumat)
+const copyToAllWeekdays = (sourceDayIdx) => {
+    const sourceBlocks = grid.value[sourceDayIdx].blocks;
+    grid.value.forEach(day => {
+        if (day.day_of_week >= 1 && day.day_of_week <= 5) {
+            day.blocks.forEach((block, bIdx) => {
+                if (!block.is_booked) {
+                    block.is_active = sourceBlocks[bIdx].is_active;
+                }
+            });
+        }
+    });
+    hasChanges.value = true;
+    alert(`Jadwal ${grid.value[sourceDayIdx].day_name} berhasil diterapkan ke semua Hari Kerja (Senin s/d Jumat). Klik "Simpan Jadwal" untuk menerapkan perubahan.`);
+};
+
+// Form submit ketersediaan jadwal
+const form = useForm({
+    slots: [],
+});
+
+const saveSchedule = () => {
+    const flatSlots = [];
+    grid.value.forEach(day => {
+        day.blocks.forEach(block => {
+            flatSlots.push({
+                day_of_week: day.day_of_week,
+                start_time: block.start_time,
+                end_time: block.end_time,
+                is_active: block.is_active,
+            });
+        });
+    });
+
+    form.slots = flatSlots;
     form.post(route('tutor.schedule.update'), {
         preserveScroll: true,
         onSuccess: () => {
-            activeTab.value = 'matrix';
+            hasChanges.value = false;
         },
     });
 };
 
-// Date Navigation
+// Navigasi Tanggal Agenda Murid
 const selectDate = (dateStr) => {
     router.get(route('tutor.schedule'), { date: dateStr }, { preserveState: true, preserveScroll: true });
 };
@@ -89,53 +187,349 @@ const formatRupiah = (val) => {
 </script>
 
 <template>
-    <Head title="Jadwal Mengajar Tentor" />
+    <Head title="Jadwal Mengajar & Ketersediaan Tentor" />
 
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F4F7FB] pb-24">
-            <div class="max-w-4xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
-                <!-- Top Navigation & Header (Figma Style) -->
-                <div class="mb-4">
-                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        Jadwal Mengajar
-                    </h1>
-                    <p class="text-xs text-slate-500">
-                        Kelola sesi bimbingan tatap muka dan pantau ketersediaan waktu mengajar.
-                    </p>
+        <div class="min-h-screen bg-[#F4F7FB] pb-28">
+            <div class="max-w-6xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
+                <!-- Header Halaman -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                            Jadwal Mengajar &amp; Ketersediaan
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Atur jam waktu luang bimbingan Anda dengan mudah melalui tabel kotak interaktif.
+                        </p>
+                    </div>
+
+                    <!-- Indikator Total Jam & Booking Aktif -->
+                    <div class="flex items-center gap-2.5">
+                        <div class="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <div class="text-left">
+                                <span class="text-[10px] text-slate-400 font-bold block uppercase leading-none">Slot Aktif</span>
+                                <span class="text-xs font-black text-slate-800">{{ totalActiveSlots }} Sesi/Minggu</span>
+                            </div>
+                        </div>
+
+                        <div class="px-3 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#355982]"></span>
+                            <div class="text-left">
+                                <span class="text-[10px] text-slate-400 font-bold block uppercase leading-none">Sesi Murid</span>
+                                <span class="text-xs font-black text-slate-800">{{ totalWeekBookings }} Booking Minggu Ini</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Main View Tabs: Matriks & Sesi vs Atur Jam Luang -->
-                <div class="flex items-center gap-2 p-1 bg-slate-200/60 rounded-2xl mb-6 max-w-md">
+                <!-- Main View Tabs Switcher -->
+                <div class="flex items-center gap-2 p-1.5 bg-slate-200/80 rounded-2xl mb-6 max-w-md shadow-inner">
                     <button
                         type="button"
-                        @click="activeTab = 'matrix'"
+                        @click="activeTab = 'grid'"
                         :class="[
-                            'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition text-center cursor-pointer',
-                            activeTab === 'matrix'
-                                ? 'bg-white text-[#355982] shadow-xs'
+                            'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer',
+                            activeTab === 'grid'
+                                ? 'bg-white text-[#355982] shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        📅 Kalender &amp; Matriks Jam
+                        <span>🗓️</span>
+                        <span>Tabel Ketersediaan Waktu</span>
                     </button>
                     <button
                         type="button"
-                        @click="activeTab = 'routine'"
+                        @click="activeTab = 'agenda'"
                         :class="[
-                            'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition text-center cursor-pointer',
-                            activeTab === 'routine'
-                                ? 'bg-white text-[#355982] shadow-xs'
+                            'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer relative',
+                            activeTab === 'agenda'
+                                ? 'bg-white text-[#355982] shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        ⚙️ Atur Jam Luang Rutin
+                        <span>📚</span>
+                        <span>Agenda Sesi Murid</span>
+                        <span
+                            v-if="dayBookings.length > 0"
+                            class="w-2 h-2 rounded-full bg-emerald-500 absolute top-2 right-2 ring-2 ring-white"
+                        ></span>
                     </button>
                 </div>
 
                 <!-- ═══════════════════════════════════════════════════════════ -->
-                <!-- VIEW 1: KALENDER & MATRIKS KETERSEDIAAN (FIGMA ATM)       -->
+                <!-- TAB 1: TABEL KOTAK KETERSEDIAAN WAKTU INTERAKTIF            -->
                 <!-- ═══════════════════════════════════════════════════════════ -->
-                <div v-if="activeTab === 'matrix'" class="space-y-6">
+                <div v-show="activeTab === 'grid'" class="space-y-6">
+                    <!-- Petunjuk & Legend Status -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <span>👆</span>
+                                <span>Klik Kotak Untuk Menentukan Jam Mengajar</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">
+                                Hijau berarti Anda <strong>siap dipesan murid</strong>, abu-abu berarti Anda <strong>sedang libur</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <span>✓ Tersedia</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                                <span>○ Libur</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-[#355982]/30 text-[#355982]">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#355982]"></span>
+                                <span>👤 Terisi Murid (Booked)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preset Cepat (Quick Action Bar) -->
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-slate-700">Pintasan Cepat:</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                @click="applyPreset('WEEKDAY_EVENING')"
+                                class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#355982] border border-blue-200/70 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                                title="Aktifkan Senin-Jumat jam sore (15:30) & malam (18:30)"
+                            >
+                                <span>🌟</span>
+                                <span>Hari Kerja (Sore &amp; Malam)</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click="applyPreset('WEEKEND_DAY')"
+                                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                                title="Aktifkan Sabtu & Minggu jam pagi dan siang"
+                            >
+                                <span>🏖️</span>
+                                <span>Akhir Pekan (Pagi &amp; Siang)</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click="applyPreset('ALL')"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                            >
+                                <span>⚡</span>
+                                <span>Buka Semua Jam</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click="applyPreset('CLEAR')"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                            >
+                                <span>🧹</span>
+                                <span>Kosongkan Semua</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- DESKTOP VIEW: TABEL KOTAK 7 KOLOM (md s/d xl) -->
+                    <div class="hidden md:block bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-center border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200">
+                                        <th class="py-4 px-4 text-xs font-extrabold text-slate-500 uppercase tracking-wider text-left w-36">
+                                            Sesi Jam
+                                        </th>
+                                        <th
+                                            v-for="(day, dIdx) in grid"
+                                            :key="day.day_of_week"
+                                            class="py-3 px-2 border-l border-slate-200/60"
+                                        >
+                                            <div class="flex flex-col items-center">
+                                                <span class="text-xs font-bold text-slate-800">
+                                                    {{ day.day_name }}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    @click="toggleEntireDay(dIdx)"
+                                                    class="mt-1 text-[10px] text-[#355982] hover:underline font-semibold cursor-pointer"
+                                                    title="Ubah semua jam di hari ini"
+                                                >
+                                                    Toggle Hari
+                                                </button>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr
+                                        v-for="(tb, bIdx) in timeBlocks"
+                                        :key="tb.id"
+                                        class="hover:bg-slate-50/40 transition"
+                                    >
+                                        <!-- Kolom Waktu -->
+                                        <td class="py-3.5 px-4 text-left border-r border-slate-200/60 bg-slate-50/30">
+                                            <span class="block text-xs font-bold text-slate-900">{{ tb.label }}</span>
+                                            <span class="text-[10px] text-slate-400 font-semibold uppercase">{{ tb.period }}</span>
+                                        </td>
+
+                                        <!-- Kolom Hari 1 s/d 7 (Kotak Interaktif) -->
+                                        <td
+                                            v-for="(day, dIdx) in grid"
+                                            :key="`${day.day_of_week}-${tb.id}`"
+                                            class="p-2 border-l border-slate-100"
+                                        >
+                                            <button
+                                                type="button"
+                                                @click="toggleCell(dIdx, bIdx)"
+                                                :disabled="day.blocks[bIdx].is_booked"
+                                                :class="[
+                                                    'w-full py-3 px-2 rounded-2xl text-xs font-bold transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer select-none active:scale-95',
+                                                    day.blocks[bIdx].is_booked
+                                                        ? 'bg-[#355982] text-white shadow-xs border-2 border-[#355982] cursor-not-allowed opacity-95'
+                                                        : day.blocks[bIdx].is_active
+                                                        ? 'bg-emerald-500 text-white shadow-xs border-2 border-emerald-500 hover:bg-emerald-600 hover:border-emerald-600'
+                                                        : 'bg-slate-50 text-slate-400 border border-slate-200 hover:bg-slate-100 hover:text-slate-600 hover:border-slate-300'
+                                                ]"
+                                            >
+                                                <!-- Icon & Status Label -->
+                                                <template v-if="day.blocks[bIdx].is_booked">
+                                                    <span class="text-xs">👤</span>
+                                                    <span class="text-[10px] uppercase tracking-wider font-extrabold truncate max-w-[80px]">
+                                                        {{ day.blocks[bIdx].booked_info?.student_name || 'Booked' }}
+                                                    </span>
+                                                </template>
+                                                <template v-else-if="day.blocks[bIdx].is_active">
+                                                    <span class="text-xs">✓</span>
+                                                    <span class="text-[11px] font-extrabold tracking-tight">Tersedia</span>
+                                                </template>
+                                                <template v-else>
+                                                    <span class="text-xs">○</span>
+                                                    <span class="text-[11px] font-semibold">Libur</span>
+                                                </template>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- MOBILE VIEW: SELEKTOR HARI + KOTAK SLOT BESAR (< md) -->
+                    <div class="block md:hidden space-y-4">
+                        <!-- Horizontal Day Tabs Pill -->
+                        <div class="bg-white rounded-3xl p-3 shadow-sm border border-slate-200/80">
+                            <span class="text-[11px] font-bold text-slate-500 px-2 block mb-2">Pilih Hari:</span>
+                            <div class="grid grid-cols-7 gap-1 text-center">
+                                <button
+                                    v-for="(day, dIdx) in grid"
+                                    :key="day.day_of_week"
+                                    type="button"
+                                    @click="mobileSelectedDayIndex = dIdx"
+                                    :class="[
+                                        'py-2.5 px-1 rounded-2xl flex flex-col items-center justify-center transition cursor-pointer text-xs font-bold',
+                                        mobileSelectedDayIndex === dIdx
+                                            ? 'bg-[#355982] text-white shadow-md shadow-[#355982]/20'
+                                            : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-100'
+                                    ]"
+                                >
+                                    <span class="text-[10px] opacity-80 uppercase">{{ day.day_short }}</span>
+                                    <span class="text-xs font-black mt-0.5">{{ day.blocks.filter(b => b.is_active).length }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card Slot Jam untuk Hari Terpilih -->
+                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                                <div>
+                                    <h4 class="text-sm font-extrabold text-slate-900">
+                                        {{ grid[mobileSelectedDayIndex].day_name }}
+                                    </h4>
+                                    <p class="text-[11px] text-slate-500">Sentuh kotak untuk mengaktifkan jam mengajar</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    @click="copyToAllWeekdays(mobileSelectedDayIndex)"
+                                    class="text-[11px] font-bold text-[#355982] hover:underline"
+                                >
+                                    Salin ke Hari Kerja →
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                                <button
+                                    v-for="(block, bIdx) in grid[mobileSelectedDayIndex].blocks"
+                                    :key="block.block_id"
+                                    type="button"
+                                    @click="toggleCell(mobileSelectedDayIndex, bIdx)"
+                                    :disabled="block.is_booked"
+                                    :class="[
+                                        'p-4 rounded-2xl border transition-all text-left flex items-center justify-between cursor-pointer select-none active:scale-95',
+                                        block.is_booked
+                                            ? 'bg-[#355982] text-white border-[#355982] cursor-not-allowed'
+                                            : block.is_active
+                                            ? 'bg-emerald-50 border-2 border-emerald-500 text-emerald-900 shadow-2xs'
+                                            : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                                    ]"
+                                >
+                                    <div>
+                                        <span class="block text-xs font-black">{{ block.label }} WIB</span>
+                                        <span class="text-[10px] font-semibold opacity-75 uppercase">{{ block.period }}</span>
+                                    </div>
+
+                                    <div class="text-right">
+                                        <template v-if="block.is_booked">
+                                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white text-[#355982]">
+                                                👤 {{ block.booked_info?.student_name || 'Booked' }}
+                                            </span>
+                                        </template>
+                                        <template v-else-if="block.is_active">
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-white shadow-2xs">
+                                                ✓ Tersedia
+                                            </span>
+                                        </template>
+                                        <template v-else>
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">
+                                                ○ Libur
+                                            </span>
+                                        </template>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sticky Bottom Action Bar (Simpan Perubahan) -->
+                    <div class="sticky bottom-6 z-30 bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-xl border border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span v-if="hasChanges" class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span v-else class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <p class="text-xs text-slate-600">
+                                <span v-if="hasChanges" class="font-bold text-amber-600">Ada perubahan yang belum disimpan.</span>
+                                <span v-else class="text-slate-500">Jadwal Anda tersimpan dan aktif di pencarian murid.</span>
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            @click="saveSchedule"
+                            :disabled="form.processing"
+                            class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                        >
+                            <span v-if="form.processing">Menyimpan Jadwal...</span>
+                            <span v-else>💾 Simpan Jadwal Mengajar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- TAB 2: AGENDA SESI MURID & KEHADIRAN                       -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div v-show="activeTab === 'agenda'" class="space-y-6">
                     <!-- Date Picker Carousel Strip (Figma Style) -->
                     <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
                         <!-- Month Navigation Header -->
@@ -186,9 +580,7 @@ const formatRupiah = (val) => {
 
                                 <!-- Indicators -->
                                 <div class="mt-1 flex items-center gap-1 h-2">
-                                    <!-- Selected Dot -->
                                     <span v-if="day.is_selected" class="w-1.5 h-1.5 rounded-full bg-white block"></span>
-                                    <!-- Has Bookings Dot (Green) -->
                                     <span
                                         v-else-if="day.has_bookings"
                                         class="w-2 h-2 rounded-full bg-emerald-500 block ring-2 ring-white"
@@ -196,109 +588,6 @@ const formatRupiah = (val) => {
                                     ></span>
                                     <span v-else class="w-1.5 h-1.5 rounded-full bg-transparent block"></span>
                                 </div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Availability Matrix Grid Card (Figma Style) -->
-                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center text-lg font-bold">
-                                    ⏱
-                                </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900">
-                                        Matriks Ketersediaan Jam
-                                    </h3>
-                                    <p class="text-xs text-slate-500">
-                                        Status ketersediaan waktu mengajar Anda pada tanggal terpilih
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Legend (Figma Style) -->
-                            <div class="flex items-center gap-3 text-xs font-medium">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-md bg-emerald-500"></span>
-                                    <span class="text-slate-700">Tersedia (Available)</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-md bg-[#355982]"></span>
-                                    <span class="text-slate-700">Terisi Booking</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-md bg-slate-200"></span>
-                                    <span class="text-slate-500">Libur / Tutup</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Matrix Grid Blocks -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            <div
-                                v-for="slot in dayMatrix"
-                                :key="slot.start_time"
-                                :class="[
-                                    'p-4 rounded-2xl border transition duration-200 flex flex-col justify-between min-h-[96px]',
-                                    slot.status === 'BOOKED'
-                                        ? 'bg-blue-50/90 border-[#355982]/40 shadow-xs'
-                                        : slot.status === 'AVAILABLE'
-                                        ? 'bg-emerald-50/80 border-emerald-300 shadow-2xs'
-                                        : 'bg-slate-50 border-slate-200/80 opacity-70'
-                                ]"
-                            >
-                                <div class="flex items-start justify-between gap-2">
-                                    <span class="text-xs font-black tracking-wider text-slate-800">
-                                        {{ slot.time_label }} WIB
-                                    </span>
-                                    <span
-                                        :class="[
-                                            'text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider',
-                                            slot.status === 'BOOKED'
-                                                ? 'bg-[#355982] text-white'
-                                                : slot.status === 'AVAILABLE'
-                                                ? 'bg-emerald-200 text-emerald-900 font-extrabold'
-                                                : 'bg-slate-200 text-slate-600'
-                                        ]"
-                                    >
-                                        {{ slot.status === 'BOOKED' ? 'Booked' : slot.status === 'AVAILABLE' ? 'Available' : 'Off' }}
-                                    </span>
-                                </div>
-
-                                <div class="mt-2 text-xs">
-                                    <template v-if="slot.status === 'BOOKED' && slot.info">
-                                        <div class="font-bold text-slate-900 truncate">
-                                            👤 {{ slot.info.student_name }}
-                                        </div>
-                                        <div class="text-slate-500 text-[11px] truncate">
-                                            📚 {{ slot.info.subject_name }}
-                                        </div>
-                                    </template>
-                                    <template v-else-if="slot.status === 'AVAILABLE'">
-                                        <div class="text-emerald-700 font-semibold text-xs flex items-center gap-1">
-                                            <span>✓</span>
-                                            <span>Siap dipesan murid</span>
-                                        </div>
-                                    </template>
-                                    <template v-else>
-                                        <div class="text-slate-400 text-xs italic">
-                                            Di luar jam mengajar
-                                        </div>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer Tip -->
-                        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                            <span>💡 Ingin mengubah rentang jam buka mengajar? Buka tab <strong>"Atur Jam Luang Rutin"</strong>.</span>
-                            <button
-                                type="button"
-                                @click="activeTab = 'routine'"
-                                class="text-[#355982] font-bold hover:underline cursor-pointer"
-                            >
-                                Ubah Jam Rutin →
                             </button>
                         </div>
                     </div>
@@ -315,11 +604,11 @@ const formatRupiah = (val) => {
                         </div>
 
                         <!-- Empty State -->
-                        <div v-if="dayBookings.length === 0" class="py-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <div v-if="dayBookings.length === 0" class="py-10 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
                             <span class="text-3xl block mb-2">☕</span>
                             <h4 class="text-sm font-bold text-slate-800">Tidak Ada Sesi Bimbingan Hari Ini</h4>
                             <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-                                Tidak ada murid yang memesan sesi pada tanggal ini. Waktu luang Anda yang berstatus <em>Available</em> tetap terbuka di pencarian siswa.
+                                Tidak ada murid yang memesan sesi pada tanggal ini. Jam luang Anda yang berstatus <em>Tersedia</em> tetap terbuka di pencarian siswa.
                             </p>
                         </div>
 
@@ -421,107 +710,6 @@ const formatRupiah = (val) => {
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- ═══════════════════════════════════════════════════════════ -->
-                <!-- VIEW 2: ATUR JAM LUANG RUTIN (MINGGUAN)                    -->
-                <!-- ═══════════════════════════════════════════════════════════ -->
-                <div v-else-if="activeTab === 'routine'" class="space-y-6">
-                    <!-- Preset Buttons Card -->
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-sm">Template Jam Mengajar Cepat</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Terapkan jadwal standar dalam satu klik, lalu sesuaikan kebutuhan Anda.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button
-                                type="button"
-                                @click="applyPreset('WEEKDAYS')"
-                                class="px-3.5 py-1.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition cursor-pointer"
-                            >
-                                Hari Kerja (Senin - Jumat)
-                            </button>
-                            <button
-                                type="button"
-                                @click="applyPreset('WEEKEND')"
-                                class="px-3.5 py-1.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition cursor-pointer"
-                            >
-                                Akhir Pekan (Sabtu - Minggu)
-                            </button>
-                            <button
-                                type="button"
-                                @click="applyPreset('ALL')"
-                                class="px-3.5 py-1.5 bg-blue-50 text-[#355982] border border-blue-200/60 font-bold text-xs rounded-xl hover:bg-blue-100 transition cursor-pointer"
-                            >
-                                Setiap Hari
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Schedule Form Card -->
-                    <form @submit.prevent="submitRoutine" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden divide-y divide-slate-100">
-                        <div
-                            v-for="(slot, idx) in form.slots"
-                            :key="slot.day_of_week"
-                            class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:bg-slate-50/50"
-                        >
-                            <!-- Day Info & Toggle -->
-                            <div class="flex items-center gap-4 sm:w-1/3">
-                                <input
-                                    type="checkbox"
-                                    v-model="slot.is_active"
-                                    :id="`day-${slot.day_of_week}`"
-                                    class="w-5 h-5 rounded-lg border-slate-300 text-[#355982] focus:ring-[#355982] cursor-pointer"
-                                />
-                                <label :for="`day-${slot.day_of_week}`" class="cursor-pointer">
-                                    <span :class="['font-bold text-base', slot.is_active ? 'text-slate-900' : 'text-slate-400']">
-                                        {{ slot.day_name }}
-                                    </span>
-                                    <span :class="['block text-xs font-semibold', slot.is_active ? 'text-emerald-600' : 'text-slate-400']">
-                                        {{ slot.is_active ? '● Tersedia Mengajar' : '○ Libur / Tutup' }}
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Time Inputs -->
-                            <div class="flex items-center gap-3 sm:w-2/3 justify-start sm:justify-end">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs text-slate-500 font-bold">Mulai:</span>
-                                    <input
-                                        type="time"
-                                        v-model="slot.start_time"
-                                        :disabled="!slot.is_active"
-                                        class="text-xs font-bold rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] disabled:bg-slate-100 disabled:text-slate-400 py-2 px-3"
-                                    />
-                                </div>
-                                <span class="text-slate-400 font-bold">-</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs text-slate-500 font-bold">Selesai:</span>
-                                    <input
-                                        type="time"
-                                        v-model="slot.end_time"
-                                        :disabled="!slot.is_active"
-                                        class="text-xs font-bold rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] disabled:bg-slate-100 disabled:text-slate-400 py-2 px-3"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer Save Button -->
-                        <div class="p-6 bg-slate-50 flex flex-col sm:flex-row justify-between items-center gap-4">
-                            <p class="text-xs text-slate-500">
-                                💡 Murid hanya dapat memilih jam reservasi di rentang waktu ketersediaan yang Anda aktifkan di atas.
-                            </p>
-                            <button
-                                type="submit"
-                                :disabled="form.processing"
-                                class="w-full sm:w-auto px-8 py-3 bg-[#355982] text-white font-bold text-xs rounded-xl shadow-md hover:bg-[#284464] transition disabled:opacity-50 whitespace-nowrap cursor-pointer"
-                            >
-                                <span v-if="form.processing">Menyimpan Perubahan...</span>
-                                <span v-else>💾 Simpan Perubahan Jadwal</span>
-                            </button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>

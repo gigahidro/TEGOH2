@@ -161,16 +161,82 @@ class TutorController extends Controller
             ->where('is_active', true)
             ->get();
 
-        // Interval jam standar sesuai pola bimbingan tatap muka
+        // Interval jam standar bimbingan belajar tatap muka TEGOH (2 Jam per sesi)
         $timeBlocks = [
-            ['start' => '08:00', 'end' => '10:00', 'label' => '08:00 - 10:00'],
-            ['start' => '10:00', 'end' => '12:00', 'label' => '10:00 - 12:00'],
-            ['start' => '12:00', 'end' => '14:00', 'label' => '12:00 - 14:00'],
-            ['start' => '14:00', 'end' => '16:00', 'label' => '14:00 - 16:00'],
-            ['start' => '16:00', 'end' => '18:00', 'label' => '16:00 - 18:00'],
-            ['start' => '18:00', 'end' => '20:00', 'label' => '18:00 - 20:00'],
-            ['start' => '20:00', 'end' => '22:00', 'label' => '20:00 - 22:00'],
+            ['id' => 'pagi1',  'start' => '08:00', 'end' => '10:00', 'label' => '08:00 - 10:00', 'period' => 'Pagi'],
+            ['id' => 'pagi2',  'start' => '10:00', 'end' => '12:00', 'label' => '10:00 - 12:00', 'period' => 'Pagi'],
+            ['id' => 'siang',  'start' => '13:00', 'end' => '15:00', 'label' => '13:00 - 15:00', 'period' => 'Siang'],
+            ['id' => 'sore',   'start' => '15:30', 'end' => '17:30', 'label' => '15:30 - 17:30', 'period' => 'Sore'],
+            ['id' => 'malam1', 'start' => '18:30', 'end' => '20:30', 'label' => '18:30 - 20:30', 'period' => 'Malam'],
+            ['id' => 'malam2', 'start' => '20:30', 'end' => '22:00', 'label' => '20:30 - 22:00', 'period' => 'Malam'],
         ];
+
+        // Bangun Weekly Grid Interaktif untuk 7 Hari
+        $dayOrder = [
+            1 => ['name' => 'Senin', 'short' => 'SEN'],
+            2 => ['name' => 'Selasa', 'short' => 'SEL'],
+            3 => ['name' => 'Rabu', 'short' => 'RAB'],
+            4 => ['name' => 'Kamis', 'short' => 'KAM'],
+            5 => ['name' => 'Jumat', 'short' => 'JUM'],
+            6 => ['name' => 'Sabtu', 'short' => 'SAB'],
+            0 => ['name' => 'Minggu', 'short' => 'MIN'],
+        ];
+
+        $allTutorSlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)
+            ->where('is_active', true)
+            ->get();
+        $hasAnySavedSlots = $allTutorSlots->isNotEmpty();
+
+        $weeklyGrid = [];
+        foreach ($dayOrder as $dayNum => $dayMeta) {
+            $daySlotsForTutor = $allTutorSlots->where('day_of_week', $dayNum);
+
+            $blocks = [];
+            foreach ($timeBlocks as $tb) {
+                $tbStart = $tb['start'] . ':00';
+                $tbEnd = $tb['end'] . ':00';
+
+                $isActive = false;
+                if ($hasAnySavedSlots) {
+                    $isActive = $daySlotsForTutor->contains(function ($s) use ($tbStart, $tbEnd) {
+                        return ($s->start_time <= $tbStart && $s->end_time >= $tbEnd)
+                            || ($s->start_time == $tbStart);
+                    });
+                } else {
+                    $isWeekday = ($dayNum >= 1 && $dayNum <= 5);
+                    $isActive = $isWeekday && in_array($tb['id'], ['sore', 'malam1']);
+                }
+
+                $bookedSession = $weekBookings->first(function ($b) use ($dayNum, $tbStart, $tbEnd) {
+                    $bookingDayOfWeek = Carbon::parse($b->scheduled_date)->dayOfWeek;
+                    return $bookingDayOfWeek == $dayNum &&
+                        $b->start_time < $tbEnd &&
+                        $b->end_time > $tbStart;
+                });
+
+                $blocks[] = [
+                    'block_id' => $tb['id'],
+                    'label' => $tb['label'],
+                    'period' => $tb['period'],
+                    'start_time' => $tb['start'],
+                    'end_time' => $tb['end'],
+                    'is_active' => $isActive,
+                    'is_booked' => $bookedSession !== null,
+                    'booked_info' => $bookedSession ? [
+                        'student_name' => $bookedSession->student_name,
+                        'subject_name' => $bookedSession->subject_name,
+                        'booking_id' => $bookedSession->id,
+                    ] : null,
+                ];
+            }
+
+            $weeklyGrid[] = [
+                'day_of_week' => $dayNum,
+                'day_name' => $dayMeta['name'],
+                'day_short' => $dayMeta['short'],
+                'blocks' => $blocks,
+            ];
+        }
 
         $matrix = [];
         foreach ($timeBlocks as $block) {
@@ -221,6 +287,8 @@ class TutorController extends Controller
         return Inertia::render('Tutor/Schedule', [
             'profile' => $tutorProfile,
             'initialSlots' => $slots,
+            'weeklyGrid' => $weeklyGrid,
+            'timeBlocks' => $timeBlocks,
             'weekDays' => $weekDays,
             'selectedDate' => $selectedDate->toDateString(),
             'monthYearLabel' => $monthYearLabel,

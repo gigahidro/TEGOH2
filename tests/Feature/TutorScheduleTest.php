@@ -53,6 +53,7 @@ class TutorScheduleTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Tutor/Schedule')
             ->has('weekDays', 7)
+            ->has('weeklyGrid', 7)
             ->has('dayMatrix')
             ->has('dayBookings')
             ->has('initialSlots', 7)
