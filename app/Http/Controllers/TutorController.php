@@ -339,7 +339,7 @@ class TutorController extends Controller
         $tutorProfile = $this->getTutorProfile();
 
         $validated = $request->validate([
-            'hourly_rate' => ['required', 'numeric', 'min:25000', 'max:1000000'],
+            'hourly_rate' => ['nullable', 'numeric'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'subjects' => ['required', 'array', 'min:1'],
             'subjects.*' => ['string', 'max:100'],
@@ -353,7 +353,7 @@ class TutorController extends Controller
         ]);
 
         $dataToUpdate = [
-            'hourly_rate' => $validated['hourly_rate'],
+            'hourly_rate' => 50000.00, // Standar honor mengajar TEGOH: Rp 50.000 / jam
             'bio' => $validated['bio'] ?? null,
             'subjects' => $validated['subjects'],
         ];

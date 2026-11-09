@@ -40,7 +40,7 @@ const form = useForm({
     university: '',
     major: '',
     semester: 6,
-    hourly_rate: 75000,
+    hourly_rate: 50000,
     bio: '',
     cv_file: null,
     subjects: ['Matematika SMA'],
@@ -463,30 +463,23 @@ const submit = () => {
                             <InputError class="mt-2" :message="form.errors.coverage_district_ids" />
                         </div>
 
-                        <!-- Tarif Per Jam -->
-                        <div>
-                            <InputLabel for="hourly_rate" value="Tarif Bimbingan Per Jam (Rp)" />
-                            <div class="mt-1 relative rounded-xl shadow-xs">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 text-sm">
-                                    Rp
+                        <!-- Standar Tarif Honor Tentor -->
+                        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Honor Mengajar Tentor</div>
+                                    <div class="text-xl font-black text-[#1E3A8A] mt-0.5">Rp 50.000 <span class="text-xs font-medium text-slate-500">/ jam</span></div>
                                 </div>
-                                <TextInput
-                                    id="hourly_rate"
-                                    type="number"
-                                    step="5000"
-                                    min="25000"
-                                    max="1000000"
-                                    class="pl-10 block w-full rounded-xl"
-                                    v-model="form.hourly_rate"
-                                    required
-                                />
+                                <div class="text-right">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                        Standar TEGOH ✓
+                                    </span>
+                                </div>
                             </div>
-                            <div class="flex gap-2 mt-2">
-                                <button type="button" @click="form.hourly_rate = 50000" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Rp 50.000</button>
-                                <button type="button" @click="form.hourly_rate = 75000" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Rp 75.000</button>
-                                <button type="button" @click="form.hourly_rate = 100000" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Rp 100.000</button>
-                            </div>
-                            <InputError class="mt-2" :message="form.errors.hourly_rate" />
+                            <p class="text-[11px] text-slate-500 mt-2">
+                                Honor bersih diterima penuh ke dompet Anda setiap kali sesi bimbingan selesai. Murid membayar Rp 60.000 (Rp 10.000 untuk biaya proteksi platform TEGOH).
+                            </p>
+                            <input type="hidden" name="hourly_rate" :value="form.hourly_rate" />
                         </div>
 
                         <!-- Bio / Pengalaman -->

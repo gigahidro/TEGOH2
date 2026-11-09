@@ -74,7 +74,7 @@ class RegisteredUserController extends Controller
                 'university' => 'required|string|max:150',
                 'major' => 'required|string|max:150',
                 'semester' => 'required|integer|min:1|max:14',
-                'hourly_rate' => 'required|numeric|min:25000|max:1000000',
+                'hourly_rate' => 'nullable|numeric',
                 'bio' => 'nullable|string|max:1000',
                 'cv_file' => 'required|file|mimes:pdf|max:10240', // Max 10MB PDF
                 'subjects' => 'required|array|min:1',
@@ -113,7 +113,7 @@ class RegisteredUserController extends Controller
                 'cv_url' => $cvPath,
                 'bio' => $validated['bio'] ?? null,
                 'subjects' => $validated['subjects'],
-                'hourly_rate' => $validated['hourly_rate'],
+                'hourly_rate' => 50000.00, // Standar tarif honor tentor TEGOH: Rp 50.000 / jam
                 'verification_status' => 'PENDING',
                 'rating_avg' => 0.00,
                 'total_reviews' => 0,

@@ -55,10 +55,17 @@ const timeSlots = [
 
 const durationOptions = [1, 2, 3, 4];
 
-const hourlyRate = computed(() => Number(props.tutor.hourly_rate) || 0);
-const lessonPrice = computed(() => hourlyRate.value * form.duration_hours);
-const platformFee = 5000;
-const totalAmount = computed(() => lessonPrice.value + platformFee);
+// Standar Tarif Terpusat TEGOH:
+// - Honor Tentor: Rp 50.000 / jam
+// - Keuntungan TEGOH (Biaya Layanan & Escrow): Rp 10.000 / jam
+// - Total Dibayar Murid: Rp 60.000 / jam
+const tutorRatePerHour = 50000;
+const platformFeePerHour = 10000;
+const studentRatePerHour = 60000;
+
+const lessonPrice = computed(() => tutorRatePerHour * form.duration_hours);
+const platformFee = computed(() => platformFeePerHour * form.duration_hours);
+const totalAmount = computed(() => studentRatePerHour * form.duration_hours);
 
 const submit = () => {
     form.post(route('student.booking.store'));
@@ -312,19 +319,23 @@ const submit = () => {
 
                         <div class="space-y-3 text-sm pb-4 border-b border-slate-100">
                             <div class="flex justify-between text-slate-600">
-                                <span>Tarif Sesi ({{ form.duration_hours }} Jam)</span>
+                                <span>Honor Tentor ({{ form.duration_hours }} Jam)</span>
                                 <span class="font-bold text-slate-800">Rp {{ lessonPrice.toLocaleString('id-ID') }}</span>
                             </div>
                             <div class="flex justify-between text-xs text-slate-400">
-                                <span>@ Rp {{ hourlyRate.toLocaleString('id-ID') }} / jam</span>
+                                <span>@ Rp 50.000 / jam</span>
                                 <span></span>
                             </div>
                             <div class="flex justify-between text-slate-600">
                                 <span class="flex items-center gap-1">
-                                    Biaya Layanan
+                                    Biaya Layanan &amp; Perlindungan
                                     <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full font-bold">Escrow</span>
                                 </span>
                                 <span class="font-bold text-slate-800">Rp {{ platformFee.toLocaleString('id-ID') }}</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span>@ Rp 10.000 / jam</span>
+                                <span></span>
                             </div>
                         </div>
 
@@ -333,6 +344,7 @@ const submit = () => {
                                 <span class="text-xs font-bold text-slate-500">Total Pembayaran</span>
                                 <span class="text-2xl font-black text-[#6981A4]">Rp {{ totalAmount.toLocaleString('id-ID') }}</span>
                             </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Tarif resmi: Rp 60.000 / jam (Tentor Rp 50.000 + Biaya Layanan Rp 10.000)</p>
                             <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
                                 🛡️ <strong>Aman dengan Escrow</strong>: Dana baru akan dicairkan ke tentor setelah sesi belajar selesai dan dikonfirmasi kedua pihak.
                             </p>

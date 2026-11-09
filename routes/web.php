@@ -69,6 +69,17 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
+    if ($user->role === 'ADMIN') {
+        return Inertia::render('Admin/WebNotice', [
+            'adminUser' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+            'apkUrl' => url('/download/tegoh-admin.apk'),
+        ]);
+    }
+
     if ($user->role === 'TUTOR') {
         // --- DATA UNTUK TENTOR ---
         $tutorProfile = DB::table('tutor_profiles')->where('user_id', $user->id)->first();

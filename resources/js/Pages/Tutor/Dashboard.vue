@@ -128,8 +128,8 @@ const statusBadge = (status) => {
                                 <span class="text-base font-extrabold text-slate-900">{{ profile.total_reviews || 0 }}</span>
                             </div>
                             <div class="p-3 bg-slate-50 rounded-2xl">
-                                <span class="text-xs font-bold text-slate-600 block mb-1">Tarif / Jam</span>
-                                <span class="text-base font-extrabold text-[#355982]">Rp {{ parseInt(profile.hourly_rate || 75000).toLocaleString('id-ID') }}</span>
+                                <span class="text-xs font-bold text-slate-600 block mb-1">Honor / Jam</span>
+                                <span class="text-base font-extrabold text-[#355982]">Rp 50.000</span>
                             </div>
                         </div>
                     </div>

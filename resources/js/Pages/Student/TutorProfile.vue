@@ -76,9 +76,9 @@ const dayLabels = {
                             </div>
 
                             <div class="bg-blue-50 px-3 py-1 rounded-xl border border-blue-200/60 text-xs">
-                                <span class="text-slate-500">Tarif:</span>
+                                <span class="text-slate-500">Tarif Bimbingan:</span>
                                 <span class="font-extrabold text-[#355982] ml-1">
-                                    Rp {{ parseInt(tutor.hourly_rate).toLocaleString('id-ID') }}
+                                    Rp 60.000
                                 </span>
                                 <span class="text-slate-400">/ jam</span>
                             </div>

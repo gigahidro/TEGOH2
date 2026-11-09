@@ -454,7 +454,7 @@ const faqs = [
                             <div>
                                 <span class="text-xs text-slate-600 block">Tarif Bimbingan</span>
                                 <span class="text-base font-black text-slate-900">
-                                    Rp {{ tutor.hourly_rate.toLocaleString('id-ID') }}
+                                    Rp 60.000
                                     <span class="text-xs font-normal text-slate-500">/ jam</span>
                                 </span>
                             </div>

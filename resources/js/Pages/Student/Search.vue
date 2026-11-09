@@ -272,7 +272,7 @@ const clearQuery = () => {
                                 <div>
                                     <span class="text-[10px] text-slate-400 block">Tarif Bimbingan</span>
                                     <span class="text-sm font-black text-[#355982]">
-                                        Rp {{ parseInt(tutor.hourly_rate).toLocaleString('id-ID') }} <span class="text-xs font-normal text-slate-500">/ jam</span>
+                                        Rp 60.000 <span class="text-xs font-normal text-slate-500">/ jam</span>
                                     </span>
                                 </div>
 

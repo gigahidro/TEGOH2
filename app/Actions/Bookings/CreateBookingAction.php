@@ -53,11 +53,13 @@ class CreateBookingAction
                 ]);
             }
 
-            // Hitung biaya
-            $hourlyRate = (float) $tutor->hourly_rate;
-            $tutorEarnings = $hourlyRate * $durationHours;
-            $platformFee = 5000.00; // Flat platform fee Rp 5.000
-            $totalAmount = $tutorEarnings + $platformFee;
+            // Standar Tarif Terpusat TEGOH:
+            // - Honor tentor: Rp 50.000 / jam
+            // - Keuntungan / platform fee TEGOH: Rp 10.000 / jam
+            // - Total dibayar murid: Rp 60.000 / jam
+            $tutorEarnings = 50000.00 * $durationHours;
+            $platformFee = 10000.00 * $durationHours;
+            $totalAmount = 60000.00 * $durationHours;
 
             // Generate Booking Code & PIN
             $bookingCode = 'TGH-' . strtoupper(Str::random(8));
