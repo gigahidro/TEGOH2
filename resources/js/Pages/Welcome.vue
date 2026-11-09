@@ -182,17 +182,16 @@ const faqs = [
                 <div id="search-section" class="lg:col-span-5">
                     <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
                         <div class="flex items-center justify-between mb-5">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2 class="text-lg font-black text-slate-900">
+                                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                                         Cari Tentor Zonasi
                                     </h2>
-                                    <p class="text-xs text-slate-600 font-medium">Temukan guru privat terdekat</p>
                                 </div>
                             </div>
                         </div>
