@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class DisputeItem {
   final String id;
   final String bookingId;
@@ -32,9 +34,6 @@ class DisputeItem {
   });
 
   factory DisputeItem.fromJson(Map<String, dynamic> json) {
-    // Backend payload: Dispute { booking: { booking_code, subject_name,
-    // student, tutor: { user }, total_amount }, raiser, admin, reason,
-    // status, resolution_note, resolved_at, created_at }
     final booking = json['booking'] as Map? ?? {};
     final raiser = json['raiser'] as Map? ?? {};
 
@@ -60,9 +59,7 @@ class DisputeItem {
       subjectName: booking['subject_name']?.toString() ??
           json['subject_name']?.toString() ??
           '',
-      amount: (booking['total_amount'] as num?)?.toDouble() ??
-          (json['amount'] as num?)?.toDouble() ??
-          0.0,
+      amount: parseDouble(booking['total_amount'] ?? json['amount']),
       reason: json['reason']?.toString() ?? '',
       status: json['status']?.toString() ?? 'OPEN',
       resolutionNote: json['resolution_note']?.toString() ?? json['resolutionNote']?.toString(),
@@ -77,25 +74,6 @@ class DisputeItem {
               ? DateTime.tryParse(json['resolvedAt'].toString())
               : null),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'booking_id': bookingId,
-      'booking_code': bookingCode,
-      'raiser_name': raiserName,
-      'raiser_role': raiserRole,
-      'student_name': studentName,
-      'tutor_name': tutorName,
-      'subject_name': subjectName,
-      'amount': amount,
-      'reason': reason,
-      'status': status,
-      'resolution_note': resolutionNote,
-      'created_at': createdAt.toIso8601String(),
-      'resolved_at': resolvedAt?.toIso8601String(),
-    };
   }
 
   DisputeItem copyWith({
@@ -130,5 +108,24 @@ class DisputeItem {
       createdAt: createdAt ?? this.createdAt,
       resolvedAt: resolvedAt ?? this.resolvedAt,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'booking_id': bookingId,
+      'booking_code': bookingCode,
+      'raiser_name': raiserName,
+      'raiser_role': raiserRole,
+      'student_name': studentName,
+      'tutor_name': tutorName,
+      'subject_name': subjectName,
+      'amount': amount,
+      'reason': reason,
+      'status': status,
+      'resolution_note': resolutionNote,
+      'created_at': createdAt.toIso8601String(),
+      'resolved_at': resolvedAt?.toIso8601String(),
+    };
   }
 }

@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class BookingItem {
   final String id;
   final String bookingCode;
@@ -39,10 +41,6 @@ class BookingItem {
       : (startTime.isNotEmpty ? startTime : scheduledDate);
 
   factory BookingItem.fromJson(Map<String, dynamic> json) {
-    // Backend payload: Booking { booking_code, subject_name, student: {...},
-    // tutor: { user: {...} }, scheduled_date, start_time, end_time,
-    // hourly_rate, total_amount, status, transaction: { escrow_status },
-    // checked_in_at, latitude, longitude }
     final student = json['student'] as Map? ?? {};
     final tutor = json['tutor'] as Map? ?? {};
     final tutorUser = tutor['user'] as Map? ?? {};
@@ -59,6 +57,13 @@ class BookingItem {
     final checkinPin = pinValue(json['checkin_pin'] ?? json['pin']);
     final checkedIn = json['checked_in_at'] != null;
 
+    final parsedHourlyRate = parseDouble(
+      tutor['hourly_rate'] ?? json['hourly_rate'] ?? json['hourlyRate'],
+    );
+    final parsedTotalAmount = parseDouble(
+      json['total_amount'] ?? json['totalAmount'],
+    );
+
     return BookingItem(
       id: json['id']?.toString() ?? '',
       bookingCode: json['booking_code']?.toString() ?? json['bookingCode']?.toString() ?? '',
@@ -73,8 +78,8 @@ class BookingItem {
       scheduledDate: date,
       startTime: _cleanTime(json['start_time']?.toString() ?? json['startTime']?.toString() ?? ''),
       endTime: _cleanTime(json['end_time']?.toString() ?? json['endTime']?.toString() ?? ''),
-      hourlyRate: (json['hourly_rate'] as num?)?.toDouble() ?? (json['hourlyRate'] as num?)?.toDouble() ?? 0.0,
-      totalAmount: (json['total_amount'] as num?)?.toDouble() ?? 0.0,
+      hourlyRate: parsedHourlyRate,
+      totalAmount: parsedTotalAmount,
       status: json['status']?.toString() ?? '',
       escrowStatus: _lowerEscrow(transaction?['escrow_status']?.toString() ??
           json['escrow_status']?.toString()),

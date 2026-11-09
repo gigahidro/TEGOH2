@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class WeeklyRevenue {
   final String day;
   final String date;
@@ -9,7 +11,7 @@ class WeeklyRevenue {
     return WeeklyRevenue(
       day: json['day'] ?? '',
       date: json['date'] ?? '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      amount: parseDouble(json['amount']),
     );
   }
 
@@ -52,19 +54,16 @@ class DashboardStats {
         [];
 
     return DashboardStats(
-      totalTutors: (json['total_tutors'] as num?)?.toInt() ?? 0,
-      pendingTutors: (json['pending_tutors'] as num?)?.toInt() ?? 0,
-      totalStudents: (json['total_students'] as num?)?.toInt() ?? 0,
-      totalBookings: (json['total_bookings'] as num?)?.toInt() ?? 0,
-      completedBookings: (json['completed_bookings'] as num?)?.toInt() ?? 0,
-      totalRevenue: (json['total_revenue'] as num?)?.toDouble() ?? 0.0,
-      pendingPayoutsCount: (json['pending_payouts_count'] as num?)?.toInt() ?? 0,
-      pendingPayoutsAmount:
-          (json['pending_payouts_amount'] as num?)?.toDouble() ?? 0.0,
-      escrowHeldAmount:
-          (json['escrow_held_amount'] as num?)?.toDouble() ?? 0.0,
-      activeSessionsCount:
-          (json['active_sessions_count'] as num?)?.toInt() ?? 0,
+      totalTutors: parseInt(json['total_tutors']),
+      pendingTutors: parseInt(json['pending_tutors']),
+      totalStudents: parseInt(json['total_students']),
+      totalBookings: parseInt(json['total_bookings']),
+      completedBookings: parseInt(json['completed_bookings']),
+      totalRevenue: parseDouble(json['total_revenue']),
+      pendingPayoutsCount: parseInt(json['pending_payouts_count']),
+      pendingPayoutsAmount: parseDouble(json['pending_payouts_amount']),
+      escrowHeldAmount: parseDouble(json['escrow_held_amount']),
+      activeSessionsCount: parseInt(json['active_sessions_count']),
       weeklyRevenue: revenueList,
     );
   }

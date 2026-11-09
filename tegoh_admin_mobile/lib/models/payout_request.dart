@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class PayoutRequest {
   final String id;
   final String tutorName;
@@ -22,8 +24,6 @@ class PayoutRequest {
   });
 
   factory PayoutRequest.fromJson(Map<String, dynamic> json) {
-    // Backend payload: Payout { tutor: { user: {name} }, amount, bank_name,
-    // bank_account_number, bank_account_name, status, rejection_note, requested_at }
     final tutor = json['tutor'] as Map? ?? {};
     final tutorUser = tutor['user'] as Map? ?? {};
 
@@ -40,7 +40,7 @@ class PayoutRequest {
       accountHolderName: json['bank_account_name']?.toString() ??
           json['account_holder_name']?.toString() ??
           '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      amount: parseDouble(json['amount']),
       status: json['status']?.toString() ?? 'PENDING',
       rejectionNote: json['rejection_note']?.toString(),
       requestedAt: json['requested_at'] != null

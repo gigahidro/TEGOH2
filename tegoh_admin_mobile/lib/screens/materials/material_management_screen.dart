@@ -44,6 +44,19 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
     );
   }
 
+  String _formatDate(DateTime dt) {
+    try {
+      return DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(dt);
+    } catch (_) {
+      final d = dt.day.toString().padLeft(2, '0');
+      final m = dt.month.toString().padLeft(2, '0');
+      final y = dt.year;
+      final hr = dt.hour.toString().padLeft(2, '0');
+      final min = dt.minute.toString().padLeft(2, '0');
+      return '$d/$m/$y $hr:$min';
+    }
+  }
+
   String _formatFileSize(int sizeKb) {
     if (sizeKb >= 1024) {
       return '${(sizeKb / 1024).toStringAsFixed(1)} MB';
@@ -332,7 +345,6 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
   @override
   Widget build(BuildContext context) {
     final materialProvider = Provider.of<MaterialProvider>(context);
-    final dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'id_ID');
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -393,6 +405,30 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
               ],
             ),
           ),
+
+          if (materialProvider.error != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: Colors.red.shade700, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      materialProvider.error!,
+                      style: TextStyle(color: Colors.red.shade800, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           // Material List
           Expanded(
@@ -574,7 +610,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                   ],
                                 ),
                                 Text(
-                                  dateFormat.format(item.createdAt),
+                                  _formatDate(item.createdAt),
                                   style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
                                 ),
                               ],

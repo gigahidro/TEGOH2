@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class PendingTutor {
   final String id;
   final String name;
@@ -26,8 +28,6 @@ class PendingTutor {
   });
 
   factory PendingTutor.fromJson(Map<String, dynamic> json) {
-    // Backend payload: TutorProfile { user: {name,email,phone}, university, major,
-    // semester, cv_url, student_card_url, subjects (json string/array), created_at }
     final user = json['user'] as Map? ?? {};
     dynamic subjectsRaw = json['subjects'];
     List<String> subjects = [];
@@ -51,7 +51,7 @@ class PendingTutor {
       phone: user['phone']?.toString() ?? json['phone']?.toString() ?? '',
       university: json['university']?.toString() ?? '',
       major: json['major']?.toString() ?? '',
-      semester: (json['semester'] as num?)?.toInt() ?? 0,
+      semester: parseInt(json['semester']),
       subjects: subjects,
       cvUrl: json['cv_url']?.toString() ?? '',
       studentCardUrl: json['student_card_url']?.toString() ?? '',

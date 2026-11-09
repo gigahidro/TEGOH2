@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class MaterialItem {
   final String id;
   final String title;
@@ -37,8 +39,8 @@ class MaterialItem {
       educationLevel: json['education_level']?.toString() ?? 'SMA',
       description: json['description']?.toString(),
       fileType: json['file_type']?.toString() ?? 'PDF',
-      fileSizeKb: (json['file_size_kb'] as num?)?.toInt() ?? 0,
-      downloadCount: (json['download_count'] as num?)?.toInt() ?? 0,
+      fileSizeKb: parseInt(json['file_size_kb']),
+      downloadCount: parseInt(json['download_count']),
       fileUrl: json['file_url']?.toString(),
       uploaderName: uploader['name']?.toString() ?? json['uploader_name']?.toString(),
       createdAt: json['created_at'] != null

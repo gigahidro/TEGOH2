@@ -1,3 +1,5 @@
+import '../core/network/api_parser.dart';
+
 class BookingSession {
   final String id;
   final String bookingCode;
@@ -39,7 +41,7 @@ class BookingSession {
       scheduledDate: json['scheduled_date'] ?? '',
       startTime: json['start_time'] ?? '',
       endTime: json['end_time'] ?? '',
-      hourlyRate: (json['hourly_rate'] as num?)?.toDouble() ?? 0.0,
+      hourlyRate: parseDouble(json['hourly_rate']),
       status: json['status'] ?? 'scheduled',
       escrowStatus: json['escrow_status'] ?? 'held',
       latitude: json['latitude'] != null ? double.tryParse(json['latitude'].toString()) : null,
