@@ -68,16 +68,8 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     $user = auth()->user();
-
-    if ($user->role === 'ADMIN') {
-        return Inertia::render('Admin/WebNotice', [
-            'adminUser' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-            ],
-            'apkUrl' => url('/download/tegoh-admin.apk'),
-        ]);
+    if (! $user) {
+        return redirect()->route('login');
     }
 
     if ($user->role === 'TUTOR') {
