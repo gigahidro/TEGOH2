@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\AdminTutorController;
 use App\Http\Controllers\Api\Admin\AdminPayoutController;
 use App\Http\Controllers\Api\Admin\AdminBookingController;
 use App\Http\Controllers\Api\Admin\AdminDisputeController;
+use App\Http\Controllers\Api\Admin\AdminMaterialController;
 
 Route::prefix('admin')->group(function () {
     // Public / Auth routes (rate limited to prevent brute force)
@@ -32,6 +33,10 @@ Route::prefix('admin')->group(function () {
 
         Route::get('/disputes', [AdminDisputeController::class, 'index']);
         Route::post('/disputes/{id}/resolve', [AdminDisputeController::class, 'resolve']);
+
+        Route::get('/materials', [AdminMaterialController::class, 'index']);
+        Route::post('/materials', [AdminMaterialController::class, 'store']);
+        Route::delete('/materials/{id}', [AdminMaterialController::class, 'destroy']);
     });
 });
 

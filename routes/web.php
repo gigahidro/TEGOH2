@@ -190,7 +190,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/tutor/schedule', [TutorController::class, 'updateSchedule'])->name('tutor.schedule.update');
     Route::get('/tutor/payouts', [TutorController::class, 'payouts'])->name('tutor.payouts');
     Route::post('/tutor/payouts', [TutorController::class, 'requestPayout'])->name('tutor.payouts.request');
-    Route::post('/admin/payouts/{id}/process', [TutorController::class, 'processPayout'])->name('admin.payouts.process');
     Route::get('/tutor/settings', [TutorController::class, 'settings'])->name('tutor.settings');
     Route::post('/tutor/settings', [TutorController::class, 'updateSettings'])->name('tutor.settings.update');
 
@@ -246,3 +245,20 @@ Route::match(['get', 'post', 'head'], '/webhooks/payment/midtrans', [\App\Http\C
 Route::match(['get', 'post', 'head'], '/api/v1/webhooks/payment/midtrans', [\App\Http\Controllers\Api\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook.v1');
 
 require __DIR__.'/auth.php';
+
+// Unduh Berkas Aplikasi Android TEGOH Admin Mobile
+Route::get('/download/admin-apk', function () {
+    $path = public_path('download/tegoh-admin.apk');
+    if (!file_exists($path)) {
+        abort(404, 'Berkas APK TEGOH Admin belum tersedia.');
+    }
+    return response()->download($path, 'tegoh-admin.apk', [
+        'Content-Type' => 'application/vnd.android.package-archive',
+    ]);
+})->name('admin.download.apk');
+
+// Web Admin Panel dinonaktifkan - Operasional admin dialihkan penuh ke aplikasi Flutter TEGOH Admin Mobile
+Route::any('/admin/{any?}', function () {
+    abort(404, 'Web admin panel dinonaktifkan. Silakan gunakan aplikasi resmi TEGOH Admin Mobile.');
+})->where('any', '.*');
+

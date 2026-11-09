@@ -1,0 +1,617 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../models/material_item.dart';
+import '../../providers/material_provider.dart';
+
+class MaterialManagementScreen extends StatefulWidget {
+  const MaterialManagementScreen({Key? key}) : super(key: key);
+
+  @override
+  State<MaterialManagementScreen> createState() => _MaterialManagementScreenState();
+}
+
+class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
+  String _selectedCategory = 'SEMUA';
+  String _selectedSubject = 'Semua Mapel';
+  final TextEditingController _searchController = TextEditingController();
+
+  final List<String> _subjects = [
+    'Semua Mapel',
+    'Matematika SMA',
+    'Fisika SMA',
+    'Kimia SMA',
+    'Biologi SMA',
+    'Bahasa Inggris SMA',
+    'Bahasa Indonesia SMA',
+    'Persiapan UTBK/SNBT',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadMaterials();
+    });
+  }
+
+  void _loadMaterials() {
+    Provider.of<MaterialProvider>(context, listen: false).fetchMaterials(
+      category: _selectedCategory,
+      subject: _selectedSubject,
+      query: _searchController.text.trim(),
+    );
+  }
+
+  String _formatFileSize(int sizeKb) {
+    if (sizeKb >= 1024) {
+      return '${(sizeKb / 1024).toStringAsFixed(1)} MB';
+    }
+    return '$sizeKb KB';
+  }
+
+  Widget _buildFileTypeIcon(String fileType) {
+    switch (fileType.toUpperCase()) {
+      case 'PDF':
+        return Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.red.shade50,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(Icons.picture_as_pdf, color: Colors.red, size: 28),
+        );
+      case 'SLIDE':
+        return Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.orange.shade50,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(Icons.slideshow, color: Colors.orange, size: 28),
+        );
+      default:
+        return Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(Icons.description, color: Colors.blue, size: 28),
+        );
+    }
+  }
+
+  void _showDeleteDialog(MaterialItem item) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Materi/Soal'),
+        content: Text('Apakah Anda yakin ingin menghapus "${item.title}"? Berkas di storage Cloudflare R2 juga akan dihapus permanen.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final success = await Provider.of<MaterialProvider>(context, listen: false)
+                  .deleteMaterial(item.id);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      success
+                          ? 'Materi "${item.title}" berhasil dihapus.'
+                          : 'Gagal menghapus materi.',
+                    ),
+                    backgroundColor: success ? Colors.green : Colors.red,
+                  ),
+                );
+              }
+            },
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showUploadBottomSheet() {
+    final titleController = TextEditingController();
+    final descController = TextEditingController();
+    final filePathController = TextEditingController();
+    String selectedSubject = 'Matematika SMA';
+    String selectedCat = 'BANK_SOAL';
+    String selectedLevel = 'SMA';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                left: 20,
+                right: 20,
+                top: 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Unggah Modul / Bank Soal',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E3A8A),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Judul Modul / Paket Soal *',
+                        hintText: 'Contoh: Latihan Soal SNBT 2026 - TPS',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            value: selectedCat,
+                            decoration: const InputDecoration(
+                              labelText: 'Kategori *',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'BANK_SOAL', child: Text('Bank Soal')),
+                              DropdownMenuItem(value: 'MATERI', child: Text('Modul Belajar')),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) setModalState(() => selectedCat = val);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            value: selectedLevel,
+                            decoration: const InputDecoration(
+                              labelText: 'Jenjang *',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'SMA', child: Text('SMA')),
+                              DropdownMenuItem(value: 'SMP', child: Text('SMP')),
+                              DropdownMenuItem(value: 'SD', child: Text('SD')),
+                              DropdownMenuItem(value: 'UMUM', child: Text('Umum / UTBK')),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) setModalState(() => selectedLevel = val);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: selectedSubject,
+                      decoration: const InputDecoration(
+                        labelText: 'Mata Pelajaran *',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items: _subjects
+                          .where((s) => s != 'Semua Mapel')
+                          .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) setModalState(() => selectedSubject = val);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: descController,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Deskripsi Singkat',
+                        hintText: 'Pembahasan kunci jawaban, ringkasan rumus...',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: filePathController,
+                      decoration: const InputDecoration(
+                        labelText: 'Path Berkas PDF / Dokumen *',
+                        hintText: 'C:\\path\\file.pdf atau /storage/file.pdf',
+                        prefixIcon: Icon(Icons.attach_file),
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1E3A8A),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        icon: const Icon(Icons.cloud_upload),
+                        label: const Text('Unggah ke Cloudflare R2', style: TextStyle(fontWeight: FontWeight.bold)),
+                        onPressed: () async {
+                          final title = titleController.text.trim();
+                          final path = filePathController.text.trim();
+                          if (title.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Harap isi judul modul/soal.')),
+                            );
+                            return;
+                          }
+                          if (path.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Harap masukkan path berkas yang akan diunggah.')),
+                            );
+                            return;
+                          }
+
+                          Navigator.pop(ctx);
+                          final fileName = path.split(RegExp(r'[/\\]')).last;
+                          final success = await Provider.of<MaterialProvider>(context, listen: false)
+                              .uploadMaterial(
+                            title: title,
+                            subjectName: selectedSubject,
+                            category: selectedCat,
+                            educationLevel: selectedLevel,
+                            description: descController.text.trim(),
+                            filePath: path,
+                            fileName: fileName,
+                          );
+
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  success
+                                      ? 'Materi "$title" berhasil diunggah ke R2!'
+                                      : 'Gagal mengunggah materi.',
+                                ),
+                                backgroundColor: success ? Colors.green : Colors.red,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final materialProvider = Provider.of<MaterialProvider>(context);
+    final dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'id_ID');
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _showUploadBottomSheet,
+        backgroundColor: const Color(0xFF1E3A8A),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah Modul/Soal'),
+      ),
+      body: Column(
+        children: [
+          // Filter & Search Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            color: Colors.white,
+            child: Column(
+              children: [
+                // Search Field
+                TextField(
+                  controller: _searchController,
+                  onSubmitted: (_) => _loadMaterials(),
+                  decoration: InputDecoration(
+                    hintText: 'Cari modul atau bank soal...',
+                    prefixIcon: const Icon(Icons.search, color: Color(0xFF94A3B8)),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchController.clear();
+                              _loadMaterials();
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: const Color(0xFFF1F5F9),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Category Filter Chips
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFilterChip('SEMUA', 'Semua'),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('BANK_SOAL', 'Bank Soal'),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('MATERI', 'Modul Belajar'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Material List
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async => _loadMaterials(),
+              child: Builder(
+                builder: (context) {
+                  if (materialProvider.isLoading && materialProvider.materials.isEmpty) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (materialProvider.materials.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.folder_open, size: 64, color: Colors.grey.shade400),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Belum ada materi atau bank soal',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Gunakan tombol di bawah untuk mengunggah.',
+                            style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 80),
+                    itemCount: materialProvider.materials.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final item = materialProvider.materials[index];
+                      return Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildFileTypeIcon(item.fileType),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.title,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                          color: Color(0xFF0F172A),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: item.category == 'BANK_SOAL'
+                                                  ? Colors.purple.shade50
+                                                  : Colors.blue.shade50,
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              item.category == 'BANK_SOAL' ? 'Bank Soal' : 'Modul',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: item.category == 'BANK_SOAL'
+                                                    ? Colors.purple.shade700
+                                                    : Colors.blue.shade700,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: Colors.amber.shade50,
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              item.subjectName,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.amber.shade900,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuButton<String>(
+                                  onSelected: (val) {
+                                    if (val == 'delete') {
+                                      _showDeleteDialog(item);
+                                    } else if (val == 'open' && item.fileUrl != null) {
+                                      launchUrl(Uri.parse(item.fileUrl!), mode: LaunchMode.externalApplication);
+                                    }
+                                  },
+                                  itemBuilder: (ctx) => [
+                                    if (item.fileUrl != null)
+                                      const PopupMenuItem(
+                                        value: 'open',
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.open_in_new, size: 18),
+                                            SizedBox(width: 8),
+                                            Text('Buka Berkas'),
+                                          ],
+                                        ),
+                                      ),
+                                    const PopupMenuItem(
+                                      value: 'delete',
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.delete, color: Colors.red, size: 18),
+                                          SizedBox(width: 8),
+                                          Text('Hapus', style: TextStyle(color: Colors.red)),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            if (item.description != null && item.description!.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                item.description!,
+                                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                              ),
+                            ],
+                            const Divider(height: 20),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.download, size: 14, color: Color(0xFF94A3B8)),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${item.downloadCount} unduhan',
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    const Icon(Icons.sd_storage, size: 14, color: Color(0xFF94A3B8)),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      _formatFileSize(item.fileSizeKb),
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  dateFormat.format(item.createdAt),
+                                  style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String value, String label) {
+    final isSelected = _selectedCategory == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (selected) {
+        if (selected) {
+          setState(() {
+            _selectedCategory = value;
+          });
+          _loadMaterials();
+        }
+      },
+      selectedColor: const Color(0xFF1E3A8A),
+      labelStyle: TextStyle(
+        color: isSelected ? Colors.white : const Color(0xFF1E293B),
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        fontSize: 12,
+      ),
+    );
+  }
+}

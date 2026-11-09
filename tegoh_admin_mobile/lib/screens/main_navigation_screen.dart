@@ -5,10 +5,12 @@ import '../providers/tutor_provider.dart';
 import '../providers/payout_provider.dart';
 import '../providers/booking_provider.dart';
 import '../providers/dispute_provider.dart';
+import '../providers/material_provider.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'tutors/tutor_verification_screen.dart';
 import 'payouts/payout_approval_screen.dart';
 import 'bookings/booking_monitor_screen.dart';
+import 'materials/material_management_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
@@ -25,6 +27,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     'Verifikasi Tentor',
     'Pencairan Dana',
     'Monitor Sesi',
+    'Bank Soal & Modul',
   ];
 
   void _onTabTapped(int index) {
@@ -42,6 +45,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       Provider.of<PayoutProvider>(context, listen: false).fetchPayouts();
       Provider.of<BookingProvider>(context, listen: false).fetchBookings();
       Provider.of<DisputeProvider>(context, listen: false).fetchDisputes();
+      Provider.of<MaterialProvider>(context, listen: false).fetchMaterials();
     });
   }
 
@@ -70,6 +74,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       const TutorVerificationScreen(),
       const PayoutApprovalScreen(),
       const BookingMonitorScreen(),
+      const MaterialManagementScreen(),
     ];
 
     return Scaffold(
@@ -136,8 +141,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF1E3A8A),
         unselectedItemColor: const Color(0xFF94A3B8),
-        selectedFontSize: 12,
-        unselectedFontSize: 11,
+        selectedFontSize: 11,
+        unselectedFontSize: 10,
         items: [
           const BottomNavigationBarItem(
             icon: Icon(Icons.dashboard_outlined),
@@ -178,6 +183,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.event_note_outlined),
             activeIcon: Icon(Icons.event_note),
             label: 'Monitor',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.folder_shared_outlined),
+            activeIcon: Icon(Icons.folder_shared),
+            label: 'Bank Soal',
           ),
         ],
       ),

@@ -240,6 +240,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => widget.onNavigateTab(4), // Bank Soal & Modul
+                icon: const Icon(Icons.folder_shared, color: Color(0xFF1E3A8A)),
+                label: const Text(
+                  'Kelola Bank Soal & Modul Belajar',
+                  style: TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.bold),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFF1E3A8A), width: 1.5),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 28),
 
             // Weekly Revenue Chart (`fl_chart`)

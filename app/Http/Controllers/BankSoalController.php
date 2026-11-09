@@ -98,8 +98,19 @@ class BankSoalController extends Controller
         // Increment hitungan unduh
         DB::table('materials')->where('id', $id)->increment('download_count');
 
-        $filePath = storage_path('app/public/' . $material->storage_key);
+        $disk = config('filesystems.default');
+        
+        if (Storage::disk($disk)->exists($material->storage_key)) {
+            if ($disk === 'r2') {
+                $url = config('filesystems.disks.r2.url');
+                if ($url) {
+                    return redirect()->away(rtrim($url, '/') . '/' . ltrim($material->storage_key, '/'));
+                }
+            }
+            return Storage::disk($disk)->download($material->storage_key, $material->title . '.' . strtolower($material->file_type));
+        }
 
+        $filePath = storage_path('app/public/' . $material->storage_key);
         if (file_exists($filePath)) {
             return response()->download($filePath, $material->title . '.' . strtolower($material->file_type));
         }
