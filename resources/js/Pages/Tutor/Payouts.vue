@@ -26,7 +26,7 @@ const banks = [
 
 const setAmount = (val) => {
     if (val === 'ALL') {
-        form.amount = parseInt(props.profile.wallet_balance);
+        form.amount = parseInt(props.profile?.wallet_balance || 0);
     } else {
         form.amount = val;
     }
@@ -56,185 +56,246 @@ const statusBadge = (status) => {
 </script>
 
 <template>
-    <Head title="Tarik Dana Dompet Tentor" />
+    <Head title="Dompet & Penarikan Dana - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="bg-[#6981A4] pt-8 pb-20">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <Link :href="route('dashboard')" class="text-white/80 hover:text-white flex items-center gap-2 text-sm font-semibold mb-4 transition">
-                    &larr; Kembali ke Dashboard
-                </Link>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h1 class="text-2xl sm:text-3xl font-black text-white">Dompet &amp; Penarikan Dana</h1>
-                        <p class="text-white/80 text-sm mt-1">Cairkan pendapatan hasil mengajar Anda ke rekening bank lokal.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
+            <div class="max-w-4xl mx-auto px-4 pt-8 sm:px-6 lg:px-8 space-y-6">
 
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6">
-            <!-- Balance Banner -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative overflow-hidden">
-                <div class="absolute -right-6 -bottom-6 w-36 h-36 bg-green-500/5 rounded-full pointer-events-none"></div>
-                <div class="relative z-10">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saldo Dompet Tersedia</span>
-                    <div class="text-3xl sm:text-4xl font-black text-slate-800 mt-1">
-                        Rp {{ parseInt(profile.wallet_balance).toLocaleString('id-ID') }}
-                    </div>
-                    <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
-                        <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                        Dana otomatis bertambah setiap kali murid &amp; Anda menyelesaikan sesi bimbingan.
-                    </p>
-                </div>
-                <div class="relative z-10 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs text-slate-600 max-w-xs">
-                    <div class="font-bold text-slate-700 mb-1">Informasi Penarikan:</div>
-                    <ul class="space-y-1 list-disc list-inside text-slate-500">
-                        <li>Minimal penarikan: <strong>Rp 50.000</strong></li>
-                        <li>Bebas biaya transfer platform</li>
-                        <li>Diproses dalam 1x24 jam kerja</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Form Penarikan Dana -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm">
-                <h2 class="text-lg font-black text-slate-800 mb-2">Form Pengajuan Penarikan Saldo</h2>
-                <p class="text-xs text-slate-500 mb-6">Pastikan nama pemilik rekening sesuai dengan identitas Anda.</p>
-
-                <form @submit.prevent="submit" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Bank Tujuan</label>
-                            <select
-                                v-model="form.bank_name"
-                                class="w-full text-xs font-semibold rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 py-2.5"
-                                required
-                            >
-                                <option v-for="b in banks" :key="b" :value="b">{{ b }}</option>
-                            </select>
-                            <p v-if="form.errors.bank_name" class="text-red-500 text-xs mt-1">{{ form.errors.bank_name }}</p>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor Rekening</label>
-                            <input
-                                type="text"
-                                v-model="form.bank_account_number"
-                                placeholder="Contoh: 1234567890"
-                                class="w-full text-xs font-bold font-mono rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 py-2.5"
-                                required
-                            />
-                            <p v-if="form.errors.bank_account_number" class="text-red-500 text-xs mt-1">{{ form.errors.bank_account_number }}</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pemilik Rekening</label>
-                            <input
-                                type="text"
-                                v-model="form.bank_account_name"
-                                placeholder="Sesuai buku tabungan"
-                                class="w-full text-xs font-semibold rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 py-2.5"
-                                required
-                            />
-                            <p v-if="form.errors.bank_account_name" class="text-red-500 text-xs mt-1">{{ form.errors.bank_account_name }}</p>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Penarikan (Rp)</label>
-                            <input
-                                type="number"
-                                v-model="form.amount"
-                                :max="parseInt(profile.wallet_balance)"
-                                min="50000"
-                                step="10000"
-                                placeholder="Min. 50.000"
-                                class="w-full text-xs font-bold rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 py-2.5"
-                                required
-                            />
-                            <!-- Quick amount chips -->
-                            <div class="flex gap-2 mt-2">
-                                <button
-                                    type="button"
-                                    @click="setAmount(50000)"
-                                    class="px-2.5 py-1 bg-slate-100 text-slate-600 font-bold text-[11px] rounded-lg hover:bg-slate-200 transition"
-                                >
-                                    Rp 50.000
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="setAmount(100000)"
-                                    class="px-2.5 py-1 bg-slate-100 text-slate-600 font-bold text-[11px] rounded-lg hover:bg-slate-200 transition"
-                                >
-                                    Rp 100.000
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="setAmount('ALL')"
-                                    class="px-2.5 py-1 bg-[#E5DB91]/50 text-[#7a6e17] font-bold text-[11px] rounded-lg hover:bg-[#E5DB91]/70 transition"
-                                >
-                                    Tarik Semua
-                                </button>
-                            </div>
-                            <p v-if="form.errors.amount" class="text-red-500 text-xs mt-1">{{ form.errors.amount }}</p>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 flex justify-end">
-                        <button
-                            type="submit"
-                            :disabled="form.processing || parseInt(profile.wallet_balance) < 50000"
-                            class="px-8 py-3 bg-[#6981A4] text-white font-black text-xs rounded-xl shadow-md shadow-[#6981A4]/20 hover:bg-[#586e8d] transition disabled:opacity-50 cursor-pointer"
-                        >
-                            <span v-if="form.processing">Memproses Pengajuan...</span>
-                            <span v-else>Kirim Permintaan Tarik Dana</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Tabel Riwayat Penarikan Dana -->
-            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="p-6 border-b border-slate-100">
-                    <h2 class="text-sm font-black text-slate-800">Riwayat Penarikan Dana</h2>
-                </div>
-
-                <div v-if="payouts.length === 0" class="p-8 text-center text-xs text-slate-400">
-                    Belum ada riwayat penarikan dana.
-                </div>
-
-                <div v-else class="divide-y divide-slate-100">
-                    <div
-                        v-for="payout in payouts"
-                        :key="payout.id"
-                        class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                <!-- Navigation Back & Page Header -->
+                <div>
+                    <Link
+                        :href="route('dashboard')"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#355982] transition-colors mb-3"
                     >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Kembali ke Dashboard
+                    </Link>
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-black text-slate-800 text-base">
-                                    Rp {{ parseInt(payout.amount).toLocaleString('id-ID') }}
-                                </span>
-                                <span :class="['px-2.5 py-0.5 rounded-lg text-[10px] font-bold border uppercase', statusBadge(payout.status).bg, statusBadge(payout.status).text, statusBadge(payout.status).border]">
-                                    {{ statusBadge(payout.status).label }}
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1">
-                                Transfer ke <strong>{{ payout.bank_name }}</strong> ({{ payout.bank_account_number }} a.n {{ payout.bank_account_name }})
-                            </p>
-                            <p v-if="payout.rejection_note" class="text-xs text-rose-600 mt-1 font-semibold">
-                                Catatan Admin: "{{ payout.rejection_note }}"
+                            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+                                Dompet &amp; Penarikan Dana
+                            </h1>
+                            <p class="text-sm text-slate-500 mt-1">
+                                Kelola saldo dompet bimbingan Anda dan ajukan pencairan ke rekening bank lokal.
                             </p>
                         </div>
-                        <div class="text-xs text-slate-400 sm:text-right">
-                            <div>Diajukan: {{ new Date(payout.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</div>
-                            <div v-if="payout.processed_at" class="text-green-600 font-semibold mt-0.5">
-                                Diproses: {{ new Date(payout.processed_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                    </div>
+                </div>
+
+                <!-- Alert Feedback -->
+                <div
+                    v-if="$page.props.flash?.success"
+                    class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium flex items-center gap-3"
+                >
+                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>{{ $page.props.flash.success }}</span>
+                </div>
+
+                <!-- Balance Summary & Payout Policy -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <!-- Left: Balance Info -->
+                        <div class="md:col-span-7">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                Saldo Dompet Tersedia
+                            </span>
+                            <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1 tracking-tight">
+                                Rp {{ parseInt(profile?.wallet_balance || 0).toLocaleString('id-ID') }}
+                            </div>
+                            <div class="flex items-center gap-2 mt-2.5 text-xs text-slate-500">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                <span>Dana otomatis bertambah setiap kali sesi bimbingan diselesaikan oleh Anda dan murid.</span>
+                            </div>
+                        </div>
+
+                        <!-- Right: Withdrawal Rules Strip -->
+                        <div class="md:col-span-5 border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-6 text-xs text-slate-600 space-y-2">
+                            <div class="font-semibold text-slate-900 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-[#355982] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Ketentuan Penarikan Dana
+                            </div>
+                            <ul class="space-y-1.5 text-slate-500">
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                                    <span>Minimal penarikan <strong class="text-slate-700">Rp 50.000</strong></span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                                    <span>Bebas biaya transfer platform</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                                    <span>Diproses dalam waktu <strong class="text-slate-700">1x24 jam kerja</strong></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Penarikan Dana -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs">
+                    <div class="mb-5 pb-4 border-b border-slate-100">
+                        <h2 class="text-base font-bold text-slate-900">Form Pengajuan Penarikan Saldo</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Pastikan rekening tujuan atas nama Anda sesuai dengan identitas profil tentor.</p>
+                    </div>
+
+                    <form @submit.prevent="submit" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bank Tujuan</label>
+                                <select
+                                    v-model="form.bank_name"
+                                    class="w-full text-xs sm:text-sm font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-1 focus:ring-[#355982] bg-white py-2.5 transition-colors"
+                                    required
+                                >
+                                    <option v-for="b in banks" :key="b" :value="b">{{ b }}</option>
+                                </select>
+                                <p v-if="form.errors.bank_name" class="text-rose-600 text-xs mt-1.5">{{ form.errors.bank_name }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Rekening</label>
+                                <input
+                                    type="text"
+                                    v-model="form.bank_account_number"
+                                    placeholder="Contoh: 1234567890"
+                                    class="w-full text-xs sm:text-sm font-mono font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-1 focus:ring-[#355982] bg-white py-2.5 transition-colors"
+                                    required
+                                />
+                                <p v-if="form.errors.bank_account_number" class="text-rose-600 text-xs mt-1.5">{{ form.errors.bank_account_number }}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pemilik Rekening</label>
+                                <input
+                                    type="text"
+                                    v-model="form.bank_account_name"
+                                    placeholder="Sesuai buku rekening"
+                                    class="w-full text-xs sm:text-sm font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-1 focus:ring-[#355982] bg-white py-2.5 transition-colors"
+                                    required
+                                />
+                                <p v-if="form.errors.bank_account_name" class="text-rose-600 text-xs mt-1.5">{{ form.errors.bank_account_name }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Penarikan (Rp)</label>
+                                <input
+                                    type="number"
+                                    v-model="form.amount"
+                                    :max="parseInt(profile?.wallet_balance || 0)"
+                                    min="50000"
+                                    step="10000"
+                                    placeholder="Min. 50.000"
+                                    class="w-full text-xs sm:text-sm font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-1 focus:ring-[#355982] bg-white py-2.5 transition-colors"
+                                    required
+                                />
+                                
+                                <!-- Quick Amount Chips -->
+                                <div class="flex flex-wrap items-center gap-2 mt-2">
+                                    <button
+                                        type="button"
+                                        @click="setAmount(50000)"
+                                        class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                                    >
+                                        Rp 50.000
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="setAmount(100000)"
+                                        class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                                    >
+                                        Rp 100.000
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="setAmount('ALL')"
+                                        class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-blue-50 text-[#355982] border border-blue-200 hover:bg-blue-100/70 transition-colors cursor-pointer"
+                                    >
+                                        Tarik Semua Saldo
+                                    </button>
+                                </div>
+                                <p v-if="form.errors.amount" class="text-rose-600 text-xs mt-1.5">{{ form.errors.amount }}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 flex justify-end">
+                            <button
+                                type="submit"
+                                :disabled="form.processing || parseInt(profile?.wallet_balance || 0) < 50000"
+                                class="px-6 py-2.5 bg-[#355982] hover:bg-[#264263] text-white font-semibold text-xs sm:text-sm rounded-lg shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 cursor-pointer"
+                            >
+                                <svg
+                                    v-if="form.processing"
+                                    class="animate-spin -ml-0.5 mr-1.5 h-4 w-4 text-white"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                </svg>
+                                <span>{{ form.processing ? 'Memproses Pengajuan...' : 'Kirim Pengajuan Penarikan' }}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Riwayat Penarikan Dana -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 sm:px-6 border-b border-slate-200 flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-slate-900">Riwayat Penarikan Dana</h2>
+                        <span class="text-xs text-slate-500 font-medium">
+                            {{ payouts?.length || 0 }} Transaksi
+                        </span>
+                    </div>
+
+                    <div v-if="!payouts || payouts.length === 0" class="p-10 text-center">
+                        <svg class="w-10 h-10 text-slate-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <p class="text-xs text-slate-500">Belum ada riwayat penarikan dana.</p>
+                    </div>
+
+                    <div v-else class="divide-y divide-slate-100">
+                        <div
+                            v-for="payout in payouts"
+                            :key="payout.id"
+                            class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
+                        >
+                            <div>
+                                <div class="flex items-center gap-2.5">
+                                    <span class="font-bold text-slate-900 text-base">
+                                        Rp {{ parseInt(payout.amount).toLocaleString('id-ID') }}
+                                    </span>
+                                    <span :class="['px-2.5 py-0.5 rounded-md text-[11px] font-semibold border', statusBadge(payout.status).bg, statusBadge(payout.status).text, statusBadge(payout.status).border]">
+                                        {{ statusBadge(payout.status).label }}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">
+                                    Tujuan: <span class="font-semibold text-slate-800">{{ payout.bank_name }}</span> &bull; {{ payout.bank_account_number }} a.n {{ payout.bank_account_name }}
+                                </p>
+                                <div v-if="payout.rejection_note" class="mt-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5">
+                                    <strong class="font-semibold">Catatan Admin:</strong> {{ payout.rejection_note }}
+                                </div>
+                            </div>
+                            <div class="text-xs text-slate-500 sm:text-right shrink-0">
+                                <div>Diajukan: {{ new Date(payout.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</div>
+                                <div v-if="payout.processed_at" class="text-emerald-700 font-medium mt-0.5">
+                                    Diproses: {{ new Date(payout.processed_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </AuthenticatedLayout>

@@ -3,9 +3,7 @@ import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     profile: Object,
@@ -16,11 +14,11 @@ const props = defineProps({
 
 const form = useForm({
     hourly_rate: 50000,
-    bio: props.profile.bio || '',
-    subjects: props.profile.subjects_list && props.profile.subjects_list.length > 0
+    bio: props.profile?.bio || '',
+    subjects: props.profile?.subjects_list && props.profile.subjects_list.length > 0
         ? [...props.profile.subjects_list]
         : ['Matematika SMA'],
-    coverage_district_ids: [...props.selectedDistrictIds],
+    coverage_district_ids: [...(props.selectedDistrictIds || [])],
     cv_file: null,
 });
 
@@ -82,75 +80,113 @@ const submit = () => {
 
 <template>
     <AuthenticatedLayout>
-        <Head title="Pengaturan Mengajar & Zonasi Ajar" />
+        <Head title="Pengaturan Mengajar & Zonasi Ajar - TEGOH" />
 
-        <div class="py-8 bg-[#F4F7FB] min-h-screen">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-                <!-- Header Title -->
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-                            Pengaturan Mengajar & Zonasi Ajar
-                        </h1>
-                        <p class="text-sm text-slate-600">
-                            Atur mata pelajaran yang Anda kuasai, wilayah zonasi jangkauan tatap muka, tarif bimbingan, dan berkas CV Anda.
-                        </p>
-                    </div>
+        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
+            <div class="max-w-4xl mx-auto px-4 pt-8 sm:px-6 lg:px-8 space-y-6">
+                <!-- Navigation Back & Header -->
+                <div>
+                    <Link
+                        :href="route('dashboard')"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#355982] transition-colors mb-3"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Kembali ke Dashboard
+                    </Link>
 
-                    <!-- Verification Badge -->
-                    <div>
-                        <span v-if="profile.verification_status === 'APPROVED'" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Tentor Terverifikasi Resmi
-                        </span>
-                        <span v-else-if="profile.verification_status === 'PENDING'" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                            CV Menunggu Verifikasi Admin
-                        </span>
-                        <span v-else class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
-                            Verifikasi Ditolak
-                        </span>
+                    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-slate-200">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+                                Pengaturan Mengajar &amp; Zonasi Ajar
+                            </h1>
+                            <p class="text-sm text-slate-500 mt-1">
+                                Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda.
+                            </p>
+                        </div>
+
+                        <!-- Verification Status Badge -->
+                        <div class="shrink-0">
+                            <span
+                                v-if="profile?.verification_status === 'APPROVED'"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            >
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                Tentor Terverifikasi Resmi
+                            </span>
+                            <span
+                                v-else-if="profile?.verification_status === 'PENDING'"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"
+                            >
+                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                CV Menunggu Verifikasi Admin
+                            </span>
+                            <span
+                                v-else
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
+                            >
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                Verifikasi Ditolak
+                            </span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Alert Feedback -->
-                <div v-if="$page.props.flash?.success" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-3">
-                    <span class="text-emerald-600 text-lg">✓</span>
+                <div
+                    v-if="$page.props.flash?.success"
+                    class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium flex items-center gap-3"
+                >
+                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
                     <span>{{ $page.props.flash.success }}</span>
                 </div>
 
                 <form @submit.prevent="submit" class="space-y-6">
+
                     <!-- CARD 1: BERKAS CV & VERIFIKASI -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
-                        <div class="flex items-center justify-between mb-4">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs">
+                        <div class="mb-4 pb-3 border-b border-slate-100 flex items-start justify-between">
                             <div>
-                                <h2 class="text-lg font-bold text-slate-900">
-                                    Berkas CV & Verifikasi Admin
+                                <h2 class="text-base font-bold text-slate-900">
+                                    Berkas CV &amp; Verifikasi Kualifikasi
                                 </h2>
-                                <p class="text-xs text-slate-500">
-                                    Admin TEGOH meninjau CV Anda untuk menjamin kualitas bimbingan belajar.
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Tim akademik TEGOH meninjau CV Anda untuk memastikan standar mutu bimbingan belajar.
                                 </p>
                             </div>
-                            <span class="text-2xl">📄</span>
                         </div>
 
-                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                        <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Dokumen CV Aktif</span>
+                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Dokumen CV Aktif</span>
                                 <a
-                                    v-if="profile.cv_full_url"
+                                    v-if="profile?.cv_full_url"
                                     :href="profile.cv_full_url"
                                     target="_blank"
-                                    class="text-sm font-bold text-[#355982] hover:underline inline-flex items-center gap-1.5 mt-0.5"
+                                    class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] inline-flex items-center gap-1.5 mt-1 transition-colors"
                                 >
-                                    <span>📥 Lihat / Unduh Dokumen CV</span>
+                                    <svg class="w-4 h-4 text-[#355982] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span>Lihat / Unduh Dokumen CV</span>
                                 </a>
-                                <span v-else class="text-sm text-slate-400 italic">Belum ada CV tersimpan</span>
+                                <span v-else class="text-xs sm:text-sm text-slate-400 italic mt-1 block">
+                                    Belum ada CV yang tersimpan
+                                </span>
                             </div>
 
                             <div>
-                                <label for="cv_file" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#355982] text-xs font-semibold text-slate-700 shadow-xs transition">
-                                    <span>📁 Upload CV Baru (PDF)</span>
+                                <label
+                                    for="cv_file"
+                                    class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-700 shadow-xs transition-colors"
+                                >
+                                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                    </svg>
+                                    <span>Unggah CV Baru (PDF)</span>
                                 </label>
                                 <input
                                     type="file"
@@ -162,24 +198,27 @@ const submit = () => {
                             </div>
                         </div>
 
-                        <div v-if="cvFileName" class="text-xs text-blue-800 bg-blue-50 p-3 rounded-xl border border-blue-200">
-                            📌 Berkas terpilih: <strong>{{ cvFileName }}</strong> (akan diunggah saat Anda klik Simpan).
+                        <div v-if="cvFileName" class="mt-3 text-xs text-blue-900 bg-blue-50/80 p-3 rounded-lg border border-blue-200 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#355982] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Berkas terpilih: <strong class="font-semibold">{{ cvFileName }}</strong> (akan diperbarui saat Anda menyimpan pengaturan).</span>
                         </div>
                         <InputError class="mt-2" :message="form.errors.cv_file" />
                     </div>
 
                     <!-- CARD 2: MATA PELAJARAN YANG DIAJAR -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
-                        <div class="flex items-center justify-between mb-4">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                             <div>
-                                <h2 class="text-lg font-bold text-slate-900">
+                                <h2 class="text-base font-bold text-slate-900">
                                     Mata Pelajaran yang Siap Diajar
                                 </h2>
-                                <p class="text-xs text-slate-500">
-                                    Mata pelajaran ini akan otomatis muncul pada profil Anda saat murid mencari tentor.
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Mata pelajaran ini tampil pada profil Anda saat murid mencari tentor bimbingan.
                                 </p>
                             </div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-[#355982]">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-[#355982] border border-blue-200/60">
                                 {{ form.subjects.length }} Dipilih
                             </span>
                         </div>
@@ -191,104 +230,141 @@ const submit = () => {
                                 :key="s"
                                 @click="toggleSubject(s)"
                                 :class="[
-                                    'py-3 px-3.5 rounded-xl text-xs font-medium text-left border transition flex items-center justify-between',
+                                    'py-2.5 px-3 rounded-lg text-xs font-medium text-left border transition-colors flex items-center justify-between cursor-pointer',
                                     form.subjects.includes(s)
-                                        ? 'bg-blue-50/80 border-[#355982] text-[#355982] font-bold shadow-xs'
-                                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                                        ? 'bg-blue-50/80 border-[#355982] text-[#355982] font-semibold shadow-xs'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/50'
                                 ]"
                             >
-                                <span>{{ s }}</span>
-                                <span v-if="form.subjects.includes(s)" class="text-[#355982] font-extrabold">✓</span>
+                                <span class="truncate">{{ s }}</span>
+                                <svg
+                                    v-if="form.subjects.includes(s)"
+                                    class="w-4 h-4 text-[#355982] shrink-0 ml-1.5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
                             </button>
                         </div>
                         <InputError class="mt-2" :message="form.errors.subjects" />
                     </div>
 
                     <!-- CARD 3: WILAYAH JANGKAUAN AJAR (ZONASI KECAMATAN) -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
-                        <div class="flex items-center justify-between mb-3">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                             <div>
-                                <h2 class="text-lg font-bold text-slate-900">
+                                <h2 class="text-base font-bold text-slate-900">
                                     Wilayah Jangkauan Ajar (Zonasi Kecamatan)
                                 </h2>
-                                <p class="text-xs text-slate-500">
-                                    Saat murid mencari tentor terdekat berdasarkan zonasi domisilinya, profil Anda akan muncul jika Anda memilih kecamatan tersebut.
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Profil Anda akan direkomendasikan saat murid mencari tentor di kecamatan yang dipilih.
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 @click="selectAllDistricts"
-                                class="text-xs font-bold text-[#355982] hover:underline"
+                                class="text-xs font-semibold text-[#355982] hover:text-[#264263] transition-colors cursor-pointer"
                             >
                                 {{ form.coverage_district_ids.length === districts.length ? 'Batal Semua' : 'Pilih Semua' }}
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto p-1 border rounded-2xl bg-slate-50">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto p-2 border border-slate-200 rounded-lg bg-slate-50/50">
                             <button
                                 type="button"
                                 v-for="d in districts"
                                 :key="d.id"
                                 @click="toggleDistrict(d.id)"
                                 :class="[
-                                    'py-2.5 px-3 rounded-xl text-xs font-medium text-left border transition flex items-center justify-between',
+                                    'py-2 px-2.5 rounded-lg text-xs font-medium text-left border transition-colors flex items-center justify-between cursor-pointer',
                                     form.coverage_district_ids.includes(d.id)
-                                        ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold'
-                                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                                        ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-semibold shadow-xs'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/50'
                                 ]"
                             >
                                 <span class="truncate">{{ d.city }} - {{ d.district_name }}</span>
-                                <span v-if="form.coverage_district_ids.includes(d.id)" class="text-emerald-600 font-bold ml-1">✓</span>
+                                <svg
+                                    v-if="form.coverage_district_ids.includes(d.id)"
+                                    class="w-4 h-4 text-emerald-600 shrink-0 ml-1.5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
                             </button>
                         </div>
                         <InputError class="mt-2" :message="form.errors.coverage_district_ids" />
                     </div>
 
                     <!-- CARD 4: TARIF & BIO -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-4">
-                        <h2 class="text-lg font-bold text-slate-900 border-b pb-2">
-                            Tarif Bimbingan & Bio Mengajar
-                        </h2>
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-5">
+                        <div class="pb-3 border-b border-slate-100">
+                            <h2 class="text-base font-bold text-slate-900">
+                                Tarif Bimbingan &amp; Bio Pengalaman
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Informasi tarif terstandarisasi dan deskripsi profil Anda untuk calon murid.
+                            </p>
+                        </div>
 
                         <!-- Standar Tarif Honor Tentor -->
-                        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Honor Mengajar Tentor</div>
-                                    <div class="text-xl font-black text-[#1E3A8A] mt-0.5">Rp 50.000 <span class="text-xs font-medium text-slate-500">/ jam</span></div>
+                                    <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Honor Bersih Tentor</div>
+                                    <div class="text-xl font-bold text-slate-900 mt-0.5">
+                                        Rp 50.000 <span class="text-xs font-normal text-slate-500">/ jam</span>
+                                    </div>
                                 </div>
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                                    Tarif Standar TEGOH ✓
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    Tarif Standar Platform
                                 </span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-2">
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
                                 Tarif bimbingan di TEGOH distandarisasi Rp 50.000/jam bersih untuk tentor. Murid membayar Rp 60.000/jam (termasuk biaya proteksi platform TEGOH Rp 10.000).
                             </p>
                             <input type="hidden" name="hourly_rate" :value="form.hourly_rate" />
                         </div>
 
                         <div>
-                            <InputLabel for="bio" value="Bio & Pengalaman Mengajar" />
+                            <InputLabel for="bio" value="Bio & Pengalaman Mengajar" class="text-xs font-semibold text-slate-700 mb-1.5" />
                             <textarea
                                 id="bio"
                                 v-model="form.bio"
                                 rows="4"
-                                class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
+                                class="mt-1 block w-full rounded-lg border-slate-300 focus:border-[#355982] focus:ring-1 focus:ring-[#355982] text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-colors"
                                 placeholder="Jelaskan metode mengajar Anda, prestasi akademik, atau pengalaman membimbing siswa SMA..."
                             ></textarea>
-                            <InputError class="mt-2" :message="form.errors.bio" />
+                            <InputError class="mt-1.5" :message="form.errors.bio" />
                         </div>
                     </div>
 
                     <!-- ACTION BUTTON -->
                     <div class="flex justify-end pt-2">
-                        <PrimaryButton
-                            class="py-3.5 px-8 rounded-xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-sm shadow-md"
-                            :class="{ 'opacity-25': form.processing }"
+                        <button
+                            type="submit"
                             :disabled="form.processing"
+                            class="px-6 py-2.5 rounded-lg bg-[#355982] hover:bg-[#264263] text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 cursor-pointer"
                         >
-                            Simpan Perubahan Pengaturan
-                        </PrimaryButton>
+                            <svg
+                                v-if="form.processing"
+                                class="animate-spin -ml-0.5 mr-1.5 h-4 w-4 text-white"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <span>{{ form.processing ? 'Menyimpan Pengaturan...' : 'Simpan Perubahan Pengaturan' }}</span>
+                        </button>
                     </div>
                 </form>
             </div>

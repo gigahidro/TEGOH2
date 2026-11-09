@@ -156,19 +156,24 @@ Route::get('/dashboard', function () {
         $recommendedQuery->orderByRaw("(SELECT count(*) FROM tutor_coverage_areas WHERE tutor_coverage_areas.tutor_id = tutor_profiles.id AND tutor_coverage_areas.district_id = ?) DESC", [$user->district_id]);
     }
 
-    $recommendedTutors = $recommendedQuery->orderBy('tutor_profiles.rating_avg', 'desc')
+    $rawTutors = $recommendedQuery->orderBy('tutor_profiles.rating_avg', 'desc')
         ->limit(4)
+        ->get();
+
+    $tutorIds = $rawTutors->pluck('id')->toArray();
+    $coverageMap = empty($tutorIds) ? collect() : DB::table('tutor_coverage_areas')
+        ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
+        ->whereIn('tutor_coverage_areas.tutor_id', $tutorIds)
+        ->select('tutor_coverage_areas.tutor_id', 'coverage_districts.district_name')
         ->get()
-        ->map(function ($t) {
-            $t->avatar_full_url = $t->avatar_url ? asset('storage/' . $t->avatar_url) : null;
-            $t->subjects_list = is_string($t->subjects) ? json_decode($t->subjects, true) : ($t->subjects ?? []);
-            $t->coverage_names = DB::table('tutor_coverage_areas')
-                ->join('coverage_districts', 'tutor_coverage_areas.district_id', '=', 'coverage_districts.id')
-                ->where('tutor_coverage_areas.tutor_id', $t->id)
-                ->pluck('coverage_districts.district_name')
-                ->toArray();
-            return $t;
-        });
+        ->groupBy('tutor_id');
+
+    $recommendedTutors = $rawTutors->map(function ($t) use ($coverageMap) {
+        $t->avatar_full_url = $t->avatar_url ? asset('storage/' . $t->avatar_url) : null;
+        $t->subjects_list = is_string($t->subjects) ? json_decode($t->subjects, true) : ($t->subjects ?? []);
+        $t->coverage_names = $coverageMap->get($t->id, collect())->pluck('district_name')->toArray();
+        return $t;
+    });
 
     $materials = DB::table('materials')
         ->orderBy('created_at', 'desc')
