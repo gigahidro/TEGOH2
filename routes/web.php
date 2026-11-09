@@ -91,6 +91,7 @@ Route::get('/dashboard', function () {
                 ->orderBy('scheduled_date', 'asc')
                 ->get()
                 ->map(function ($b) {
+                    $b->checkin_pin = null; // Zero-trust PIN: Tidak diekspos ke antarmuka tentor
                     $b->student_avatar_full_url = $b->student_avatar_url ? asset('storage/' . $b->student_avatar_url) : null;
                     return $b;
                 });
@@ -218,6 +219,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking/{id}/snap-token', [BookingController::class, 'getSnapToken'])->name('student.booking.snap_token');
     Route::post('/booking/{id}/check-status', [BookingController::class, 'checkPaymentStatus'])->name('booking.check_status');
     Route::post('/booking/{id}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
+    Route::post('/booking/{id}/tutor-cancel', [BookingController::class, 'tutorCancel'])->name('booking.tutor_cancel');
+    Route::get('/booking/{id}/cancel-preview', [BookingController::class, 'cancelPreview'])->name('booking.cancel_preview');
+    Route::post('/booking/{id}/pay-wallet', [BookingController::class, 'payWithWallet'])->name('student.booking.pay_wallet');
     Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
     Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');

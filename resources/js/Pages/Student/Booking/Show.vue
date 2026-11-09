@@ -22,6 +22,8 @@ const props = defineProps({
     snapRedirectUrl: String,
     expiresAt: String,
     invoiceNumber: String,
+    cancellationPreview: Object,
+    studentWalletBalance: Number,
     midtransClientKey: String,
     midtransIsProduction: Boolean,
 });
@@ -33,7 +35,7 @@ const statusLabels = {
     'IN_PROGRESS': { label: 'Sesi Berlangsung', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
     'COMPLETED': { label: 'Selesai (Escrow Dicairkan)', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
     'CANCELLED': { label: 'Dibatalkan / Kedaluwarsa', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
-    'DISPUTED': { label: '⚠️ Sengketa Aktif', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-300' },
+    'DISPUTED': { label: 'Sengketa Aktif', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-300' },
 };
 
 const currentStatus = computed(() => {
@@ -256,10 +258,78 @@ const checkPaymentStatus = async () => {
     }
 };
 
-// Cancel Booking by Student
-const cancelBooking = () => {
-    if (confirm('Apakah Anda yakin ingin membatalkan pesanan bimbingan ini? Slot jadwal tentor akan dibebaskan kembali.')) {
-        router.post(route('booking.cancel', props.booking.id));
+// Cancel Booking Modal & Action (Student)
+const showCancelModal = ref(false);
+const cancelForm = useForm({
+    reason: '',
+});
+
+const openCancelModal = () => {
+    cancelForm.reset();
+    showCancelModal.value = true;
+};
+
+const closeCancelModal = () => {
+    showCancelModal.value = false;
+};
+
+const submitCancel = () => {
+    cancelForm.post(route('booking.cancel', props.booking.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showCancelModal.value = false;
+        },
+    });
+};
+
+// Emergency Cancellation by Tutor
+const showTutorCancelModal = ref(false);
+const tutorCancelForm = useForm({
+    reason: 'Sakit / Masalah Kesehatan',
+    custom_reason: '',
+});
+
+const tutorCancelReasons = [
+    'Sakit / Masalah Kesehatan',
+    'Urusan Kampus / Akademik Darurat',
+    'Kendala Transportasi / Cuaca Ekstrem',
+    'Alasan Mendesak Lainnya',
+];
+
+const openTutorCancelModal = () => {
+    tutorCancelForm.reset();
+    showTutorCancelModal.value = true;
+};
+
+const closeTutorCancelModal = () => {
+    showTutorCancelModal.value = false;
+};
+
+const submitTutorCancel = () => {
+    const finalReason = tutorCancelForm.reason === 'Alasan Mendesak Lainnya' && tutorCancelForm.custom_reason.trim()
+        ? tutorCancelForm.custom_reason.trim()
+        : tutorCancelForm.reason;
+
+    router.post(route('booking.tutor_cancel', props.booking.id), {
+        reason: finalReason,
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showTutorCancelModal.value = false;
+        },
+    });
+};
+
+// Pay with Wallet Balance
+const isPayingWithWallet = ref(false);
+const payWithWallet = () => {
+    if (confirm('Gunakan saldo dompet TEGOH sebesar ' + formatRupiah(props.booking.total_amount) + ' untuk melunasi pesanan ini secara instan?')) {
+        isPayingWithWallet.value = true;
+        router.post(route('student.booking.pay_wallet', props.booking.id), {}, {
+            onFinish: () => {
+                isPayingWithWallet.value = false;
+            }
+        });
     }
 };
 
@@ -472,72 +542,82 @@ const disputeConclusion = computed(() => {
                 </div>
 
                 <!-- Payment Channels & Protection Info -->
-                <div class="my-6 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="my-6 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
-                        <span class="text-lg">🛡️</span>
-                        <span><strong>Garansi Escrow TEGOH:</strong> Dana baru akan dicairkan ke tentor setelah sesi tatap muka selesai dilaksanakan.</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span><strong>Garansi Escrow TEGOH:</strong> Dana bimbingan Anda diamankan di sistem penampungan dan baru dicairkan setelah sesi selesai.</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-bold text-slate-500">
-                        <span>Mendukung QRIS, GoPay, ShopeePay &amp; VA Bank</span>
+                    <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold text-slate-500">
+                        <span>QRIS, GoPay, ShopeePay &amp; VA Bank</span>
                     </div>
                 </div>
 
                 <!-- Action Buttons Sisi Murid -->
                 <div v-if="!isTutor" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                     <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <!-- Opsi Bayar dengan Saldo Dompet Murid -->
+                        <button
+                            v-if="studentWalletBalance >= booking.total_amount"
+                            type="button"
+                            @click="payWithWallet"
+                            :disabled="isPayingWithWallet"
+                            class="px-5 py-3 bg-emerald-600 text-white font-bold text-xs rounded-lg hover:bg-emerald-700 shadow-xs transition cursor-pointer flex items-center gap-2"
+                        >
+                            <span>Bayar Pakai Saldo Dompet ({{ formatRupiah(studentWalletBalance) }})</span>
+                        </button>
+
                         <button
                             type="button"
                             @click="payWithMidtrans"
                             :disabled="isPaying"
-                            class="flex-1 sm:flex-none px-7 py-3.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/25 hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center justify-center gap-2"
+                            class="flex-1 sm:flex-none px-6 py-3 bg-[#355982] text-white font-bold text-xs rounded-lg shadow-xs hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center justify-center gap-2"
                         >
-                            <span v-if="isPaying" class="inline-block animate-spin">⌛</span>
-                            <span>💳 Bayar Sekarang via Midtrans</span>
+                            <span>Bayar via Midtrans (Online)</span>
                         </button>
 
                         <a
                             v-if="props.snapRedirectUrl || props.snapToken"
                             :href="props.snapRedirectUrl || `https://app.sandbox.midtrans.com/snap/v4/redirection/${props.snapToken}`"
                             target="_blank"
-                            class="px-4 py-3.5 bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs rounded-xl hover:bg-emerald-100 transition flex items-center gap-1.5 shadow-sm"
+                            class="px-4 py-3 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5"
                             title="Buka halaman pembayaran Midtrans di tab baru"
                         >
-                            <span>↗️ Buka Tab Pembayaran</span>
+                            <span>Buka Tab Pembayaran →</span>
                         </a>
 
                         <button
                             type="button"
                             @click="checkPaymentStatus"
                             :disabled="isCheckingStatus"
-                            class="px-4 py-3.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5"
+                            class="px-4 py-3 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5"
                             title="Periksa konfirmasi pembayaran terbaru"
                         >
-                            <span :class="{'animate-spin': isCheckingStatus}">🔄</span>
+                            <span :class="{'animate-spin': isCheckingStatus}">↻</span>
                             <span>Cek Status</span>
                         </button>
 
                         <button
                             type="button"
                             @click="simulatePayment"
-                            class="px-3.5 py-3.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-200 transition cursor-pointer"
+                            class="px-3.5 py-3 bg-slate-100 text-slate-600 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"
                             title="Khusus pengujian staging: set lunas seketika"
                         >
-                            ⚡ Simulasi Lunas (Dev)
+                            Simulasi Lunas (Dev)
                         </button>
                     </div>
 
                     <button
                         type="button"
-                        @click="cancelBooking"
-                        class="text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline py-2 px-3 transition cursor-pointer"
+                        @click="openCancelModal"
+                        class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline py-2 px-3 transition cursor-pointer"
                     >
                         Batalkan Pesanan
                     </button>
                 </div>
 
                 <!-- Status Check Feedback -->
-                <div v-if="statusCheckMessage" class="mt-4 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-xl text-xs font-medium">
-                    ℹ️ {{ statusCheckMessage }}
+                <div v-if="statusCheckMessage" class="mt-4 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg text-xs font-medium">
+                    {{ statusCheckMessage }}
                 </div>
             </div>
 
@@ -603,54 +683,94 @@ const disputeConclusion = computed(() => {
             </div>
 
             <!-- ======================================================== -->
+            <!-- SECTION: STATUS PEMBATALAN (JIKA STATUS CANCELLED)        -->
+            <!-- ======================================================== -->
+            <div v-if="booking.status === 'CANCELLED'" class="bg-rose-50/60 rounded-2xl p-6 sm:p-7 border border-rose-200 shadow-2xs print:hidden">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-bold text-rose-900">Sesi Bimbingan Dibatalkan</h3>
+                        <p class="text-xs text-rose-700 leading-relaxed">
+                            Pesanan ini dibatalkan oleh <strong class="font-semibold">{{ booking.cancelled_by === 'TUTOR' ? 'Tentor' : (booking.cancelled_by === 'ADMIN' ? 'Admin' : 'Murid') }}</strong>.
+                            <span v-if="booking.cancellation_reason" class="block mt-0.5">Alasan: "{{ booking.cancellation_reason }}"</span>
+                        </p>
+                        <div v-if="booking.refund_amount > 0" class="pt-2 flex items-center gap-2 text-xs font-semibold text-emerald-800">
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Pengembalian dana sebesar {{ formatRupiah(booking.refund_amount) }} telah masuk ke Saldo Dompet Murid.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
             <!-- SECTION 3: PIN TATAP MUKA & VERIFIKASI KEHADIRAN          -->
             <!-- ======================================================== -->
-            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
+            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-2xs print:hidden">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div class="space-y-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#355982]">Validasi Tatap Muka</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Wajib Sesi Selesai</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#355982]">Validasi Tatap Muka</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Wajib Sesi Selesai</span>
                         </div>
-                        <h3 class="text-lg font-black text-slate-800">Verifikasi Dua Pihak (Selesai Bimbingan)</h3>
+                        <h3 class="text-base font-bold text-slate-900">Verifikasi Dua Pihak (Selesai Bimbingan)</h3>
                         <p class="text-xs text-slate-500 leading-relaxed max-w-lg">
-                            PIN 6 digit ini adalah kunci pencairan dana escrow. Murid memberikan PIN ini kepada tentor hanya setelah kegiatan bimbingan belajar tatap muka di rumah benar-benar selesai.
+                            <template v-if="!isTutor">
+                                PIN 6 digit ini adalah kunci pencairan dana escrow. Berikan PIN ini kepada tentor hanya setelah kegiatan bimbingan belajar tatap muka di rumah benar-benar selesai.
+                            </template>
+                            <template v-else>
+                                Minta 6 digit PIN verifikasi dari murid saat kegiatan bimbingan tatap muka di lokasi telah selesai, lalu masukkan pada formulir di bawah.
+                            </template>
                         </p>
 
                         <!-- Status konfirmasi badge -->
                         <div class="flex flex-wrap gap-2 pt-2">
-                            <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.checked_in_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                📍 Check-in Tentor: {{ booking.checked_in_at ? 'Sudah Tiba' : 'Menunggu Tiba' }}
+                            <span :class="['px-2.5 py-1 rounded-md text-xs font-medium border', booking.checked_in_at ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
+                                Check-in Tentor: {{ booking.checked_in_at ? 'Sudah Tiba' : 'Menunggu Tiba' }}
                             </span>
-                            <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.student_confirmed_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                🙋 Konfirmasi Murid: {{ booking.student_confirmed_at ? 'Selesai' : 'Menunggu' }}
+                            <span :class="['px-2.5 py-1 rounded-md text-xs font-medium border', booking.student_confirmed_at ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
+                                Konfirmasi Murid: {{ booking.student_confirmed_at ? 'Selesai' : 'Menunggu' }}
                             </span>
-                            <span :class="['px-2.5 py-1 rounded-lg text-xs font-bold border', booking.tutor_confirmed_at ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                🧑‍🏫 Verifikasi Tentor: {{ booking.tutor_confirmed_at ? 'Selesai' : 'Menunggu' }}
+                            <span :class="['px-2.5 py-1 rounded-md text-xs font-medium border', booking.tutor_confirmed_at ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
+                                Verifikasi Tentor: {{ booking.tutor_confirmed_at ? 'Selesai' : 'Menunggu' }}
                             </span>
                         </div>
                     </div>
 
-                    <!-- PIN Box Murid -->
-                    <div class="bg-gradient-to-b from-blue-50 to-indigo-50 p-5 rounded-2xl border border-[#355982]/20 flex flex-col items-center justify-center text-center md:min-w-[240px]">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-widest">6-Digit PIN Murid</span>
-                        <div class="text-3xl font-black font-mono tracking-widest text-[#355982] my-2 bg-white px-5 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+                    <!-- PIN Box Khusus Murid -->
+                    <div v-if="!isTutor && booking.checkin_pin" class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center md:min-w-[220px]">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">6-Digit PIN Murid</span>
+                        <div class="text-2xl font-bold font-mono tracking-widest text-[#355982] my-2 bg-white px-5 py-2 rounded-lg border border-slate-200 shadow-2xs">
                             {{ booking.checkin_pin }}
                         </div>
-                        <span class="text-[10px] text-slate-500 max-w-[200px]">Berikan ke tentor setelah selesai belajar di rumah.</span>
+                        <span class="text-[11px] text-slate-500 max-w-[200px]">Berikan ke tentor setelah selesai belajar di rumah.</span>
+                    </div>
+
+                    <!-- Box Edukasi untuk Tentor (Zero-Trust) -->
+                    <div v-else-if="isTutor" class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center md:min-w-[220px]">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">PIN Terproteksi</span>
+                        <div class="text-xl font-bold font-mono tracking-widest text-slate-400 my-2 bg-white px-5 py-2 rounded-lg border border-slate-200">
+                            • • • • • •
+                        </div>
+                        <span class="text-[11px] text-slate-500 max-w-[200px]">Tanyakan PIN kepada murid/wali di lokasi bimbingan.</span>
                     </div>
                 </div>
 
                 <!-- Action Controls Sesuai Peran -->
-                <div class="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-end items-center">
+                <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-end items-center">
                     <!-- Sisi Tentor: Tombol Check-in -->
                     <div v-if="isTutor && !booking.checked_in_at">
                         <button
                             type="button"
                             @click="checkinByTutor"
-                            class="px-5 py-2.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#284464] transition cursor-pointer flex items-center gap-1.5"
+                            class="px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center gap-2"
                         >
-                            <span>📍</span>
+                            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
+                            </svg>
                             <span>Saya Sudah Tiba di Lokasi (Check-in)</span>
                         </button>
                     </div>
@@ -662,25 +782,42 @@ const disputeConclusion = computed(() => {
                             v-model="tutorPinInput"
                             placeholder="6 digit PIN murid"
                             maxlength="6"
-                            class="text-xs font-mono font-bold tracking-wider rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-44"
+                            class="text-xs font-mono font-bold tracking-wider rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-44"
                         />
                         <button
                             type="button"
                             @click="confirmByTutor"
-                            class="px-5 py-2.5 bg-[#E5DB91] text-[#6b6013] font-black text-xs rounded-xl shadow-md hover:bg-[#d8cd70] transition whitespace-nowrap cursor-pointer"
+                            class="px-4 py-2.5 bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-emerald-700 transition whitespace-nowrap cursor-pointer"
                         >
                             Verifikasi PIN &amp; Cairkan
                         </button>
                     </div>
 
-                    <!-- Sisi Murid: Konfirmasi Selesai -->
-                    <div v-if="!isTutor && !booking.student_confirmed_at">
+                    <!-- Sisi Tentor: Tombol Batalkan Sesi (Darurat) -->
+                    <div v-if="isTutor && !booking.tutor_confirmed_at">
+                        <button
+                            type="button"
+                            @click="openTutorCancelModal"
+                            class="px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer"
+                        >
+                            Batalkan Sesi (Darurat)
+                        </button>
+                    </div>
+
+                    <!-- Sisi Murid: Batalkan & Konfirmasi Selesai -->
+                    <div v-if="!isTutor && !booking.student_confirmed_at" class="flex items-center gap-3">
+                        <button
+                            type="button"
+                            @click="openCancelModal"
+                            class="px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer"
+                        >
+                            Batalkan Pesanan
+                        </button>
                         <button
                             type="button"
                             @click="confirmByStudent"
-                            class="px-6 py-3 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#284464] transition cursor-pointer flex items-center gap-2"
+                            class="px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center gap-2"
                         >
-                            <span>✅</span>
                             <span>Konfirmasi Sesi Selesai</span>
                         </button>
                     </div>
@@ -998,22 +1135,187 @@ const disputeConclusion = computed(() => {
         </div>
 
         <!-- ======================================================== -->
+        <!-- MODAL: PEMBATALAN OLEH SISWA (STUDENT CANCELLATION)      -->
+        <!-- ======================================================== -->
+        <Modal :show="showCancelModal" @close="closeCancelModal" maxWidth="lg">
+            <div class="p-6 sm:p-7">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Batalkan Pesanan Bimbingan</h3>
+                        <p class="text-xs text-slate-500">Ketentuan pengembalian dana bimbingan TEGOH</p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeCancelModal"
+                        class="text-slate-400 hover:text-slate-700 font-bold text-base p-1 cursor-pointer"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Info Jendela Waktu Pembatalan -->
+                <div v-if="cancellationPreview" class="mb-5 p-4 rounded-xl border text-xs space-y-2" :class="cancellationPreview.can_cancel ? 'bg-slate-50 border-slate-200' : 'bg-rose-50 border-rose-200 text-rose-900'">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-slate-600">Jendela Waktu:</span>
+                        <span class="font-bold text-slate-900">{{ cancellationPreview.window_label }}</span>
+                    </div>
+                    <p class="leading-relaxed text-slate-600">
+                        {{ cancellationPreview.description }}
+                    </p>
+                    <div v-if="cancellationPreview.can_cancel && booking.status !== 'PENDING_PAYMENT'" class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                        <span class="font-semibold text-slate-700">Estimasi Masuk ke Dompet:</span>
+                        <span class="font-bold text-emerald-700 text-sm font-mono">{{ formatRupiah(cancellationPreview.refund_amount) }}</span>
+                    </div>
+                </div>
+
+                <!-- Jika Terkunci (< 2 Jam) -->
+                <div v-if="cancellationPreview && !cancellationPreview.can_cancel" class="space-y-4">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Sesi bimbingan dimulai kurang dari 2 jam lagi. Untuk menjaga kepastian waktu tentor, pembatalan mandiri tidak dapat diproses langsung.
+                    </p>
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button
+                            type="button"
+                            @click="closeCancelModal"
+                            class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"
+                        >
+                            Tutup
+                        </button>
+                        <button
+                            type="button"
+                            @click="closeCancelModal(); openDisputeModal();"
+                            class="px-5 py-2.5 bg-amber-600 text-white font-semibold text-xs rounded-lg hover:bg-amber-700 transition cursor-pointer"
+                        >
+                            Ajukan Sengketa (Dispute)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Jika Boleh Batal -->
+                <form v-else @submit.prevent="submitCancel" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alasan Pembatalan (Opsional)</label>
+                        <textarea
+                            v-model="cancelForm.reason"
+                            rows="3"
+                            placeholder="Tuliskan alasan pembatalan bimbingan..."
+                            class="w-full text-xs rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-slate-50/50 p-3 leading-relaxed"
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button
+                            type="button"
+                            @click="closeCancelModal"
+                            class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"
+                        >
+                            Kembali
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="cancelForm.processing"
+                            class="px-5 py-2.5 bg-rose-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer"
+                        >
+                            <span v-if="cancelForm.processing">Memproses...</span>
+                            <span v-else>Konfirmasi Batalkan Pesanan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </Modal>
+
+        <!-- ======================================================== -->
+        <!-- MODAL: PEMBATALAN DARURAT TENTOR (TUTOR EMERGENCY CANCEL) -->
+        <!-- ======================================================== -->
+        <Modal :show="showTutorCancelModal" @close="closeTutorCancelModal" maxWidth="lg">
+            <div class="p-6 sm:p-7">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Pembatalan Sesi Darurat (Tentor)</h3>
+                        <p class="text-xs text-slate-500">Protokol darurat ketidakhadiran pengajar</p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeTutorCancelModal"
+                        class="text-slate-400 hover:text-slate-700 font-bold text-base p-1 cursor-pointer"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Kebijakan Darurat Callout -->
+                <div class="mb-5 p-4 rounded-xl border border-amber-200 bg-amber-50/70 text-xs text-amber-900 space-y-2">
+                    <div class="font-bold flex items-center gap-1.5 text-amber-950">
+                        <span>Pemberitahuan Penting:</span>
+                    </div>
+                    <p class="leading-relaxed">
+                        100% total biaya yang dibayarkan murid ({{ formatRupiah(booking.total_amount) }}) akan langsung dikembalikan ke Saldo Dompet Murid seketika.
+                    </p>
+                    <p class="leading-relaxed text-[11px] text-amber-800">
+                        Kuota pembatalan darurat tentor bebas penalti adalah maksimal 1 kali per 30 hari.
+                    </p>
+                </div>
+
+                <form @submit.prevent="submitTutorCancel" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alasan Resmi Pembatalan Darurat</label>
+                        <select
+                            v-model="tutorCancelForm.reason"
+                            class="w-full text-xs font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-white py-2.5 px-3 text-slate-800"
+                            required
+                        >
+                            <option v-for="r in tutorCancelReasons" :key="r" :value="r">
+                                {{ r }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div v-if="tutorCancelForm.reason === 'Alasan Mendesak Lainnya'">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jelaskan Kendala Mendesak</label>
+                        <textarea
+                            v-model="tutorCancelForm.custom_reason"
+                            rows="3"
+                            placeholder="Jelaskan kondisi darurat yang dialami..."
+                            class="w-full text-xs rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-slate-50/50 p-3 leading-relaxed"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button
+                            type="button"
+                            @click="closeTutorCancelModal"
+                            class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"
+                        >
+                            Kembali
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="tutorCancelForm.processing"
+                            class="px-5 py-2.5 bg-rose-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer"
+                        >
+                            <span v-if="tutorCancelForm.processing">Memproses...</span>
+                            <span v-else>Konfirmasi Pembatalan Darurat</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </Modal>
+
+        <!-- ======================================================== -->
         <!-- MODAL: AJUKAN SENGKETA / KENDALA                         -->
         <!-- ======================================================== -->
         <Modal :show="showDisputeModal" @close="closeDisputeModal" maxWidth="lg">
-            <div class="p-6 sm:p-8">
+            <div class="p-6 sm:p-7">
                 <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg">⚠️</span>
-                        <div>
-                            <h3 class="font-black text-slate-900 text-lg">Laporkan Kendala / Ajukan Sengketa</h3>
-                            <p class="text-xs text-slate-500">Pusat Mediasi &amp; Resolusi Escrow TEGOH</p>
-                        </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Laporkan Kendala / Ajukan Sengketa</h3>
+                        <p class="text-xs text-slate-500">Pusat Mediasi &amp; Resolusi Escrow TEGOH</p>
                     </div>
                     <button
                         type="button"
                         @click="closeDisputeModal"
-                        class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1 cursor-pointer"
+                        class="text-slate-400 hover:text-slate-700 font-bold text-base p-1 cursor-pointer"
                     >
                         ✕
                     </button>
@@ -1021,10 +1323,10 @@ const disputeConclusion = computed(() => {
 
                 <form @submit.prevent="submitDispute" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Kendala</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Kendala</label>
                         <select
                             v-model="disputeForm.category"
-                            class="w-full text-xs font-bold rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 py-2.5 px-3 text-slate-800"
+                            class="w-full text-xs font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-white py-2.5 px-3 text-slate-800"
                             required
                         >
                             <option v-for="cat in disputeCategoryOptions" :key="cat" :value="cat">
@@ -1034,23 +1336,23 @@ const disputeConclusion = computed(() => {
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Detail Alasan / Penjelasan Kendala</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Detail Alasan / Penjelasan Kendala</label>
                         <textarea
                             v-model="disputeForm.reason"
                             rows="4"
                             placeholder="Jelaskan secara rinci kronologi kendala yang dihadapi..."
-                            class="w-full text-xs rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 p-3 leading-relaxed"
+                            class="w-full text-xs rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-slate-50/50 p-3 leading-relaxed"
                             required
                         ></textarea>
-                        <div v-if="disputeForm.errors.reason" class="text-rose-600 text-[11px] mt-1 font-bold">
+                        <div v-if="disputeForm.errors.reason" class="text-rose-600 text-[11px] mt-1 font-semibold">
                             {{ disputeForm.errors.reason }}
                         </div>
                     </div>
 
                     <!-- Info Note -->
-                    <div class="p-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl text-xs flex items-start gap-3">
-                        <span class="text-lg shrink-0">🛡️</span>
-                        <p class="leading-relaxed font-medium">
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-xs flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-1"></span>
+                        <p class="leading-relaxed">
                             Mengajukan sengketa akan membekukan dana di sistem escrow hingga ditengahi oleh Admin.
                         </p>
                     </div>
@@ -1059,17 +1361,17 @@ const disputeConclusion = computed(() => {
                         <button
                             type="button"
                             @click="closeDisputeModal"
-                            class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition cursor-pointer"
+                            class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             :disabled="disputeForm.processing || !disputeForm.reason.trim()"
-                            class="px-6 py-2.5 bg-rose-600 text-white font-black text-xs rounded-xl shadow-md hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
+                            class="px-5 py-2.5 bg-rose-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
                         >
-                            <span v-if="disputeForm.processing" class="inline-block animate-spin">⌛</span>
-                            <span>Kirim Laporan Sengketa</span>
+                            <span v-if="disputeForm.processing">Mengirim...</span>
+                            <span v-else>Kirim Laporan Sengketa</span>
                         </button>
                     </div>
                 </form>

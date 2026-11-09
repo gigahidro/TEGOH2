@@ -609,8 +609,8 @@ const formatRupiah = (val) => {
                                     </div>
 
                                     <div class="flex items-center gap-2">
-                                        <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-                                            PIN: {{ b.checkin_pin || '******' }}
+                                        <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                            {{ b.checked_in_at ? 'Telah Check-In' : 'Belum Check-In' }}
                                         </span>
                                         <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             {{ b.status }}

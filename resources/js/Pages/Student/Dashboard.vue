@@ -61,6 +61,14 @@ const executeSearch = () => {
                             Temukan tentor terbaik dari kampus terkemuka yang siap datang ke lokasi belajarmu hari ini.
                         </p>
 
+                        <!-- Saldo Dompet Murid jika ada saldo refund -->
+                        <div v-if="Number($page.props.auth.user.wallet_balance || 0) > 0" class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 text-xs font-semibold">
+                            <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M1 4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a1 1 0 0 1-1 1h-1a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4Zm13 6a1 1 0 1 0 0 2h1v-2h-1Z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Saldo Dompet: Rp {{ Number($page.props.auth.user.wallet_balance || 0).toLocaleString('id-ID') }} (Dapat digunakan saat checkout)</span>
+                        </div>
+
                         <!-- Zona Alamat Active Notification -->
                         <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
                             <span class="text-blue-200">Zonasi Alamat Anda:</span>

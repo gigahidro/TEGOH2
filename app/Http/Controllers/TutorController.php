@@ -122,6 +122,7 @@ class TutorController extends Controller
             ->orderBy('bookings.start_time', 'asc')
             ->get()
             ->map(function ($b) {
+                $b->checkin_pin = null; // Zero-trust PIN: Tidak diekspos ke antarmuka tentor
                 $b->student_avatar_full_url = $b->student_avatar_url ? asset('storage/' . $b->student_avatar_url) : null;
                 $b->formatted_time = substr($b->start_time, 0, 5) . ' - ' . substr($b->end_time, 0, 5) . ' WIB';
                 return $b;

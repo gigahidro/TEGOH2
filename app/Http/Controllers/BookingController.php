@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Bookings\CreateBookingAction;
 use App\Actions\Bookings\CheckinBookingAction;
 use App\Actions\Bookings\ConfirmBookingAction;
+use App\Actions\Bookings\CancelBookingAction;
 use App\Actions\Reviews\CreateReviewAction;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
@@ -103,6 +104,16 @@ class BookingController extends Controller
 
         $invoiceNumber = 'INV/' . ($booking->created_at ? $booking->created_at->format('Ymd') : date('Ymd')) . '/' . $booking->booking_code;
 
+        // Zero-trust: Sembunyikan PIN check-in jika diakses oleh pihak tentor
+        if ($isTutor && !$isStudent) {
+            $booking->checkin_pin = null;
+        }
+
+        $cancellationPreview = null;
+        if ($isStudent && in_array($booking->status, ['PENDING_PAYMENT', 'PAID', 'CONFIRMED_BY_TUTOR'])) {
+            $cancellationPreview = app(CancelBookingAction::class)->previewStudentCancellation($booking);
+        }
+
         return Inertia::render('Student/Booking/Show', [
             'booking' => $booking,
             'isTutor' => $isTutor,
@@ -110,6 +121,8 @@ class BookingController extends Controller
             'snapRedirectUrl' => $snapRedirectUrl,
             'expiresAt' => $expiresAt,
             'invoiceNumber' => $invoiceNumber,
+            'cancellationPreview' => $cancellationPreview,
+            'studentWalletBalance' => $isStudent ? (float) ($user->wallet_balance ?? 0) : 0,
             'midtransClientKey' => config('services.midtrans.client_key'),
             'midtransIsProduction' => $isProduction,
         ]);
@@ -155,29 +168,88 @@ class BookingController extends Controller
         ]);
     }
 
-    public function cancel($id)
+    public function cancel(Request $request, $id, CancelBookingAction $action)
     {
-        $booking = Booking::with('transaction')->findOrFail($id);
+        $booking = Booking::with(['transaction', 'tutor'])->findOrFail($id);
+        $user = auth()->user();
+
+        $result = $action->cancelByStudent($booking, $user, $request->input('reason'));
+
+        return redirect()->route('student.booking.show', $booking->id)
+            ->with('success', $result['message']);
+    }
+
+    public function tutorCancel(Request $request, $id, CancelBookingAction $action)
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:1000'],
+        ], [
+            'reason.required' => 'Pilih atau tuliskan alasan pembatalan darurat Anda.',
+        ]);
+
+        $booking = Booking::with(['transaction', 'student'])->findOrFail($id);
+        $user = auth()->user();
+
+        $result = $action->cancelByTutor($booking, $user, $validated['reason']);
+
+        if (!empty($result['warning'])) {
+            session()->flash('warning', $result['warning']);
+        }
+
+        return back()->with('success', $result['message']);
+    }
+
+    public function cancelPreview($id, CancelBookingAction $action)
+    {
+        $booking = Booking::findOrFail($id);
+        $user = auth()->user();
+
+        if ($booking->student_id !== $user->id && $user->role !== 'ADMIN') {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        return response()->json($action->previewStudentCancellation($booking));
+    }
+
+    public function payWithWallet(Request $request, $id)
+    {
+        $booking = Booking::with(['transaction', 'student'])->findOrFail($id);
         $user = auth()->user();
 
         if ($booking->student_id !== $user->id) {
-            abort(403, 'Hanya murid pembuat pesanan yang dapat membatalkan pesanan ini.');
+            abort(403, 'Akses tidak sah.');
         }
 
         if ($booking->status !== 'PENDING_PAYMENT') {
-            return back()->with('error', 'Hanya pesanan yang belum dibayar yang dapat dibatalkan secara langsung.');
+            return back()->with('error', 'Pesanan ini sudah tidak berstatus menunggu pembayaran.');
         }
 
-        $booking->update(['status' => 'CANCELLED']);
+        $totalAmount = (float) $booking->total_amount;
+        $walletBalance = (float) ($user->wallet_balance ?? 0);
 
-        if ($booking->transaction) {
-            $booking->transaction->update([
-                'payment_status' => 'CANCELLED',
+        if ($walletBalance < $totalAmount) {
+            return back()->with('error', 'Saldo dompet Anda (Rp ' . number_format($walletBalance, 0, ',', '.') . ') tidak mencukupi untuk pembayaran sebesar Rp ' . number_format($totalAmount, 0, ',', '.') . '.');
+        }
+
+        DB::transaction(function () use ($booking, $user, $totalAmount) {
+            $user->decrement('wallet_balance', $totalAmount);
+
+            $booking->update([
+                'status' => 'PAID',
             ]);
-        }
+
+            if ($booking->transaction) {
+                $booking->transaction->update([
+                    'payment_method' => 'WALLET',
+                    'payment_status' => 'SETTLED',
+                    'escrow_status' => 'HELD',
+                    'paid_at' => now(),
+                ]);
+            }
+        });
 
         return redirect()->route('student.booking.show', $booking->id)
-            ->with('success', 'Pesanan berhasil dibatalkan. Slot jadwal tentor telah dibebaskan kembali.');
+            ->with('success', 'Pembayaran bimbingan berhasil diselesaikan menggunakan Saldo Dompet TEGOH! Dana Anda kini aman di Escrow.');
     }
 
     public function getSnapToken($id, \App\Services\MidtransService $midtransService)

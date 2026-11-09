@@ -30,7 +30,17 @@ class ResolveDisputeAction
                 $dispute->status = 'RESOLVED_REFUND';
                 if ($booking) {
                     $booking->status = 'CANCELLED';
+                    $booking->cancelled_by = 'ADMIN';
+                    $booking->cancellation_reason = 'Dispute resolved by Admin: ' . ($resolutionNote ?? 'Pengembalian dana 100% disetujui');
+                    $booking->refund_amount = $booking->total_amount;
+                    $booking->cancellation_fee = 0.00;
+                    $booking->cancelled_at = $now;
                     $booking->save();
+
+                    // Kembalikan 100% total dana ke saldo dompet murid
+                    if ($booking->student) {
+                        $booking->student->increment('wallet_balance', $booking->total_amount);
+                    }
                 }
                 if ($transaction) {
                     $transaction->update([

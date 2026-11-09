@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade', 'wallet_balance'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -25,6 +25,10 @@ class User extends Authenticatable implements FilamentUser
     use HasFactory, Notifiable, HasUuids, HasApiTokens;
 
     protected $appends = ['avatar_full_url'];
+
+    protected $casts = [
+        'wallet_balance' => 'decimal:2',
+    ];
 
     public function canAccessPanel(Panel $panel): bool
     {

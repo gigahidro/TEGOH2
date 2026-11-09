@@ -61,3 +61,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - **Palet & Tipografi Bersih**: Konsisten menggunakan TEGOH Navy (`#355982`), Slate neutrals, dan Emerald accents dengan hirarki teks yang tegas (kontras tinggi, label ringkas).
 - **Desain Kalm & Bertaste**: Utamakan kemudahan fungsi, keterbacaan, dan micro-interaction yang halus tanpa ornamen dekoratif berlebihan.
 
+# Cancellation, Refund & Security Architecture
+- Detail spesifikasi lengkap pembatalan sesi, refund dompet siswa, kompensasi tentor, dan keamanan PIN check-in tertuang pada [`docs/CANCELLATION_REFUND_SPEC.md`](file:///d:/FOLDER%20GIGA/WIBAWA/APLIKASI/TEGOH2/docs/CANCELLATION_REFUND_SPEC.md). Setiap agen wajib mematuhi aturan time-window dan zero-trust PIN ini.
+
+
