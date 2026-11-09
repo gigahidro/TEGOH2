@@ -101,7 +101,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Materi/Soal'),
-        content: Text('Apakah Anda yakin ingin menghapus "${item.title}"? Berkas di storage Cloudflare R2 juga akan dihapus permanen.'),
+        content: Text('Apakah Anda yakin ingin menghapus "${item.title}"? Berkas materi ini akan dihapus secara permanen.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -287,7 +287,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                           ),
                         ),
                         icon: const Icon(Icons.cloud_upload),
-                        label: const Text('Unggah ke Cloudflare R2', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text('Unggah Modul', style: TextStyle(fontWeight: FontWeight.bold)),
                         onPressed: () async {
                           final title = titleController.text.trim();
                           final path = filePathController.text.trim();
@@ -322,7 +322,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                               SnackBar(
                                 content: Text(
                                   success
-                                      ? 'Materi "$title" berhasil diunggah ke R2!'
+                                      ? 'Materi "$title" berhasil diunggah!'
                                       : 'Gagal mengunggah materi.',
                                 ),
                                 backgroundColor: success ? Colors.green : Colors.red,
