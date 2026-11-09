@@ -195,10 +195,6 @@ const faqs = [
                                     <p class="text-xs text-slate-600 font-medium">Temukan guru privat terdekat</p>
                                 </div>
                             </div>
-                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70 flex items-center gap-1.5 shadow-xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                Siap Datang
-                            </span>
                         </div>
 
                         <form @submit.prevent="handleSearch" class="space-y-4">
