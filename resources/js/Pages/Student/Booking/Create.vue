@@ -3,69 +3,216 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import LocationPicker from '@/Components/LocationPicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
     tutor: Object,
-    districts: Array,
+    tutorSubjects: {
+        type: Array,
+        default: () => [],
+    },
+    districts: {
+        type: Array,
+        default: () => [],
+    },
     activeSlots: {
         type: Array,
         default: () => [],
-    }
+    },
+    existingBookings: {
+        type: Array,
+        default: () => [],
+    },
 });
 
-const dayNames = {
-    0: 'Minggu',
-    1: 'Senin',
-    2: 'Selasa',
-    3: 'Rabu',
-    4: 'Kamis',
-    5: 'Jumat',
-    6: 'Sabtu',
-};
+const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const dayNamesShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+// 1. Mata Pelajaran: Disesuaikan dengan pilihan tentor
+const availableSubjects = computed(() => {
+    if (Array.isArray(props.tutorSubjects) && props.tutorSubjects.length > 0) {
+        return props.tutorSubjects;
+    }
+    if (Array.isArray(props.tutor?.subjects_list) && props.tutor.subjects_list.length > 0) {
+        return props.tutor.subjects_list;
+    }
+    if (Array.isArray(props.tutor?.subjects)) {
+        return props.tutor.subjects;
+    }
+    if (typeof props.tutor?.subjects === 'string') {
+        try {
+            const parsed = JSON.parse(props.tutor.subjects);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {}
+    }
+    return [
+        'Matematika SMA',
+        'Fisika SMA',
+        'Kimia SMA',
+        'Biologi SMA',
+        'Bahasa Inggris SMA',
+        'Bahasa Indonesia SMA',
+        'Persiapan UTBK/SNBT',
+    ];
+});
+
+// Tanggal awal (hari ini)
+const todayIso = new Date().toISOString().split('T')[0];
 
 const form = useForm({
     tutor_id: props.tutor.id,
-    subject_name: 'Matematika',
+    subject_name: availableSubjects.value[0] || 'Matematika SMA',
     district_id: props.districts.length > 0 ? props.districts[0].id : '',
     learning_address: '',
     latitude: null,
     longitude: null,
     gmaps_link: '',
     address_notes: '',
-    scheduled_date: new Date().toISOString().split('T')[0],
+    scheduled_date: todayIso,
     start_time: '15:30',
     duration_hours: 2,
 });
 
-const subjects = [
-    'Matematika',
-    'Fisika',
-    'Kimia',
-    'Biologi',
-    'Bahasa Inggris',
-    'Bahasa Indonesia',
-    'Ekonomi',
-    'Geografi',
-];
+// Watcher otomatis: selalu buat tautan Google Maps saat koordinat terisi
+watch(
+    [() => form.latitude, () => form.longitude],
+    ([lat, lng]) => {
+        if (lat && lng) {
+            form.gmaps_link = `https://www.google.com/maps?q=${lat},${lng}`;
+        }
+    },
+    { immediate: true }
+);
 
-const timeSlots = [
-    '08:00', '09:30', '11:00', '13:00', '14:30', '15:30', '16:30', '18:30', '19:30'
-];
-
+// Opsi Durasi
 const durationOptions = [1, 2, 3, 4];
 
-// Standar Tarif Terpusat TEGOH:
-// - Honor Tentor: Rp 50.000 / jam
-// - Keuntungan TEGOH (Biaya Layanan & Escrow): Rp 10.000 / jam
-// - Total Dibayar Murid: Rp 60.000 / jam
-const tutorRatePerHour = 50000;
-const platformFeePerHour = 10000;
-const studentRatePerHour = 60000;
+// Standar Tarif Terpusat TEGOH: Rp 60.000 / jam
+const ratePerHour = 60000;
+const totalAmount = computed(() => ratePerHour * form.duration_hours);
 
-const lessonPrice = computed(() => tutorRatePerHour * form.duration_hours);
-const platformFee = computed(() => platformFeePerHour * form.duration_hours);
-const totalAmount = computed(() => studentRatePerHour * form.duration_hours);
+// Jam Selesai Sesi
+const sessionEndTime = computed(() => {
+    if (!form.start_time) return '';
+    const parts = form.start_time.split(':');
+    const hours = parseInt(parts[0], 10);
+    const minutes = parseInt(parts[1] || '0', 10);
+    const totalMinutes = hours * 60 + minutes + form.duration_hours * 60;
+    const endH = Math.floor(totalMinutes / 60);
+    const endM = totalMinutes % 60;
+    return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+});
+
+// Strip Tanggal 14 Hari ke Depan
+const availableDates = computed(() => {
+    const list = [];
+    const base = new Date();
+    for (let i = 0; i < 14; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const iso = d.toISOString().split('T')[0];
+        const dayOfWeek = d.getDay();
+        const hasTutorSlot = (props.activeSlots || []).some(
+            (slot) => slot.day_of_week === dayOfWeek && slot.is_active
+        );
+
+        list.push({
+            dateIso: iso,
+            dayOfWeek,
+            dayName: dayNames[dayOfWeek],
+            dayShort: dayNamesShort[dayOfWeek],
+            dayNumber: d.getDate(),
+            monthShort: monthNamesShort[d.getMonth()],
+            isToday: i === 0,
+            hasTutorSlot,
+        });
+    }
+    return list;
+});
+
+// Slot Jam Standar & Dinamis
+const baseTimeSlots = [
+    '08:00', '09:00', '10:00', '11:00',
+    '13:00', '14:00', '15:00', '15:30',
+    '16:00', '17:00', '18:30', '19:00', '20:00'
+];
+
+// Evaluasi Kotak Jam untuk Tanggal yang Dipilih
+const gridTimeSlots = computed(() => {
+    if (!form.scheduled_date) return [];
+
+    const selectedD = new Date(form.scheduled_date + 'T00:00:00');
+    const dayOfWeek = selectedD.getDay();
+
+    // Kumpulkan seluruh kandidat jam (base + custom tutor slots untuk hari ini)
+    const slotSet = new Set(baseTimeSlots);
+    (props.activeSlots || []).forEach((slot) => {
+        if (slot.day_of_week === dayOfWeek && slot.start_time) {
+            slotSet.add(slot.start_time.substring(0, 5));
+        }
+    });
+
+    const sortedSlots = Array.from(slotSet).sort((a, b) => a.localeCompare(b));
+    const tutorSlotsForDay = (props.activeSlots || []).filter(
+        (s) => s.day_of_week === dayOfWeek && s.is_active
+    );
+    const hasAnySlotsConfigured = (props.activeSlots || []).length > 0;
+
+    return sortedSlots.map((time) => {
+        // Hitung perkiraan jam selesai untuk slot ini berdasarkan durasi
+        const [h, m] = time.split(':').map(Number);
+        const startTotalMin = h * 60 + m;
+        const endTotalMin = startTotalMin + form.duration_hours * 60;
+        const endH = Math.floor(endTotalMin / 60);
+        const endM = endTotalMin % 60;
+        const timeEndStr = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+
+        // Cek apakah di dalam jadwal ketersediaan tentor
+        let isWithinTutorHours = false;
+        if (!hasAnySlotsConfigured) {
+            // Jika tentor belum atur slot, default bimbingan pukul 08:00 - 21:00
+            isWithinTutorHours = startTotalMin >= 8 * 60 && endTotalMin <= 21 * 60;
+        } else {
+            isWithinTutorHours = tutorSlotsForDay.some((slot) => {
+                const sStart = slot.start_time.substring(0, 5);
+                const sEnd = slot.end_time.substring(0, 5);
+                return time >= sStart && timeEndStr <= sEnd;
+            });
+        }
+
+        // Cek apakah slot ini bertabrakan dengan booking lain yang sudah terisi
+        const isBooked = (props.existingBookings || []).some((b) => {
+            if (b.scheduled_date !== form.scheduled_date) return false;
+            const bStart = b.start_time.substring(0, 5);
+            const bEnd = b.end_time.substring(0, 5);
+            return time < bEnd && timeEndStr > bStart;
+        });
+
+        // Tentukan status akhir
+        let status = 'available'; // available, booked, unavailable
+        if (isBooked) {
+            status = 'booked';
+        } else if (!isWithinTutorHours) {
+            status = 'unavailable';
+        }
+
+        return {
+            time,
+            timeEnd: timeEndStr,
+            status,
+            isBooked,
+            isWithinTutorHours,
+        };
+    });
+});
+
+// Format Tanggal Terpilih
+const formattedSelectedDate = computed(() => {
+    if (!form.scheduled_date) return '';
+    const d = new Date(form.scheduled_date + 'T00:00:00');
+    return `${dayNames[d.getDay()]}, ${d.getDate()} ${monthNamesShort[d.getMonth()]} ${d.getFullYear()}`;
+});
 
 const submit = () => {
     form.post(route('student.booking.store'));
@@ -76,13 +223,41 @@ const submit = () => {
     <Head :title="`Reservasi Sesi - ${tutor.tutor_name || tutor.name}`" />
 
     <AuthenticatedLayout>
-        <div class="bg-[#6981A4] pt-8 pb-20">
+        <!-- Header Banner: TEGOH Navy Styling (#355982) -->
+        <div class="bg-[#355982] pt-8 pb-20 text-white">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <Link :href="route('student.tutor_profile', tutor.id)" class="text-white/80 hover:text-white flex items-center gap-2 text-sm font-semibold mb-4 transition">
-                    &larr; Kembali ke Profil Tentor
+                <!-- Sleek Back Pill Button -->
+                <Link
+                    :href="route('student.tutor_profile', tutor.id)"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs transition mb-4 shadow-2xs group"
+                >
+                    <svg class="w-4 h-4 text-white/80 group-hover:text-white transition group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>Kembali ke Profil Tentor</span>
                 </Link>
-                <h1 class="text-2xl sm:text-3xl font-black text-white">Reservasi Sesi Belajar</h1>
-                <p class="text-white/80 text-sm mt-1">Lengkapi detail jadwal dan lokasi bimbingan tatap muka di rumah Anda.</p>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-white/10 text-white/90 text-xs font-medium mb-2 border border-white/15">
+                            Bimbingan Tatap Muka
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Reservasi Sesi Belajar</h1>
+                        <p class="text-white/80 text-sm mt-1">Tentukan jadwal belajar dan lokasi bimbingan privat di rumah Anda.</p>
+                    </div>
+
+                    <div class="hidden sm:flex items-center gap-3 bg-white/10 backdrop-blur-xs px-4 py-2.5 rounded-xl border border-white/15">
+                        <UserAvatar
+                            :src="tutor.avatar_full_url"
+                            :name="tutor.tutor_name || tutor.name"
+                            size="md"
+                        />
+                        <div class="text-left">
+                            <div class="text-xs text-white/70">Tentor Pilihan:</div>
+                            <div class="text-sm font-bold text-white">{{ tutor.tutor_name || tutor.name }}</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -91,90 +266,55 @@ const submit = () => {
                 <!-- Main Form Column (2 Cols) -->
                 <div class="lg:col-span-2 space-y-6">
                     <form @submit.prevent="submit" class="space-y-6">
-                        <!-- Step 1: Mata Pelajaran -->
-                        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-100">
-                            <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-[#6981A4]/10 text-[#6981A4] flex items-center justify-center text-sm font-black">1</span>
-                                Pilih Mata Pelajaran (SMA)
-                            </h2>
-                            <p class="text-xs text-slate-500 mb-4">Pilih materi yang ingin difokuskan pada sesi ini.</p>
-                            
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- Step 1: Mata Pelajaran (Disesuaikan dengan Mapel Tentor) -->
+                        <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">1</span>
+                                    Pilih Mata Pelajaran
+                                </h2>
+                                <span class="text-xs text-slate-500 font-medium">
+                                    {{ availableSubjects.length }} Mapel Diajarkan
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-4">Materi yang diajarkan oleh {{ tutor.tutor_name || tutor.name }} untuk sesi ini.</p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                 <button
                                     type="button"
-                                    v-for="sub in subjects"
+                                    v-for="sub in availableSubjects"
                                     :key="sub"
                                     @click="form.subject_name = sub"
                                     :class="[
-                                        'py-2.5 px-3 rounded-xl text-xs font-bold text-center border transition',
+                                        'py-2.5 px-3 rounded-lg text-xs font-semibold text-left border transition flex items-center justify-between cursor-pointer',
                                         form.subject_name === sub
-                                            ? 'bg-[#6981A4] text-white border-[#6981A4] shadow-md shadow-[#6981A4]/20'
-                                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                            ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
+                                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
                                     ]"
                                 >
-                                    {{ sub }}
+                                    <span class="truncate">{{ sub }}</span>
+                                    <svg v-if="form.subject_name === sub" class="w-4 h-4 shrink-0 text-white ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                    </svg>
                                 </button>
                             </div>
                             <p v-if="form.errors.subject_name" class="text-red-500 text-xs mt-2">{{ form.errors.subject_name }}</p>
                         </div>
 
-                        <!-- Step 2: Jadwal & Durasi -->
-                        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-100">
-                            <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-[#6981A4]/10 text-[#6981A4] flex items-center justify-center text-sm font-black">2</span>
-                                Waktu &amp; Durasi Belajar
-                            </h2>
-                            <p class="text-xs text-slate-500 mb-4">Tentukan hari dan jam bimbingan yang diinginkan.</p>
-
-                            <!-- Availability hint -->
-                            <div v-if="activeSlots && activeSlots.length > 0" class="mb-5 p-3.5 bg-blue-50/70 border border-blue-100 rounded-2xl">
-                                <div class="text-xs font-bold text-blue-900 mb-1.5 flex items-center gap-1.5">
-                                    <span>🗓️ Jadwal Luang {{ tutor.tutor_name || tutor.name }}:</span>
-                                </div>
-                                <div class="flex flex-wrap gap-2">
-                                    <button
-                                        type="button"
-                                        v-for="slot in activeSlots"
-                                        :key="slot.id"
-                                        @click="form.start_time = slot.start_time.substring(0, 5)"
-                                        class="px-2.5 py-1.5 bg-white hover:bg-blue-100/70 text-blue-800 text-[11px] font-semibold rounded-lg border border-blue-200 shadow-2xs transition flex items-center gap-1 cursor-pointer"
-                                        :class="form.start_time === slot.start_time.substring(0, 5) ? 'ring-2 ring-[#355982] bg-blue-50 font-bold' : ''"
-                                        :title="'Klik untuk memilih jam ' + slot.start_time.substring(0, 5)"
-                                    >
-                                        <span>⏰</span>
-                                        <span>{{ dayNames[slot.day_of_week] }} ({{ slot.start_time.substring(0, 5) }} - {{ slot.end_time.substring(0, 5) }})</span>
-                                    </button>
-                                </div>
+                        <!-- Step 2: Jadwal & Durasi (Timesheet Grid Kotak-Kotak) -->
+                        <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">2</span>
+                                    Waktu &amp; Durasi Belajar
+                                </h2>
+                                <span class="text-xs text-slate-500 font-medium">Tabel Ketersediaan</span>
                             </div>
+                            <p class="text-xs text-slate-500 mb-5">Pilih tanggal bimbingan, tentukan durasi sesi, dan klik kotak jam yang tersedia.</p>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Belajar</label>
-                                    <input
-                                        type="date"
-                                        v-model="form.scheduled_date"
-                                        :min="new Date().toISOString().split('T')[0]"
-                                        class="w-full text-sm rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium"
-                                        required
-                                    />
-                                    <p v-if="form.errors.scheduled_date" class="text-red-500 text-xs mt-1">{{ form.errors.scheduled_date }}</p>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Jam Mulai</label>
-                                    <select
-                                        v-model="form.start_time"
-                                        class="w-full text-sm rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium"
-                                        required
-                                    >
-                                        <option v-for="time in timeSlots" :key="time" :value="time">{{ time }} WIB</option>
-                                    </select>
-                                    <p v-if="form.errors.start_time" class="text-red-500 text-xs mt-1">{{ form.errors.start_time }}</p>
-                                </div>
-                            </div>
-
-                            <div class="mt-4">
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Durasi Belajar</label>
+                            <!-- Sub-step 2A: Pemilihan Durasi -->
+                            <div class="mb-5">
+                                <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Durasi Sesi</label>
                                 <div class="grid grid-cols-4 gap-2">
                                     <button
                                         type="button"
@@ -182,47 +322,189 @@ const submit = () => {
                                         :key="d"
                                         @click="form.duration_hours = d"
                                         :class="[
-                                            'py-2.5 rounded-xl text-xs font-bold border transition text-center',
+                                            'py-2 px-3 rounded-lg text-xs font-bold border transition text-center cursor-pointer',
                                             form.duration_hours === d
-                                                ? 'bg-[#E5DB91] text-[#7a6e17] border-[#d8cd70] shadow-sm font-black'
-                                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                                         ]"
                                     >
                                         {{ d }} Jam
+                                        <span v-if="d === 2" class="block text-[10px] font-normal opacity-90">(Standar)</span>
                                     </button>
                                 </div>
                                 <p v-if="form.errors.duration_hours" class="text-red-500 text-xs mt-1">{{ form.errors.duration_hours }}</p>
                             </div>
+
+                            <!-- Sub-step 2B: Strip Pilihan Tanggal 14 Hari -->
+                            <div class="mb-5">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="block text-xs font-bold text-slate-700">Pilih Tanggal Belajar</label>
+                                    <input
+                                        type="date"
+                                        v-model="form.scheduled_date"
+                                        :min="todayIso"
+                                        class="text-xs py-1 px-2.5 rounded-lg border-slate-200 text-slate-700 bg-slate-50 font-medium focus:ring-[#355982] focus:border-[#355982]"
+                                        title="Pilih tanggal manual"
+                                    />
+                                </div>
+
+                                <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
+                                    <button
+                                        type="button"
+                                        v-for="item in availableDates"
+                                        :key="item.dateIso"
+                                        @click="form.scheduled_date = item.dateIso"
+                                        :class="[
+                                            'shrink-0 flex flex-col items-center justify-center w-14 py-2 rounded-xl border text-center transition cursor-pointer',
+                                            form.scheduled_date === item.dateIso
+                                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                        ]"
+                                    >
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider opacity-80">{{ item.dayShort }}</span>
+                                        <span class="text-sm font-black">{{ item.dayNumber }}</span>
+                                        <span class="text-[9px] opacity-75">{{ item.monthShort }}</span>
+                                    </button>
+                                </div>
+                                <p v-if="form.errors.scheduled_date" class="text-red-500 text-xs mt-1">{{ form.errors.scheduled_date }}</p>
+                            </div>
+
+                            <!-- Sub-step 2C: Tabel Kotak-Kotak Jam (Timesheet Grid) -->
+                            <div class="pt-3 border-t border-slate-100">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                                    <div class="text-xs font-bold text-slate-800">
+                                        Pilih Jam Mulai ({{ formattedSelectedDate }})
+                                    </div>
+                                    <!-- Legend -->
+                                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                                        <div class="flex items-center gap-1">
+                                            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>
+                                            <span>Tersedia</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="w-2.5 h-2.5 rounded-sm bg-[#355982]"></span>
+                                            <span>Dipilih</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span>
+                                            <span>Terisi/Libur</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Timesheet Hourly Grid -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <button
+                                        type="button"
+                                        v-for="slot in gridTimeSlots"
+                                        :key="slot.time"
+                                        :disabled="slot.status !== 'available'"
+                                        @click="form.start_time = slot.time"
+                                        :class="[
+                                            'p-3 rounded-lg border text-left transition flex flex-col justify-between h-17',
+                                            // Dipilih
+                                            form.start_time === slot.time
+                                                ? 'bg-[#355982] text-white border-[#355982] shadow-sm ring-2 ring-[#355982] ring-offset-1 font-bold'
+                                                // Tersedia
+                                                : slot.status === 'available'
+                                                    ? 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-300 text-emerald-900 cursor-pointer font-medium'
+                                                    // Terisi oleh murid lain
+                                                    : slot.status === 'booked'
+                                                        ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-80'
+                                                        // Di luar jadwal tentor
+                                                        : 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
+                                        ]"
+                                    >
+                                        <div class="flex items-center justify-between w-full">
+                                            <span class="text-xs font-bold font-mono tracking-tight">{{ slot.time }} WIB</span>
+                                            <!-- Mini Badge -->
+                                            <span
+                                                v-if="form.start_time === slot.time"
+                                                class="text-[9px] px-1.5 py-0.5 rounded bg-white/20 text-white font-bold"
+                                            >
+                                                Dipilih
+                                            </span>
+                                            <span
+                                                v-else-if="slot.status === 'available'"
+                                                class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold"
+                                            >
+                                                Tersedia
+                                            </span>
+                                            <span
+                                                v-else-if="slot.status === 'booked'"
+                                                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-medium"
+                                            >
+                                                Terisi
+                                            </span>
+                                            <span
+                                                v-else
+                                                class="text-[9px] px-1 py-0.5 rounded text-slate-400"
+                                            >
+                                                Libur
+                                            </span>
+                                        </div>
+
+                                        <div class="text-[10px] opacity-75">
+                                            s.d {{ slot.timeEnd }} WIB
+                                        </div>
+                                    </button>
+                                </div>
+                                <p v-if="form.errors.start_time" class="text-red-500 text-xs mt-2">{{ form.errors.start_time }}</p>
+
+                                <!-- Ringkasan Sesi Terpilih -->
+                                <div v-if="form.start_time" class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                                    <div class="flex items-center gap-2 text-slate-700">
+                                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <span>
+                                            Jadwal Sesi: <strong>{{ formattedSelectedDate }}</strong> pukul <strong>{{ form.start_time }} - {{ sessionEndTime }} WIB</strong> ({{ form.duration_hours }} Jam)
+                                        </span>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">
+                                        Waktu Terpilih
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Step 3: Lokasi Rumah Siswa -->
-                        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-100">
-                            <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-[#6981A4]/10 text-[#6981A4] flex items-center justify-center text-sm font-black">3</span>
-                                Lokasi Belajar (Tatap Muka)
-                            </h2>
-                            <p class="text-xs text-slate-500 mb-4">Pilih titik lokasi rumah Anda pada peta interaktif atau deteksi otomatis.</p>
+                        <!-- Step 3: Lokasi Rumah Siswa (Tautan Otomatis) -->
+                        <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">3</span>
+                                    Lokasi Belajar (Tatap Muka)
+                                </h2>
+                                <span class="text-xs text-slate-500 font-medium">Rumah Siswa</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-4">Pilih titik lokasi rumah Anda pada peta. Tautan Google Maps akan dibuat secara otomatis.</p>
 
                             <div class="space-y-4">
                                 <!-- Leaflet Location Picker Component -->
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Titik Peta Lokasi Rumah</label>
                                     <LocationPicker
-                                        v-model:latitude="form.latitude"
-                                        v-model:longitude="form.longitude"
-                                        v-model:address="form.learning_address"
+                                        :modelLatitude="form.latitude"
+                                        :modelLongitude="form.longitude"
+                                        :modelAddress="form.learning_address"
                                         :districts="districts"
                                         :selectedDistrictId="form.district_id"
+                                        @update:latitude="form.latitude = $event"
+                                        @update:longitude="form.longitude = $event"
+                                        @update:address="form.learning_address = $event"
+                                        @update:gmapsLink="form.gmaps_link = $event"
                                         @districtSelected="(id) => form.district_id = id"
                                     />
-                                    <p v-if="form.errors.latitude || form.errors.longitude" class="text-red-500 text-xs mt-1">Koordinat peta wajib dipilih.</p>
+                                    <p v-if="form.errors.latitude || form.errors.longitude" class="text-red-500 text-xs mt-1">
+                                        Koordinat peta wajib ditentukan.
+                                    </p>
                                 </div>
 
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Kecamatan Domisili</label>
                                     <select
                                         v-model="form.district_id"
-                                        class="w-full text-sm rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium"
+                                        class="w-full text-sm rounded-lg border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium"
                                         required
                                     >
                                         <option v-for="dist in districts" :key="dist.id" :value="dist.id">
@@ -233,47 +515,58 @@ const submit = () => {
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap (Nama Jalan, Nomor, RT/RW)</label>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap (Nama Jalan, Nomor Rumah, RT/RW)</label>
                                     <textarea
                                         v-model="form.learning_address"
                                         rows="2"
                                         placeholder="Contoh: Jl. Slamet Riyadi No. 120, RT 02 / RW 04"
-                                        class="w-full text-sm rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium placeholder:text-slate-400"
+                                        class="w-full text-sm rounded-lg border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium placeholder:text-slate-400"
                                         required
                                     ></textarea>
                                     <p v-if="form.errors.learning_address" class="text-red-500 text-xs mt-1">{{ form.errors.learning_address }}</p>
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tautan Google Maps</label>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="block text-xs font-bold text-slate-700">Tautan Google Maps</label>
+                                        <span v-if="form.gmaps_link" class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                            Tautan Otomatis Aktif
+                                        </span>
+                                    </div>
                                     <div class="flex items-center gap-2">
                                         <input
                                             type="url"
                                             v-model="form.gmaps_link"
                                             readonly
-                                            placeholder="https://www.google.com/maps?q=..."
-                                            class="w-full text-xs rounded-xl border-slate-200 bg-slate-100 font-mono text-slate-600"
+                                            placeholder="Tautan akan otomatis terisi saat titik peta dipilih..."
+                                            class="w-full text-xs rounded-lg border-slate-200 bg-slate-100 font-mono text-slate-600 focus:ring-0 focus:border-slate-200"
                                         />
                                         <a
                                             v-if="form.gmaps_link"
                                             :href="form.gmaps_link"
                                             target="_blank"
-                                            class="px-3 py-2.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold hover:bg-blue-100 transition shrink-0"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition shrink-0"
                                         >
-                                            🔗 Buka
+                                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                            </svg>
+                                            <span>Buka</span>
                                         </a>
                                     </div>
-                                    <p class="text-[11px] text-slate-400 mt-1">🔗 Tautan Google Maps otomatis dibuat dari titik peta yang Anda pilih.</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">
+                                        Tautan Google Maps otomatis dibuat dari koordinat titik peta untuk memandu tentor menuju rumah Anda.
+                                    </p>
                                     <p v-if="form.errors.gmaps_link" class="text-red-500 text-xs mt-1">{{ form.errors.gmaps_link }}</p>
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Patokan / Catatan Rumah (Opsional)</label>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Patokan / Catatan Alamat (Opsional)</label>
                                     <input
                                         type="text"
                                         v-model="form.address_notes"
-                                        placeholder="Contoh: Pagar abu-abu, depan minimarket"
-                                        class="w-full text-sm rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium placeholder:text-slate-400"
+                                        placeholder="Contoh: Pagar hitam, samping masjid, seberang minimarket"
+                                        class="w-full text-sm rounded-lg border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium placeholder:text-slate-400"
                                     />
                                     <p v-if="form.errors.address_notes" class="text-red-500 text-xs mt-1">{{ form.errors.address_notes }}</p>
                                 </div>
@@ -285,76 +578,76 @@ const submit = () => {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="w-full py-4 bg-[#6981A4] text-white font-black text-base rounded-2xl shadow-lg shadow-[#6981A4]/30 hover:bg-[#586e8d] transition disabled:opacity-50"
+                                class="w-full py-3.5 bg-[#355982] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#2d4b6e] transition disabled:opacity-50 text-center cursor-pointer"
                             >
                                 <span v-if="form.processing">Memproses Reservasi...</span>
-                                <span v-else>Konfirmasi &amp; Lanjut Bayar</span>
+                                <span v-else>Konfirmasi &amp; Lanjut Pembayaran (Rp {{ totalAmount.toLocaleString('id-ID') }})</span>
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Right Sidebar: Tutor Summary & Price Summary (1 Col) -->
+                <!-- Right Sidebar: Tutor Summary & Simple Price Summary (1 Col) -->
                 <div class="space-y-6">
                     <!-- Tutor Card -->
-                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                        <div class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Tentor Terpilih</div>
-                        <div class="flex items-center gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Tentor Terpilih</div>
+                        <div class="flex items-center gap-3.5">
                             <UserAvatar
                                 :src="tutor.avatar_full_url"
                                 :name="tutor.tutor_name || tutor.name"
                                 size="lg"
                             />
                             <div>
-                                <h3 class="font-black text-slate-800 text-base leading-snug">{{ tutor.tutor_name || tutor.name }}</h3>
-                                <p class="text-xs text-slate-500 font-medium mt-0.5">{{ tutor.university }}</p>
+                                <h3 class="font-bold text-slate-900 text-sm leading-snug">{{ tutor.tutor_name || tutor.name }}</h3>
+                                <p class="text-xs text-slate-600 font-medium mt-0.5">{{ tutor.university }}</p>
                                 <p class="text-xs text-slate-400">{{ tutor.major }}</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Price Breakdown Card -->
-                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 sticky top-6">
-                        <div class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Rincian Pembayaran</div>
+                    <!-- Direct & Transparent Price Card (Langsung 60k x n) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 sticky top-6">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-4">Ringkasan Pembayaran</div>
 
-                        <div class="space-y-3 text-sm pb-4 border-b border-slate-100">
-                            <div class="flex justify-between text-slate-600">
-                                <span>Honor Tentor ({{ form.duration_hours }} Jam)</span>
-                                <span class="font-bold text-slate-800">Rp {{ lessonPrice.toLocaleString('id-ID') }}</span>
+                        <div class="space-y-2.5 pb-4 border-b border-slate-100 text-xs">
+                            <div class="flex justify-between items-center text-slate-600">
+                                <span>Tarif Bimbingan</span>
+                                <span class="font-semibold text-slate-800">Rp 60.000 / jam</span>
                             </div>
-                            <div class="flex justify-between text-xs text-slate-400">
-                                <span>@ Rp 50.000 / jam</span>
-                                <span></span>
+                            <div class="flex justify-between items-center text-slate-600">
+                                <span>Durasi Bimbingan</span>
+                                <span class="font-semibold text-slate-800">{{ form.duration_hours }} Jam</span>
                             </div>
-                            <div class="flex justify-between text-slate-600">
-                                <span class="flex items-center gap-1">
-                                    Biaya Layanan &amp; Perlindungan
-                                    <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full font-bold">Escrow</span>
-                                </span>
-                                <span class="font-bold text-slate-800">Rp {{ platformFee.toLocaleString('id-ID') }}</span>
-                            </div>
-                            <div class="flex justify-between text-xs text-slate-400">
-                                <span>@ Rp 10.000 / jam</span>
-                                <span></span>
+                            <div class="flex justify-between items-center text-slate-400">
+                                <span>Perhitungan</span>
+                                <span class="font-mono text-slate-500">Rp 60.000 × {{ form.duration_hours }} jam</span>
                             </div>
                         </div>
 
-                        <div class="pt-4 mb-6">
+                        <div class="pt-4 mb-5">
                             <div class="flex justify-between items-baseline">
-                                <span class="text-xs font-bold text-slate-500">Total Pembayaran</span>
-                                <span class="text-2xl font-black text-[#6981A4]">Rp {{ totalAmount.toLocaleString('id-ID') }}</span>
+                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Biaya</span>
+                                <span class="text-2xl font-black text-[#355982]">Rp {{ totalAmount.toLocaleString('id-ID') }}</span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1">Tarif resmi: Rp 60.000 / jam (Tentor Rp 50.000 + Biaya Layanan Rp 10.000)</p>
-                            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
-                                🛡️ <strong>Aman dengan Escrow</strong>: Dana baru akan dicairkan ke tentor setelah sesi belajar selesai dan dikonfirmasi kedua pihak.
-                            </p>
+                            <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
+                                <div class="flex items-center gap-1.5 font-bold text-slate-800">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                    <span>Jaminan Keamanan Escrow TEGOH</span>
+                                </div>
+                                <p class="leading-relaxed text-slate-500">
+                                    Dana aman tertampung di rekening escrow TEGOH dan baru dicairkan ke tentor setelah sesi tatap muka selesai diverifikasi dengan PIN check-in.
+                                </p>
+                            </div>
                         </div>
 
                         <button
                             type="button"
                             @click="submit"
                             :disabled="form.processing"
-                            class="w-full py-4 bg-[#6981A4] text-white font-black text-base rounded-2xl shadow-lg shadow-[#6981A4]/30 hover:bg-[#586e8d] transition disabled:opacity-50 text-center cursor-pointer hidden lg:block"
+                            class="w-full py-3.5 bg-[#355982] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#2d4b6e] transition disabled:opacity-50 text-center cursor-pointer hidden lg:block"
                         >
                             <span v-if="form.processing">Memproses Reservasi...</span>
                             <span v-else>Konfirmasi &amp; Lanjut Bayar</span>

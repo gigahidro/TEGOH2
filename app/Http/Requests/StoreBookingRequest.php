@@ -11,6 +11,15 @@ class StoreBookingRequest extends FormRequest
         return $this->user() && $this->user()->role === 'STUDENT';
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (empty($this->gmaps_link) && !empty($this->latitude) && !empty($this->longitude)) {
+            $this->merge([
+                'gmaps_link' => "https://www.google.com/maps?q={$this->latitude},{$this->longitude}",
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [

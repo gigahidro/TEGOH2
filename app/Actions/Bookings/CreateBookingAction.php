@@ -26,6 +26,11 @@ class CreateBookingAction
         $startTimeFormatted = $startTime->format('H:i:s');
         $endTimeFormatted = $endTime->format('H:i:s');
 
+        $gmapsLink = $data['gmaps_link'] ?? null;
+        if (empty($gmapsLink) && !empty($data['latitude']) && !empty($data['longitude'])) {
+            $gmapsLink = "https://www.google.com/maps?q={$data['latitude']},{$data['longitude']}";
+        }
+
         // Redis Lock: lock:tutor:{tutor_id}:{date}:{start_time} (TTL 10 seconds to protect against concurrent checkout race conditions)
         $lockKey = "booking:tutor:{$tutor->id}:{$scheduledDate}:{$startTimeFormatted}";
         $lock = Cache::lock($lockKey, 10);
@@ -77,7 +82,8 @@ class CreateBookingAction
                 $platformFee,
                 $tutorEarnings,
                 $bookingCode,
-                $checkinPin
+                $checkinPin,
+                $gmapsLink
             ) {
                 $booking = Booking::create([
                     'booking_code' => $bookingCode,
@@ -88,7 +94,7 @@ class CreateBookingAction
                     'learning_address' => $data['learning_address'],
                     'latitude' => $data['latitude'] ?? null,
                     'longitude' => $data['longitude'] ?? null,
-                    'gmaps_link' => $data['gmaps_link'],
+                    'gmaps_link' => $gmapsLink ?? ($data['gmaps_link'] ?? ''),
                     'address_notes' => $data['address_notes'] ?? null,
                     'scheduled_date' => $scheduledDate,
                     'start_time' => $startTimeFormatted,

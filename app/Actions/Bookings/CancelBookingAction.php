@@ -16,9 +16,7 @@ class CancelBookingAction
     public function cancelByStudent(Booking $booking, User $student, ?string $reason = null): array
     {
         if ($booking->student_id !== $student->id) {
-            throw ValidationException::withMessages([
-                'booking' => 'Hanya murid pembuat pesanan yang dapat membatalkan pesanan ini.',
-            ]);
+            abort(403, 'Hanya murid pembuat pesanan yang dapat membatalkan pesanan ini.');
         }
 
         if (in_array($booking->status, ['COMPLETED', 'CANCELLED', 'DISPUTED'])) {

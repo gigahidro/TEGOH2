@@ -20,13 +20,33 @@ class BookingController extends Controller
     {
         $tutor = DB::table('tutor_profiles')
             ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
-            ->select('tutor_profiles.*', 'users.name as tutor_name', 'users.avatar_url', 'users.email as tutor_email')
+            ->select('tutor_profiles.*', 'users.name as tutor_name', 'users.avatar_url', 'users.email as tutor_email', 'users.phone as tutor_phone')
             ->where('tutor_profiles.id', $tutor_id)
             ->first();
 
         if (!$tutor) {
             abort(404, 'Tentor tidak ditemukan');
         }
+
+        $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
+
+        // Decode mata pelajaran tentor
+        $subjectsList = is_string($tutor->subjects) ? json_decode($tutor->subjects, true) : ($tutor->subjects ?? []);
+        if (is_string($subjectsList)) {
+            $subjectsList = json_decode($subjectsList, true) ?? [];
+        }
+        if (empty($subjectsList) || !is_array($subjectsList)) {
+            $subjectsList = [
+                'Matematika SMA',
+                'Fisika SMA',
+                'Kimia SMA',
+                'Biologi SMA',
+                'Bahasa Inggris SMA',
+                'Bahasa Indonesia SMA',
+                'Persiapan UTBK/SNBT',
+            ];
+        }
+        $tutor->subjects_list = $subjectsList;
 
         // Ambil kecamatan yang dicover oleh tentor
         $districts = DB::table('tutor_coverage_areas')
@@ -45,17 +65,28 @@ class BookingController extends Controller
                 ->get();
         }
 
-        // Ambil jadwal ketersediaan tentor
+        // Ambil jadwal ketersediaan tentor (mingguan)
         $activeSlots = DB::table('availability_slots')
             ->where('tutor_id', $tutor_id)
             ->where('is_active', true)
             ->orderBy('day_of_week')
             ->get();
 
+        // Ambil existing bookings tentor 14 hari ke depan untuk menandai slot terisi
+        $existingBookings = DB::table('bookings')
+            ->where('tutor_id', $tutor_id)
+            ->where('scheduled_date', '>=', now()->toDateString())
+            ->where('scheduled_date', '<=', now()->addDays(14)->toDateString())
+            ->whereNotIn('status', ['CANCELLED'])
+            ->select('id', 'scheduled_date', 'start_time', 'end_time', 'status')
+            ->get();
+
         return Inertia::render('Student/Booking/Create', [
             'tutor' => $tutor,
+            'tutorSubjects' => $subjectsList,
             'districts' => $districts,
             'activeSlots' => $activeSlots,
+            'existingBookings' => $existingBookings,
         ]);
     }
 
