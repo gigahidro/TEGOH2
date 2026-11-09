@@ -54,3 +54,10 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - **Ringkasan Bersih**: Cukup berikan ringkasan perubahan yang jelas, tabel status/perubahan jika relevan, dan verifikasi akhir.
 - **Bahasa**: Gunakan Bahasa Indonesia yang santun, profesional, dan mudah dipahami.
 
+# Anti-Slop UI & Design System Guidelines (Impeccable, UI UX Pro Max, Taste)
+- **Zero Emoji Clutter**: JANGAN gunakan emotikon/emoji pada tombol, tab bar, judul halaman, atau badge status UI (misal: 🗓️, 📚, 👆, 🌟, 🏖️, ⚡, 🧹, 👤, ☕, 💾). Gunakan ikon SVG garis minimalis (Heroicons/Lucide) atau tipografi bersih.
+- **Disiplin Border-Radius**: Hindari `rounded-3xl` berlebihan pada semua elemen. Gunakan `rounded-lg` (8px) untuk tombol/input/badge, `rounded-xl` (12px) untuk kartu, dan `rounded-2xl` (16px) untuk permukaan utama.
+- **Hilangkan Card-in-Card Bloat**: Hindari membungkus setiap elemen dalam kartu putih bergaris abu-abu berlapis-lapis. Gunakan hirarki visual, spasi, atau garis pemisah (`border-t border-slate-100`).
+- **Palet & Tipografi Bersih**: Konsisten menggunakan TEGOH Navy (`#355982`), Slate neutrals, dan Emerald accents dengan hirarki teks yang tegas (kontras tinggi, label ringkas).
+- **Desain Kalm & Bertaste**: Utamakan kemudahan fungsi, keterbacaan, dan micro-interaction yang halus tanpa ornamen dekoratif berlebihan.
+
