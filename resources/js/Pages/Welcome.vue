@@ -112,8 +112,8 @@ const faqs = [
                     <a href="#how-it-works" class="hover:text-[#355982] transition">Cara Kerja</a>
                     <a href="#keunggulan" class="hover:text-[#355982] transition">Garansi Escrow</a>
                     <a href="#tutors-showcase" class="hover:text-[#355982] transition">Tentor Pilihan</a>
-                    <Link :href="route('bank_soal.index')" class="hover:text-[#355982] transition flex items-center gap-1">
-                        Bank Soal <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full font-bold">Gratis</span>
+                    <Link :href="route('bank_soal.index')" class="hover:text-[#355982] transition">
+                        Bank Soal
                     </Link>
                     <a href="#faq" class="hover:text-[#355982] transition">FAQ</a>
                 </nav>
