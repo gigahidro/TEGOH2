@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -125,10 +126,9 @@ const submit = () => {
 
                     <div>
                         <InputLabel for="password" value="Kata Sandi" />
-                        <TextInput
+                        <PasswordInput
                             id="password"
-                            type="password"
-                            class="mt-1 block w-full rounded-xl"
+                            class="mt-1 block w-full"
                             v-model="form.password"
                             required
                             autocomplete="current-password"
