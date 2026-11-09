@@ -147,7 +147,7 @@ const faqs = [
         </header>
 
         <!-- HERO SECTION -->
-        <section class="relative z-10 pt-12 pb-20 md:pt-20 md:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section class="relative z-10 pt-12 pb-20 md:pt-20 md:pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <!-- Left Column: Copywriting & Value Prop -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
@@ -312,7 +312,7 @@ const faqs = [
         </section>
 
         <!-- CARA KERJA (HOW IT WORKS) -->
-        <section id="how-it-works" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="how-it-works" class="relative z-10 py-16 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14">
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                     4 Langkah Mudah Memulai Belajar
@@ -504,7 +504,7 @@ const faqs = [
         </section>
 
         <!-- PILIH PERAN ANDA (ROLE CARDS) -->
-        <section id="roles" class="relative z-10 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="roles" class="relative z-10 py-16 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                     Pilih Peran Anda di TEGOH
@@ -593,7 +593,7 @@ const faqs = [
         </section>
 
         <!-- FAQ SECTION -->
-        <section id="faq" class="relative z-10 py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="faq" class="relative z-10 py-20 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
                     Frequently Asked Questions (FAQ)
@@ -603,11 +603,11 @@ const faqs = [
                 </p>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-4 w-full">
                 <div
                     v-for="(faq, index) in faqs"
                     :key="index"
-                    class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs"
+                    class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs w-full"
                 >
                     <button
                         @click="toggleFaq(index)"
@@ -615,7 +615,7 @@ const faqs = [
                         class="w-full px-6 py-4.5 text-left font-bold text-slate-900 flex items-center justify-between gap-4 hover:bg-slate-50 transition"
                     >
                         <span class="text-base">{{ faq.q }}</span>
-                        <span class="text-lg font-black text-[#355982] shrink-0">
+                        <span class="w-6 h-6 flex items-center justify-center text-lg font-black text-[#355982] shrink-0">
                             {{ openFaq === index ? '−' : '+' }}
                         </span>
                     </button>
