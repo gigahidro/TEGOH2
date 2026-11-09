@@ -21,6 +21,7 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+  final List<int> _navigationHistory = [0];
 
   final List<String> _titles = [
     'Dashboard',
@@ -31,9 +32,27 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _onTabTapped(int index) {
-    setState(() {
-      _currentIndex = index;
-    });
+    if (_currentIndex != index) {
+      setState(() {
+        _navigationHistory.add(index);
+        _currentIndex = index;
+      });
+    }
+  }
+
+  void _handleBack() {
+    if (_navigationHistory.length > 1) {
+      setState(() {
+        _navigationHistory.removeLast();
+        _currentIndex = _navigationHistory.last;
+      });
+    } else if (_currentIndex != 0) {
+      setState(() {
+        _currentIndex = 0;
+        _navigationHistory.clear();
+        _navigationHistory.add(0);
+      });
+    }
   }
 
   @override
@@ -69,7 +88,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final pendingTutorCount = tutorProvider.pendingTutors.length;
     final pendingPayoutCount = payoutProvider.payouts.length;
 
-    final List<Widget> _screens = [
+    final List<Widget> screens = [
       DashboardScreen(onNavigateTab: _onTabTapped),
       const TutorVerificationScreen(),
       const PayoutApprovalScreen(),
@@ -77,119 +96,135 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       const MaterialManagementScreen(),
     ];
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          _titles[_currentIndex],
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        actions: [
-          // Profile Avatar & Logout button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Center(
-              child: CircleAvatar(
-                radius: 16,
-                backgroundColor: Colors.white,
-                child: Text(
-                  _avatarInitials,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+    final bool canGoBack = _currentIndex != 0 || _navigationHistory.length > 1;
+
+    return PopScope(
+      canPop: !canGoBack,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleBack();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        appBar: AppBar(
+          leading: canGoBack
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: 'Kembali',
+                  onPressed: _handleBack,
+                )
+              : null,
+          title: Text(
+            _titles[_currentIndex],
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          actions: [
+            // Profile Avatar & Logout button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Center(
+                child: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Colors.white,
+                  child: Text(
+                    _avatarInitials,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Keluar (Logout)',
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Keluar dari Konsol'),
-                  content: const Text('Apakah Anda yakin ingin keluar dari TEGOH Admin Console?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Batal'),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        authProvider.logout();
-                      },
-                      child: const Text('Keluar'),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: _screens[_currentIndex],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: _onTabTapped,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF1E3A8A),
-        unselectedItemColor: const Color(0xFF94A3B8),
-        selectedFontSize: 11,
-        unselectedFontSize: 10,
-        items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          BottomNavigationBarItem(
-            icon: pendingTutorCount > 0
-                ? Badge(
-                    label: Text('$pendingTutorCount'),
-                    child: const Icon(Icons.person_add_outlined),
-                  )
-                : const Icon(Icons.person_add_outlined),
-            activeIcon: pendingTutorCount > 0
-                ? Badge(
-                    label: Text('$pendingTutorCount'),
-                    child: const Icon(Icons.person_add),
-                  )
-                : const Icon(Icons.person_add),
-            label: 'Tentor',
-          ),
-          BottomNavigationBarItem(
-            icon: pendingPayoutCount > 0
-                ? Badge(
-                    label: Text('$pendingPayoutCount'),
-                    child: const Icon(Icons.payments_outlined),
-                  )
-                : const Icon(Icons.payments_outlined),
-            activeIcon: pendingPayoutCount > 0
-                ? Badge(
-                    label: Text('$pendingPayoutCount'),
-                    child: const Icon(Icons.payments),
-                  )
-                : const Icon(Icons.payments),
-            label: 'Pencairan',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.event_note_outlined),
-            activeIcon: Icon(Icons.event_note),
-            label: 'Monitor',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.folder_shared_outlined),
-            activeIcon: Icon(Icons.folder_shared),
-            label: 'Bank Soal',
-          ),
-        ],
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Keluar (Logout)',
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Keluar dari Konsol'),
+                    content: const Text('Apakah Anda yakin ingin keluar dari TEGOH Admin Console?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Batal'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          authProvider.logout();
+                        },
+                        child: const Text('Keluar'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: screens[_currentIndex],
+        ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: _onTabTapped,
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: const Color(0xFF1E3A8A),
+          unselectedItemColor: const Color(0xFF94A3B8),
+          selectedFontSize: 11,
+          unselectedFontSize: 10,
+          items: [
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard),
+              label: 'Dashboard',
+            ),
+            BottomNavigationBarItem(
+              icon: pendingTutorCount > 0
+                  ? Badge(
+                      label: Text('$pendingTutorCount'),
+                      child: const Icon(Icons.person_add_outlined),
+                    )
+                  : const Icon(Icons.person_add_outlined),
+              activeIcon: pendingTutorCount > 0
+                  ? Badge(
+                      label: Text('$pendingTutorCount'),
+                      child: const Icon(Icons.person_add),
+                    )
+                  : const Icon(Icons.person_add),
+              label: 'Tentor',
+            ),
+            BottomNavigationBarItem(
+              icon: pendingPayoutCount > 0
+                  ? Badge(
+                      label: Text('$pendingPayoutCount'),
+                      child: const Icon(Icons.payments_outlined),
+                    )
+                  : const Icon(Icons.payments_outlined),
+              activeIcon: pendingPayoutCount > 0
+                  ? Badge(
+                      label: Text('$pendingPayoutCount'),
+                      child: const Icon(Icons.payments),
+                    )
+                  : const Icon(Icons.payments),
+              label: 'Pencairan',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.event_note_outlined),
+              activeIcon: Icon(Icons.event_note),
+              label: 'Monitor',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.folder_shared_outlined),
+              activeIcon: Icon(Icons.folder_shared),
+              label: 'Bank Soal',
+            ),
+          ],
+        ),
       ),
     );
   }
