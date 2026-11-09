@@ -10,8 +10,9 @@ class DeleteAvatarAction
     public function execute(User $user): void
     {
         if ($user->avatar_url) {
-            if (Storage::disk('public')->exists($user->avatar_url)) {
-                Storage::disk('public')->delete($user->avatar_url);
+            $disk = config('filesystems.default', 'public');
+            if (Storage::disk($disk)->exists($user->avatar_url)) {
+                Storage::disk($disk)->delete($user->avatar_url);
             }
             $user->update(['avatar_url' => null]);
         }

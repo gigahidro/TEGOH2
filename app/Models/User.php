@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
@@ -43,7 +44,19 @@ class User extends Authenticatable implements FilamentUser
     protected function avatarFullUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->avatar_url ? asset('storage/' . $this->avatar_url) . '?v=' . ($this->updated_at ? $this->updated_at->timestamp : time()) : null
+            get: function () {
+                if (!$this->avatar_url) {
+                    return null;
+                }
+                if (str_starts_with($this->avatar_url, 'http://') || str_starts_with($this->avatar_url, 'https://')) {
+                    return $this->avatar_url;
+                }
+                $disk = config('filesystems.default', 'public');
+                if (in_array($disk, ['r2', 's3'])) {
+                    return Storage::disk($disk)->url($this->avatar_url) . '?v=' . ($this->updated_at ? $this->updated_at->timestamp : time());
+                }
+                return asset('storage/' . $this->avatar_url) . '?v=' . ($this->updated_at ? $this->updated_at->timestamp : time());
+            }
         );
     }
 
