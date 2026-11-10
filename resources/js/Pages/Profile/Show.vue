@@ -214,22 +214,17 @@ const openLegalModal = (type) => {
                         class="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50/80 transition group text-left"
                     >
                         <div class="flex items-center gap-3.5">
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-2xs">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition duration-200 shadow-2xs">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                                 </svg>
                             </div>
                             <div>
-                                <span class="font-bold text-slate-800 text-sm block">Dompet &amp; Saldo</span>
+                                <span class="font-bold text-slate-900 text-sm block group-hover:text-emerald-700 transition">Dompet &amp; Saldo</span>
                                 <span class="text-xs text-slate-400">Saldo: Rp {{ Number(user.wallet_balance || (tutorProfile?.wallet_balance) || 0).toLocaleString('id-ID') }}</span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-semibold text-slate-700">
-                                Rp {{ Number(user.wallet_balance || (tutorProfile?.wallet_balance) || 0).toLocaleString('id-ID') }}
-                            </span>
-                            <span class="text-slate-400 group-hover:text-[#355982] group-hover:translate-x-1 transition duration-200 font-bold text-lg">›</span>
-                        </div>
+                        <span class="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition duration-200 font-bold text-lg">›</span>
                     </Link>
 
                     <!-- Item 1: Edit Profil -->
@@ -257,24 +252,19 @@ const openLegalModal = (type) => {
                         class="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50/80 transition group text-left"
                     >
                         <div class="flex items-center gap-3.5">
-                            <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-2xs">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition duration-200 shadow-2xs">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </div>
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-slate-900 text-sm block group-hover:text-[#355982] transition">History</span>
-                                    <span v-if="stats.completed_sessions > 0" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60">
-                                        {{ stats.completed_sessions }} Selesai
-                                    </span>
-                                </div>
+                                <span class="font-bold text-slate-900 text-sm block group-hover:text-emerald-700 transition">History</span>
                                 <span class="text-xs text-slate-500">
                                     {{ user.role === 'TUTOR' ? 'Riwayat sesi mengajar, honor, dan ulasan murid' : 'Riwayat bimbingan tatap muka & bukti pembayaran' }}
                                 </span>
                             </div>
                         </div>
-                        <span class="text-slate-400 group-hover:text-[#355982] group-hover:translate-x-1 transition duration-200 font-bold text-lg">›</span>
+                        <span class="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition duration-200 font-bold text-lg">›</span>
                     </Link>
 
                     <!-- Item 3 (TUTOR ONLY): Mapel & Zonasi -->
