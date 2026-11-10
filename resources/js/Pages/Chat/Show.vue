@@ -243,6 +243,60 @@ const formatMessage = (text) => {
     });
 };
 
+const shouldShowDateDivider = (index) => {
+    if (index === 0) return true;
+    const currentMsg = localMessages.value[index];
+    const prevMsg = localMessages.value[index - 1];
+
+    if (!currentMsg?.created_at || !prevMsg?.created_at) return false;
+
+    const d1 = new Date(currentMsg.created_at);
+    const d2 = new Date(prevMsg.created_at);
+
+    return (
+        d1.getFullYear() !== d2.getFullYear() ||
+        d1.getMonth() !== d2.getMonth() ||
+        d1.getDate() !== d2.getDate()
+    );
+};
+
+const getDateDividerLabel = (dateStr) => {
+    if (!dateStr) return 'Hari Ini';
+    const d = new Date(dateStr);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    const isSameDay = (a, b) =>
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate();
+
+    if (isSameDay(d, today)) {
+        return 'Hari Ini';
+    }
+    if (isSameDay(d, yesterday)) {
+        return 'Kemarin';
+    }
+
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const dayName = days[d.getDay()] || '';
+    const dateNum = d.getDate();
+    const monthName = months[d.getMonth()] || '';
+    const year = d.getFullYear();
+
+    if (year === today.getFullYear()) {
+        return `${dayName}, ${dateNum} ${monthName}`;
+    }
+
+    return `${dayName}, ${dateNum} ${monthName} ${year}`;
+};
+
 const sendMessage = (customText = null) => {
     const text = typeof customText === 'string' ? customText.trim() : inputMessage.value.trim();
     const file = typeof customText === 'string' ? null : selectedFile.value;
@@ -571,50 +625,61 @@ onUnmounted(() => {
                         </p>
                     </div>
 
-                    <!-- Message Bubbles -->
-                    <div
-                        v-for="msg in localMessages"
-                        :key="msg.id"
-                        :class="[
-                            'flex w-full',
-                            msg.sender_id === currentUserId ? 'justify-end' : 'justify-start'
-                        ]"
-                    >
+                    <!-- Message Bubbles with Date Dividers -->
+                    <template v-for="(msg, index) in localMessages" :key="msg.id || index">
+                        <!-- Date Separator Divider -->
+                        <div
+                            v-if="shouldShowDateDivider(index)"
+                            class="flex items-center justify-center my-3 select-none"
+                        >
+                            <span class="px-3 py-1 rounded-lg text-[10px] font-semibold bg-white text-slate-500 shadow-2xs border border-slate-200/80 tracking-wide">
+                                {{ getDateDividerLabel(msg.created_at) }}
+                            </span>
+                        </div>
+
+                        <!-- Message Bubble -->
                         <div
                             :class="[
-                                'max-w-[82%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm shadow-xs transition duration-150',
-                                msg.sender_id === currentUserId
-                                    ? 'bg-[#355982] text-white rounded-br-xs'
-                                    : 'bg-white border border-slate-200/90 text-slate-900 rounded-bl-xs'
+                                'flex w-full',
+                                msg.sender_id === currentUserId ? 'justify-end' : 'justify-start'
                             ]"
                         >
-                            <!-- Attachment Image if present -->
-                            <div v-if="msg.attachment_url" class="my-1">
-                                <img
-                                    :src="msg.attachment_url"
-                                    alt="Foto Soal / Catatan"
-                                    class="rounded-xl max-h-64 sm:max-h-80 w-auto object-cover cursor-pointer hover:opacity-95 transition"
-                                    @click="openLightbox(msg.attachment_url)"
-                                    loading="lazy"
-                                />
-                            </div>
-
-                            <!-- Text message underneath if msg.message -->
-                            <p v-if="msg.message" v-html="formatMessage(msg.message)" class="whitespace-pre-wrap break-words leading-relaxed"></p>
-
                             <div
                                 :class="[
-                                    'mt-1 flex items-center justify-end gap-1 text-[10px]',
-                                    msg.sender_id === currentUserId ? 'text-blue-100' : 'text-slate-400'
+                                    'max-w-[82%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm shadow-xs transition duration-150',
+                                    msg.sender_id === currentUserId
+                                        ? 'bg-[#355982] text-white rounded-br-xs'
+                                        : 'bg-white border border-slate-200/90 text-slate-900 rounded-bl-xs'
                                 ]"
                             >
-                                <span>{{ msg.formatted_time || '' }}</span>
-                                <span v-if="msg.sender_id === currentUserId" class="font-bold text-[11px]">
-                                    {{ msg.is_read ? '✓✓' : '✓' }}
-                                </span>
+                                <!-- Attachment Image if present -->
+                                <div v-if="msg.attachment_url" class="my-1">
+                                    <img
+                                        :src="msg.attachment_url"
+                                        alt="Foto Soal / Catatan"
+                                        class="rounded-xl max-h-64 sm:max-h-80 w-auto object-cover cursor-pointer hover:opacity-95 transition"
+                                        @click="openLightbox(msg.attachment_url)"
+                                        loading="lazy"
+                                    />
+                                </div>
+
+                                <!-- Text message underneath if msg.message -->
+                                <p v-if="msg.message" v-html="formatMessage(msg.message)" class="whitespace-pre-wrap break-words leading-relaxed"></p>
+
+                                <div
+                                    :class="[
+                                        'mt-1 flex items-center justify-end gap-1 text-[10px]',
+                                        msg.sender_id === currentUserId ? 'text-blue-100' : 'text-slate-400'
+                                    ]"
+                                >
+                                    <span>{{ msg.formatted_time || '' }}</span>
+                                    <span v-if="msg.sender_id === currentUserId" class="font-bold text-[11px]">
+                                        {{ msg.is_read ? '✓✓' : '✓' }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </template>
                 </div>
 
                 <!-- Live Attachment Preview Bar -->
