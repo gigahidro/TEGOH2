@@ -59,7 +59,7 @@ const goToWeek = (targetDate) => {
     <Head title="Jadwal Belajar Siswa - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
+        <div class="py-6 sm:py-8 pb-28 sm:pb-12 bg-[#F8FAFC] min-h-screen">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- TOP BAR (HEADER) -->
@@ -137,7 +137,7 @@ const goToWeek = (targetDate) => {
                             @click="selectDay(d.full_date, d.is_past)"
                             :disabled="d.is_past"
                             :class="[
-                                'py-2.5 sm:py-3 px-1 rounded-lg transition-all flex flex-col items-center justify-center relative select-none border',
+                                'py-2.5 sm:py-3 px-0.5 sm:px-1 rounded-lg transition-all flex flex-col items-center justify-center relative select-none border min-w-0 overflow-hidden',
                                 d.is_selected
                                     ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
                                     : d.is_past
@@ -145,7 +145,7 @@ const goToWeek = (targetDate) => {
                                         : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300 cursor-pointer'
                             ]"
                         >
-                            <span :class="['text-[10px] sm:text-xs font-medium uppercase tracking-wider', d.is_selected ? 'text-blue-100' : d.is_past ? 'text-slate-400' : 'text-slate-500']">
+                            <span :class="['text-[10px] sm:text-xs font-medium uppercase tracking-wider truncate max-w-full', d.is_selected ? 'text-blue-100' : d.is_past ? 'text-slate-400' : 'text-slate-500']">
                                 {{ d.day_short }}
                             </span>
                             <span :class="['text-sm sm:text-lg font-bold mt-0.5', d.is_selected ? 'text-white' : d.is_past ? 'text-slate-400' : 'text-slate-900']">
@@ -207,50 +207,50 @@ const goToWeek = (targetDate) => {
                         <div
                             v-for="b in dayBookings"
                             :key="b.id"
-                            class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-xs hover:border-slate-300 hover:shadow-sm transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                            class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-xs hover:border-slate-300 hover:shadow-sm transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full min-w-0 overflow-hidden"
                         >
-                            <div class="flex items-center gap-3.5 min-w-0">
-                                <UserAvatar :src="b.tutor_avatar_full_url" :name="b.tutor_name" size="lg" />
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <h3 class="text-sm font-bold text-slate-900 truncate">{{ b.tutor_name }}</h3>
-                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#355982] border border-blue-100">
+                            <div class="flex items-center gap-3 sm:gap-3.5 w-full sm:w-auto min-w-0 flex-1 overflow-hidden">
+                                <UserAvatar :src="b.tutor_avatar_full_url" :name="b.tutor_name" size="lg" class="shrink-0" />
+                                <div class="min-w-0 flex-1 overflow-hidden">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <h3 class="text-sm font-bold text-slate-900 truncate min-w-0">{{ b.tutor_name }}</h3>
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#355982] border border-blue-100 shrink-0">
                                             {{ b.status }}
                                         </span>
                                     </div>
-                                    <p class="text-xs font-medium text-[#355982] mt-0.5">
+                                    <p class="text-xs font-medium text-[#355982] mt-0.5 truncate min-w-0">
                                         {{ b.subject_name }}
                                     </p>
-                                    <div class="text-xs text-slate-500 mt-1 space-y-0.5">
-                                        <p class="flex items-center gap-1.5">
+                                    <div class="text-xs text-slate-500 mt-1 space-y-0.5 min-w-0">
+                                        <p class="flex items-center gap-1.5 min-w-0">
                                             <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
-                                            <span>{{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB</span>
+                                            <span class="truncate min-w-0">{{ b.start_time.substring(0, 5) }} - {{ b.end_time.substring(0, 5) }} WIB</span>
                                         </p>
-                                        <p class="flex items-center gap-1.5 truncate max-w-sm">
+                                        <p class="flex items-center gap-1.5 min-w-0">
                                             <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                             </svg>
-                                            <span class="truncate">{{ b.learning_address }}</span>
+                                            <span class="truncate min-w-0">{{ b.learning_address }}</span>
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                            <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
                                 <Link
                                     :href="route('chat.show', b.id)"
-                                    class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold text-center transition flex items-center justify-center gap-1.5"
+                                    class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 min-w-0 whitespace-nowrap"
                                 >
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                     </svg>
                                     <span>Chat Tentor</span>
                                 </Link>
                                 <Link
                                     :href="route('student.booking.show', b.id)"
-                                    class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs font-semibold text-center transition shadow-xs"
+                                    class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs font-semibold text-center transition shadow-xs min-w-0 whitespace-nowrap"
                                 >
                                     Check-in / Detail
                                 </Link>
