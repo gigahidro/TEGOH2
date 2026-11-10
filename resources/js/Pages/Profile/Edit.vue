@@ -29,8 +29,8 @@ defineProps({
                 <div class="flex items-center gap-3">
                     <Link
                         :href="route('profile.show')"
-                        class="p-2 -ml-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition"
-                        title="Kembali ke Profil"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
+                        title="Kembali"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />

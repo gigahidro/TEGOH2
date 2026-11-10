@@ -60,12 +60,12 @@ const getTutorStartTimeForDay = (day) => {
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                 <Link
                     :href="route('student.search')"
-                    class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-lg border border-white/10 transition-colors"
+                    class="p-2 -ml-2 rounded-full hover:bg-white/15 text-white/90 hover:text-white transition shrink-0 inline-flex items-center justify-center"
+                    title="Kembali"
                 >
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
-                    <span>Kembali ke Pencarian</span>
                 </Link>
             </div>
         </div>

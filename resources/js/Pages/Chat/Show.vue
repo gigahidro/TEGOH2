@@ -2,7 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -47,6 +47,12 @@ const isSending = ref(false);
 const showSessionBanner = ref(true);
 const chatContainer = ref(null);
 const localMessages = ref([...props.messages]);
+
+const activeOtherSessions = computed(() => {
+    return (props.sessions || []).filter(
+        (s) => !['CANCELLED', 'COMPLETED'].includes(s.status) && s.id !== props.booking?.id
+    );
+});
 
 // Image attachment & preview states
 const selectedFile = ref(null);
@@ -481,18 +487,13 @@ onUnmounted(() => {
                         </div>
 
                         <!-- Other sessions -->
-                        <div v-if="sessions && sessions.length > 1" class="flex items-center gap-1.5 pt-1.5 mt-1.5 border-t border-slate-100 overflow-x-auto no-scrollbar">
+                        <div v-if="activeOtherSessions.length > 0" class="flex items-center gap-1.5 pt-1.5 mt-1.5 border-t border-slate-100 overflow-x-auto no-scrollbar">
                             <span class="text-[10px] font-bold text-slate-400 shrink-0">Sesi lain:</span>
                             <Link
-                                v-for="s in sessions"
+                                v-for="s in activeOtherSessions"
                                 :key="s.id"
                                 :href="route('chat.show', s.id)"
-                                :class="[
-                                    'px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap transition border',
-                                    s.is_current
-                                        ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
-                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                                ]"
+                                class="px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap transition border bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
                                 :title="s.subject_name"
                             >
                                 #{{ s.booking_code }} ({{ getBookingStatusLabel(s.status) }})

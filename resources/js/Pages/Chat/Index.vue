@@ -231,13 +231,6 @@ const totalUnread = computed(() => {
                                     >
                                         {{ chat.partner_name }}
                                     </h3>
-                                    <span
-                                        v-if="chat.total_sessions > 1"
-                                        class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0 border border-slate-200/70"
-                                        :title="chat.total_sessions + ' riwayat sesi bimbingan'"
-                                    >
-                                        {{ chat.total_sessions }} sesi
-                                    </span>
                                 </div>
                                 <span
                                     :class="[
@@ -255,13 +248,11 @@ const totalUnread = computed(() => {
                                     {{ chat.subject_name }}
                                 </span>
                                 <span
-                                    v-if="chat.status"
+                                    v-if="chat.status && ['PAID', 'IN_PROGRESS', 'CHECKED_IN', 'PENDING_PAYMENT', 'CONFIRMED'].includes(chat.status)"
                                     :class="[
                                         'px-1.5 py-0.2 rounded text-[9px] font-bold uppercase shrink-0',
                                         chat.status === 'CONFIRMED' || chat.status === 'PAID' ? 'bg-emerald-50 text-emerald-700' :
                                         chat.status === 'IN_PROGRESS' || chat.status === 'CHECKED_IN' ? 'bg-blue-50 text-blue-700' :
-                                        chat.status === 'COMPLETED' ? 'bg-slate-100 text-slate-600' :
-                                        chat.status === 'CANCELLED' ? 'bg-rose-50 text-rose-600' :
                                         'bg-amber-50 text-amber-700'
                                     ]"
                                 >

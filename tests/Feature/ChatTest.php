@@ -320,4 +320,85 @@ class ChatTest extends TestCase
             ->where('totalSessions', 2)
         );
     }
+
+    public function test_chat_index_omits_status_and_past_sessions_count_when_bookings_are_completed_or_cancelled(): void
+    {
+        $data = $this->createTestData();
+        $student = $data['student'];
+        $booking = $data['booking'];
+
+        // Update booking ke COMPLETED
+        $booking->update(['status' => 'COMPLETED']);
+
+        $response = $this->actingAs($student)->get('/chats');
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Chat/Index')
+            ->has('chats', 1)
+            ->where('chats.0.status', null)
+            ->where('chats.0.total_sessions', 0)
+        );
+    }
+
+    public function test_chat_room_filters_out_completed_and_cancelled_sessions_from_sessions_prop(): void
+    {
+        $data = $this->createTestData();
+        $student = $data['student'];
+        $tutorProfile = $data['tutorProfile'];
+        $district = $data['district'];
+        $booking1 = $data['booking']; // CONFIRMED
+
+        // Buat booking kedua yang COMPLETED
+        Booking::create([
+            'id' => (string) Str::uuid(),
+            'booking_code' => 'TGO-COMPLETED',
+            'student_id' => $student->id,
+            'tutor_id' => $tutorProfile->id,
+            'district_id' => $district->id,
+            'subject_name' => 'Biologi SMA',
+            'learning_address' => 'Jl. Tebet Raya No. 45',
+            'gmaps_link' => 'https://maps.google.com',
+            'scheduled_date' => now()->subDays(5)->toDateString(),
+            'start_time' => '13:00',
+            'end_time' => '15:00',
+            'total_hours' => 2,
+            'total_amount' => 150000,
+            'platform_fee' => 15000,
+            'tutor_earnings' => 135000,
+            'status' => 'COMPLETED',
+        ]);
+
+        // Buat booking ketiga yang CANCELLED
+        Booking::create([
+            'id' => (string) Str::uuid(),
+            'booking_code' => 'TGO-CANCELLED',
+            'student_id' => $student->id,
+            'tutor_id' => $tutorProfile->id,
+            'district_id' => $district->id,
+            'subject_name' => 'Kimia SMA',
+            'learning_address' => 'Jl. Tebet Raya No. 45',
+            'gmaps_link' => 'https://maps.google.com',
+            'scheduled_date' => now()->subDays(2)->toDateString(),
+            'start_time' => '13:00',
+            'end_time' => '15:00',
+            'total_hours' => 2,
+            'total_amount' => 150000,
+            'platform_fee' => 15000,
+            'tutor_earnings' => 135000,
+            'status' => 'CANCELLED',
+        ]);
+
+        // Buka chat room booking1 (CONFIRMED)
+        $response = $this->actingAs($student)->get("/chat/{$booking1->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Chat/Show')
+            // Prop sessions hanya berisi 1 sesi aktif (booking1), sesi COMPLETED dan CANCELLED tidak disertakan
+            ->has('sessions', 1)
+            ->where('sessions.0.id', $booking1->id)
+            ->where('sessions.0.status', 'CONFIRMED')
+        );
+    }
 }

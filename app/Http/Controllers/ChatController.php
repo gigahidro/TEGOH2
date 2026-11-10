@@ -132,6 +132,14 @@ class ChatController extends Controller
                 }
             }
 
+            $activeSessionsCount = $partnerBookings
+                ->filter(fn ($b) => !in_array($b->status, ['CANCELLED', 'COMPLETED']))
+                ->count();
+
+            $relevantStatus = in_array($primaryBooking->status, ['PAID', 'IN_PROGRESS', 'CHECKED_IN', 'PENDING_PAYMENT', 'CONFIRMED'])
+                ? $primaryBooking->status
+                : null;
+
             return [
                 'booking_id' => $primaryBooking->id,
                 'booking_code' => $primaryBooking->booking_code,
@@ -139,8 +147,8 @@ class ChatController extends Controller
                 'partner_avatar_url' => $partnerAvatar,
                 'partner_subtext' => $partnerSubtext,
                 'subject_name' => $primaryBooking->subject_name,
-                'status' => $primaryBooking->status,
-                'total_sessions' => $partnerBookings->count(),
+                'status' => $relevantStatus,
+                'total_sessions' => $activeSessionsCount,
                 'last_message' => $lastMessageText,
                 'last_message_at' => $formattedTime,
                 'last_message_mine' => $lastMessage && $lastMessage->sender_id === $user->id,
@@ -223,16 +231,18 @@ class ChatController extends Controller
                 'address_notes' => $booking->address_notes,
                 'gmaps_link' => $booking->gmaps_link ?: ($booking->latitude && $booking->longitude ? "https://maps.google.com/?q={$booking->latitude},{$booking->longitude}" : null),
             ],
-            'sessions' => $relatedBookings->map(function ($b) use ($bookingId) {
-                return [
-                    'id' => $b->id,
-                    'booking_code' => $b->booking_code,
-                    'subject_name' => $b->subject_name,
-                    'scheduled_date' => $b->scheduled_date ? Carbon::parse($b->scheduled_date)->format('d M') : '',
-                    'status' => $b->status,
-                    'is_current' => $b->id === $bookingId,
-                ];
-            })->all(),
+            'sessions' => $relatedBookings
+                ->filter(fn ($b) => !in_array($b->status, ['CANCELLED', 'COMPLETED']))
+                ->map(function ($b) use ($bookingId) {
+                    return [
+                        'id' => $b->id,
+                        'booking_code' => $b->booking_code,
+                        'subject_name' => $b->subject_name,
+                        'scheduled_date' => $b->scheduled_date ? Carbon::parse($b->scheduled_date)->format('d M') : '',
+                        'status' => $b->status,
+                        'is_current' => $b->id === $bookingId,
+                    ];
+                })->values()->all(),
             'totalSessions' => $relatedBookings->count(),
             'messages' => $messages,
             'partnerName' => $partnerName,

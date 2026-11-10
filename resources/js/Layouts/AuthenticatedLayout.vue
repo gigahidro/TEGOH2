@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
@@ -7,9 +7,24 @@ import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import NotificationBell from '@/Components/NotificationBell.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 
+const page = usePage();
 const showingNavigationDropdown = ref(false);
+
+const isMainTabPage = computed(() => {
+    // page.url ensures reactivity on Inertia route navigation
+    const _url = page.url;
+    return !!(
+        route().current('dashboard') ||
+        route().current('bank_soal.*') ||
+        route().current('tutor.settings') ||
+        route().current('chats.index') ||
+        route().current('student.schedule') ||
+        route().current('tutor.schedule') ||
+        route().current('profile.show')
+    );
+});
 </script>
 
 <template>
@@ -192,14 +207,14 @@ const showingNavigationDropdown = ref(false);
             </header>
 
             <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed flex container for 1-on-1 chat) -->
-            <main :class="route().current('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : 'pb-28 sm:pb-12'">
+            <main :class="route().current('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : (isMainTabPage ? 'pb-28 sm:pb-12' : 'pb-12')">
                 <slot />
             </main>
 
             <!-- ========================================================= -->
             <!-- FLOATING 5-TAB BOTTOM NAVIGATION BAR (FIGMA PROTOTYPE SPEC) -->
             <!-- ========================================================= -->
-            <div v-if="!route().current('chat.show')" class="md:hidden fixed bottom-3 inset-x-3 z-50">
+            <div v-if="isMainTabPage" class="md:hidden fixed bottom-3 inset-x-3 z-50">
                 <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1 shadow-2xl shadow-blue-950/15 grid grid-cols-5 gap-0.5 items-center justify-items-stretch w-full overflow-hidden select-none">
                     <!-- TAB 1: BERANDA -->
                     <Link
@@ -241,7 +256,7 @@ const showingNavigationDropdown = ref(false);
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
-                            (route().current('chats.*') || route().current('chat.*'))
+                            route().current('chats.index')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
@@ -275,7 +290,7 @@ const showingNavigationDropdown = ref(false);
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
-                            route().current('profile.*')
+                            route().current('profile.show')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"

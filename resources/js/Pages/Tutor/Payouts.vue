@@ -63,22 +63,22 @@ const statusBadge = (status) => {
             <div class="max-w-4xl mx-auto px-4 pt-8 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Navigation Back & Page Header -->
-                <div>
-                    <Link
-                        :href="route('dashboard')"
-                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#355982] transition-colors mb-3"
-                    >
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                        Kembali ke Dashboard
-                    </Link>
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
+                <div class="pb-6 border-b border-slate-200">
+                    <div class="flex items-center gap-2">
+                        <Link
+                            :href="route('dashboard')"
+                            class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
+                            title="Kembali"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </Link>
                         <div>
                             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
                                 Dompet &amp; Penarikan Dana
                             </h1>
-                            <p class="text-sm text-slate-500 mt-1">
+                            <p class="text-sm text-slate-500 mt-0.5">
                                 Kelola saldo dompet bimbingan Anda dan ajukan pencairan ke rekening bank lokal.
                             </p>
                         </div>

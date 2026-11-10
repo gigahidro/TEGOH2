@@ -501,15 +501,17 @@ const disputeConclusion = computed(() => {
         <!-- Banner Atas (Hidden on Print) -->
         <div class="bg-[#355982] pt-8 pb-20 print:hidden">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <Link
-                    :href="isTutor ? route('tutor.schedule') : route('dashboard')"
-                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs transition mb-4 shadow-2xs group"
-                >
-                    <svg class="w-4 h-4 text-white/80 group-hover:text-white transition group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                    <span>{{ isTutor ? 'Kembali ke Jadwal Mengajar' : 'Kembali ke Dashboard' }}</span>
-                </Link>
+                <div class="mb-4">
+                    <Link
+                        :href="isTutor ? route('tutor.schedule') : route('dashboard')"
+                        class="p-2 -ml-2 rounded-full hover:bg-white/15 text-white/90 hover:text-white transition shrink-0 inline-flex items-center justify-center"
+                        title="Kembali"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </Link>
+                </div>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-widest text-[#E5DB91]">Kode Pemesanan</span>
