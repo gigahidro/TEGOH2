@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     profile: Object,
@@ -76,61 +76,72 @@ const submit = () => {
         }
     });
 };
+
+const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit(route('profile.show'));
+    }
+};
 </script>
 
 <template>
     <AuthenticatedLayout>
         <Head title="Pengaturan Mengajar & Zonasi Ajar - TEGOH" />
 
-        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
-            <div class="max-w-4xl mx-auto px-4 pt-8 sm:px-6 lg:px-8 space-y-6">
-                <!-- Navigation Back & Header -->
-                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-slate-200">
-                    <div class="flex items-center gap-2">
-                        <Link
-                            :href="route('dashboard')"
-                            class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
-                            title="Kembali"
-                        >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </Link>
-                        <div>
-                            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-                                Pengaturan Mengajar &amp; Zonasi Ajar
-                            </h1>
-                            <p class="text-sm text-slate-500 mt-0.5">
-                                Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda.
-                            </p>
-                        </div>
+        <template #header>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="goBack"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        title="Kembali"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold leading-tight text-slate-800">
+                            Pengaturan Mengajar &amp; Zonasi Ajar
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda
+                        </p>
                     </div>
+                </div>
 
-                        <!-- Verification Status Badge -->
-                        <div class="shrink-0">
-                            <span
-                                v-if="profile?.verification_status === 'APPROVED'"
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            >
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                Tentor Terverifikasi Resmi
-                            </span>
-                            <span
-                                v-else-if="profile?.verification_status === 'PENDING'"
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"
-                            >
-                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                CV Menunggu Verifikasi Admin
-                            </span>
-                            <span
-                                v-else
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
-                            >
-                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                Verifikasi Ditolak
-                            </span>
-                        </div>
-                    </div>
+                <!-- Verification Status Badge -->
+                <div class="shrink-0">
+                    <span
+                        v-if="profile?.verification_status === 'APPROVED'"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    >
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Tentor Terverifikasi Resmi
+                    </span>
+                    <span
+                        v-else-if="profile?.verification_status === 'PENDING'"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"
+                    >
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        CV Menunggu Verifikasi Admin
+                    </span>
+                    <span
+                        v-else
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
+                    >
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        Verifikasi Ditolak
+                    </span>
+                </div>
+            </div>
+        </template>
+
+        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
+            <div class="max-w-4xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Feedback -->
                 <div

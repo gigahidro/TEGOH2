@@ -65,48 +65,59 @@ const getStatusBadge = (status) => {
 const formatRupiah = (val) => {
     return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
 };
+
+const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit(route('profile.show'));
+    }
+};
 </script>
 
 <template>
     <Head :title="isTutor ? 'Riwayat Sesi Mengajar - TEGOH' : 'Riwayat Belajar - TEGOH'" />
 
     <AuthenticatedLayout>
+        <template #header>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="goBack"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        title="Kembali"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold leading-tight text-slate-800">
+                            {{ isTutor ? 'Riwayat Sesi Mengajar' : 'Riwayat Belajar' }}
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            {{ isTutor ? 'Daftar sesi bimbingan yang telah selesai atau dibatalkan beserta honor Anda' : 'Daftar sesi bimbingan belajar tatap muka yang telah selesai atau dibatalkan' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick Navigation to Active Schedule -->
+                <Link
+                    :href="isTutor ? route('tutor.schedule') : route('student.schedule')"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition"
+                    title="Lihat Jadwal Aktif Mendatang"
+                >
+                    <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                    </svg>
+                    <span class="hidden sm:inline">Jadwal Aktif</span>
+                </Link>
+            </div>
+        </template>
+
         <div class="min-h-screen bg-[#F8FAFC] pb-16">
             <div class="max-w-3xl mx-auto px-4 pt-6 sm:px-6">
-                <!-- Top Header -->
-                <div class="flex items-center justify-between mb-5">
-                    <div class="flex items-center gap-2">
-                        <Link
-                            :href="route('profile.show')"
-                            class="p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0"
-                            title="Kembali"
-                        >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </Link>
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                                {{ isTutor ? 'Riwayat Sesi Mengajar' : 'Riwayat Belajar' }}
-                            </h1>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                {{ isTutor ? 'Daftar sesi bimbingan yang telah selesai atau dibatalkan beserta honor Anda.' : 'Daftar sesi bimbingan belajar tatap muka yang telah selesai atau dibatalkan.' }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Quick Navigation to Active Schedule -->
-                    <Link
-                        :href="isTutor ? route('tutor.schedule') : route('student.schedule')"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition"
-                        title="Lihat Jadwal Aktif Mendatang"
-                    >
-                        <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                        </svg>
-                        <span class="hidden sm:inline">Jadwal Aktif</span>
-                    </Link>
-                </div>
 
                 <!-- Tabs Filter Row (Exclude Upcoming/Aktif, only historical states) -->
                 <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-5 scrollbar-thin">

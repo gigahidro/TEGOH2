@@ -1,6 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     profile: Object,
@@ -32,6 +32,14 @@ const setAmount = (val) => {
     }
 };
 
+const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit(route('profile.show'));
+    }
+};
+
 const submit = () => {
     form.post(route('tutor.payouts.request'), {
         preserveScroll: true,
@@ -59,31 +67,31 @@ const statusBadge = (status) => {
     <Head title="Dompet & Penarikan Dana - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
-            <div class="max-w-4xl mx-auto px-4 pt-8 sm:px-6 lg:px-8 space-y-6">
-
-                <!-- Navigation Back & Page Header -->
-                <div class="pb-6 border-b border-slate-200">
-                    <div class="flex items-center gap-2">
-                        <Link
-                            :href="route('dashboard')"
-                            class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
-                            title="Kembali"
-                        >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </Link>
-                        <div>
-                            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-                                Dompet &amp; Penarikan Dana
-                            </h1>
-                            <p class="text-sm text-slate-500 mt-0.5">
-                                Kelola saldo dompet bimbingan Anda dan ajukan pencairan ke rekening bank lokal.
-                            </p>
-                        </div>
-                    </div>
+        <template #header>
+            <div class="flex items-center gap-3">
+                <button
+                    type="button"
+                    @click="goBack"
+                    class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                    title="Kembali"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <div>
+                    <h2 class="text-xl font-bold leading-tight text-slate-800">
+                        Dompet &amp; Penarikan Dana
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Kelola saldo dompet bimbingan Anda dan ajukan pencairan ke rekening bank lokal
+                    </p>
                 </div>
+            </div>
+        </template>
+
+        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
+            <div class="max-w-4xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Feedback -->
                 <div

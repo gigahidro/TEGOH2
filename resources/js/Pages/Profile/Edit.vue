@@ -4,7 +4,7 @@ import AvatarUploader from '@/Components/AvatarUploader.vue';
 import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 defineProps({
     mustVerifyEmail: {
@@ -18,6 +18,14 @@ defineProps({
         default: () => [],
     },
 });
+
+const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit(route('profile.show'));
+    }
+};
 </script>
 
 <template>
@@ -27,15 +35,16 @@ defineProps({
         <template #header>
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <Link
-                        :href="route('profile.show')"
-                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0"
+                    <button
+                        type="button"
+                        @click="goBack"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
                         title="Kembali"
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
-                    </Link>
+                    </button>
                     <h2 class="text-xl font-bold leading-tight text-slate-800">
                         Edit Data &amp; Pengaturan Akun
                     </h2>
