@@ -127,10 +127,13 @@ const submitWithdraw = () => {
 };
 
 const goBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) {
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    if (urlParams && urlParams.get('from') === 'profile') {
+        router.visit(route('profile.show'));
+    } else if (typeof window !== 'undefined' && window.history.length > 1) {
         window.history.back();
     } else {
-        router.visit(route('dashboard'));
+        router.visit(route('profile.show'));
     }
 };
 

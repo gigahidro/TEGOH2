@@ -32,14 +32,6 @@ const setAmount = (val) => {
     }
 };
 
-const goBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) {
-        window.history.back();
-    } else {
-        router.visit(route('profile.show'));
-    }
-};
-
 const submit = () => {
     form.post(route('tutor.payouts.request'), {
         preserveScroll: true,
@@ -69,16 +61,15 @@ const statusBadge = (status) => {
     <AuthenticatedLayout>
         <template #header>
             <div class="flex items-center gap-3">
-                <button
-                    type="button"
-                    @click="goBack"
+                <Link
+                    :href="route('profile.show')"
                     class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
-                    title="Kembali"
+                    title="Kembali ke Profil"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
-                </button>
+                </Link>
                 <div>
                     <h2 class="text-xl font-bold leading-tight text-slate-800">
                         Dompet &amp; Penarikan Dana

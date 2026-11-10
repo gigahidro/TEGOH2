@@ -210,7 +210,7 @@ const openLegalModal = (type) => {
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 divide-y divide-slate-100 overflow-hidden mb-5">
                     <!-- Item Dompet & Saldo -->
                     <Link
-                        :href="user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet')"
+                        :href="user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet', { from: 'profile' })"
                         class="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50/80 transition group text-left"
                     >
                         <div class="flex items-center gap-3.5">
