@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     profile: Object,
@@ -84,44 +84,26 @@ const submit = () => {
 
         <template #header>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <Link
-                        :href="route('profile.show')"
-                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
-                        title="Kembali ke Profil"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </Link>
-                    <div>
-                        <h2 class="text-xl font-bold leading-tight text-slate-800">
-                            Pengaturan Mengajar &amp; Zonasi Ajar
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda
-                        </p>
-                    </div>
+                <div>
+                    <h2 class="text-xl font-bold leading-tight text-slate-800">
+                        Pengaturan Mengajar &amp; Zonasi Ajar
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda
+                    </p>
                 </div>
 
-                <!-- Verification Status Badge -->
-                <div class="shrink-0">
+                <!-- Status jika belum terverifikasi (Pending / Ditolak) -->
+                <div v-if="profile?.verification_status && profile.verification_status !== 'APPROVED'" class="shrink-0">
                     <span
-                        v-if="profile?.verification_status === 'APPROVED'"
-                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    >
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        Tentor Terverifikasi Resmi
-                    </span>
-                    <span
-                        v-else-if="profile?.verification_status === 'PENDING'"
+                        v-if="profile?.verification_status === 'PENDING'"
                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"
                     >
                         <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                         CV Menunggu Verifikasi Admin
                     </span>
                     <span
-                        v-else
+                        v-else-if="profile?.verification_status === 'REJECTED'"
                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
                     >
                         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
