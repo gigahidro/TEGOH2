@@ -91,35 +91,35 @@ const totalUnread = computed(() => {
                     </button>
                 </div>
 
-                <!-- Filter Chips -->
-                <div class="flex items-center gap-2 mb-5 overflow-x-auto pb-1 scrollbar-none">
+                <!-- Filter Tabs (Fixed & Responsive Grid, Zero Horizontal Slide) -->
+                <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 mb-5">
                     <button
                         type="button"
                         @click="activeFilter = 'ALL'"
                         :class="[
-                            'px-4 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer',
+                            'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-center truncate cursor-pointer border',
                             activeFilter === 'ALL'
-                                ? 'bg-[#355982] text-white shadow-xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                         ]"
                     >
-                        Semua Percakapan ({{ chats.length }})
+                        Semua ({{ chats.length }})
                     </button>
                     <button
                         type="button"
                         @click="activeFilter = 'UNREAD'"
                         :class="[
-                            'px-4 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer flex items-center gap-1.5',
+                            'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-center truncate cursor-pointer border flex items-center justify-center gap-1.5',
                             activeFilter === 'UNREAD'
-                                ? 'bg-[#355982] text-white shadow-xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                         ]"
                     >
                         <span>Belum Dibaca</span>
                         <span
                             v-if="totalUnread > 0"
                             :class="[
-                                'px-1.5 py-0.2 rounded-full text-[10px] font-black',
+                                'px-1.5 py-0.2 rounded-full text-[10px] font-bold',
                                 activeFilter === 'UNREAD' ? 'bg-white text-[#355982]' : 'bg-[#355982] text-white'
                             ]"
                         >
@@ -130,10 +130,10 @@ const totalUnread = computed(() => {
                         type="button"
                         @click="activeFilter = 'ACTIVE'"
                         :class="[
-                            'px-4 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer',
+                            'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-center truncate cursor-pointer border',
                             activeFilter === 'ACTIVE'
-                                ? 'bg-[#355982] text-white shadow-xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                         ]"
                     >
                         Sesi Aktif
