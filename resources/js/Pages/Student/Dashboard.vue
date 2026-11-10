@@ -72,16 +72,8 @@ const getStatusBadge = (status) => {
                     <div class="absolute -right-16 -top-16 w-80 h-80 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
 
                     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                        <!-- Left: Greeting & Domicile Context -->
-                        <div class="max-w-2xl space-y-3">
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-blue-100 text-xs font-medium border border-white/15">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                                <span>Portal Belajar Siswa</span>
-                                <span class="text-white/40">•</span>
-                                <span v-if="studentDistrict">{{ studentDistrict.city }} - {{ studentDistrict.district_name }}</span>
-                                <span v-else class="text-amber-300">Zonasi Belum Diatur</span>
-                            </div>
-
+                        <!-- Left: Greeting Context -->
+                        <div class="max-w-2xl space-y-2">
                             <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
                                 Halo, {{ ($page.props.auth.user.name || '').replace(/\s+siswa$/i, '') }}
                             </h1>
