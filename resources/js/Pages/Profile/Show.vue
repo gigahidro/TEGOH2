@@ -389,7 +389,7 @@ const openLegalModal = (type) => {
         </div>
 
         <!-- ── MODAL: KONFIRMASI LOGOUT ── -->
-        <div v-if="showLogoutModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showLogoutModal" @click.self="showLogoutModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center animate-in fade-in zoom-in-95 duration-200">
                 <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 text-2xl shadow-xs">
                     🚪
@@ -420,7 +420,7 @@ const openLegalModal = (type) => {
         </div>
 
         <!-- ── MODAL: PENGATURAN NOTIFIKASI ── -->
-        <div v-if="showNotificationModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showNotificationModal" @click.self="showNotificationModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2.5">
@@ -504,7 +504,7 @@ const openLegalModal = (type) => {
         </div>
 
         <!-- ── MODAL: BANTUAN & FAQ ── -->
-        <div v-if="showHelpModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showHelpModal" @click.self="showHelpModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 shrink-0">
                     <div class="flex items-center gap-2.5">
@@ -559,7 +559,7 @@ const openLegalModal = (type) => {
         </div>
 
         <!-- ── MODAL: LEGAL (PRIVACY / TERMS) ── -->
-        <div v-if="showLegalModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showLegalModal" @click.self="showLegalModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 shrink-0">
                     <h3 class="text-base font-bold text-slate-900">{{ legalModalTitle }}</h3>

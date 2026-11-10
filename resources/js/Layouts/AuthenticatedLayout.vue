@@ -252,7 +252,7 @@ const isMainTabPage = computed(() => {
             <!-- ========================================================= -->
             <!-- FLOATING 5-TAB BOTTOM NAVIGATION BAR (FIGMA PROTOTYPE SPEC) -->
             <!-- ========================================================= -->
-            <div v-if="isMainTabPage" class="md:hidden fixed bottom-3 inset-x-3 z-50">
+            <div v-if="isMainTabPage" class="md:hidden fixed bottom-3 inset-x-3 z-30">
                 <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1 shadow-2xl shadow-blue-950/15 grid grid-cols-5 gap-0.5 items-center justify-items-stretch w-full overflow-hidden select-none">
                     <!-- TAB 1: BERANDA -->
                     <Link

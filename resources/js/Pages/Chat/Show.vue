@@ -848,7 +848,7 @@ onUnmounted(() => {
             >
                 <div
                     v-if="lightboxImage"
-                    class="fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col items-center justify-between p-4 sm:p-6"
+                    class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xs flex flex-col items-center justify-between p-4 sm:p-6"
                     @click.self="closeLightbox"
                 >
                     <!-- Top Action Bar -->

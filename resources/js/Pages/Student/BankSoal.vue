@@ -320,7 +320,7 @@ const closePreview = () => {
                 <!-- PREVIEW MODAL -->
                 <div
                     v-if="previewMaterial"
-                    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+                    class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
                 >
                     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-5 shadow-2xl border border-slate-200">
                         <div class="flex items-start justify-between">

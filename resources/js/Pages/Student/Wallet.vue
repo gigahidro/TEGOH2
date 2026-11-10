@@ -413,7 +413,7 @@ onMounted(() => {
         <!-- ======================================================== -->
         <!-- MODAL TOP UP SALDO (DEPOSIT)                             -->
         <!-- ======================================================== -->
-        <div v-if="showTopUpModal" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showTopUpModal" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
@@ -621,7 +621,7 @@ onMounted(() => {
         <!-- ======================================================== -->
         <!-- MODAL TARIK SALDO (WITHDRAW)                             -->
         <!-- ======================================================== -->
-        <div v-if="showWithdrawModal" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showWithdrawModal" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
