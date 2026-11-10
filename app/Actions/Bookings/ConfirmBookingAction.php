@@ -4,6 +4,7 @@ namespace App\Actions\Bookings;
 
 use App\Models\Booking;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -59,6 +60,18 @@ class ConfirmBookingAction
                 $tutorProfile = $booking->tutor;
                 if ($tutorProfile) {
                     $tutorProfile->increment('wallet_balance', $booking->tutor_earnings);
+
+                    if ($tutorProfile->user_id) {
+                        WalletTransaction::create([
+                            'user_id' => $tutorProfile->user_id,
+                            'type' => 'TUTOR_EARNING',
+                            'amount' => $booking->tutor_earnings,
+                            'status' => 'COMPLETED',
+                            'payment_method' => 'WALLET',
+                            'reference_id' => (string) $booking->id,
+                            'description' => 'Honor Mengajar Sesi #' . $booking->booking_code . ' (' . ($booking->subject_name ?? 'Belajar') . ')',
+                        ]);
+                    }
                 }
             }
 

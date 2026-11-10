@@ -4,6 +4,7 @@ namespace App\Actions\Bookings;
 
 use App\Models\Booking;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -85,11 +86,35 @@ class CancelBookingAction
                 // Tambah kompensasi ke wallet tentor
                 if ($booking->tutor) {
                     $booking->tutor->increment('wallet_balance', $tutorCompensation);
+
+                    if ($booking->tutor->user_id) {
+                        WalletTransaction::create([
+                            'user_id' => $booking->tutor->user_id,
+                            'type' => 'TUTOR_COMPENSATION',
+                            'amount' => $tutorCompensation,
+                            'status' => 'COMPLETED',
+                            'payment_method' => 'WALLET',
+                            'reference_id' => (string) $booking->id,
+                            'description' => 'Kompensasi Pembatalan Sesi #' . $booking->booking_code,
+                        ]);
+                    }
                 }
             }
 
             // Kembalikan dana ke dompet murid
             $student->increment('wallet_balance', $refundAmount);
+
+            if ($refundAmount > 0) {
+                WalletTransaction::create([
+                    'user_id' => $student->id,
+                    'type' => 'BOOKING_REFUND',
+                    'amount' => $refundAmount,
+                    'status' => 'COMPLETED',
+                    'payment_method' => 'WALLET',
+                    'reference_id' => (string) $booking->id,
+                    'description' => 'Pengembalian Dana Pembatalan Sesi #' . $booking->booking_code,
+                ]);
+            }
 
             // Update status booking
             $booking->status = 'CANCELLED';
@@ -149,6 +174,16 @@ class CancelBookingAction
             if (in_array($booking->status, ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'])) {
                 if ($booking->student) {
                     $booking->student->increment('wallet_balance', $totalAmount);
+
+                    WalletTransaction::create([
+                        'user_id' => $booking->student->id,
+                        'type' => 'BOOKING_REFUND',
+                        'amount' => $totalAmount,
+                        'status' => 'COMPLETED',
+                        'payment_method' => 'WALLET',
+                        'reference_id' => (string) $booking->id,
+                        'description' => 'Pengembalian Dana 100% Pembatalan oleh Tentor #' . $booking->booking_code,
+                    ]);
                 }
 
                 if ($booking->transaction) {

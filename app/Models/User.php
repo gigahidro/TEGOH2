@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Filament\Models\Contracts\FilamentUser;
@@ -44,6 +45,11 @@ class User extends Authenticatable implements FilamentUser
     public function tutorProfile(): HasOne
     {
         return $this->hasOne(TutorProfile::class, 'user_id');
+    }
+
+    public function walletTransactions(): HasMany
+    {
+        return $this->hasMany(WalletTransaction::class, 'user_id')->orderBy('created_at', 'desc');
     }
 
     protected function avatarFullUrl(): Attribute

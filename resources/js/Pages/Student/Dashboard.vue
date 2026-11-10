@@ -61,12 +61,40 @@ const executeSearch = () => {
                             Temukan tentor terbaik dari kampus terkemuka yang siap datang ke lokasi belajarmu hari ini.
                         </p>
 
-                        <!-- Saldo Dompet Murid jika ada saldo refund -->
-                        <div v-if="Number($page.props.auth.user.wallet_balance || 0) > 0" class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 text-xs font-semibold">
-                            <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M1 4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a1 1 0 0 1-1 1h-1a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4Zm13 6a1 1 0 1 0 0 2h1v-2h-1Z" clip-rule="evenodd" />
-                            </svg>
-                            <span>Saldo Dompet: Rp {{ Number($page.props.auth.user.wallet_balance || 0).toLocaleString('id-ID') }} (Dapat digunakan saat checkout)</span>
+                        <!-- Saldo Dompet Murid & Quick Deposit Button -->
+                        <div class="mt-4 p-3.5 sm:p-4 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Saldo Dompet Siswa</div>
+                                    <div class="text-lg sm:text-xl font-extrabold text-white">
+                                        Rp {{ Number($page.props.auth.user.wallet_balance || 0).toLocaleString('id-ID') }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                                <Link
+                                    :href="route('student.wallet', { topup: 1 })"
+                                    class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg shadow-xs transition flex items-center gap-1.5"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    <span>Top Up Saldo</span>
+                                </Link>
+
+                                <Link
+                                    :href="route('student.wallet')"
+                                    class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-blue-100 hover:text-white font-semibold text-xs rounded-lg border border-white/20 transition"
+                                >
+                                    Mutasi &amp; Tarik
+                                </Link>
+                            </div>
                         </div>
 
                         <!-- Zona Alamat Active Notification -->

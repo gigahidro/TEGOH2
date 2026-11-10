@@ -10,6 +10,7 @@ use App\Actions\Reviews\CreateReviewAction;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\TutorProfile;
+use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -279,6 +280,16 @@ class BookingController extends Controller
                     'paid_at' => now(),
                 ]);
             }
+
+            WalletTransaction::create([
+                'user_id' => $user->id,
+                'type' => 'BOOKING_PAYMENT',
+                'amount' => $totalAmount,
+                'status' => 'COMPLETED',
+                'payment_method' => 'WALLET',
+                'reference_id' => (string) $booking->id,
+                'description' => 'Pembayaran Sesi Bimbingan #' . $booking->booking_code . ' (' . ($booking->subject_name ?? 'Belajar') . ')',
+            ]);
         });
 
         return redirect()->route('student.booking.show', $booking->id)

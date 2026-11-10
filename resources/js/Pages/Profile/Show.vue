@@ -208,6 +208,32 @@ const openLegalModal = (type) => {
 
                 <!-- Group 1: Navigation Menu Cards (Figma Style) -->
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 divide-y divide-slate-100 overflow-hidden mb-5">
+                    <!-- Item Dompet & Saldo -->
+                    <Link
+                        :href="user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet')"
+                        class="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50/80 transition group text-left"
+                    >
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition duration-200 shadow-2xs">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-800 text-sm block">Dompet &amp; Saldo</span>
+                                <span class="text-xs text-slate-400">Saldo: Rp {{ Number(user.wallet_balance || (tutorProfile?.wallet_balance) || 0).toLocaleString('id-ID') }}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                                Rp {{ Number(user.wallet_balance || (tutorProfile?.wallet_balance) || 0).toLocaleString('id-ID') }}
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </Link>
+
                     <!-- Item 1: Edit Profil -->
                     <Link
                         :href="route('profile.edit')"

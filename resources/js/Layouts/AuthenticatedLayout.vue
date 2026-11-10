@@ -39,6 +39,8 @@ const isMainTabPage = computed(() => {
         route().current('dashboard') ||
         route().current('bank_soal.*') ||
         route().current('tutor.settings') ||
+        route().current('student.wallet') ||
+        route().current('tutor.payouts') ||
         route().current('chats.index') ||
         route().current('student.schedule') ||
         route().current('tutor.schedule') ||
@@ -102,6 +104,12 @@ const isMainTabPage = computed(() => {
                                         :active="route().current('student.search')"
                                     >
                                         Cari Tentor
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('student.wallet')"
+                                        :active="route().current('student.wallet')"
+                                    >
+                                        Dompet
                                     </NavLink>
                                     <NavLink
                                         :href="route('chats.index')"
@@ -181,6 +189,11 @@ const isMainTabPage = computed(() => {
                                     <template #content>
                                         <DropdownLink :href="route('profile.show')">
                                             Profil Saya
+                                        </DropdownLink>
+                                        <DropdownLink
+                                            :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet')"
+                                        >
+                                            Dompet &amp; Saldo
                                         </DropdownLink>
                                         <DropdownLink :href="route('history.index')">
                                             Riwayat Sesi

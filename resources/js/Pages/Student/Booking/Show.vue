@@ -321,9 +321,10 @@ const submitTutorCancel = () => {
 };
 
 // Pay with Wallet Balance
+const showGatewayOptions = ref(false);
 const isPayingWithWallet = ref(false);
 const payWithWallet = () => {
-    if (confirm('Gunakan saldo dompet TEGOH sebesar ' + formatRupiah(props.booking.total_amount) + ' untuk melunasi pesanan ini secara instan?')) {
+    if (confirm('Konfirmasi Pemesanan & Pembayaran Sesi:\n\nGunakan saldo dompet TEGOH sebesar ' + formatRupiah(props.booking.total_amount) + ' untuk melunasi sesi bimbingan ini secara instan? Dana akan diamankan di Garansi Escrow TEGOH.')) {
         isPayingWithWallet.value = true;
         router.post(route('student.booking.pay_wallet', props.booking.id), {}, {
             onFinish: () => {
@@ -549,61 +550,72 @@ const disputeConclusion = computed(() => {
                     </div>
                 </div>
 
-                <!-- Payment Channels & Protection Info -->
-                <div class="my-6 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                        <span><strong>Garansi Escrow TEGOH:</strong> Dana bimbingan Anda diamankan di sistem penampungan dan baru dicairkan setelah sesi selesai.</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold text-slate-500">
-                        <span>QRIS, GoPay, ShopeePay &amp; VA Bank</span>
+                <!-- Status Saldo Dompet Murid & Opsi Pembayaran Utama -->
+                <div class="my-6 p-4 sm:p-5 rounded-xl border transition" :class="[studentWalletBalance >= booking.total_amount ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200']">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5" :class="[studentWalletBalance >= booking.total_amount ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700']">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold" :class="[studentWalletBalance >= booking.total_amount ? 'text-emerald-900' : 'text-slate-900']">
+                                    Saldo Dompet TEGOH: {{ formatRupiah(studentWalletBalance) }}
+                                </div>
+                                <div class="text-[11px] mt-0.5" :class="[studentWalletBalance >= booking.total_amount ? 'text-emerald-700' : 'text-slate-500']">
+                                    <span v-if="studentWalletBalance >= booking.total_amount">
+                                        Saldo Anda mencukupi! Konfirmasi sekarang untuk melunasi pemesanan secara instan dengan perlindungan Escrow.
+                                    </span>
+                                    <span v-else>
+                                        Saldo belum mencukupi untuk sesi ini (Total: {{ formatRupiah(booking.total_amount) }}). Kurang: <strong>{{ formatRupiah(booking.total_amount - studentWalletBalance) }}</strong>.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="shrink-0 flex items-center gap-2">
+                            <Link
+                                :href="route('student.wallet')"
+                                class="text-xs font-bold text-[#355982] hover:underline"
+                            >
+                                Kelola Dompet →
+                            </Link>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Action Buttons Sisi Murid -->
                 <div v-if="!isTutor" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                     <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-                        <!-- Opsi Bayar dengan Saldo Dompet Murid -->
+                        <!-- Opsi 1: Saldo Cukup -> Konfirmasi & Bayar dengan Saldo -->
                         <button
                             v-if="studentWalletBalance >= booking.total_amount"
                             type="button"
                             @click="payWithWallet"
                             :disabled="isPayingWithWallet"
-                            class="px-5 py-3 bg-emerald-600 text-white font-bold text-xs rounded-lg hover:bg-emerald-700 shadow-xs transition cursor-pointer flex items-center gap-2"
+                            class="w-full sm:w-auto px-6 py-3 bg-emerald-600 text-white font-bold text-xs rounded-lg hover:bg-emerald-700 shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
                         >
-                            <span>Bayar Pakai Saldo Dompet ({{ formatRupiah(studentWalletBalance) }})</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span v-if="isPayingWithWallet">Memproses Konfirmasi...</span>
+                            <span v-else>Konfirmasi &amp; Bayar Sesi ({{ formatRupiah(booking.total_amount) }})</span>
                         </button>
 
-                        <button
-                            type="button"
-                            @click="payWithMidtrans"
-                            :disabled="isPaying"
-                            class="flex-1 sm:flex-none px-6 py-3 bg-[#355982] text-white font-bold text-xs rounded-lg shadow-xs hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center justify-center gap-2"
+                        <!-- Opsi 2: Saldo Kurang -> Top Up Saldo Sekarang -->
+                        <Link
+                            v-else
+                            :href="route('student.wallet', { topup: 1, amount: booking.total_amount - studentWalletBalance })"
+                            class="w-full sm:w-auto px-6 py-3 bg-emerald-600 text-white font-bold text-xs rounded-lg hover:bg-emerald-700 shadow-xs transition flex items-center justify-center gap-2"
                         >
-                            <span>Bayar via Midtrans (Online)</span>
-                        </button>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>Top Up Saldo Sekarang ({{ formatRupiah(booking.total_amount - studentWalletBalance) }})</span>
+                        </Link>
 
-                        <a
-                            v-if="props.snapRedirectUrl || props.snapToken"
-                            :href="props.snapRedirectUrl || `https://app.sandbox.midtrans.com/snap/v4/redirection/${props.snapToken}`"
-                            target="_blank"
-                            class="px-4 py-3 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5"
-                            title="Buka halaman pembayaran Midtrans di tab baru"
-                        >
-                            <span>Buka Tab Pembayaran →</span>
-                        </a>
-
-                        <button
-                            type="button"
-                            @click="checkPaymentStatus"
-                            :disabled="isCheckingStatus"
-                            class="px-4 py-3 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5"
-                            title="Periksa konfirmasi pembayaran terbaru"
-                        >
-                            <span :class="{'animate-spin': isCheckingStatus}">↻</span>
-                            <span>Cek Status</span>
-                        </button>
-
+                        <!-- Tombol Simulasi Lunas Khusus Dev Staging -->
                         <button
                             type="button"
                             @click="simulatePayment"
@@ -611,6 +623,15 @@ const disputeConclusion = computed(() => {
                             title="Khusus pengujian staging: set lunas seketika"
                         >
                             Simulasi Lunas (Dev)
+                        </button>
+
+                        <!-- Toggle Opsi Midtrans Online (Gateway) -->
+                        <button
+                            type="button"
+                            @click="showGatewayOptions = !showGatewayOptions"
+                            class="text-[11px] font-semibold text-slate-500 hover:text-slate-700 px-2 py-1 underline cursor-pointer"
+                        >
+                            {{ showGatewayOptions ? 'Sembunyikan Midtrans' : 'Opsi Midtrans Gateway' }}
                         </button>
                     </div>
 
@@ -621,6 +642,38 @@ const disputeConclusion = computed(() => {
                     >
                         Batalkan Pesanan
                     </button>
+                </div>
+
+                <!-- Midtrans Gateway Collapsible Container -->
+                <div v-if="!isTutor && showGatewayOptions" class="mt-4 p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+                    <div class="text-xs font-semibold text-slate-700">Metode Gateway Online (Midtrans):</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            @click="payWithMidtrans"
+                            :disabled="isPaying"
+                            class="px-4 py-2.5 bg-[#355982] text-white font-bold text-xs rounded-lg shadow-xs hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
+                        >
+                            <span>Bayar via Midtrans Snap</span>
+                        </button>
+                        <a
+                            v-if="props.snapRedirectUrl || props.snapToken"
+                            :href="props.snapRedirectUrl || `https://app.sandbox.midtrans.com/snap/v4/redirection/${props.snapToken}`"
+                            target="_blank"
+                            class="px-3 py-2 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-50 transition"
+                        >
+                            <span>Buka Tab Pembayaran →</span>
+                        </a>
+                        <button
+                            type="button"
+                            @click="checkPaymentStatus"
+                            :disabled="isCheckingStatus"
+                            class="px-3 py-2 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-50 transition cursor-pointer"
+                        >
+                            <span :class="{'animate-spin': isCheckingStatus}">↻</span>
+                            <span>Cek Status</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Status Check Feedback -->

@@ -111,6 +111,23 @@ const statusBadge = (status) => {
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                                 <span>Dana otomatis bertambah setiap kali sesi bimbingan diselesaikan oleh Anda dan murid.</span>
                             </div>
+                            <div class="mt-3 flex items-center gap-2">
+                                <Link
+                                    :href="route('student.wallet', { topup: 1 })"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    <span>Top Up Deposit</span>
+                                </Link>
+                                <Link
+                                    :href="route('student.wallet')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition"
+                                >
+                                    <span>Riwayat Mutasi Lengkap</span>
+                                </Link>
+                            </div>
                         </div>
 
                         <!-- Right: Withdrawal Rules Strip -->

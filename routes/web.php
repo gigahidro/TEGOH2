@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BankSoalController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\WalletController;
 use App\Models\CoverageDistrict;
 use App\Models\TutorProfile;
 use App\Models\Booking;
@@ -268,6 +269,11 @@ Route::middleware('auth')->group(function () {
 
     // Riwayat Belajar & Sesi (History)
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
+
+    // Wallet & Deposit / Withdraw Flow (Internal Escrow)
+    Route::get('/wallet', [WalletController::class, 'index'])->name('student.wallet');
+    Route::post('/wallet/top-up', [WalletController::class, 'storeTopUp'])->name('student.wallet.top_up');
+    Route::post('/wallet/withdraw', [WalletController::class, 'storeWithdraw'])->name('student.wallet.withdraw');
 
     // Chat & User Presence
     Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
