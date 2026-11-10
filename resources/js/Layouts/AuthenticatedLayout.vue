@@ -22,8 +22,7 @@ const sendHeartbeat = () => {
 };
 
 onMounted(() => {
-    sendHeartbeat();
-    // Heartbeat setiap 90 detik untuk memastikan status online pengguna akurat
+    // Heartbeat setiap 90 detik saat pengguna aktif melihat tab/halaman
     pingInterval = setInterval(sendHeartbeat, 90000);
     document.addEventListener('visibilitychange', sendHeartbeat);
 });
@@ -240,9 +239,10 @@ const isMainTabPage = computed(() => {
                     <!-- TAB 1: BERANDA -->
                     <Link
                         :href="route('dashboard')"
+                        prefetch
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
                             route().current('dashboard')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -257,9 +257,10 @@ const isMainTabPage = computed(() => {
                     <!-- TAB 2: BANK SOAL (OR MAPEL/ZONASI FOR TUTOR) -->
                     <Link
                         :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.settings') : route('bank_soal.index')"
+                        prefetch
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
                             ($page.props.auth.user.role === 'TUTOR' ? route().current('tutor.settings') : route().current('bank_soal.*'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -274,9 +275,10 @@ const isMainTabPage = computed(() => {
                     <!-- TAB 3: PESAN (CHAT) -->
                     <Link
                         :href="route('chats.index')"
+                        prefetch
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
                             route().current('chats.index')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -291,9 +293,10 @@ const isMainTabPage = computed(() => {
                     <!-- TAB 4: JADWAL -->
                     <Link
                         :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.schedule') : route('student.schedule')"
+                        prefetch
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
                             (route().current('student.schedule') || route().current('tutor.schedule'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -308,9 +311,10 @@ const isMainTabPage = computed(() => {
                     <!-- TAB 5: PROFIL -->
                     <Link
                         :href="route('profile.show')"
+                        prefetch
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 overflow-hidden select-none',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
                             route().current('profile.show')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
