@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, useForm, router } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     balance: {
@@ -147,38 +147,28 @@ onMounted(() => {
 <template>
     <Head title="Dompet & Saldo Belajar - TEGOH" />
 
-    <AuthenticatedLayout :hide-navigation="true">
-        <!-- TOP STICKY APP BAR WITH BACK ARROW BUTTON -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button
-                        type="button"
-                        @click="goBack"
-                        class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition shadow-xs cursor-pointer shrink-0 focus:outline-hidden"
-                        title="Kembali"
-                    >
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <div class="min-w-0">
-                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
-                            Dompet &amp; Saldo Belajar
-                        </h1>
-                        <p class="text-[11px] text-slate-500 hidden sm:block truncate">
-                            Kelola deposit dana bimbingan dan penarikan saldo aman
-                        </p>
-                    </div>
-                </div>
-
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold shrink-0">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="hidden sm:inline">Sistem Saldo Terlindungi Escrow</span>
-                    <span class="sm:hidden">Escrow Aman</span>
+    <AuthenticatedLayout>
+        <template #header>
+            <div class="flex items-center gap-3">
+                <Link
+                    :href="route('dashboard')"
+                    class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer"
+                    title="Kembali ke Beranda"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </Link>
+                <div>
+                    <h2 class="text-xl font-bold leading-tight text-slate-800">
+                        Dompet &amp; Saldo Belajar
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Kelola deposit dana bimbingan dan penarikan saldo
+                    </p>
                 </div>
             </div>
-        </header>
+        </template>
 
         <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">

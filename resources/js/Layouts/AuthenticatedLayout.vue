@@ -40,9 +40,6 @@ onUnmounted(() => {
 });
 
 const isMainTabPage = computed(() => {
-    if (props.hideNavigation || route().current('student.wallet')) {
-        return false;
-    }
     // page.url ensures reactivity on Inertia route navigation
     const _url = page.url;
     return !!(
@@ -63,14 +60,11 @@ const isMainTabPage = computed(() => {
             'bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
-            <!-- Desktop Top Navigation Bar (Hidden if hideNavigation, student.wallet, or on mobile for 1-on-1 chat) -->
-            <nav
-                v-if="!hideNavigation && !route().current('student.wallet')"
-                :class="[
-                    'border-b border-slate-200/80 bg-white shadow-xs',
-                    route().current('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
-                ]"
-            >
+            <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->
+            <nav :class="[
+                'border-b border-slate-200/80 bg-white shadow-xs',
+                route().current('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
+            ]">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between items-center w-full min-w-0">
                         <div class="flex items-center min-w-0">
