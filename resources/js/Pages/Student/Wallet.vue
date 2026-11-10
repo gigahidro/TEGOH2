@@ -150,15 +150,16 @@ onMounted(() => {
     <AuthenticatedLayout>
         <template #header>
             <div class="flex items-center gap-3">
-                <Link
-                    :href="route('dashboard')"
-                    class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer"
-                    title="Kembali ke Beranda"
+                <button
+                    type="button"
+                    @click="goBack"
+                    class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                    title="Kembali"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
-                </Link>
+                </button>
                 <div>
                     <h2 class="text-xl font-bold leading-tight text-slate-800">
                         Dompet &amp; Saldo Belajar
