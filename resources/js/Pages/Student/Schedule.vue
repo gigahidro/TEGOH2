@@ -142,10 +142,15 @@ const goToWeek = (targetDate) => {
                                 {{ d.day_number }}
                             </span>
 
-                            <!-- Active Dot Indicator (Hanya untuk sesi aktif masa depan / hari ini) -->
+                            <!-- Active Dot Indicator (Hanya muncul jika ada sesi aktif pada tanggal tersebut) -->
                             <div class="h-1.5 flex items-center justify-center mt-1">
-                                <span v-if="d.is_selected" class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                                <span v-else-if="!d.is_past && d.has_bookings" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span
+                                    v-if="!d.is_past && d.has_bookings"
+                                    :class="[
+                                        'w-1.5 h-1.5 rounded-full block',
+                                        d.is_selected ? 'bg-emerald-300 ring-2 ring-emerald-300/40' : 'bg-emerald-500'
+                                    ]"
+                                ></span>
                             </div>
                         </button>
                     </div>
