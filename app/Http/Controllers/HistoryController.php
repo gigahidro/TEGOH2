@@ -12,11 +12,16 @@ class HistoryController extends Controller
 {
     /**
      * Tampilkan riwayat bimbingan belajar & transaksi untuk Siswa atau Tentor.
+     * Hanya menampilkan sesi yang telah selesai, dibatalkan, atau sengketa (sesi masa lalu/concluded).
+     * Sesi aktif mendatang ditampilkan di Jadwal Belajar.
      */
     public function index(Request $request)
     {
         $user = $request->user();
         $selectedTab = $request->query('tab', 'all');
+        if (!in_array($selectedTab, ['all', 'completed', 'cancelled'])) {
+            $selectedTab = 'all';
+        }
 
         $isTutor = $user->role === 'TUTOR';
         $tutorProfile = null;
@@ -25,56 +30,59 @@ class HistoryController extends Controller
             $tutorProfile = TutorProfile::where('user_id', $user->id)->first();
         }
 
-        // Base query
+        $today = Carbon::today()->toDateString();
+
+        // Filter riwayat: hanya sesi yang telah diselesaikan/dibatalkan/disputed, ATAU sesi lewat tanggal hari ini yang bukan pending payment.
+        // Sesi mendatang aktif (scheduled_date >= today dengan status PAID, CONFIRMED, IN_PROGRESS, PENDING_PAYMENT) dieksklusi dari riwayat.
+        $historyFilter = function ($q) use ($today) {
+            $q->where(function ($sub) use ($today) {
+                $sub->whereIn('status', ['COMPLETED', 'CANCELLED', 'DISPUTED'])
+                    ->orWhere(function ($past) use ($today) {
+                        $past->where('scheduled_date', '<', $today)
+                            ->whereNotIn('status', ['PENDING_PAYMENT']);
+                    });
+            });
+        };
+
         if ($isTutor) {
             if (!$tutorProfile) {
                 return Inertia::render('History/Index', [
                     'bookings' => [],
                     'selectedTab' => $selectedTab,
-                    'counts' => ['all' => 0, 'upcoming' => 0, 'completed' => 0, 'cancelled' => 0],
+                    'counts' => ['all' => 0, 'completed' => 0, 'cancelled' => 0, 'upcoming' => 0],
                     'isTutor' => true,
                 ]);
             }
 
+            $baseQuery = Booking::where('tutor_id', $tutorProfile->id);
+
+            $counts = [
+                'all' => (clone $baseQuery)->where($historyFilter)->count(),
+                'completed' => (clone $baseQuery)->where('status', 'COMPLETED')->count(),
+                'cancelled' => (clone $baseQuery)->whereIn('status', ['CANCELLED', 'PENDING_PAYMENT'])->where($historyFilter)->count(),
+                'upcoming' => 0,
+            ];
+
             $query = Booking::with(['student.district', 'district', 'review', 'transaction'])
-                ->where('tutor_id', $tutorProfile->id);
-
-            // Tab counts for Tutor
-            $counts = [
-                'all' => Booking::where('tutor_id', $tutorProfile->id)->count(),
-                'upcoming' => Booking::where('tutor_id', $tutorProfile->id)
-                    ->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'DISPUTED'])
-                    ->count(),
-                'completed' => Booking::where('tutor_id', $tutorProfile->id)
-                    ->where('status', 'COMPLETED')
-                    ->count(),
-                'cancelled' => Booking::where('tutor_id', $tutorProfile->id)
-                    ->whereIn('status', ['CANCELLED', 'PENDING_PAYMENT'])
-                    ->count(),
-            ];
+                ->where('tutor_id', $tutorProfile->id)
+                ->where($historyFilter);
         } else {
-            $query = Booking::with(['tutor.user', 'district', 'review', 'transaction'])
-                ->where('student_id', $user->id);
+            $baseQuery = Booking::where('student_id', $user->id);
 
-            // Tab counts for Student
             $counts = [
-                'all' => Booking::where('student_id', $user->id)->count(),
-                'upcoming' => Booking::where('student_id', $user->id)
-                    ->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'DISPUTED'])
-                    ->count(),
-                'completed' => Booking::where('student_id', $user->id)
-                    ->where('status', 'COMPLETED')
-                    ->count(),
-                'cancelled' => Booking::where('student_id', $user->id)
-                    ->whereIn('status', ['CANCELLED', 'PENDING_PAYMENT'])
-                    ->count(),
+                'all' => (clone $baseQuery)->where($historyFilter)->count(),
+                'completed' => (clone $baseQuery)->where('status', 'COMPLETED')->count(),
+                'cancelled' => (clone $baseQuery)->whereIn('status', ['CANCELLED', 'PENDING_PAYMENT'])->where($historyFilter)->count(),
+                'upcoming' => 0,
             ];
+
+            $query = Booking::with(['tutor.user', 'district', 'review', 'transaction'])
+                ->where('student_id', $user->id)
+                ->where($historyFilter);
         }
 
         // Apply tab filter
-        if ($selectedTab === 'upcoming') {
-            $query->whereIn('status', ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'DISPUTED']);
-        } elseif ($selectedTab === 'completed') {
+        if ($selectedTab === 'completed') {
             $query->where('status', 'COMPLETED');
         } elseif ($selectedTab === 'cancelled') {
             $query->whereIn('status', ['CANCELLED', 'PENDING_PAYMENT']);
@@ -111,6 +119,7 @@ class HistoryController extends Controller
                 $monthName = $indonesianMonths[$scheduledCarbon->month] ?? '';
                 $b->formatted_date = "{$dayName}, {$scheduledCarbon->format('d')} {$monthName} {$scheduledCarbon->format('Y')}";
                 $b->formatted_time = substr($b->start_time, 0, 5) . ' - ' . substr($b->end_time, 0, 5) . ' WIB';
+                $b->date_key = $scheduledCarbon->format('Y-m-d');
 
                 return $b;
             });
