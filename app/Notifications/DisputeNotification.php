@@ -26,7 +26,7 @@ class DisputeNotification extends Notification
             'type' => 'DISPUTE_RAISED',
             'title' => 'Kendala Sesi Dilaporkan (Sengketa)',
             'message' => "Laporan sengketa diajukan untuk pesanan {$this->booking->booking_code}. Dana escrow dibekukan.",
-            'action_url' => '/student/booking/' . $this->booking->id,
+            'action_url' => '/booking/' . $this->booking->id,
             'icon' => 'alert-triangle',
             'booking_id' => $this->booking->id,
         ];

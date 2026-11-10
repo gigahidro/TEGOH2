@@ -26,7 +26,7 @@ class BookingConfirmedNotification extends Notification
             'type' => 'BOOKING_CONFIRMED',
             'title' => 'Sesi Bimbingan Dikonfirmasi!',
             'message' => "Sesi {$this->booking->subject_name} telah dikonfirmasi. Siap untuk bimbingan tatap muka!",
-            'action_url' => '/student/booking/' . $this->booking->id,
+            'action_url' => '/booking/' . $this->booking->id,
             'icon' => 'check-circle',
             'booking_id' => $this->booking->id,
         ];

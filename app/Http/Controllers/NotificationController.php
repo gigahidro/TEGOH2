@@ -26,6 +26,14 @@ class NotificationController extends Controller
             ->get()
             ->map(function ($notification) {
                 $notification->formatted_created_at = $notification->created_at ? $notification->created_at->diffForHumans() : '';
+                
+                // Sanitize legacy or misconfigured action_url
+                $data = $notification->data;
+                if (is_array($data) && isset($data['action_url']) && str_starts_with($data['action_url'], '/student/booking/')) {
+                    $data['action_url'] = str_replace('/student/booking/', '/booking/', $data['action_url']);
+                    $notification->data = $data;
+                }
+                
                 return $notification;
             });
 

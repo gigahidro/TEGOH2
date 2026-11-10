@@ -70,7 +70,11 @@ const handleNotificationClick = async (item) => {
     isOpen.value = false;
 
     if (item.data && item.data.action_url) {
-        router.visit(item.data.action_url);
+        let targetUrl = item.data.action_url;
+        if (targetUrl.startsWith('/student/booking/')) {
+            targetUrl = targetUrl.replace('/student/booking/', '/booking/');
+        }
+        router.visit(targetUrl);
     }
 };
 
