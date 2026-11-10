@@ -16,9 +16,13 @@ const props = defineProps({
         type: String,
         default: '',
     },
+    canGoPrevWeek: {
+        type: Boolean,
+        default: false,
+    },
     prevWeekDate: {
         type: String,
-        default: '',
+        default: null,
     },
     nextWeekDate: {
         type: String,
@@ -34,7 +38,8 @@ const props = defineProps({
     },
 });
 
-const selectDay = (dayStr) => {
+const selectDay = (dayStr, isPast = false) => {
+    if (isPast) return;
     router.get(route('student.schedule'), { date: dayStr }, {
         preserveState: true,
         preserveScroll: true,
@@ -42,6 +47,7 @@ const selectDay = (dayStr) => {
 };
 
 const goToWeek = (targetDate) => {
+    if (!targetDate) return;
     router.get(route('student.schedule'), { date: targetDate }, {
         preserveState: true,
         preserveScroll: true,
@@ -85,8 +91,14 @@ const goToWeek = (targetDate) => {
                         <div class="flex items-center gap-1">
                             <button
                                 type="button"
-                                @click="goToWeek(prevWeekDate)"
-                                class="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition border border-slate-200"
+                                @click="canGoPrevWeek && goToWeek(prevWeekDate)"
+                                :disabled="!canGoPrevWeek"
+                                :class="[
+                                    'p-1.5 rounded-lg transition border',
+                                    canGoPrevWeek
+                                        ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200 cursor-pointer'
+                                        : 'text-slate-300 border-slate-100 bg-slate-50 cursor-not-allowed opacity-40'
+                                ]"
                                 title="Minggu Sebelumnya"
                             >
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -96,7 +108,7 @@ const goToWeek = (targetDate) => {
                             <button
                                 type="button"
                                 @click="goToWeek(nextWeekDate)"
-                                class="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition border border-slate-200"
+                                class="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition border border-slate-200 cursor-pointer"
                                 title="Minggu Berikutnya"
                             >
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -112,25 +124,28 @@ const goToWeek = (targetDate) => {
                             type="button"
                             v-for="d in weekDays"
                             :key="d.full_date"
-                            @click="selectDay(d.full_date)"
+                            @click="selectDay(d.full_date, d.is_past)"
+                            :disabled="d.is_past"
                             :class="[
                                 'py-2.5 sm:py-3 px-1 rounded-lg transition-all flex flex-col items-center justify-center relative select-none border',
                                 d.is_selected
                                     ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
-                                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                                    : d.is_past
+                                        ? 'bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed opacity-50'
+                                        : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300 cursor-pointer'
                             ]"
                         >
-                            <span :class="['text-[10px] sm:text-xs font-medium uppercase tracking-wider', d.is_selected ? 'text-blue-100' : 'text-slate-500']">
+                            <span :class="['text-[10px] sm:text-xs font-medium uppercase tracking-wider', d.is_selected ? 'text-blue-100' : d.is_past ? 'text-slate-400' : 'text-slate-500']">
                                 {{ d.day_short }}
                             </span>
-                            <span :class="['text-sm sm:text-lg font-bold mt-0.5', d.is_selected ? 'text-white' : 'text-slate-900']">
+                            <span :class="['text-sm sm:text-lg font-bold mt-0.5', d.is_selected ? 'text-white' : d.is_past ? 'text-slate-400' : 'text-slate-900']">
                                 {{ d.day_number }}
                             </span>
 
-                            <!-- Active Dot Indicator -->
+                            <!-- Active Dot Indicator (Hanya untuk sesi aktif masa depan / hari ini) -->
                             <div class="h-1.5 flex items-center justify-center mt-1">
                                 <span v-if="d.is_selected" class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                                <span v-else-if="d.has_bookings" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span v-else-if="!d.is_past && d.has_bookings" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             </div>
                         </button>
                     </div>
@@ -231,20 +246,15 @@ const goToWeek = (targetDate) => {
 
                 <!-- SECTION 3: PANDUAN & KETENTUAN SESI BELAJAR -->
                 <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#355982] flex items-center justify-center">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                </svg>
-                            </div>
-                            <h2 class="text-sm font-bold text-slate-900">
-                                Panduan Sesi Bimbingan Tatap Muka
-                            </h2>
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#355982] flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
                         </div>
-                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#355982] border border-blue-100">
-                            SOP Pembelajaran Aman
-                        </span>
+                        <h2 class="text-sm font-bold text-slate-900">
+                            Panduan Sesi Bimbingan Tatap Muka
+                        </h2>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">

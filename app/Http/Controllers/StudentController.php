@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\CoverageDistrict;
 use App\Models\TutorProfile;
 use App\Models\User;
@@ -191,25 +192,32 @@ class StudentController extends Controller
             return redirect()->route('tutor.schedule');
         }
 
+        $today = Carbon::today();
+
         // Tanggal yang dipilih (default hari ini)
-        $selectedDateStr = $request->query('date', Carbon::today()->toDateString());
+        $selectedDateStr = $request->query('date', $today->toDateString());
         try {
             $selectedDate = Carbon::parse($selectedDateStr);
         } catch (\Exception $e) {
-            $selectedDate = Carbon::today();
+            $selectedDate = $today->copy();
+        }
+
+        // Jangan biarkan navigasi ke tanggal sebelum hari ini
+        if ($selectedDate->lt($today)) {
+            $selectedDate = $today->copy();
         }
 
         // Tentukan awal minggu (Senin) dan akhir minggu (Minggu)
         $startOfWeek = $selectedDate->copy()->startOfWeek(Carbon::MONDAY);
-        $endOfWeek = $selectedDate->copy()->endOfWeek(Carbon::SUNDAY);
+        $endOfWeek = $startOfWeek->copy()->addDays(6)->endOfDay();
 
         // Ambil semua booking murid dalam rentang minggu tersebut untuk penanda dot
-        $weekBookings = DB::table('bookings')
-            ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
-            ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
-            ->where('bookings.student_id', $user->id)
-            ->whereBetween('bookings.scheduled_date', [$startOfWeek->toDateString(), $endOfWeek->toDateString()])
-            ->select('bookings.*', 'users.name as tutor_name', 'users.avatar_url as tutor_avatar_url')
+        // Jangan sertakan booking yang dibatalkan (CANCELLED)
+        $weekBookings = Booking::with(['tutor.user'])
+            ->where('student_id', $user->id)
+            ->whereDate('scheduled_date', '>=', $startOfWeek->toDateString())
+            ->whereDate('scheduled_date', '<=', $endOfWeek->toDateString())
+            ->whereNotIn('status', ['CANCELLED'])
             ->get();
 
         $indonesianDayShort = [
@@ -235,44 +243,67 @@ class StudentController extends Controller
             $dayDateStr = $dayDate->toDateString();
             $dayOfWeek = $dayDate->dayOfWeek; // 0=Sunday, 1=Monday...
 
-            $hasBookings = $weekBookings->where('scheduled_date', $dayDateStr)->count();
+            $isPast = $dayDate->lt($today);
+            $hasActiveBookings = $weekBookings->filter(function ($b) use ($dayDateStr) {
+                return Carbon::parse($b->scheduled_date)->toDateString() === $dayDateStr;
+            })->count();
 
             $weekDays[] = [
                 'day_short' => $indonesianDayShort[$dayOfWeek] ?? 'HARI',
                 'day_number' => $dayDate->format('d'),
                 'full_date' => $dayDateStr,
                 'is_today' => $dayDate->isToday(),
+                'is_past' => $isPast,
                 'is_selected' => $dayDateStr === $selectedDate->toDateString(),
-                'has_bookings' => $hasBookings > 0,
-                'bookings_count' => $hasBookings,
+                'has_bookings' => !$isPast && ($hasActiveBookings > 0),
+                'bookings_count' => $hasActiveBookings,
             ];
         }
 
         // Ambil booking spesifik pada hari yang dipilih
-        $dayBookings = DB::table('bookings')
-            ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
-            ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
-            ->where('bookings.student_id', $user->id)
-            ->where('bookings.scheduled_date', $selectedDate->toDateString())
-            ->select('bookings.*', 'users.name as tutor_name', 'users.phone as tutor_phone', 'users.avatar_url as tutor_avatar_url', 'tutor_profiles.university', 'tutor_profiles.major')
-            ->orderBy('bookings.start_time', 'asc')
+        $dayBookings = Booking::with(['tutor.user'])
+            ->where('student_id', $user->id)
+            ->whereDate('scheduled_date', $selectedDate->toDateString())
+            ->orderBy('start_time', 'asc')
             ->get()
             ->map(function ($b) {
-                $b->tutor_avatar_full_url = $b->tutor_avatar_url ? asset('storage/' . $b->tutor_avatar_url) : null;
-                return $b;
+                return (object) [
+                    'id' => $b->id,
+                    'booking_code' => $b->booking_code,
+                    'student_id' => $b->student_id,
+                    'tutor_id' => $b->tutor_id,
+                    'district_id' => $b->district_id,
+                    'subject_name' => $b->subject_name,
+                    'learning_address' => $b->learning_address,
+                    'gmaps_link' => $b->gmaps_link,
+                    'scheduled_date' => Carbon::parse($b->scheduled_date)->toDateString(),
+                    'start_time' => (string) $b->start_time,
+                    'end_time' => (string) $b->end_time,
+                    'total_hours' => $b->total_hours,
+                    'total_amount' => $b->total_amount,
+                    'status' => $b->status,
+                    'tutor_name' => $b->tutor?->user?->name ?? 'Tentor',
+                    'tutor_phone' => $b->tutor?->user?->phone,
+                    'tutor_avatar_full_url' => $b->tutor?->user?->avatar_url ? asset('storage/' . $b->tutor?->user?->avatar_url) : null,
+                    'university' => $b->tutor?->university,
+                    'major' => $b->tutor?->major,
+                ];
             });
 
-        // Bulan & Tahun Label (misal: "September 2026")
+        // Bulan & Tahun Label (misal: "November 2026")
         $monthYearLabel = ($indonesianMonths[$selectedDate->month] ?? $selectedDate->format('F')) . ' ' . $selectedDate->year;
 
         // Tanggal navigasi sebelumnya dan selanjutnya (lompat 7 hari)
-        $prevWeekDate = $selectedDate->copy()->subDays(7)->toDateString();
+        $startOfCurrentWeek = $today->copy()->startOfWeek(Carbon::MONDAY);
+        $canGoPrevWeek = $startOfWeek->gt($startOfCurrentWeek);
+        $prevWeekDate = $canGoPrevWeek ? $selectedDate->copy()->subDays(7)->toDateString() : null;
         $nextWeekDate = $selectedDate->copy()->addDays(7)->toDateString();
 
         return Inertia::render('Student/Schedule', [
             'weekDays' => $weekDays,
             'selectedDate' => $selectedDate->toDateString(),
             'monthYearLabel' => $monthYearLabel,
+            'canGoPrevWeek' => $canGoPrevWeek,
             'prevWeekDate' => $prevWeekDate,
             'nextWeekDate' => $nextWeekDate,
             'dayBookings' => $dayBookings,
