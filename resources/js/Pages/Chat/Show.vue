@@ -40,7 +40,31 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    partnerIsOnline: {
+        type: Boolean,
+        default: false,
+    },
+    partnerLastSeen: {
+        type: String,
+        default: 'Offline',
+    },
 });
+
+const currentPartnerIsOnline = ref(props.partnerIsOnline);
+const currentPartnerLastSeen = ref(props.partnerLastSeen);
+let partnerStatusInterval = null;
+
+const refreshPartnerStatus = async () => {
+    try {
+        const res = await axios.get(route('chat.partner_status', props.bookingId));
+        if (res.data) {
+            currentPartnerIsOnline.value = Boolean(res.data.is_online);
+            currentPartnerLastSeen.value = res.data.last_seen || 'Offline';
+        }
+    } catch (e) {
+        // silent fail
+    }
+};
 
 const inputMessage = ref('');
 const isSending = ref(false);
@@ -345,6 +369,9 @@ onMounted(() => {
     window.addEventListener('paste', handlePaste);
     window.addEventListener('keydown', handleKeydownGlobal);
 
+    // Cek status online lawan bicara secara berkala (setiap 30 detik)
+    partnerStatusInterval = setInterval(refreshPartnerStatus, 30000);
+
     if (window.Echo) {
         window.Echo.private(`chat.${props.bookingId}`)
             .listen('MessageSent', (e) => {
@@ -363,6 +390,9 @@ onMounted(() => {
 onUnmounted(() => {
     window.removeEventListener('paste', handlePaste);
     window.removeEventListener('keydown', handleKeydownGlobal);
+    if (partnerStatusInterval) {
+        clearInterval(partnerStatusInterval);
+    }
     if (filePreviewUrl.value) {
         URL.revokeObjectURL(filePreviewUrl.value);
     }
@@ -398,16 +428,34 @@ onUnmounted(() => {
                                 size="sm"
                                 class="ring-2 ring-slate-100"
                             />
-                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white block"></span>
+                            <!-- Real Online Indicator Dot -->
+                            <span
+                                :class="currentPartnerIsOnline ? 'bg-emerald-500' : 'bg-slate-300'"
+                                class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white block transition-colors duration-300"
+                                :title="currentPartnerIsOnline ? 'Online' : currentPartnerLastSeen"
+                            ></span>
                         </div>
 
                         <div class="min-w-0">
                             <h2 class="text-sm font-black text-slate-900 truncate">
                                 {{ partnerName }}
                             </h2>
-                            <p class="text-[11px] text-slate-500 truncate flex items-center gap-1">
-                                <span class="text-emerald-600 font-bold">● Online</span>
-                                <span v-if="partnerSubtext">• {{ partnerSubtext }}</span>
+                            <p class="text-[11px] text-slate-500 truncate flex items-center gap-1.5">
+                                <span
+                                    v-if="currentPartnerIsOnline"
+                                    class="text-emerald-600 font-bold flex items-center gap-1"
+                                >
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                                    Online
+                                </span>
+                                <span
+                                    v-else
+                                    class="text-slate-400 font-medium flex items-center gap-1"
+                                >
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-300 inline-block"></span>
+                                    {{ currentPartnerLastSeen || 'Offline' }}
+                                </span>
+                                <span v-if="partnerSubtext" class="text-slate-400 font-normal truncate">• {{ partnerSubtext }}</span>
                             </p>
                         </div>
                     </div>

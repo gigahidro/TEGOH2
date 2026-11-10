@@ -241,10 +241,12 @@ Route::middleware('auth')->group(function () {
     // Riwayat Belajar & Sesi (History)
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
 
-    // Chat
+    // Chat & User Presence
     Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
     Route::get('/chat/{booking_id}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{booking_id}', [ChatController::class, 'store'])->name('chat.store');
+    Route::get('/chat/{booking_id}/partner-status', [ChatController::class, 'partnerStatus'])->name('chat.partner_status');
+    Route::post('/user/ping', [ChatController::class, 'ping'])->name('user.ping');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

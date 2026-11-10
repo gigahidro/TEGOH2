@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\ChatAttachmentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class ChatController extends Controller
@@ -146,6 +147,8 @@ class ChatController extends Controller
                 'partner_name' => $partnerName,
                 'partner_avatar_url' => $partnerAvatar,
                 'partner_subtext' => $partnerSubtext,
+                'is_online' => $partner ? $partner->isOnline() : false,
+                'last_seen' => $partner ? $partner->last_seen_text : 'Offline',
                 'subject_name' => $primaryBooking->subject_name,
                 'status' => $relevantStatus,
                 'total_sessions' => $activeSessionsCount,
@@ -248,8 +251,51 @@ class ChatController extends Controller
             'partnerName' => $partnerName,
             'partnerAvatarUrl' => $partnerAvatar,
             'partnerSubtext' => $partnerSubtext,
+            'partnerIsOnline' => $partnerUser ? $partnerUser->isOnline() : false,
+            'partnerLastSeen' => $partnerUser ? $partnerUser->last_seen_text : 'Offline',
             'currentUserId' => (string) $user->id,
             'isTutor' => (bool) $isTutor,
+        ]);
+    }
+
+    /**
+     * Endpoint heartbeat ping untuk mempertahankan status online saat pengguna aktif di web.
+     */
+    public function ping(Request $request)
+    {
+        $user = $request->user();
+        if ($user) {
+            Cache::put('user-online-' . $user->id, true, now()->addMinutes(3));
+            $now = now();
+            if (!$user->last_seen_at || $now->diffInSeconds($user->last_seen_at) >= 60) {
+                User::where('id', $user->id)->update(['last_seen_at' => $now]);
+            }
+        }
+
+        return response()->json(['status' => 'ok', 'online' => true]);
+    }
+
+    /**
+     * Endpoint status online / last seen lawan bicara dalam roomchat secara real-time.
+     */
+    public function partnerStatus(Request $request, $bookingId)
+    {
+        $user = $request->user();
+        $booking = Booking::with(['tutor.user', 'student'])->find($bookingId);
+        if (!$booking) {
+            return response()->json(['is_online' => false, 'last_seen' => 'Offline'], 404);
+        }
+
+        $isStudent = $user->role === 'STUDENT';
+        $partnerUser = $isStudent ? $booking->tutor?->user : $booking->student;
+
+        if (!$partnerUser) {
+            return response()->json(['is_online' => false, 'last_seen' => 'Offline']);
+        }
+
+        return response()->json([
+            'is_online' => $partnerUser->isOnline(),
+            'last_seen' => $partnerUser->last_seen_text,
         ]);
     }
 

@@ -13,11 +13,12 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade', 'wallet_balance'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade', 'wallet_balance', 'last_seen_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -64,10 +65,60 @@ class User extends Authenticatable implements FilamentUser
         );
     }
 
+    /**
+     * Memeriksa apakah user sedang online (aktif dalam 3 menit terakhir).
+     */
+    public function isOnline(): bool
+    {
+        if (Cache::has('user-online-' . $this->id)) {
+            return true;
+        }
+
+        if ($this->last_seen_at && $this->last_seen_at->gt(now()->subMinutes(3))) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Keterangan teks waktu aktif terakhir (misal: "Online", "Aktif 5 mnt lalu", "Aktif pukul 14:30", dsb.)
+     */
+    public function getLastSeenTextAttribute(): string
+    {
+        if ($this->isOnline()) {
+            return 'Online';
+        }
+
+        if (!$this->last_seen_at) {
+            return 'Offline';
+        }
+
+        $diffMinutes = (int) $this->last_seen_at->diffInMinutes();
+        if ($diffMinutes < 1) {
+            return 'Baru saja aktif';
+        }
+        if ($diffMinutes < 60) {
+            return "Aktif {$diffMinutes} mnt lalu";
+        }
+
+        $diffHours = (int) $this->last_seen_at->diffInHours();
+        if ($diffHours < 24 && $this->last_seen_at->isToday()) {
+            return 'Aktif pukul ' . $this->last_seen_at->format('H:i');
+        }
+
+        if ($this->last_seen_at->isYesterday()) {
+            return 'Aktif kemarin ' . $this->last_seen_at->format('H:i');
+        }
+
+        return 'Aktif ' . $this->last_seen_at->format('d M');
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

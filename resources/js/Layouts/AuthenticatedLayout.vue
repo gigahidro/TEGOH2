@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
@@ -8,9 +8,30 @@ import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import NotificationBell from '@/Components/NotificationBell.vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
 
 const page = usePage();
 const showingNavigationDropdown = ref(false);
+
+let pingInterval = null;
+
+const sendHeartbeat = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        axios.post(route('user.ping')).catch(() => {});
+    }
+};
+
+onMounted(() => {
+    sendHeartbeat();
+    // Heartbeat setiap 90 detik untuk memastikan status online pengguna akurat
+    pingInterval = setInterval(sendHeartbeat, 90000);
+    document.addEventListener('visibilitychange', sendHeartbeat);
+});
+
+onUnmounted(() => {
+    if (pingInterval) clearInterval(pingInterval);
+    document.removeEventListener('visibilitychange', sendHeartbeat);
+});
 
 const isMainTabPage = computed(() => {
     // page.url ensures reactivity on Inertia route navigation

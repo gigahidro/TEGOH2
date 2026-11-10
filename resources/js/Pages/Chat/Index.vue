@@ -206,7 +206,7 @@ const totalUnread = computed(() => {
                             class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#355982]"
                         ></div>
 
-                        <!-- Partner Avatar with Online Dot -->
+                        <!-- Partner Avatar with Real Online Dot -->
                         <div class="relative shrink-0">
                             <UserAvatar
                                 :src="chat.partner_avatar_url"
@@ -214,8 +214,17 @@ const totalUnread = computed(() => {
                                 size="md"
                                 class="ring-2 ring-slate-100"
                             />
-                            <!-- Green Online Dot -->
-                            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white block"></span>
+                            <!-- Real Presence Indicator -->
+                            <span
+                                v-if="chat.is_online"
+                                class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white block"
+                                title="Online"
+                            ></span>
+                            <span
+                                v-else
+                                class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-slate-300 ring-2 ring-white block"
+                                :title="chat.last_seen || 'Offline'"
+                            ></span>
                         </div>
 
                         <!-- Chat Details -->
