@@ -62,10 +62,6 @@ class WalletTransaction extends Model
                 if (str_starts_with($this->proof_url, 'http://') || str_starts_with($this->proof_url, 'https://')) {
                     return $this->proof_url;
                 }
-                $disk = config('filesystems.default', 'public');
-                if (in_array($disk, ['r2', 's3'])) {
-                    return Storage::disk($disk)->url($this->proof_url);
-                }
                 return asset('storage/' . $this->proof_url);
             }
         );

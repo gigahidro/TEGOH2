@@ -31,10 +31,7 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
-        $avatarFullUrl = null;
-        if ($user && $user->avatar_url) {
-            $avatarFullUrl = asset('storage/' . $user->avatar_url) . '?v=' . ($user->updated_at ? $user->updated_at->timestamp : time());
-        }
+        $avatarFullUrl = $user ? $user->avatar_full_url : null;
 
         return [
             ...parent::share($request),

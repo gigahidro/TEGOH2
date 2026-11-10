@@ -25,8 +25,6 @@ class RequestTopUpAction
 
         $proofPath = null;
         if ($proofFile) {
-            $disk = config('filesystems.default', 'public');
-
             try {
                 // Compress & encode WebP
                 $manager = ImageManager::usingDriver(Driver::class);
@@ -36,11 +34,18 @@ class RequestTopUpAction
                     ->encodeUsingFileExtension('webp', quality: 80);
 
                 $filename = 'wallet_proofs/' . Str::uuid() . '.webp';
-                Storage::disk($disk)->put($filename, (string) $encoded);
+                Storage::disk('public')->put($filename, (string) $encoded);
+
+                if (config('filesystems.default') === 'r2') {
+                    try {
+                        Storage::disk('r2')->put($filename, (string) $encoded);
+                    } catch (\Throwable $e) {}
+                }
+
                 $proofPath = $filename;
             } catch (\Throwable $e) {
                 // Fallback direct store
-                $proofPath = $proofFile->store('wallet_proofs', $disk);
+                $proofPath = $proofFile->store('wallet_proofs', 'public');
             }
         }
 

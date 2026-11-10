@@ -62,10 +62,6 @@ class User extends Authenticatable implements FilamentUser
                 if (str_starts_with($this->avatar_url, 'http://') || str_starts_with($this->avatar_url, 'https://')) {
                     return $this->avatar_url;
                 }
-                $disk = config('filesystems.default', 'public');
-                if (in_array($disk, ['r2', 's3'])) {
-                    return Storage::disk($disk)->url($this->avatar_url) . '?v=' . ($this->updated_at ? $this->updated_at->timestamp : time());
-                }
                 return asset('storage/' . $this->avatar_url) . '?v=' . ($this->updated_at ? $this->updated_at->timestamp : time());
             }
         );
