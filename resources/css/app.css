@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Optimasi Mobile Touch: hilangkan tap highlight abu-abu bawaan browser */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
