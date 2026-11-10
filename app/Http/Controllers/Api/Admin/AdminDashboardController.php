@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Payout;
 use App\Models\TutorProfile;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,6 +25,8 @@ class AdminDashboardController extends Controller
         $pendingPayoutsAmount = Payout::where('status', 'PENDING')->sum('amount');
         $escrowHeld = Booking::whereIn('status', ['PAID', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'])->sum('total_amount');
         $activeSessions = Booking::whereIn('status', ['CHECKED_IN', 'IN_PROGRESS'])->count();
+        $pendingTopUpsCount = WalletTransaction::where('type', 'TOP_UP')->where('status', 'PENDING')->count();
+        $pendingWithdrawalsCount = WalletTransaction::where('type', 'WITHDRAWAL')->where('status', 'PENDING')->count();
 
         // Statistik pendapatan sesi selesai selama 7 hari terakhir, dikelompokkan per hari
         $dayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -58,6 +61,8 @@ class AdminDashboardController extends Controller
                 'pending_payouts_amount' => (float) $pendingPayoutsAmount,
                 'escrow_held_amount' => (float) $escrowHeld,
                 'active_sessions_count' => $activeSessions,
+                'pending_topups_count' => $pendingTopUpsCount,
+                'pending_withdrawals_count' => $pendingWithdrawalsCount,
                 'weekly_revenue' => $weeklyRevenue,
             ],
         ]);

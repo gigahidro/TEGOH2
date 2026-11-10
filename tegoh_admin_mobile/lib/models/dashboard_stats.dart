@@ -30,6 +30,8 @@ class DashboardStats {
   final double pendingPayoutsAmount;
   final double escrowHeldAmount;
   final int activeSessionsCount;
+  final int pendingTopupsCount;
+  final int pendingWithdrawalsCount;
   final List<WeeklyRevenue> weeklyRevenue;
 
   DashboardStats({
@@ -43,6 +45,8 @@ class DashboardStats {
     required this.pendingPayoutsAmount,
     required this.escrowHeldAmount,
     required this.activeSessionsCount,
+    this.pendingTopupsCount = 0,
+    this.pendingWithdrawalsCount = 0,
     required this.weeklyRevenue,
   });
 
@@ -64,6 +68,8 @@ class DashboardStats {
       pendingPayoutsAmount: parseDouble(json['pending_payouts_amount']),
       escrowHeldAmount: parseDouble(json['escrow_held_amount']),
       activeSessionsCount: parseInt(json['active_sessions_count']),
+      pendingTopupsCount: parseInt(json['pending_topups_count']),
+      pendingWithdrawalsCount: parseInt(json['pending_withdrawals_count']),
       weeklyRevenue: revenueList,
     );
   }
