@@ -501,8 +501,14 @@ const disputeConclusion = computed(() => {
         <!-- Banner Atas (Hidden on Print) -->
         <div class="bg-[#355982] pt-8 pb-20 print:hidden">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <Link :href="route('dashboard')" class="text-white/80 hover:text-white flex items-center gap-2 text-sm font-semibold mb-4 transition">
-                    &larr; Kembali ke Dashboard
+                <Link
+                    :href="isTutor ? route('tutor.schedule') : route('dashboard')"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs transition mb-4 shadow-2xs group"
+                >
+                    <svg class="w-4 h-4 text-white/80 group-hover:text-white transition group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>{{ isTutor ? 'Kembali ke Jadwal Mengajar' : 'Kembali ke Dashboard' }}</span>
                 </Link>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -692,15 +698,36 @@ const disputeConclusion = computed(() => {
                             <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd" />
                         </svg>
                     </div>
-                    <div class="space-y-1">
+                    <div class="space-y-1.5 flex-1">
                         <h3 class="text-sm font-bold text-rose-900">Sesi Bimbingan Dibatalkan</h3>
                         <p class="text-xs text-rose-700 leading-relaxed">
-                            Pesanan ini dibatalkan oleh <strong class="font-semibold">{{ booking.cancelled_by === 'TUTOR' ? 'Tentor' : (booking.cancelled_by === 'ADMIN' ? 'Admin' : 'Murid') }}</strong>.
+                            Pesanan ini dibatalkan oleh <strong class="font-semibold">{{ booking.cancelled_by === 'TUTOR' ? 'Tentor' : (booking.cancelled_by === 'ADMIN' ? 'Admin' : (booking.cancelled_by === 'STUDENT' ? 'Murid' : 'Sistem (Batas Waktu Pembayaran)')) }}</strong>.
                             <span v-if="booking.cancellation_reason" class="block mt-0.5">Alasan: "{{ booking.cancellation_reason }}"</span>
                         </p>
-                        <div v-if="booking.refund_amount > 0" class="pt-2 flex items-center gap-2 text-xs font-semibold text-emerald-800">
+                        <div v-if="booking.refund_amount > 0" class="pt-1.5 flex items-center gap-2 text-xs font-semibold text-emerald-800">
                             <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span>Pengembalian dana sebesar {{ formatRupiah(booking.refund_amount) }} telah masuk ke Saldo Dompet Murid.</span>
+                            <span>Pengembalian dana sebesar {{ formatRupiah(booking.refund_amount) }} telah dikembalikan ke Saldo Dompet Murid.</span>
+                        </div>
+                        <p v-if="isTutor" class="text-xs text-slate-500 pt-1">
+                            Slot jadwal mengajar Anda pada jam ini telah otomatis dibebaskan kembali dan dapat dipesan oleh murid lain.
+                        </p>
+                        <div class="pt-3 flex flex-wrap gap-2.5">
+                            <Link
+                                v-if="!isTutor"
+                                :href="route('student.tutor_profile', booking.tutor_id)"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition shadow-2xs"
+                            >
+                                <span>Pesan Ulang Sesi Belajar</span>
+                                <span>&rarr;</span>
+                            </Link>
+                            <Link
+                                v-else
+                                :href="route('tutor.schedule')"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs rounded-lg transition shadow-2xs"
+                            >
+                                <span>&larr;</span>
+                                <span>Kembali ke Jadwal Mengajar</span>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -940,28 +967,6 @@ const disputeConclusion = computed(() => {
                 </button>
             </div>
 
-            <!-- ======================================================== -->
-            <!-- SECTION 4: PESANAN DIBATALKAN / EXPIRED                  -->
-            <!-- ======================================================== -->
-            <div v-if="booking.status === 'CANCELLED'" class="bg-rose-50 border border-rose-200 rounded-3xl p-6 sm:p-8 print:hidden">
-                <div class="flex items-start gap-4">
-                    <span class="text-3xl">⚠️</span>
-                    <div>
-                        <h3 class="font-black text-rose-900 text-lg">Pesanan Dibatalkan</h3>
-                        <p class="text-xs text-rose-700 mt-1 leading-relaxed">
-                            Pesanan ini telah dibatalkan atau melewati batas waktu pembayaran 60 menit. Slot jadwal tentor telah dibebaskan kembali. Anda dapat membuat pesanan baru kapan saja.
-                        </p>
-                        <div class="mt-4">
-                            <Link
-                                :href="route('tutor.show', booking.tutor_id)"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 text-white font-black text-xs rounded-xl hover:bg-rose-700 transition"
-                            >
-                                Pesan Ulang Sesi Belajar &rarr;
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <!-- ======================================================== -->
             <!-- SECTION 5: REVIEW & ULASAN (JIKA SUDAH COMPLETED)         -->
@@ -1025,35 +1030,48 @@ const disputeConclusion = computed(() => {
             <!-- SECTION 6: INFORMASI SESI & RINCIAN BIAYA               -->
             <!-- ======================================================== -->
             <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden divide-y divide-slate-100 print:shadow-none print:border-none">
-                <!-- Sesi & Tentor -->
+                <!-- Sesi & Profil Rekan Belajar -->
                 <div class="p-6 sm:p-8">
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Informasi Sesi Belajar</h2>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
+                        {{ isTutor ? 'Informasi Murid & Sesi' : 'Informasi Sesi Belajar' }}
+                    </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div class="flex items-center gap-4">
                             <UserAvatar
-                                :src="booking.tutor?.user?.avatar_full_url"
-                                :name="booking.tutor?.user?.name || 'Tentor'"
+                                :src="isTutor ? (booking.student?.avatar_full_url || null) : booking.tutor?.user?.avatar_full_url"
+                                :name="isTutor ? (booking.student?.name || 'Murid') : (booking.tutor?.user?.name || 'Tentor')"
                                 size="lg"
                             />
                             <div>
-                                <h3 class="font-black text-slate-800 text-base">{{ booking.tutor?.user?.name }}</h3>
-                                <p class="text-xs text-slate-500 font-medium">{{ booking.tutor?.university }}</p>
-                                <p class="text-xs text-slate-400">{{ booking.tutor?.major }}</p>
+                                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    {{ isTutor ? 'Murid' : 'Tentor' }}
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base">
+                                    {{ isTutor ? (booking.student?.name || 'Murid') : (booking.tutor?.user?.name || 'Tentor') }}
+                                </h3>
+                                <p v-if="!isTutor" class="text-xs text-slate-500 font-medium">{{ booking.tutor?.university }}</p>
+                                <p v-if="!isTutor" class="text-xs text-slate-400">{{ booking.tutor?.major }}</p>
+                                <p v-if="isTutor && booking.student?.phone" class="text-xs text-slate-600 font-medium mt-0.5">
+                                    Kontak: {{ booking.student?.phone }}
+                                </p>
+                                <p v-if="isTutor && booking.student?.school_name" class="text-xs text-slate-400">
+                                    {{ booking.student?.school_name }} (Kelas {{ booking.student?.grade || '-' }})
+                                </p>
                             </div>
                         </div>
 
-                        <div class="space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs">
+                        <div class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
                             <div class="flex justify-between">
-                                <span class="text-slate-500 font-semibold">Mata Pelajaran:</span>
-                                <span class="font-black text-slate-800">{{ booking.subject_name }}</span>
+                                <span class="text-slate-500 font-medium">Mata Pelajaran:</span>
+                                <span class="font-bold text-slate-800">{{ booking.subject_name }}</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-slate-500 font-semibold">Tanggal:</span>
-                                <span class="font-black text-slate-800">{{ booking.scheduled_date }}</span>
+                                <span class="text-slate-500 font-medium">Tanggal:</span>
+                                <span class="font-bold text-slate-800">{{ booking.scheduled_date }}</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-slate-500 font-semibold">Waktu:</span>
-                                <span class="font-black text-slate-800">{{ booking.start_time?.slice(0, 5) }} - {{ booking.end_time?.slice(0, 5) }} WIB ({{ booking.total_hours }} Jam)</span>
+                                <span class="text-slate-500 font-medium">Waktu:</span>
+                                <span class="font-bold text-slate-800">{{ booking.start_time?.slice(0, 5) }} - {{ booking.end_time?.slice(0, 5) }} WIB ({{ booking.total_hours }} Jam)</span>
                             </div>
                         </div>
                     </div>

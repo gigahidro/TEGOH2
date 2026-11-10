@@ -258,4 +258,37 @@ class BookingCancellationTest extends TestCase
                  ->where('isTutor', false)
         );
     }
+
+    public function test_tutor_and_student_can_view_cancelled_booking_show_page(): void
+    {
+        $scheduledDate = now()->addDays(2)->format('Y-m-d');
+        $booking = $this->createBooking('CANCELLED', $scheduledDate, '14:00:00', '16:00:00', 2.0);
+        $booking->update([
+            'cancelled_by' => 'STUDENT',
+            'cancellation_reason' => 'Perubahan agenda',
+            'refund_amount' => 100000.00,
+        ]);
+
+        // Tutor views cancelled booking
+        $responseTutor = $this->actingAs($this->tutorUser)
+            ->get(route('student.booking.show', $booking->id));
+
+        $responseTutor->assertOk();
+        $responseTutor->assertInertia(fn ($page) => 
+            $page->component('Student/Booking/Show')
+                 ->where('booking.status', 'CANCELLED')
+                 ->where('isTutor', true)
+        );
+
+        // Student views cancelled booking
+        $responseStudent = $this->actingAs($this->student)
+            ->get(route('student.booking.show', $booking->id));
+
+        $responseStudent->assertOk();
+        $responseStudent->assertInertia(fn ($page) => 
+            $page->component('Student/Booking/Show')
+                 ->where('booking.status', 'CANCELLED')
+                 ->where('isTutor', false)
+        );
+    }
 }
