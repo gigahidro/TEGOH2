@@ -63,17 +63,6 @@ const scrollToBottom = () => {
     });
 };
 
-const quickPhrases = [
-    '👋 Halo, saya sudah di titik lokasi.',
-    '📍 Patokan rumah di sebelah mana ya?',
-    '📚 Materi yang akan dipelajari bab apa?',
-    '⏰ Apakah sesi bisa kita mulai sekarang?',
-];
-
-const pickPhrase = (phrase) => {
-    inputMessage.value = phrase;
-};
-
 const showAttachMenu = ref(false);
 
 const toggleAttachMenu = () => {
@@ -522,8 +511,10 @@ onUnmounted(() => {
                         v-if="localMessages.length === 0"
                         class="h-full flex flex-col items-center justify-center text-center p-6"
                     >
-                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center text-2xl mb-3">
-                            💬
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center mb-3">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
                         </div>
                         <h4 class="text-sm font-bold text-slate-800">Mulai Percakapan</h4>
                         <p class="text-xs text-slate-500 max-w-xs mt-1">
@@ -577,22 +568,6 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <!-- Quick Action Chips (Tutoring Context) -->
-                <div class="px-4 py-2 bg-white border-t border-slate-100 overflow-x-auto whitespace-nowrap scrollbar-none flex items-center gap-1.5 shrink-0">
-                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0 mr-1">
-                        Pesan Cepat:
-                    </span>
-                    <button
-                        v-for="(phrase, idx) in quickPhrases"
-                        :key="idx"
-                        type="button"
-                        @click="pickPhrase(phrase)"
-                        class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
-                    >
-                        {{ phrase }}
-                    </button>
-                </div>
-
                 <!-- Live Attachment Preview Bar -->
                 <div
                     v-if="selectedFile && filePreviewUrl"
@@ -609,7 +584,9 @@ onUnmounted(() => {
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-xs">📷</span>
+                                <svg class="w-4 h-4 text-[#355982] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
                                 <p class="text-xs font-bold text-slate-800 truncate max-w-[180px] sm:max-w-xs">
                                     {{ selectedFile.name }}
                                 </p>
@@ -762,8 +739,11 @@ onUnmounted(() => {
                 >
                     <!-- Top Action Bar -->
                     <div class="w-full max-w-5xl flex items-center justify-between z-10 shrink-0">
-                        <span class="text-xs sm:text-sm font-medium text-white/80">
-                            🔍 Pratinjau Foto Soal / Catatan
+                        <span class="text-xs sm:text-sm font-medium text-white/80 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span>Pratinjau Foto Soal / Catatan</span>
                         </span>
 
                         <div class="flex items-center gap-3">
@@ -775,7 +755,9 @@ onUnmounted(() => {
                                 title="Unduh Foto"
                                 @click.stop
                             >
-                                <span>⬇</span>
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
                                 <span>Unduh Foto</span>
                             </a>
 
@@ -785,7 +767,9 @@ onUnmounted(() => {
                                 class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-sm font-bold transition cursor-pointer backdrop-blur-xs"
                                 title="Tutup (Esc)"
                             >
-                                ✕
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                             </button>
                         </div>
                     </div>
