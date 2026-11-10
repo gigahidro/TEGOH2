@@ -40,7 +40,7 @@ const showingNavigationDropdown = ref(false);
                             </div>
 
                             <!-- Desktop Navigation Links -->
-                            <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex">
+                            <div class="hidden space-x-4 md:space-x-6 sm:-my-px sm:ms-6 md:ms-10 sm:flex flex-nowrap shrink-0">
                                 <NavLink
                                     :href="route('dashboard')"
                                     :active="route().current('dashboard')"
@@ -200,22 +200,22 @@ const showingNavigationDropdown = ref(false);
             <!-- FLOATING 5-TAB BOTTOM NAVIGATION BAR (FIGMA PROTOTYPE SPEC) -->
             <!-- ========================================================= -->
             <div v-if="!route().current('chat.show')" class="sm:hidden fixed bottom-3 inset-x-3 z-50">
-                <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl p-1.5 shadow-2xl shadow-blue-950/15 flex items-center justify-around">
+                <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1 shadow-2xl shadow-blue-950/15 grid grid-cols-5 gap-0.5 items-center justify-items-stretch w-full overflow-hidden">
                     <!-- TAB 1: BERANDA -->
                     <Link
                         :href="route('dashboard')"
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 select-none',
                             route().current('dashboard')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="w-5 h-5 mb-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
                         </svg>
-                        <span class="text-[10px] font-semibold tracking-tight">Beranda</span>
+                        <span class="text-[10px] font-semibold tracking-tight truncate max-w-full text-center">Beranda</span>
                     </Link>
 
                     <!-- TAB 2: BANK SOAL (OR MAPEL/ZONASI FOR TUTOR) -->
@@ -223,16 +223,16 @@ const showingNavigationDropdown = ref(false);
                         :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.settings') : route('bank_soal.index')"
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 select-none',
                             ($page.props.auth.user.role === 'TUTOR' ? route().current('tutor.settings') : route().current('bank_soal.*'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 mb-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                         </svg>
-                        <span class="text-[10px] font-semibold tracking-tight">{{ $page.props.auth.user.role === 'TUTOR' ? 'Zonasi' : 'Bank Soal' }}</span>
+                        <span class="text-[10px] font-semibold tracking-tight truncate max-w-full text-center">{{ $page.props.auth.user.role === 'TUTOR' ? 'Zonasi' : 'Bank Soal' }}</span>
                     </Link>
 
                     <!-- TAB 3: PESAN (CHAT) -->
@@ -240,16 +240,16 @@ const showingNavigationDropdown = ref(false);
                         :href="route('chats.index')"
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 select-none',
                             (route().current('chats.*') || route().current('chat.*'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 mb-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
                         </svg>
-                        <span class="text-[10px] font-semibold tracking-tight">Pesan</span>
+                        <span class="text-[10px] font-semibold tracking-tight truncate max-w-full text-center">Pesan</span>
                     </Link>
 
                     <!-- TAB 4: JADWAL -->
@@ -257,16 +257,16 @@ const showingNavigationDropdown = ref(false);
                         :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.schedule') : route('student.schedule')"
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 select-none',
                             (route().current('student.schedule') || route().current('tutor.schedule'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 mb-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
-                        <span class="text-[10px] font-semibold tracking-tight">Jadwal</span>
+                        <span class="text-[10px] font-semibold tracking-tight truncate max-w-full text-center">Jadwal</span>
                     </Link>
 
                     <!-- TAB 5: PROFIL -->
@@ -274,7 +274,7 @@ const showingNavigationDropdown = ref(false);
                         :href="route('profile.show')"
                         replace
                         :class="[
-                            'flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition duration-200 min-w-[54px]',
+                            'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 w-full min-w-0 select-none',
                             route().current('profile.*')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -284,9 +284,9 @@ const showingNavigationDropdown = ref(false);
                             :src="$page.props.auth.user.avatar_full_url"
                             :name="$page.props.auth.user.name"
                             size="xs"
-                            class="mb-0.5"
+                            class="mb-0.5 shrink-0"
                         />
-                        <span class="text-[10px] font-semibold tracking-tight">Profil</span>
+                        <span class="text-[10px] font-semibold tracking-tight truncate max-w-full text-center">Profil</span>
                     </Link>
                 </nav>
             </div>

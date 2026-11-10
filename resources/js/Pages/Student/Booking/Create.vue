@@ -23,6 +23,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    initialDate: {
+        type: String,
+        default: null,
+    },
+    initialTime: {
+        type: String,
+        default: null,
+    },
 });
 
 const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -60,6 +68,42 @@ const availableSubjects = computed(() => {
 // Tanggal awal (hari ini)
 const todayIso = new Date().toISOString().split('T')[0];
 
+// Strip Tanggal 14 Hari ke Depan
+const availableDates = computed(() => {
+    const list = [];
+    const base = new Date();
+    for (let i = 0; i < 14; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const iso = d.toISOString().split('T')[0];
+        const dayOfWeek = d.getDay();
+        const hasTutorSlot = (props.activeSlots || []).some(
+            (slot) => slot.day_of_week === dayOfWeek && slot.is_active
+        );
+
+        list.push({
+            dateIso: iso,
+            dayOfWeek,
+            dayName: dayNames[dayOfWeek],
+            dayShort: dayNamesShort[dayOfWeek],
+            dayNumber: d.getDate(),
+            monthShort: monthNamesShort[d.getMonth()],
+            isToday: i === 0,
+            hasTutorSlot,
+        });
+    }
+    return list;
+});
+
+// Tentukan tanggal default yang optimal (prop > slot aktif terdekat > hari ini)
+const getInitialDate = () => {
+    if (props.initialDate && props.initialDate >= todayIso) {
+        return props.initialDate;
+    }
+    const firstActive = availableDates.value.find((d) => d.hasTutorSlot);
+    return firstActive ? firstActive.dateIso : todayIso;
+};
+
 const form = useForm({
     tutor_id: props.tutor.id,
     subject_name: availableSubjects.value[0] || 'Matematika SMA',
@@ -69,8 +113,8 @@ const form = useForm({
     longitude: null,
     gmaps_link: '',
     address_notes: '',
-    scheduled_date: todayIso,
-    start_time: '15:30',
+    scheduled_date: getInitialDate(),
+    start_time: props.initialTime || '',
     duration_hours: 2,
 });
 
@@ -104,63 +148,58 @@ const sessionEndTime = computed(() => {
     return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
 });
 
-// Strip Tanggal 14 Hari ke Depan
-const availableDates = computed(() => {
-    const list = [];
-    const base = new Date();
-    for (let i = 0; i < 14; i++) {
-        const d = new Date(base);
-        d.setDate(base.getDate() + i);
-        const iso = d.toISOString().split('T')[0];
-        const dayOfWeek = d.getDay();
-        const hasTutorSlot = (props.activeSlots || []).some(
-            (slot) => slot.day_of_week === dayOfWeek && slot.is_active
-        );
-
-        list.push({
-            dateIso: iso,
-            dayOfWeek,
-            dayName: dayNames[dayOfWeek],
-            dayShort: dayNamesShort[dayOfWeek],
-            dayNumber: d.getDate(),
-            monthShort: monthNamesShort[d.getMonth()],
-            isToday: i === 0,
-            hasTutorSlot,
-        });
-    }
-    return list;
-});
-
-// Slot Jam Standar & Dinamis
-const baseTimeSlots = [
-    '08:00', '09:00', '10:00', '11:00',
-    '13:00', '14:00', '15:00', '15:30',
-    '16:00', '17:00', '18:30', '19:00', '20:00'
-];
-
-// Evaluasi Kotak Jam untuk Tanggal yang Dipilih
+// Evaluasi Jam Langsung untuk Tanggal yang Dipilih ("Langsung Jam Saja")
 const gridTimeSlots = computed(() => {
     if (!form.scheduled_date) return [];
 
     const selectedD = new Date(form.scheduled_date + 'T00:00:00');
     const dayOfWeek = selectedD.getDay();
 
-    // Kumpulkan seluruh kandidat jam (base + custom tutor slots untuk hari ini)
-    const slotSet = new Set(baseTimeSlots);
-    (props.activeSlots || []).forEach((slot) => {
-        if (slot.day_of_week === dayOfWeek && slot.start_time) {
-            slotSet.add(slot.start_time.substring(0, 5));
-        }
-    });
-
-    const sortedSlots = Array.from(slotSet).sort((a, b) => a.localeCompare(b));
     const tutorSlotsForDay = (props.activeSlots || []).filter(
         (s) => s.day_of_week === dayOfWeek && s.is_active
     );
     const hasAnySlotsConfigured = (props.activeSlots || []).length > 0;
 
-    return sortedSlots.map((time) => {
-        // Hitung perkiraan jam selesai untuk slot ini berdasarkan durasi
+    // Jika tentor memiliki jadwal tetapi tidak mengajar di hari ini, jangan tampilkan slot libur
+    if (hasAnySlotsConfigured && tutorSlotsForDay.length === 0) {
+        return [];
+    }
+
+    const candidateTimes = new Set();
+    const durationMin = form.duration_hours * 60;
+
+    if (hasAnySlotsConfigured) {
+        tutorSlotsForDay.forEach((slot) => {
+            if (!slot.start_time || !slot.end_time) return;
+            const [startH, startM] = slot.start_time.substring(0, 5).split(':').map(Number);
+            const [endH, endM] = slot.end_time.substring(0, 5).split(':').map(Number);
+            const slotStartMin = startH * 60 + startM;
+            const slotEndMin = endH * 60 + endM;
+
+            // Generate jam mulai per 30 menit selama tidak melebihi jam tutup slot
+            for (let m = slotStartMin; m + durationMin <= slotEndMin; m += 30) {
+                const hStr = String(Math.floor(m / 60)).padStart(2, '0');
+                const mStr = String(m % 60).padStart(2, '0');
+                candidateTimes.add(`${hStr}:${mStr}`);
+            }
+        });
+    } else {
+        // Fallback default jika tentor belum mengatur jadwal mingguan
+        const fallbackStarts = [
+            '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:30', '19:00'
+        ];
+        fallbackStarts.forEach((t) => {
+            const [h, m] = t.split(':').map(Number);
+            const startMin = h * 60 + m;
+            if (startMin + durationMin <= 21 * 60) {
+                candidateTimes.add(t);
+            }
+        });
+    }
+
+    const sortedTimes = Array.from(candidateTimes).sort((a, b) => a.localeCompare(b));
+
+    return sortedTimes.map((time) => {
         const [h, m] = time.split(':').map(Number);
         const startTotalMin = h * 60 + m;
         const endTotalMin = startTotalMin + form.duration_hours * 60;
@@ -168,20 +207,7 @@ const gridTimeSlots = computed(() => {
         const endM = endTotalMin % 60;
         const timeEndStr = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
 
-        // Cek apakah di dalam jadwal ketersediaan tentor
-        let isWithinTutorHours = false;
-        if (!hasAnySlotsConfigured) {
-            // Jika tentor belum atur slot, default bimbingan pukul 08:00 - 21:00
-            isWithinTutorHours = startTotalMin >= 8 * 60 && endTotalMin <= 21 * 60;
-        } else {
-            isWithinTutorHours = tutorSlotsForDay.some((slot) => {
-                const sStart = slot.start_time.substring(0, 5);
-                const sEnd = slot.end_time.substring(0, 5);
-                return time >= sStart && timeEndStr <= sEnd;
-            });
-        }
-
-        // Cek apakah slot ini bertabrakan dengan booking lain yang sudah terisi
+        // Cek bentrok dengan booking yang sudah ada
         const isBooked = (props.existingBookings || []).some((b) => {
             if (b.scheduled_date !== form.scheduled_date) return false;
             const bStart = b.start_time.substring(0, 5);
@@ -189,23 +215,31 @@ const gridTimeSlots = computed(() => {
             return time < bEnd && timeEndStr > bStart;
         });
 
-        // Tentukan status akhir
-        let status = 'available'; // available, booked, unavailable
-        if (isBooked) {
-            status = 'booked';
-        } else if (!isWithinTutorHours) {
-            status = 'unavailable';
-        }
-
         return {
             time,
             timeEnd: timeEndStr,
-            status,
+            status: isBooked ? 'booked' : 'available',
             isBooked,
-            isWithinTutorHours,
         };
     });
 });
+
+// Otomatis pilih slot jam pertama yang tersedia saat tanggal / slot berubah
+watch(
+    gridTimeSlots,
+    (newSlots) => {
+        const available = newSlots.filter((s) => s.status === 'available');
+        if (available.length > 0) {
+            const isValid = available.some((s) => s.time === form.start_time);
+            if (!isValid) {
+                form.start_time = available[0].time;
+            }
+        } else {
+            form.start_time = '';
+        }
+    },
+    { immediate: true }
+);
 
 // Format Tanggal Terpilih
 const formattedSelectedDate = computed(() => {
@@ -301,16 +335,16 @@ const submit = () => {
                             <p v-if="form.errors.subject_name" class="text-red-500 text-xs mt-2">{{ form.errors.subject_name }}</p>
                         </div>
 
-                        <!-- Step 2: Jadwal & Durasi (Timesheet Grid Kotak-Kotak) -->
+                        <!-- Step 2: Jadwal & Durasi (Langsung Jam Saja) -->
                         <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
                             <div class="flex items-center justify-between mb-2">
                                 <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
                                     <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">2</span>
                                     Waktu &amp; Durasi Belajar
                                 </h2>
-                                <span class="text-xs text-slate-500 font-medium">Tabel Ketersediaan</span>
+                                <span class="text-xs text-slate-500 font-medium">Jadwal Sesi</span>
                             </div>
-                            <p class="text-xs text-slate-500 mb-5">Pilih tanggal bimbingan, tentukan durasi sesi, dan klik kotak jam yang tersedia.</p>
+                            <p class="text-xs text-slate-500 mb-5">Tentukan durasi bimbingan, pilih tanggal belajar, dan pilih jam mulai yang tersedia.</p>
 
                             <!-- Sub-step 2A: Pemilihan Durasi -->
                             <div class="mb-5">
@@ -339,13 +373,7 @@ const submit = () => {
                             <div class="mb-5">
                                 <div class="flex items-center justify-between mb-2">
                                     <label class="block text-xs font-bold text-slate-700">Pilih Tanggal Belajar</label>
-                                    <input
-                                        type="date"
-                                        v-model="form.scheduled_date"
-                                        :min="todayIso"
-                                        class="text-xs py-1 px-2.5 rounded-lg border-slate-200 text-slate-700 bg-slate-50 font-medium focus:ring-[#355982] focus:border-[#355982]"
-                                        title="Pilih tanggal manual"
-                                    />
+                                    <span class="text-xs font-semibold text-slate-500">{{ formattedSelectedDate }}</span>
                                 </div>
 
                                 <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
@@ -355,28 +383,41 @@ const submit = () => {
                                         :key="item.dateIso"
                                         @click="form.scheduled_date = item.dateIso"
                                         :class="[
-                                            'shrink-0 flex flex-col items-center justify-center w-14 py-2 rounded-xl border text-center transition cursor-pointer',
+                                            'shrink-0 flex flex-col items-center justify-center w-14 py-2.5 rounded-xl border text-center transition cursor-pointer relative',
                                             form.scheduled_date === item.dateIso
-                                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs'
-                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                                ? 'bg-[#355982] text-white border-[#355982] shadow-2xs font-bold'
+                                                : item.hasTutorSlot
+                                                    ? 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                                    : 'bg-slate-50/50 text-slate-400 border-slate-200/60 hover:bg-slate-100/50'
                                         ]"
                                     >
                                         <span class="text-[10px] font-semibold uppercase tracking-wider opacity-80">{{ item.dayShort }}</span>
                                         <span class="text-sm font-black">{{ item.dayNumber }}</span>
                                         <span class="text-[9px] opacity-75">{{ item.monthShort }}</span>
+                                        <span
+                                            v-if="item.hasTutorSlot"
+                                            class="w-1.5 h-1.5 rounded-full mt-1"
+                                            :class="form.scheduled_date === item.dateIso ? 'bg-white' : 'bg-emerald-500'"
+                                        ></span>
+                                        <span
+                                            v-else
+                                            class="text-[8px] font-normal opacity-60 mt-0.5"
+                                        >
+                                            Libur
+                                        </span>
                                     </button>
                                 </div>
                                 <p v-if="form.errors.scheduled_date" class="text-red-500 text-xs mt-1">{{ form.errors.scheduled_date }}</p>
                             </div>
 
-                            <!-- Sub-step 2C: Tabel Kotak-Kotak Jam (Timesheet Grid) -->
-                            <div class="pt-3 border-t border-slate-100">
+                            <!-- Sub-step 2C: Pilihan Jam Langsung ("Langsung Jam Saja") -->
+                            <div class="pt-4 border-t border-slate-100">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                                     <div class="text-xs font-bold text-slate-800">
                                         Pilih Jam Mulai ({{ formattedSelectedDate }})
                                     </div>
                                     <!-- Legend -->
-                                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                                    <div v-if="gridTimeSlots.length > 0" class="flex items-center gap-3 text-[11px] text-slate-500">
                                         <div class="flex items-center gap-1">
                                             <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>
                                             <span>Tersedia</span>
@@ -387,13 +428,13 @@ const submit = () => {
                                         </div>
                                         <div class="flex items-center gap-1">
                                             <span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span>
-                                            <span>Terisi/Libur</span>
+                                            <span>Terisi</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Timesheet Hourly Grid -->
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <!-- Timesheet Hourly Grid: Hanya Jam yang Tersedia untuk Tentor -->
+                                <div v-if="gridTimeSlots.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                     <button
                                         type="button"
                                         v-for="slot in gridTimeSlots"
@@ -401,23 +442,16 @@ const submit = () => {
                                         :disabled="slot.status !== 'available'"
                                         @click="form.start_time = slot.time"
                                         :class="[
-                                            'p-3 rounded-lg border text-left transition flex flex-col justify-between h-17',
-                                            // Dipilih
+                                            'p-3 rounded-xl border text-left transition flex flex-col justify-between h-17',
                                             form.start_time === slot.time
                                                 ? 'bg-[#355982] text-white border-[#355982] shadow-sm ring-2 ring-[#355982] ring-offset-1 font-bold'
-                                                // Tersedia
                                                 : slot.status === 'available'
-                                                    ? 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-300 text-emerald-900 cursor-pointer font-medium'
-                                                    // Terisi oleh murid lain
-                                                    : slot.status === 'booked'
-                                                        ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-80'
-                                                        // Di luar jadwal tentor
-                                                        : 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
+                                                    ? 'bg-emerald-50/60 hover:bg-emerald-100/70 border-emerald-300 text-emerald-900 cursor-pointer font-medium'
+                                                    : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
                                         ]"
                                     >
                                         <div class="flex items-center justify-between w-full">
                                             <span class="text-xs font-bold font-mono tracking-tight">{{ slot.time }} WIB</span>
-                                            <!-- Mini Badge -->
                                             <span
                                                 v-if="form.start_time === slot.time"
                                                 class="text-[9px] px-1.5 py-0.5 rounded bg-white/20 text-white font-bold"
@@ -431,24 +465,29 @@ const submit = () => {
                                                 Tersedia
                                             </span>
                                             <span
-                                                v-else-if="slot.status === 'booked'"
-                                                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-medium"
+                                                v-else
+                                                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-medium"
                                             >
                                                 Terisi
                                             </span>
-                                            <span
-                                                v-else
-                                                class="text-[9px] px-1 py-0.5 rounded text-slate-400"
-                                            >
-                                                Libur
-                                            </span>
                                         </div>
 
-                                        <div class="text-[10px] opacity-75">
+                                        <div class="text-[10px] opacity-75" :class="form.start_time === slot.time ? 'text-white/80' : 'text-slate-500'">
                                             s.d {{ slot.timeEnd }} WIB
                                         </div>
                                     </button>
                                 </div>
+
+                                <!-- State Jika Tentor Libur di Hari Terpilih -->
+                                <div v-else class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1.5">
+                                    <p class="text-xs font-semibold text-slate-700">
+                                        Tentor tidak membuka sesi belajar pada {{ formattedSelectedDate }}.
+                                    </p>
+                                    <p class="text-[11px] text-slate-500">
+                                        Silakan klik tanggal lain yang memiliki titik hijau di atas untuk melihat jam yang tersedia.
+                                    </p>
+                                </div>
+
                                 <p v-if="form.errors.start_time" class="text-red-500 text-xs mt-2">{{ form.errors.start_time }}</p>
 
                                 <!-- Ringkasan Sesi Terpilih -->
@@ -573,17 +612,6 @@ const submit = () => {
                             </div>
                         </div>
 
-                        <!-- Mobile Submit Button (under form) -->
-                        <div class="block lg:hidden">
-                            <button
-                                type="submit"
-                                :disabled="form.processing"
-                                class="w-full py-3.5 bg-[#355982] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#2d4b6e] transition disabled:opacity-50 text-center cursor-pointer"
-                            >
-                                <span v-if="form.processing">Memproses Reservasi...</span>
-                                <span v-else>Konfirmasi &amp; Lanjut Pembayaran (Rp {{ totalAmount.toLocaleString('id-ID') }})</span>
-                            </button>
-                        </div>
                     </form>
                 </div>
 
@@ -643,14 +671,15 @@ const submit = () => {
                             </div>
                         </div>
 
+                        <!-- Tombol Pembayaran Tepat di Bawah Ringkasan & Total Biaya (Mobile & Desktop) -->
                         <button
                             type="button"
                             @click="submit"
-                            :disabled="form.processing"
-                            class="w-full py-3.5 bg-[#355982] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#2d4b6e] transition disabled:opacity-50 text-center cursor-pointer hidden lg:block"
+                            :disabled="form.processing || !form.start_time"
+                            class="w-full py-3.5 bg-[#355982] hover:bg-[#2d4b6e] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 transition disabled:opacity-50 text-center cursor-pointer block"
                         >
                             <span v-if="form.processing">Memproses Reservasi...</span>
-                            <span v-else>Konfirmasi &amp; Lanjut Bayar</span>
+                            <span v-else>Konfirmasi &amp; Lanjut Pembayaran (Rp {{ totalAmount.toLocaleString('id-ID') }})</span>
                         </button>
                     </div>
                 </div>

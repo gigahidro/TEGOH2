@@ -16,7 +16,7 @@ use Inertia\Inertia;
 
 class BookingController extends Controller
 {
-    public function create($tutor_id)
+    public function create(Request $request, $tutor_id)
     {
         $tutor = DB::table('tutor_profiles')
             ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
@@ -87,6 +87,8 @@ class BookingController extends Controller
             'districts' => $districts,
             'activeSlots' => $activeSlots,
             'existingBookings' => $existingBookings,
+            'initialDate' => $request->query('date'),
+            'initialTime' => $request->query('time'),
         ]);
     }
 

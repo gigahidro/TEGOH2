@@ -24,6 +24,31 @@ const dayLabels = {
     5: 'Jumat',
     6: 'Sabtu',
 };
+
+const getNextDateForDay = (dayOfWeek) => {
+    const now = new Date();
+    const currentDay = now.getDay();
+    let diff = dayOfWeek - currentDay;
+    if (diff < 0) {
+        diff += 7;
+    }
+    const target = new Date();
+    target.setDate(now.getDate() + diff);
+    const y = target.getFullYear();
+    const m = String(target.getMonth() + 1).padStart(2, '0');
+    const d = String(target.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+};
+
+const getTutorStartTimeForDay = (day) => {
+    if (day.sessions && day.sessions.length > 0 && day.sessions[0].start_time) {
+        return day.sessions[0].start_time.substring(0, 5);
+    }
+    if (day.start_time) {
+        return day.start_time.substring(0, 5);
+    }
+    return null;
+};
 </script>
 
 <template>
@@ -215,14 +240,16 @@ const dayLabels = {
                                         <!-- Multi-sesi list per hari -->
                                         <div class="my-2.5 space-y-1.5">
                                             <template v-if="day.is_active && day.sessions && day.sessions.length > 0">
-                                                <div
+                                                <Link
                                                     v-for="(session, sIdx) in day.sessions"
                                                     :key="session.id || sIdx"
-                                                    class="text-[11px] font-medium text-slate-800 bg-white border border-emerald-200/80 rounded-md px-2.5 py-1.5 flex items-center justify-between"
+                                                    :href="route('student.booking.create', { id: tutor.id, date: getNextDateForDay(day.day_of_week), time: session.start_time ? session.start_time.substring(0, 5) : null })"
+                                                    class="text-[11px] font-medium text-slate-800 bg-white hover:bg-emerald-50 border border-emerald-200/80 rounded-md px-2.5 py-1.5 flex items-center justify-between transition-colors cursor-pointer group"
+                                                    title="Pilih sesi ini"
                                                 >
                                                     <span class="text-[10px] font-semibold text-emerald-700">Sesi {{ sIdx + 1 }}</span>
-                                                    <span class="font-medium text-slate-700">{{ session.formatted_time || (session.start_time + ' - ' + session.end_time + ' WIB') }}</span>
-                                                </div>
+                                                    <span class="font-medium text-slate-700 group-hover:text-[#355982]">{{ session.formatted_time || (session.start_time + ' - ' + session.end_time + ' WIB') }}</span>
+                                                </Link>
                                             </template>
                                             <div v-else-if="day.is_active && day.start_time" class="text-xs font-medium text-emerald-800 flex items-center gap-1.5 py-0.5">
                                                 <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -238,7 +265,7 @@ const dayLabels = {
 
                                     <Link
                                         v-if="day.is_active"
-                                        :href="route('student.booking.create', tutor.id)"
+                                        :href="route('student.booking.create', { id: tutor.id, date: getNextDateForDay(day.day_of_week), time: getTutorStartTimeForDay(day) })"
                                         class="mt-1 text-[11px] font-semibold text-[#355982] hover:text-[#264263] flex items-center justify-between pt-2 border-t border-emerald-200/60 transition-colors"
                                     >
                                         <span>Pilih Jadwal</span>

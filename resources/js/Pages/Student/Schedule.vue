@@ -72,10 +72,20 @@ const goToWeek = (targetDate) => {
                             Atur dan pantau seluruh agenda sesi bimbingan tatap muka Anda.
                         </p>
                     </div>
-                    <div v-if="totalWeekBookings > 0" class="self-start sm:self-auto">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#355982] border border-blue-100">
+                    <div class="h-8 flex items-center self-start sm:self-auto shrink-0">
+                        <span
+                            v-if="totalWeekBookings > 0"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#355982] border border-blue-100"
+                        >
                             <span class="w-1.5 h-1.5 rounded-full bg-[#355982]"></span>
                             {{ totalWeekBookings }} sesi minggu ini
+                        </span>
+                        <span
+                            v-else
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            0 sesi minggu ini
                         </span>
                     </div>
                 </div>
