@@ -87,12 +87,26 @@ Route::get('/dashboard', function () {
             $upcomingBookings = DB::table('bookings')
                 ->join('users', 'bookings.student_id', '=', 'users.id')
                 ->where('bookings.tutor_id', $tutorProfile->id)
+                ->where('bookings.scheduled_date', '>=', now()->toDateString())
+                ->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CONFIRMED_BY_TUTOR', 'CHECKED_IN', 'IN_PROGRESS'])
                 ->select('bookings.*', 'users.name as student_name', 'users.phone as student_phone', 'users.avatar_url as student_avatar_url')
-                ->orderBy('scheduled_date', 'asc')
+                ->orderBy('bookings.scheduled_date', 'asc')
+                ->orderBy('bookings.start_time', 'asc')
                 ->get()
                 ->map(function ($b) {
                     $b->checkin_pin = null; // Zero-trust PIN: Tidak diekspos ke antarmuka tentor
                     $b->student_avatar_full_url = $b->student_avatar_url ? asset('storage/' . $b->student_avatar_url) : null;
+                    
+                    $scheduledCarbon = \Carbon\Carbon::parse($b->scheduled_date);
+                    $indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                    $indonesianMonths = [
+                        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+                        7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+                    ];
+                    $dayName = $indonesianDays[$scheduledCarbon->dayOfWeek] ?? '';
+                    $monthName = $indonesianMonths[$scheduledCarbon->month] ?? '';
+                    $b->formatted_date = "{$dayName}, {$scheduledCarbon->format('d')} {$monthName} {$scheduledCarbon->format('Y')}";
+                    
                     return $b;
                 });
 
@@ -140,11 +154,25 @@ Route::get('/dashboard', function () {
         ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
         ->where('bookings.student_id', $user->id)
+        ->where('bookings.scheduled_date', '>=', now()->toDateString())
+        ->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CONFIRMED_BY_TUTOR', 'CHECKED_IN', 'IN_PROGRESS'])
         ->select('bookings.*', 'users.name as tutor_name', 'users.avatar_url as tutor_avatar_url', 'tutor_profiles.university', 'tutor_profiles.major')
-        ->orderBy('scheduled_date', 'asc')
+        ->orderBy('bookings.scheduled_date', 'asc')
+        ->orderBy('bookings.start_time', 'asc')
         ->get()
         ->map(function ($b) {
             $b->tutor_avatar_full_url = $b->tutor_avatar_url ? asset('storage/' . $b->tutor_avatar_url) : null;
+            
+            $scheduledCarbon = \Carbon\Carbon::parse($b->scheduled_date);
+            $indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            $indonesianMonths = [
+                1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+                7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+            ];
+            $dayName = $indonesianDays[$scheduledCarbon->dayOfWeek] ?? '';
+            $monthName = $indonesianMonths[$scheduledCarbon->month] ?? '';
+            $b->formatted_date = "{$dayName}, {$scheduledCarbon->format('d')} {$monthName} {$scheduledCarbon->format('Y')}";
+            
             return $b;
         });
 

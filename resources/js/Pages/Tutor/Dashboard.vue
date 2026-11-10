@@ -266,7 +266,7 @@ const formatRupiah = (val) => {
                                         <p class="text-xs text-slate-600 mt-1 flex items-center gap-1.5">
                                             <span class="font-semibold text-slate-800">{{ booking.subject_name }}</span>
                                             <span class="text-slate-300">•</span>
-                                            <span>{{ booking.scheduled_date }} ({{ booking.start_time.substring(0, 5) }} - {{ booking.end_time.substring(0, 5) }} WIB)</span>
+                                            <span>{{ booking.formatted_date || booking.scheduled_date }} ({{ booking.start_time.substring(0, 5) }} - {{ booking.end_time.substring(0, 5) }} WIB)</span>
                                         </p>
                                         <p class="text-xs text-slate-400 mt-0.5 truncate max-w-sm flex items-center gap-1">
                                             <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
