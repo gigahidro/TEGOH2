@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -14,25 +15,48 @@ class UserForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
+                    ->label('Nama Pengguna')
+                    ->required()
+                    ->maxLength(255),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label('Alamat Email')
                     ->email()
-                    ->required(),
+                    ->required()
+                    ->maxLength(255),
                 TextInput::make('phone')
-                    ->tel(),
-                Textarea::make('avatar_url')
-                    ->columnSpanFull(),
-                TextInput::make('role')
+                    ->label('Nomor Telepon')
+                    ->tel()
+                    ->maxLength(50),
+                Select::make('role')
+                    ->label('Peran')
+                    ->options([
+                        'STUDENT' => 'Murid (Student)',
+                        'TUTOR' => 'Tentor (Tutor)',
+                        'ADMIN' => 'Admin',
+                    ])
                     ->required()
                     ->default('STUDENT'),
-                TextInput::make('status')
+                Select::make('status')
+                    ->label('Status Akun')
+                    ->options([
+                        'ACTIVE' => 'Aktif',
+                        'INACTIVE' => 'Nonaktif',
+                        'SUSPENDED' => 'Ditangguhkan',
+                    ])
                     ->required()
                     ->default('ACTIVE'),
-                TextInput::make('google_id'),
-                DateTimePicker::make('email_verified_at'),
+                Textarea::make('avatar_url')
+                    ->label('Avatar URL / Path')
+                    ->columnSpanFull(),
+                TextInput::make('google_id')
+                    ->label('Google ID'),
+                DateTimePicker::make('email_verified_at')
+                    ->label('Waktu Verifikasi Email'),
                 TextInput::make('password')
-                    ->password(),
+                    ->label('Kata Sandi')
+                    ->password()
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->required(fn (string $operation): bool => $operation === 'create'),
             ]);
     }
 }

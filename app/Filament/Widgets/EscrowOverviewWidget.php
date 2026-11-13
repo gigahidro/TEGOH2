@@ -10,7 +10,20 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class EscrowOverviewWidget extends BaseWidget
 {
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 2;
+
+    /**
+     * Tata letak grid responsif: 1 kolom di mobile, 2 kolom di tablet, 4 kolom di desktop.
+     *
+     * @var int | array<string, ?int> | null
+     */
+    protected int | array | null $columns = [
+        'default' => 1,
+        'sm' => 2,
+        'md' => 2,
+        'lg' => 4,
+        'xl' => 4,
+    ];
 
     protected function getStats(): array
     {

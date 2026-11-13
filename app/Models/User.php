@@ -52,6 +52,53 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(WalletTransaction::class, 'user_id')->orderBy('created_at', 'desc');
     }
 
+    public function studentBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'student_id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'student_id');
+    }
+
+    public function chatMessages(): HasMany
+    {
+        return $this->hasMany(ChatMessage::class, 'sender_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'student_id');
+    }
+
+    /**
+     * Memeriksa apakah user memiliki sesi bimbingan aktif yang sedang berjalan.
+     */
+    public function hasActiveBookings(): bool
+    {
+        $hasActiveStudent = Booking::where('student_id', $this->id)
+            ->whereNotIn('status', ['COMPLETED', 'CANCELLED', 'REFUNDED'])
+            ->exists();
+
+        if ($hasActiveStudent) {
+            return true;
+        }
+
+        $tutorProfile = $this->relationLoaded('tutorProfile') ? $this->tutorProfile : $this->tutorProfile()->first();
+        if ($tutorProfile) {
+            $hasActiveTutor = Booking::where('tutor_id', $tutorProfile->id)
+                ->whereNotIn('status', ['COMPLETED', 'CANCELLED', 'REFUNDED'])
+                ->exists();
+
+            if ($hasActiveTutor) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function avatarFullUrl(): Attribute
     {
         return Attribute::make(
