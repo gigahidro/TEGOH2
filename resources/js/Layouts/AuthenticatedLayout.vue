@@ -55,9 +55,9 @@ const isMainTabPage = computed(() => {
 </script>
 
 <template>
-    <div>
+    <div class="w-full max-w-full overflow-x-clip">
         <div :class="[
-            'bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white',
+            'bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white w-full max-w-full overflow-x-clip',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
             <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->
@@ -338,14 +338,9 @@ const isMainTabPage = computed(() => {
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
                     >
-                        <div class="w-5 h-5 mb-0.5 shrink-0 flex items-center justify-center">
-                            <UserAvatar
-                                :src="$page.props.auth.user.avatar_full_url"
-                                :name="$page.props.auth.user.name"
-                                size="xs"
-                                class="!w-5 !h-5 shrink-0 ring-1 ring-white object-cover rounded-full"
-                            />
-                        </div>
+                        <svg class="w-5 h-5 mb-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
                         <span class="text-[9px] min-[375px]:text-[10px] font-semibold tracking-tight truncate max-w-full text-center block">Profil</span>
                     </Link>
                 </nav>

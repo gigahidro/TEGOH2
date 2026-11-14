@@ -47,8 +47,8 @@ const formatRupiah = (val) => {
     <Head title="Dashboard Tentor - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="py-8 bg-[#F8FAFC] min-h-screen text-slate-800 font-sans">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans w-full max-w-full overflow-x-hidden">
+            <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Peninjauan Berkas CV (Hanya Muncul Jika PENDING) -->
                 <div
@@ -85,22 +85,22 @@ const formatRupiah = (val) => {
                 </div>
 
                 <!-- Profile Header & Navigation Strip -->
-                <div class="bg-white rounded-xl p-6 sm:p-7 border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
-                    <div class="flex items-center gap-4">
+                <div class="bg-white rounded-xl p-5 sm:p-7 border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="flex items-center gap-4 min-w-0">
                         <UserAvatar
                             :src="$page.props.auth.user.avatar_full_url"
                             :name="$page.props.auth.user.name"
                             size="lg"
-                            class="ring-2 ring-slate-100"
+                            class="ring-2 ring-slate-100 shrink-0"
                         />
-                        <div>
-                            <div class="flex items-center gap-2.5">
-                                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
                                     {{ $page.props.auth.user.name }}
                                 </h1>
                                 <span
                                     v-if="profile.verification_status === 'APPROVED'"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0"
                                 >
                                     <svg class="w-3 h-3 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
@@ -108,50 +108,50 @@ const formatRupiah = (val) => {
                                     Terverifikasi
                                 </span>
                             </div>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
                                 {{ profile.university || 'Perguruan Tinggi' }} • {{ profile.major || 'Akademisi' }}
                             </p>
                         </div>
                     </div>
 
                     <!-- Quick Navigation Actions -->
-                    <div class="flex items-center gap-2.5">
+                    <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full md:w-auto">
                         <Link
                             :href="route('tutor.schedule')"
-                            class="px-4 py-2.5 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5"
+                            class="px-3.5 py-2.5 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1.5 text-center"
                         >
-                            <svg class="w-4 h-4 text-white/80" viewBox="0 0 20 20" fill="currentColor">
+                            <svg class="w-4 h-4 text-white/80 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z" clip-rule="evenodd" />
                             </svg>
-                            <span>Jadwal Mengajar</span>
+                            <span class="truncate">Jadwal Mengajar</span>
                         </Link>
 
                         <Link
                             :href="route('tutor.settings')"
-                            class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition"
+                            class="px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition text-center justify-center flex items-center"
                         >
-                            Pengaturan Profil
+                            <span class="truncate">Pengaturan Profil</span>
                         </Link>
                     </div>
                 </div>
 
                 <!-- 4 Metrics Overview Row -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     <!-- Metric 1: Saldo Dompet -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between min-w-0">
                         <div>
-                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                                 Saldo Dompet
                             </span>
-                            <div class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                            <div class="text-lg sm:text-2xl font-bold text-slate-900 mt-1 truncate">
                                 {{ formatRupiah(profile.wallet_balance) }}
                             </div>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-[11px] text-slate-500">Siap dicairkan</span>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                            <span class="text-slate-500">Siap dicairkan</span>
                             <Link
                                 :href="route('tutor.payouts')"
-                                class="text-xs font-semibold text-[#355982] hover:underline"
+                                class="font-semibold text-[#355982] hover:underline"
                             >
                                 Tarik Dana →
                             </Link>
@@ -159,49 +159,49 @@ const formatRupiah = (val) => {
                     </div>
 
                     <!-- Metric 2: Tarif Bersih -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between min-w-0">
                         <div>
-                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                                 Honor per Jam
                             </span>
-                            <div class="text-xl sm:text-2xl font-bold text-[#355982] mt-1">
+                            <div class="text-lg sm:text-2xl font-bold text-[#355982] mt-1 truncate">
                                 Rp 50.000
                             </div>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 truncate">
                             Standar tarif bersih tentor
                         </div>
                     </div>
 
                     <!-- Metric 3: Rating & Ulasan -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between min-w-0">
                         <div>
-                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                                 Rating Kepuasan
                             </span>
-                            <div class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 flex items-center gap-1.5">
-                                <svg class="w-5 h-5 text-amber-400 fill-amber-400" viewBox="0 0 20 20">
+                            <div class="text-lg sm:text-2xl font-bold text-slate-900 mt-1 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 fill-amber-400 shrink-0" viewBox="0 0 20 20">
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                 </svg>
                                 <span>{{ Number(profile.rating_avg || 0).toFixed(1) }}</span>
                             </div>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 truncate">
                             Dari {{ profile.total_reviews || 0 }} ulasan murid
                         </div>
                     </div>
 
                     <!-- Metric 4: Sesi Selesai -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between min-w-0">
                         <div>
-                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                                 Sesi Selesai
                             </span>
-                            <div class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                            <div class="text-lg sm:text-2xl font-bold text-slate-900 mt-1 truncate">
                                 {{ profile.total_reviews || 0 }} Sesi
                             </div>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 truncate">
                             Bimbingan tatap muka
                         </div>
                     </div>
@@ -250,29 +250,30 @@ const formatRupiah = (val) => {
                                 :key="booking.id"
                                 class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                             >
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 min-w-0 w-full sm:w-auto">
                                     <UserAvatar
                                         :src="booking.student_avatar_full_url"
                                         :name="booking.student_name"
                                         size="md"
+                                        class="shrink-0"
                                     />
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <h4 class="text-xs font-bold text-slate-900">{{ booking.student_name }}</h4>
-                                            <span :class="['px-2 py-0.5 rounded-md text-[10px] font-semibold border', statusBadge(booking.status)]">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h4 class="text-xs font-bold text-slate-900 truncate">{{ booking.student_name }}</h4>
+                                            <span :class="['px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0', statusBadge(booking.status)]">
                                                 {{ booking.status }}
                                             </span>
                                         </div>
-                                        <p class="text-xs text-slate-600 mt-1 flex items-center gap-1.5">
+                                        <p class="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-1.5">
                                             <span class="font-semibold text-slate-800">{{ booking.subject_name }}</span>
                                             <span class="text-slate-300">•</span>
-                                            <span>{{ booking.formatted_date || booking.scheduled_date }} ({{ booking.start_time.substring(0, 5) }} - {{ booking.end_time.substring(0, 5) }} WIB)</span>
+                                            <span class="truncate">{{ booking.formatted_date || booking.scheduled_date }} ({{ booking.start_time.substring(0, 5) }} - {{ booking.end_time.substring(0, 5) }} WIB)</span>
                                         </p>
-                                        <p class="text-xs text-slate-400 mt-0.5 truncate max-w-sm flex items-center gap-1">
+                                        <p class="text-xs text-slate-400 mt-0.5 truncate flex items-center gap-1">
                                             <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.742 11.742 0 0 0 1.04 5.74Z" clip-rule="evenodd" />
                                             </svg>
-                                            <span>{{ booking.learning_address }}</span>
+                                            <span class="truncate">{{ booking.learning_address }}</span>
                                         </p>
                                     </div>
                                 </div>
