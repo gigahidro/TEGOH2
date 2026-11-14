@@ -66,4 +66,54 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertSessionHasErrors('email');
     }
+
+    public function test_tutor_cannot_login_via_student_portal(): void
+    {
+        $tutor = User::factory()->create([
+            'role' => 'TUTOR',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $tutor->email,
+            'password' => 'password',
+            'role' => 'STUDENT',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors(['email']);
+        $this->assertStringContainsString('Tentor, bukan Murid', session('errors')->first('email'));
+    }
+
+    public function test_student_cannot_login_via_tutor_portal(): void
+    {
+        $student = User::factory()->create([
+            'role' => 'STUDENT',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $student->email,
+            'password' => 'password',
+            'role' => 'TUTOR',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors(['email']);
+        $this->assertStringContainsString('Murid, bukan Tentor', session('errors')->first('email'));
+    }
+
+    public function test_tutor_can_login_via_tutor_portal(): void
+    {
+        $tutor = User::factory()->create([
+            'role' => 'TUTOR',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $tutor->email,
+            'password' => 'password',
+            'role' => 'TUTOR',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
 }

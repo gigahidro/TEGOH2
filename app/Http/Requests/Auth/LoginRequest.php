@@ -30,6 +30,7 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            'role' => ['nullable', 'string', 'in:STUDENT,TUTOR'],
         ];
     }
 
@@ -57,6 +58,20 @@ class LoginRequest extends FormRequest
             throw ValidationException::withMessages([
                 'email' => "Akun Anda telah {$statusLabel}. Silakan hubungi tim Administrator TEGOH.",
             ]);
+        }
+
+        $requestedRole = strtoupper((string) $this->input('role', ''));
+        if (in_array($requestedRole, ['STUDENT', 'TUTOR'])) {
+            if ($user->role !== $requestedRole) {
+                Auth::logout();
+                $currentRoleLabel = $user->role === 'TUTOR' ? 'Tentor' : 'Murid';
+                $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
+                $suggestedPortal = $user->role === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
+
+                throw ValidationException::withMessages([
+                    'email' => "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan beralih ke tab {$suggestedPortal} untuk masuk.",
+                ]);
+            }
         }
 
         RateLimiter::clear($this->throttleKey());

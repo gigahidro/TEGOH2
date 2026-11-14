@@ -26,10 +26,20 @@ const activeRole = ref(props.initialRole === 'TUTOR' ? 'TUTOR' : 'STUDENT');
 const form = useForm({
     email: '',
     password: '',
+    role: activeRole.value,
     remember: false,
 });
 
+const switchRole = (role) => {
+    activeRole.value = role;
+    form.role = role;
+    if (form.errors.email) {
+        form.clearErrors('email');
+    }
+};
+
 const submit = () => {
+    form.role = activeRole.value;
     form.post(route('login'), {
         onFinish: () => form.reset('password'),
     });
@@ -60,7 +70,7 @@ const submit = () => {
             <div class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-6 shadow-inner">
                 <button
                     type="button"
-                    @click="activeRole = 'STUDENT'"
+                    @click="switchRole('STUDENT')"
                     :class="[
                         'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5',
                         activeRole === 'STUDENT'
@@ -75,7 +85,7 @@ const submit = () => {
                 </button>
                 <button
                     type="button"
-                    @click="activeRole = 'TUTOR'"
+                    @click="switchRole('TUTOR')"
                     :class="[
                         'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5',
                         activeRole === 'TUTOR'
@@ -121,7 +131,30 @@ const submit = () => {
                             autocomplete="username"
                             placeholder="nama@email.com"
                         />
-                        <InputError class="mt-2" :message="form.errors.email" />
+                        <InputError v-if="form.errors.email && !form.errors.email.includes('beralih ke tab')" class="mt-2" :message="form.errors.email" />
+
+                        <!-- Role Mismatch Banner dengan Tombol Pindah Portal Cepat -->
+                        <div
+                            v-if="form.errors.email && form.errors.email.includes('beralih ke tab')"
+                            class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5"
+                        >
+                            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <div class="flex-1">
+                                <p class="font-medium leading-relaxed">{{ form.errors.email }}</p>
+                                <button
+                                    type="button"
+                                    @click="switchRole(activeRole === 'STUDENT' ? 'TUTOR' : 'STUDENT')"
+                                    class="mt-2 inline-flex items-center gap-1.5 font-bold text-[#355982] hover:text-[#233d5a] underline"
+                                >
+                                    <span>Beralih ke {{ activeRole === 'STUDENT' ? 'Portal Tentor' : 'Portal Murid' }} sekarang</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
