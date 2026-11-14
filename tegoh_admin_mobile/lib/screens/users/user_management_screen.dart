@@ -311,23 +311,6 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: const Text('Master Database Pengguna', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Segarkan Data',
-            onPressed: _loadUsers,
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
-        onPressed: () => _showUserFormDialog(),
-        icon: const Icon(Icons.person_add),
-        label: const Text('Tambah Pengguna', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
       body: Column(
         children: [
           // Header Stats Card
@@ -373,45 +356,63 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   onSubmitted: (_) => _loadUsers(),
                 ),
                 const SizedBox(height: 10),
-                // Filter Role Chips & Verifikasi Shortcut
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildFilterChip('ALL', 'Semua'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('STUDENT', 'Murid'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('TUTOR', 'Tentor'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('ADMIN', 'Admin'),
-                      const SizedBox(width: 12),
-                      Consumer<TutorProvider>(
-                        builder: (context, tutorProv, _) {
-                          final pendingCount = tutorProv.pendingTutors.length;
-                          return ActionChip(
-                            avatar: CircleAvatar(
-                              radius: 8,
-                              backgroundColor: pendingCount > 0 ? Colors.red : Colors.green,
-                              child: Text(
-                                '$pendingCount',
-                                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                              ),
+                // Filter Role Chips & Button Tambah di Kanan Atas
+                Row(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildFilterChip('ALL', 'Semua'),
+                            const SizedBox(width: 6),
+                            _buildFilterChip('STUDENT', 'Murid'),
+                            const SizedBox(width: 6),
+                            _buildFilterChip('TUTOR', 'Tentor'),
+                            const SizedBox(width: 6),
+                            _buildFilterChip('ADMIN', 'Admin'),
+                            const SizedBox(width: 8),
+                            Consumer<TutorProvider>(
+                              builder: (context, tutorProv, _) {
+                                final pendingCount = tutorProv.pendingTutors.length;
+                                return ActionChip(
+                                  avatar: CircleAvatar(
+                                    radius: 7,
+                                    backgroundColor: pendingCount > 0 ? Colors.red : Colors.green,
+                                    child: Text(
+                                      '$pendingCount',
+                                      style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  label: const Text('Verifikasi Tentor', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                  backgroundColor: pendingCount > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+                                  side: BorderSide(color: pendingCount > 0 ? Colors.red.shade200 : Colors.green.shade200),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const TutorVerificationScreen()),
+                                    );
+                                  },
+                                );
+                              },
                             ),
-                            label: const Text('Verifikasi Tentor Baru', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                            backgroundColor: pendingCount > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
-                            side: BorderSide(color: pendingCount > 0 ? Colors.red.shade200 : Colors.green.shade200),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const TutorVerificationScreen()),
-                              );
-                            },
-                          );
-                        },
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: () => _showUserFormDialog(),
+                      icon: const Icon(Icons.person_add, size: 16),
+                      label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E3A8A),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
