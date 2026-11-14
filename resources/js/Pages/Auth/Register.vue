@@ -100,9 +100,22 @@ const selectAllDistricts = () => {
     }
 };
 
+const isPasswordMinLength = computed(() => (form.password || '').length >= 8);
+const isPasswordConfirmed = computed(() => {
+    if (!form.password_confirmation) return false;
+    return Boolean(form.password && form.password === form.password_confirmation);
+});
+
 const submit = () => {
     form.post(route('register'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
+        onError: () => {
+            setTimeout(() => {
+                const firstError = document.querySelector('.text-red-600, .text-sm.text-red-600');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100);
+        },
     });
 };
 </script>
@@ -252,6 +265,42 @@ const submit = () => {
                                 />
                                 <InputError class="mt-2" :message="form.errors.password_confirmation" />
                             </div>
+                        </div>
+
+                        <!-- Indikator Validasi Sandi Real-Time -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                Syarat Kata Sandi
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+                                <div
+                                    class="flex items-center gap-1.5 transition-colors"
+                                    :class="isPasswordMinLength ? 'text-emerald-700 font-semibold' : 'text-slate-500'"
+                                >
+                                    <svg v-if="isPasswordMinLength" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span v-else class="w-3.5 h-3.5 rounded-full border border-slate-300 inline-block shrink-0"></span>
+                                    <span>Minimal 8 karakter</span>
+                                </div>
+
+                                <div
+                                    class="flex items-center gap-1.5 transition-colors"
+                                    :class="isPasswordConfirmed ? 'text-emerald-700 font-semibold' : 'text-slate-500'"
+                                >
+                                    <svg v-if="isPasswordConfirmed" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span v-else class="w-3.5 h-3.5 rounded-full border border-slate-300 inline-block shrink-0"></span>
+                                    <span>Konfirmasi sandi cocok</span>
+                                </div>
+                            </div>
+                            <p
+                                v-if="form.password_confirmation && !isPasswordConfirmed"
+                                class="text-xs text-amber-700 font-medium"
+                            >
+                                Konfirmasi sandi belum sama dengan kata sandi di atas.
+                            </p>
                         </div>
                     </div>
 

@@ -60,6 +60,9 @@ defineExpose({
             :placeholder="placeholder"
             :autocomplete="autocomplete"
             :required="required"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
             v-bind="{ ...attrs, class: undefined }"
             class="block w-full rounded-xl border-slate-300 shadow-sm focus:border-[#355982] focus:ring-[#355982] pr-11 text-sm sm:text-base placeholder:text-slate-400 transition"
         />
