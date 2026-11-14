@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PasswordInput from '@/Components/PasswordInput.vue';
@@ -54,6 +54,9 @@ const switchRole = (role) => {
 };
 
 const clientErrors = ref({});
+const globalErrorMessage = ref('');
+const cvFileSizeFormatted = ref('');
+const cvFileWarning = ref('');
 
 const activeErrors = computed(() => {
     return {
@@ -69,29 +72,44 @@ const cvFileInput = ref(null);
 const cvFileName = ref('');
 const handleFileChange = (e) => {
     const file = e.target.files?.[0];
+    globalErrorMessage.value = '';
+    cvFileWarning.value = '';
+    if (clientErrors.value.cv_file) {
+        delete clientErrors.value.cv_file;
+    }
+
     if (file) {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        cvFileSizeFormatted.value = sizeMb + ' MB';
+
         const isPdf = file.type === 'application/pdf'
             || file.name.toLowerCase().endsWith('.pdf')
             || (file.type && file.type.includes('pdf'));
+
         if (!isPdf) {
-            alert('File CV wajib berformat PDF!');
+            clientErrors.value.cv_file = 'Berkas CV wajib berformat PDF (.pdf). Format berkas yang Anda pilih bukan PDF.';
             e.target.value = '';
             cvFileName.value = '';
+            cvFileSizeFormatted.value = '';
             form.cv_file = null;
             return;
         }
+
         if (file.size > 10 * 1024 * 1024) {
-            alert('Ukuran file CV maksimal 10MB!');
+            clientErrors.value.cv_file = `Ukuran berkas CV Anda terlalu besar (${sizeMb} MB). Batas maksimal adalah 10MB.`;
             e.target.value = '';
             cvFileName.value = '';
+            cvFileSizeFormatted.value = '';
             form.cv_file = null;
             return;
         }
+
+        if (file.size > 3 * 1024 * 1024) {
+            cvFileWarning.value = `Ukuran berkas CV (${sizeMb} MB) lumayan besar. Pengunggahan berkas via jaringan seluler dapat memakan waktu 15–45 detik. Pastikan koneksi internet stabil saat menekan tombol kirim.`;
+        }
+
         form.cv_file = file;
         cvFileName.value = file.name;
-        if (clientErrors.value.cv_file) {
-            delete clientErrors.value.cv_file;
-        }
     }
 };
 
@@ -101,7 +119,7 @@ const toggleSubject = (subj) => {
         if (form.subjects.length > 1) {
             form.subjects.splice(idx, 1);
         } else {
-            alert('Minimal pilih satu mata pelajaran!');
+            clientErrors.value.subjects = 'Minimal pilih satu mata pelajaran yang siap diajar.';
         }
     } else {
         form.subjects.push(subj);
@@ -141,16 +159,21 @@ const isPasswordConfirmed = computed(() => {
 });
 
 const scrollToFirstError = () => {
-    setTimeout(() => {
-        const banner = document.getElementById('error-summary-banner');
-        if (banner) {
-            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    }, 100);
+    nextTick(() => {
+        setTimeout(() => {
+            const banner = document.getElementById('global-error-banner')
+                || document.getElementById('error-summary-banner')
+                || document.querySelector('.text-red-600');
+            if (banner) {
+                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 120);
+    });
 };
 
 const submit = () => {
     clientErrors.value = {};
+    globalErrorMessage.value = '';
 
     // Validasi dasar
     if (!form.name || form.name.trim() === '') {
@@ -201,11 +224,57 @@ const submit = () => {
     }
 
     form.post(route('register'), {
+        preserveScroll: true,
         onError: () => {
             scrollToFirstError();
         },
+        onFinish: () => {
+            if (!form.wasSuccessful && Object.keys(form.errors).length === 0 && !globalErrorMessage.value) {
+                globalErrorMessage.value = 'Pengiriman belum berhasil atau koneksi internet terputus saat mengunggah berkas. Pastikan koneksi internet stabil lalu coba kirim kembali.';
+                scrollToFirstError();
+            }
+        },
     });
 };
+
+let removeInvalidListener = null;
+let removeExceptionListener = null;
+let keepAliveTimer = null;
+
+onMounted(() => {
+    // Keep alive untuk menjaga CSRF token tidak expired saat mengisi formulir panjang di HP
+    keepAliveTimer = setInterval(() => {
+        fetch('/up').catch(() => {});
+    }, 4 * 60 * 1000);
+
+    // Tangani respon non-Inertia (misal HTTP 419, 413, 504, 502)
+    removeInvalidListener = router.on('invalid', (event) => {
+        const status = event.detail?.response?.status;
+        if (status === 419) {
+            globalErrorMessage.value = 'Sesi pengisian formulir telah kedaluwarsa. Halaman akan dimuat ulang dalam 3 detik untuk memperbarui sesi pendaftaran.';
+            setTimeout(() => window.location.reload(), 3000);
+        } else if (status === 413) {
+            globalErrorMessage.value = 'Ukuran berkas CV Anda melebihi kapasitas server (Maksimal 10MB). Silakan gunakan file PDF dengan ukuran lebih kecil (disarankan di bawah 3MB).';
+        } else if (status === 504 || status === 408) {
+            globalErrorMessage.value = 'Waktu pengunggahan habis (Upload Timeout). Koneksi internet lambat saat mengunggah berkas CV. Gunakan file PDF yang lebih kecil (< 2MB) atau koneksi Wi-Fi yang lebih cepat.';
+        } else {
+            globalErrorMessage.value = `Terjadi kendala pada server (Status ${status || 'Unknown'}). Silakan coba sesaat lagi.`;
+        }
+        scrollToFirstError();
+    });
+
+    // Tangani exception jaringan (misal timeout browser, koneksi putus, socket closed)
+    removeExceptionListener = () => {
+        globalErrorMessage.value = 'Koneksi internet terputus atau tidak stabil saat mengunggah berkas CV. Silakan periksa sinyal data Anda lalu klik tombol kirim kembali.';
+        scrollToFirstError();
+    };
+});
+
+onUnmounted(() => {
+    if (keepAliveTimer) clearInterval(keepAliveTimer);
+    if (removeInvalidListener) removeInvalidListener();
+    if (removeExceptionListener) removeExceptionListener();
+});
 </script>
 
 <template>
@@ -274,6 +343,21 @@ const submit = () => {
                             ? 'Lengkapi data domisili zonasi agar kami dapat menampilkan tentor terbaik di sekitar tempat tinggal Anda.'
                             : 'Unggah berkas CV dan tentukan zonasi ajar Anda untuk verifikasi tim Admin TEGOH.' }}
                     </p>
+                </div>
+
+                <!-- Alert Global Error jika terjadi timeout / putus koneksi / error server -->
+                <div
+                    v-if="globalErrorMessage"
+                    id="global-error-banner"
+                    class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 space-y-1.5"
+                >
+                    <div class="flex items-center gap-2 font-bold text-red-900">
+                        <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span>Pemberitahuan Sistem</span>
+                    </div>
+                    <p class="text-xs text-red-700 leading-relaxed">{{ globalErrorMessage }}</p>
                 </div>
 
                 <form @submit.prevent="submit" class="space-y-6">
@@ -512,8 +596,8 @@ const submit = () => {
                         <!-- Upload CV Berkas PDF -->
                         <div>
                             <InputLabel for="cv_file" value="Upload Dokumen CV (PDF)" />
-                            <div
-                                @click="cvFileInput?.click()"
+                            <label
+                                for="cv_file"
                                 class="mt-1 flex flex-col items-center justify-center p-5 border-2 border-dashed rounded-2xl transition cursor-pointer select-none"
                                 :class="activeErrors.cv_file ? 'border-red-400 bg-red-50/30' : form.cv_file ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-300 hover:border-[#355982] bg-slate-50/50'"
                             >
@@ -541,11 +625,15 @@ const submit = () => {
                                         class="text-sm font-semibold transition"
                                         :class="form.cv_file ? 'text-emerald-700' : 'text-[#355982] hover:underline'"
                                     >
-                                        {{ cvFileName ? 'Berkas CV: ' + cvFileName + ' (Klik ganti)' : 'Pilih Berkas CV Anda (.pdf)' }}
+                                        {{ cvFileName ? 'Berkas CV: ' + cvFileName + (cvFileSizeFormatted ? ' (' + cvFileSizeFormatted + ')' : '') + ' • Klik ganti' : 'Pilih Berkas CV Anda (.pdf)' }}
                                     </span>
                                     <span class="text-xs text-slate-500 mt-1">Maksimal 10MB • Format PDF</span>
                                 </div>
-                            </div>
+                            </label>
+                            <!-- Peringatan jika file relatif besar di mobile -->
+                            <p v-if="cvFileWarning" class="mt-2 text-xs text-blue-700 bg-blue-50 p-2.5 rounded-xl border border-blue-200/60 leading-relaxed">
+                                {{ cvFileWarning }}
+                            </p>
                             <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 flex items-start gap-2">
                                 <span><strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.</span>
                             </p>
@@ -659,7 +747,7 @@ const submit = () => {
 
                     <!-- Error Summary Banner di atas tombol submit -->
                     <div
-                        v-if="hasAnyErrors"
+                        v-if="hasAnyErrors || globalErrorMessage"
                         id="error-summary-banner"
                         class="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 space-y-2"
                     >
@@ -669,7 +757,10 @@ const submit = () => {
                             </svg>
                             <span>Pendaftaran Belum Lengkap</span>
                         </div>
-                        <ul class="list-disc list-inside text-xs space-y-1 text-red-700">
+                        <p v-if="globalErrorMessage" class="text-xs font-semibold text-red-800 bg-red-100/70 p-2.5 rounded-xl border border-red-200/70">
+                            {{ globalErrorMessage }}
+                        </p>
+                        <ul v-if="hasAnyErrors" class="list-disc list-inside text-xs space-y-1 text-red-700">
                             <li v-for="(msg, field) in activeErrors" :key="field">
                                 {{ msg }}
                             </li>
@@ -682,12 +773,13 @@ const submit = () => {
                     <!-- Indikator Upload Progres -->
                     <div v-if="form.progress" class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
                         <div class="flex items-center justify-between text-xs font-semibold text-[#355982]">
-                            <span>Mengunggah Berkas CV...</span>
+                            <span>Mengunggah Berkas CV ke Server...</span>
                             <span>{{ form.progress.percentage }}%</span>
                         </div>
                         <div class="w-full bg-blue-200/60 rounded-full h-2 overflow-hidden">
                             <div class="bg-[#355982] h-2 rounded-full transition-all duration-300" :style="{ width: `${form.progress.percentage}%` }"></div>
                         </div>
+                        <p class="text-[11px] text-slate-500">Mohon tunggu hingga proses unggah berkas selesai.</p>
                     </div>
 
                     <!-- SUBMIT BUTTON -->
@@ -709,7 +801,8 @@ const submit = () => {
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                                 </svg>
-                                <span>Sedang Mengirim Pendaftaran...</span>
+                                <span v-if="form.progress">Mengunggah CV ({{ form.progress.percentage }}%)...</span>
+                                <span v-else>Memproses Pendaftaran...</span>
                             </span>
                             <span v-else>
                                 {{ activeRole === 'STUDENT' ? 'Daftar Akun Murid' : 'Kirim Pendaftaran Tentor' }}

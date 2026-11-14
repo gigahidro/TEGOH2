@@ -63,7 +63,26 @@ class RegisteredUserController extends Controller
                 'semester' => 'required|integer|min:1|max:14',
                 'hourly_rate' => 'nullable|numeric',
                 'bio' => 'nullable|string|max:1000',
-                'cv_file' => 'required|file|mimes:pdf|max:10240', // Max 10MB PDF
+                'cv_file' => [
+                    'required',
+                    'file',
+                    'max:10240', // Max 10MB
+                    function ($attribute, $value, $fail) {
+                        $ext = strtolower($value->getClientOriginalExtension());
+                        $mime = $value->getMimeType();
+                        $allowedMimes = [
+                            'application/pdf',
+                            'application/x-pdf',
+                            'application/acrobat',
+                            'applications/vnd.pdf',
+                            'text/pdf',
+                            'application/octet-stream',
+                        ];
+                        if ($ext !== 'pdf' && !in_array($mime, $allowedMimes)) {
+                            $fail('Format berkas CV wajib berupa dokumen PDF (.pdf).');
+                        }
+                    },
+                ],
                 'subjects' => 'required|array|min:1',
                 'subjects.*' => 'string|max:100',
                 'coverage_district_ids' => 'required|array|min:1',
