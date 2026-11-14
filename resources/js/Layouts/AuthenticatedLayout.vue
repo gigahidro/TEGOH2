@@ -96,7 +96,7 @@ const isMainTabPage = computed(() => {
                                         :href="route('bank_soal.index')"
                                         :active="route().current('bank_soal.*')"
                                     >
-                                        Bank Soal
+                                        Materi
                                     </NavLink>
                                     <NavLink
                                         :href="route('student.schedule')"
@@ -127,16 +127,16 @@ const isMainTabPage = computed(() => {
                                 <!-- TUTOR LINKS -->
                                 <template v-if="$page.props.auth.user.role === 'TUTOR'">
                                     <NavLink
+                                        :href="route('bank_soal.index')"
+                                        :active="route().current('bank_soal.*')"
+                                    >
+                                        Materi
+                                    </NavLink>
+                                    <NavLink
                                         :href="route('tutor.schedule')"
                                         :active="route().current('tutor.schedule')"
                                     >
                                         Jadwal Mengajar
-                                    </NavLink>
-                                    <NavLink
-                                        :href="route('tutor.settings')"
-                                        :active="route().current('tutor.settings')"
-                                    >
-                                        Mapel &amp; Zonasi
                                     </NavLink>
                                     <NavLink
                                         :href="route('tutor.payouts')"
@@ -272,14 +272,14 @@ const isMainTabPage = computed(() => {
                         <span class="text-[9px] min-[375px]:text-[10px] font-semibold tracking-tight truncate max-w-full text-center block">Beranda</span>
                     </Link>
 
-                    <!-- TAB 2: BANK SOAL (OR MAPEL/ZONASI FOR TUTOR) -->
+                    <!-- TAB 2: MATERI / BANK SOAL -->
                     <Link
-                        :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.settings') : route('bank_soal.index')"
+                        :href="route('bank_soal.index')"
                         prefetch
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            ($page.props.auth.user.role === 'TUTOR' ? route().current('tutor.settings') : route().current('bank_soal.*'))
+                            route().current('bank_soal.*')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
@@ -287,7 +287,7 @@ const isMainTabPage = computed(() => {
                         <svg class="w-5 h-5 mb-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                         </svg>
-                        <span class="text-[9px] min-[375px]:text-[10px] font-semibold tracking-tight truncate max-w-full text-center block">{{ $page.props.auth.user.role === 'TUTOR' ? 'Zonasi' : 'Bank Soal' }}</span>
+                        <span class="text-[9px] min-[375px]:text-[10px] font-semibold tracking-tight truncate max-w-full text-center block">Materi</span>
                     </Link>
 
                     <!-- TAB 3: PESAN (CHAT) -->
