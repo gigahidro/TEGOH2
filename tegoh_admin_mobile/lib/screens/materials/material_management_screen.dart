@@ -348,13 +348,6 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showUploadBottomSheet,
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Modul/Soal'),
-      ),
       body: Column(
         children: [
           // Filter & Search Header
@@ -389,18 +382,36 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Category Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildFilterChip('SEMUA', 'Semua'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('BANK_SOAL', 'Bank Soal'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('MATERI', 'Modul Belajar'),
-                    ],
-                  ),
+                // Category Filter Chips & Tambah Button
+                Row(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildFilterChip('SEMUA', 'Semua'),
+                            const SizedBox(width: 6),
+                            _buildFilterChip('BANK_SOAL', 'Bank Soal'),
+                            const SizedBox(width: 6),
+                            _buildFilterChip('MATERI', 'Modul Belajar'),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: _showUploadBottomSheet,
+                      icon: const Icon(Icons.add, size: 16),
+                      label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E3A8A),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -457,7 +468,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                           ),
                           const SizedBox(height: 6),
                           const Text(
-                            'Gunakan tombol di bawah untuk mengunggah.',
+                            'Gunakan tombol Tambah di atas untuk mengunggah.',
                             style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                           ),
                         ],
@@ -466,7 +477,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 80),
+                    padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 24),
                     itemCount: materialProvider.materials.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
