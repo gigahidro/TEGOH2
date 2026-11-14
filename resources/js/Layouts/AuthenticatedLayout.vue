@@ -139,12 +139,6 @@ const isMainTabPage = computed(() => {
                                         Jadwal Mengajar
                                     </NavLink>
                                     <NavLink
-                                        :href="route('tutor.settings')"
-                                        :active="route().current('tutor.settings')"
-                                    >
-                                        Mapel &amp; Zonasi
-                                    </NavLink>
-                                    <NavLink
                                         :href="route('tutor.payouts')"
                                         :active="route().current('tutor.payouts')"
                                     >
