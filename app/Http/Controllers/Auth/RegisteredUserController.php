@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoverageDistrict;
+use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -19,20 +20,6 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
-    protected array $availableSubjects = [
-        'Matematika SMA',
-        'Fisika SMA',
-        'Kimia SMA',
-        'Biologi SMA',
-        'Bahasa Inggris SMA',
-        'Bahasa Indonesia SMA',
-        'Ekonomi SMA',
-        'Geografi SMA',
-        'Sosiologi SMA',
-        'Sejarah SMA',
-        'Persiapan UTBK/SNBT',
-    ];
-
     /**
      * Display the registration view.
      */
@@ -51,7 +38,7 @@ class RegisteredUserController extends Controller
         return Inertia::render('Auth/Register', [
             'initialRole' => $role,
             'districts' => $districts,
-            'availableSubjects' => $this->availableSubjects,
+            'availableSubjects' => Subject::getActiveSubjectNames(),
         ]);
     }
 

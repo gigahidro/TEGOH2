@@ -9,6 +9,7 @@ use App\Models\AvailabilitySlot;
 use App\Models\Booking;
 use App\Models\CoverageDistrict;
 use App\Models\Payout;
+use App\Models\Subject;
 use App\Models\TutorProfile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,20 +19,6 @@ use Inertia\Inertia;
 
 class TutorController extends Controller
 {
-    protected array $availableSubjects = [
-        'Matematika SMA',
-        'Fisika SMA',
-        'Kimia SMA',
-        'Biologi SMA',
-        'Bahasa Inggris SMA',
-        'Bahasa Indonesia SMA',
-        'Ekonomi SMA',
-        'Geografi SMA',
-        'Sosiologi SMA',
-        'Sejarah SMA',
-        'Persiapan UTBK/SNBT',
-    ];
-
     protected function getTutorProfile()
     {
         $user = auth()->user();
@@ -396,7 +383,7 @@ class TutorController extends Controller
             'profile' => $tutorProfile,
             'selectedDistrictIds' => $selectedDistrictIds,
             'districts' => $districts,
-            'availableSubjects' => $this->availableSubjects,
+            'availableSubjects' => Subject::getActiveSubjectNames(),
         ]);
     }
 

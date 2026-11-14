@@ -6,12 +6,12 @@ import '../providers/payout_provider.dart';
 import '../providers/booking_provider.dart';
 import '../providers/dispute_provider.dart';
 import '../providers/material_provider.dart';
+import '../providers/dashboard_provider.dart';
+import '../providers/subject_provider.dart';
+import '../providers/district_provider.dart';
 import 'dashboard/dashboard_screen.dart';
-import 'users/user_management_screen.dart';
-import 'tutors/tutor_verification_screen.dart';
-import 'payouts/payout_approval_screen.dart';
 import 'bookings/booking_monitor_screen.dart';
-import 'materials/material_management_screen.dart';
+import 'master/master_hub_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
@@ -25,12 +25,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final List<int> _navigationHistory = [0];
 
   final List<String> _titles = [
-    'Dashboard',
-    'Daftar Pengguna',
-    'Verifikasi Tentor',
-    'Pencairan Dana',
-    'Monitor Sesi',
-    'Bank Soal & Modul',
+    'Pusat Tindakan & Metrik',
+    'Monitoring Sesi Belajar',
+    'Pusat Data & Katalog',
   ];
 
   void _onTabTapped(int index) {
@@ -60,13 +57,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void initState() {
     super.initState();
-    // Muat data badge & monitor segera setelah login berhasil.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TutorProvider>(context, listen: false).fetchPendingTutors();
       Provider.of<PayoutProvider>(context, listen: false).fetchPayouts();
       Provider.of<BookingProvider>(context, listen: false).fetchBookings();
       Provider.of<DisputeProvider>(context, listen: false).fetchDisputes();
       Provider.of<MaterialProvider>(context, listen: false).fetchMaterials();
+      Provider.of<SubjectProvider>(context, listen: false).fetchSubjects();
+      Provider.of<DistrictProvider>(context, listen: false).fetchDistricts();
     });
   }
 
@@ -86,17 +84,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final tutorProvider = Provider.of<TutorProvider>(context);
     final payoutProvider = Provider.of<PayoutProvider>(context);
+    final disputeProvider = Provider.of<DisputeProvider>(context);
+    final dashboardProvider = Provider.of<DashboardProvider>(context);
 
     final pendingTutorCount = tutorProvider.pendingTutors.length;
     final pendingPayoutCount = payoutProvider.payouts.length;
+    final pendingDisputesCount = disputeProvider.openDisputeCount;
+    final pendingTopupsCount = dashboardProvider.stats?.pendingTopupsCount ?? 0;
+
+    final totalInboxCount = pendingTutorCount + pendingPayoutCount + pendingDisputesCount + pendingTopupsCount;
 
     final List<Widget> screens = [
       DashboardScreen(onNavigateTab: _onTabTapped),
-      const UserManagementScreen(),
-      const TutorVerificationScreen(),
-      const PayoutApprovalScreen(),
       const BookingMonitorScreen(),
-      const MaterialManagementScreen(),
+      const MasterHubScreen(),
     ];
 
     final bool canGoBack = _currentIndex != 0 || _navigationHistory.length > 1;
@@ -119,10 +120,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               : null,
           title: Text(
             _titles[_currentIndex],
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
           ),
           actions: [
-            // Profile Avatar & Logout button
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: Center(
@@ -172,66 +172,49 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         body: SafeArea(
           child: screens[_currentIndex],
         ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: _onTabTapped,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: const Color(0xFF1E3A8A),
-          unselectedItemColor: const Color(0xFF94A3B8),
-          selectedFontSize: 11,
-          unselectedFontSize: 10,
-          items: [
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard_outlined),
-              activeIcon: Icon(Icons.dashboard),
-              label: 'Dashboard',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.people_outline),
-              activeIcon: Icon(Icons.people),
-              label: 'Pengguna',
-            ),
-            BottomNavigationBarItem(
-              icon: pendingTutorCount > 0
-                  ? Badge(
-                      label: Text('$pendingTutorCount'),
-                      child: const Icon(Icons.person_add_outlined),
-                    )
-                  : const Icon(Icons.person_add_outlined),
-              activeIcon: pendingTutorCount > 0
-                  ? Badge(
-                      label: Text('$pendingTutorCount'),
-                      child: const Icon(Icons.person_add),
-                    )
-                  : const Icon(Icons.person_add),
-              label: 'Tentor',
-            ),
-            BottomNavigationBarItem(
-              icon: pendingPayoutCount > 0
-                  ? Badge(
-                      label: Text('$pendingPayoutCount'),
-                      child: const Icon(Icons.payments_outlined),
-                    )
-                  : const Icon(Icons.payments_outlined),
-              activeIcon: pendingPayoutCount > 0
-                  ? Badge(
-                      label: Text('$pendingPayoutCount'),
-                      child: const Icon(Icons.payments),
-                    )
-                  : const Icon(Icons.payments),
-              label: 'Pencairan',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.event_note_outlined),
-              activeIcon: Icon(Icons.event_note),
-              label: 'Monitor',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.folder_shared_outlined),
-              activeIcon: Icon(Icons.folder_shared),
-              label: 'Bank Soal',
-            ),
-          ],
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+          ),
+          child: BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: _onTabTapped,
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: const Color(0xFF1E3A8A),
+            unselectedItemColor: const Color(0xFF94A3B8),
+            selectedFontSize: 12,
+            unselectedFontSize: 11,
+            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+            items: [
+              BottomNavigationBarItem(
+                icon: totalInboxCount > 0
+                    ? Badge(
+                        label: Text('$totalInboxCount'),
+                        backgroundColor: Colors.red.shade700,
+                        child: const Icon(Icons.inbox_outlined),
+                      )
+                    : const Icon(Icons.inbox_outlined),
+                activeIcon: totalInboxCount > 0
+                    ? Badge(
+                        label: Text('$totalInboxCount'),
+                        backgroundColor: Colors.red.shade700,
+                        child: const Icon(Icons.inbox),
+                      )
+                    : const Icon(Icons.inbox),
+                label: 'Kotak Tindakan',
+              ),
+              const BottomNavigationBarItem(
+                icon: Icon(Icons.event_note_outlined),
+                activeIcon: Icon(Icons.event_note),
+                label: 'Monitor Sesi',
+              ),
+              const BottomNavigationBarItem(
+                icon: Icon(Icons.layers_outlined),
+                activeIcon: Icon(Icons.layers),
+                label: 'Data & Katalog',
+              ),
+            ],
+          ),
         ),
       ),
     );

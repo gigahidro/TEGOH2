@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:dio/dio.dart';
 import '../../models/admin_user_item.dart';
 import '../../providers/user_provider.dart';
+import '../../providers/tutor_provider.dart';
+import '../tutors/tutor_verification_screen.dart';
 
 class UserManagementScreen extends StatefulWidget {
   const UserManagementScreen({Key? key}) : super(key: key);
@@ -370,7 +373,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   onSubmitted: (_) => _loadUsers(),
                 ),
                 const SizedBox(height: 10),
-                // Filter Role Chips
+                // Filter Role Chips & Verifikasi Shortcut
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -382,6 +385,31 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       _buildFilterChip('TUTOR', 'Tentor'),
                       const SizedBox(width: 8),
                       _buildFilterChip('ADMIN', 'Admin'),
+                      const SizedBox(width: 12),
+                      Consumer<TutorProvider>(
+                        builder: (context, tutorProv, _) {
+                          final pendingCount = tutorProv.pendingTutors.length;
+                          return ActionChip(
+                            avatar: CircleAvatar(
+                              radius: 8,
+                              backgroundColor: pendingCount > 0 ? Colors.red : Colors.green,
+                              child: Text(
+                                '$pendingCount',
+                                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            label: const Text('Verifikasi Tentor Baru', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                            backgroundColor: pendingCount > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+                            side: BorderSide(color: pendingCount > 0 ? Colors.red.shade200 : Colors.green.shade200),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const TutorVerificationScreen()),
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),

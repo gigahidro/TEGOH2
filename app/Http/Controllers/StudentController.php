@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\CoverageDistrict;
+use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Models\User;
 use Carbon\Carbon;
@@ -13,20 +14,6 @@ use Inertia\Inertia;
 
 class StudentController extends Controller
 {
-    protected array $availableSubjects = [
-        'Matematika SMA',
-        'Fisika SMA',
-        'Kimia SMA',
-        'Biologi SMA',
-        'Bahasa Inggris SMA',
-        'Bahasa Indonesia SMA',
-        'Ekonomi SMA',
-        'Geografi SMA',
-        'Sosiologi SMA',
-        'Sejarah SMA',
-        'Persiapan UTBK/SNBT',
-    ];
-
     public function search(Request $request)
     {
         $query = $request->input('q', '');
@@ -101,7 +88,7 @@ class StudentController extends Controller
             'selectedDistrict' => $selectedDistrict,
             'isDefaultDistrict' => $isDefaultDistrict,
             'districts' => $allDistricts,
-            'availableSubjects' => $this->availableSubjects,
+            'availableSubjects' => Subject::getActiveSubjectNames(),
         ]);
     }
 

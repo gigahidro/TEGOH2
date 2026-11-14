@@ -11,13 +11,15 @@ use App\Http\Controllers\Api\Admin\AdminDisputeController;
 use App\Http\Controllers\Api\Admin\AdminMaterialController;
 use App\Http\Controllers\Api\Admin\AdminWalletController;
 use App\Http\Controllers\Api\Admin\AdminUserController;
+use App\Http\Controllers\Api\Admin\AdminSubjectController;
+use App\Http\Controllers\Api\Admin\AdminDistrictController;
 
 Route::prefix('admin')->group(function () {
     // Public / Auth routes (rate limited to prevent brute force)
     Route::post('/auth/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1');
 
     // Protected admin routes
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\AdminApiMiddleware::class])->group(function () {
+    Route::middleware(['auth:sanctum', 'admin.api'])->group(function () {
         Route::get('/auth/me', [AdminAuthController::class, 'me']);
         Route::post('/auth/logout', [AdminAuthController::class, 'logout']);
 
@@ -50,6 +52,20 @@ Route::prefix('admin')->group(function () {
         Route::get('/users/{id}', [AdminUserController::class, 'show']);
         Route::put('/users/{id}', [AdminUserController::class, 'update']);
         Route::delete('/users/{id}', [AdminUserController::class, 'destroy']);
+
+        // Manajemen Mata Pelajaran (Subjects)
+        Route::get('/subjects', [AdminSubjectController::class, 'index']);
+        Route::post('/subjects', [AdminSubjectController::class, 'store']);
+        Route::get('/subjects/{id}', [AdminSubjectController::class, 'show']);
+        Route::put('/subjects/{id}', [AdminSubjectController::class, 'update']);
+        Route::delete('/subjects/{id}', [AdminSubjectController::class, 'destroy']);
+
+        // Manajemen Zona Wilayah (Coverage Districts)
+        Route::get('/districts', [AdminDistrictController::class, 'index']);
+        Route::post('/districts', [AdminDistrictController::class, 'store']);
+        Route::get('/districts/{id}', [AdminDistrictController::class, 'show']);
+        Route::put('/districts/{id}', [AdminDistrictController::class, 'update']);
+        Route::delete('/districts/{id}', [AdminDistrictController::class, 'destroy']);
     });
 });
 

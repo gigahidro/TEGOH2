@@ -11,6 +11,7 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\WalletController;
 use App\Models\CoverageDistrict;
+use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Models\Booking;
 use Illuminate\Foundation\Application;
@@ -146,15 +147,7 @@ Route::get('/dashboard', function () {
         ->orderBy('district_name')
         ->get(['id', 'city', 'district_name']);
 
-    $availableSubjects = [
-        'Matematika SMA',
-        'Fisika SMA',
-        'Kimia SMA',
-        'Biologi SMA',
-        'Bahasa Inggris SMA',
-        'Bahasa Indonesia SMA',
-        'Persiapan UTBK/SNBT',
-    ];
+    $availableSubjects = Subject::getActiveSubjectNames();
 
     $upcomingBookings = DB::table('bookings')
         ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')

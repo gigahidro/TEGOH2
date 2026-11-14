@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/*',
             'webhooks/*',
         ]);
+
+        $middleware->alias([
+            'admin.api' => \App\Http\Middleware\AdminApiMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

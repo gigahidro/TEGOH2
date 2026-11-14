@@ -48,6 +48,9 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // Seed Default Subjects
+        $this->call(SubjectSeeder::class);
+
         $jebres = CoverageDistrict::where('district_name', 'Jebres')->first();
         $banjarsari = CoverageDistrict::where('district_name', 'Banjarsari')->first();
         $kartasura = CoverageDistrict::where('district_name', 'Kartasura')->first();
