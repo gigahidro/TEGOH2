@@ -176,24 +176,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 24),
 
             // Quick Shortcut Buttons
-            const Text(
-              'Aksi Cepat',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1E3A8A),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Aksi Cepat & Navigasi',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E3A8A),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => widget.onNavigateTab(1), // Tab Pengguna
+                  icon: const Icon(Icons.people, size: 18),
+                  label: const Text('Buka Pengguna →', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Master Pengguna Button (Paling Atas)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => widget.onNavigateTab(1), // Tab Pengguna
+                icon: const Icon(Icons.people_alt),
+                label: const Text('Kelola Master Pengguna (Daftar Siswa & Tentor)', style: TextStyle(fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E3A8A),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),
+
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () => widget.onNavigateTab(1), // Verifikasi Tentor
+                    onPressed: () => widget.onNavigateTab(2), // Verifikasi Tentor
                     icon: const Icon(Icons.person_add_alt_1),
                     label: Text('Verifikasi Tentor (${stats?.pendingTutors ?? 0})'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E3A8A),
+                      backgroundColor: const Color(0xFF0F766E),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -205,7 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () => widget.onNavigateTab(2), // Pencairan Dana
+                    onPressed: () => widget.onNavigateTab(3), // Pencairan Dana
                     icon: const Icon(Icons.payments_outlined),
                     label: Text('Pencairan (${stats?.pendingPayoutsCount ?? 0})'),
                     style: ElevatedButton.styleFrom(
@@ -267,30 +297,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const UserManagementScreen()),
-                  );
-                },
-                icon: const Icon(Icons.people_alt),
-                label: const Text('Kelola Master Pengguna (Daftar Siswa & Tentor)'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF334155),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => widget.onNavigateTab(4), // Bank Soal & Modul
+                onPressed: () => widget.onNavigateTab(5), // Bank Soal & Modul
                 icon: const Icon(Icons.folder_shared, color: Color(0xFF1E3A8A)),
                 label: const Text(
                   'Kelola Bank Soal & Modul Belajar',

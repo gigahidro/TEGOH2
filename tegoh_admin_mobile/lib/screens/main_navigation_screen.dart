@@ -7,6 +7,7 @@ import '../providers/booking_provider.dart';
 import '../providers/dispute_provider.dart';
 import '../providers/material_provider.dart';
 import 'dashboard/dashboard_screen.dart';
+import 'users/user_management_screen.dart';
 import 'tutors/tutor_verification_screen.dart';
 import 'payouts/payout_approval_screen.dart';
 import 'bookings/booking_monitor_screen.dart';
@@ -25,6 +26,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   final List<String> _titles = [
     'Dashboard',
+    'Daftar Pengguna',
     'Verifikasi Tentor',
     'Pencairan Dana',
     'Monitor Sesi',
@@ -90,6 +92,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     final List<Widget> screens = [
       DashboardScreen(onNavigateTab: _onTabTapped),
+      const UserManagementScreen(),
       const TutorVerificationScreen(),
       const PayoutApprovalScreen(),
       const BookingMonitorScreen(),
@@ -182,6 +185,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               icon: Icon(Icons.dashboard_outlined),
               activeIcon: Icon(Icons.dashboard),
               label: 'Dashboard',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.people_alt_outlined),
+              activeIcon: Icon(Icons.people_alt),
+              label: 'Pengguna',
             ),
             BottomNavigationBarItem(
               icon: pendingTutorCount > 0
