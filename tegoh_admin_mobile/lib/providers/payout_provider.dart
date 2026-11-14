@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
@@ -43,16 +44,39 @@ class PayoutProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> approvePayout(String id) async {
+  Future<bool> approvePayout(
+    String id, {
+    String? referenceNumber,
+    List<int>? proofBytes,
+    String? proofFileName,
+  }) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      // Backend: POST /payouts/{id}/action { action: 'APPROVE' }
+      dynamic postData;
+      if (proofBytes != null && proofBytes.isNotEmpty) {
+        postData = FormData.fromMap({
+          'action': 'APPROVE',
+          if (referenceNumber != null && referenceNumber.isNotEmpty)
+            'reference_number': referenceNumber,
+          'proof_file': MultipartFile.fromBytes(
+            proofBytes,
+            filename: proofFileName ?? 'bukti_transfer.jpg',
+          ),
+        });
+      } else {
+        postData = {
+          'action': 'APPROVE',
+          if (referenceNumber != null && referenceNumber.isNotEmpty)
+            'reference_number': referenceNumber,
+        };
+      }
+
       final response = await _apiClient.dio.post(
         '/payouts/$id/action',
-        data: {'action': 'APPROVE'},
+        data: postData,
       );
       if (response.statusCode == 200) {
         _payouts.removeWhere((p) => p.id == id);

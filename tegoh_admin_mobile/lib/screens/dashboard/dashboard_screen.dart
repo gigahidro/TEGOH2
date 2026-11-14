@@ -8,7 +8,6 @@ import '../../providers/auth_provider.dart';
 import '../../models/dashboard_stats.dart';
 import '../disputes/dispute_management_screen.dart';
 import '../wallet/wallet_approval_screen.dart';
-import '../users/user_management_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Function(int) onNavigateTab;

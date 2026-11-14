@@ -221,9 +221,12 @@ class AdminApiTest extends TestCase
         $response->assertOk();
         $this->assertCount(1, $response->json('data.data'));
 
-        // Approve payout
+        // Approve payout with proof file and reference number
+        $file = \Illuminate\Http\UploadedFile::fake()->image('struk_payout.jpg', 600, 800);
         $actionResponse = $this->actingAs($admin, 'sanctum')->postJson("/api/admin/payouts/{$payout->id}/action", [
             'action' => 'APPROVE',
+            'reference_number' => 'TRF-BCA-20261114',
+            'proof_file' => $file,
         ]);
 
         $actionResponse->assertOk()
@@ -235,6 +238,9 @@ class AdminApiTest extends TestCase
         $tutorProfile->refresh();
 
         $this->assertEquals('COMPLETED', $payout->status);
+        $this->assertEquals('TRF-BCA-20261114', $payout->reference_number);
+        $this->assertNotNull($payout->proof_url);
+        $this->assertNotNull($payout->proof_full_url);
         $this->assertEquals(300000.00, (float) $tutorProfile->wallet_balance);
     }
 

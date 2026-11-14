@@ -1,5 +1,7 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../providers/payout_provider.dart';
@@ -32,55 +34,162 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
   void _confirmTransfer(PayoutRequest payout) {
     final TextEditingController refController = TextEditingController();
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    Uint8List? proofBytes;
+    String? proofFileName;
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Konfirmasi Transfer Berhasil'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Masukkan nomor referensi transfer bank untuk pencairan ${currencyFormat.format(payout.amount)} kepada ${payout.tutorName} (${payout.bankName} - ${payout.accountNumber}):'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: refController,
-              decoration: const InputDecoration(
-                labelText: 'Nomor Referensi / TRX ID',
-                hintText: 'Contoh: TRF202610098812',
-                border: OutlineInputBorder(),
+      builder: (context) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return AlertDialog(
+            title: const Text('Konfirmasi & Unggah Bukti Transfer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            content: SingleChildScrollView(
+              child: SizedBox(
+                width: 440,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Pencairan dana sebesar ${currencyFormat.format(payout.amount)} ke rekening ${payout.tutorName} (${payout.bankName} - ${payout.accountNumber} a.n ${payout.accountHolderName}).',
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: refController,
+                      decoration: const InputDecoration(
+                        labelText: 'Nomor Referensi / ID Transaksi Bank',
+                        hintText: 'Contoh: TRF-20261114-8891',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Foto Bukti Transfer (Struk m-Banking / ATM) *',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                    ),
+                    const SizedBox(height: 6),
+                    if (proofBytes != null) ...[
+                      Container(
+                        width: double.infinity,
+                        height: 160,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.green.shade300),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.memory(
+                            proofBytes!,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              proofFileName ?? 'struk_transfer.jpg',
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () async {
+                              final picker = ImagePicker();
+                              final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+                              if (file != null) {
+                                final bytes = await file.readAsBytes();
+                                setDialogState(() {
+                                  proofBytes = bytes;
+                                  proofFileName = file.name;
+                                });
+                              }
+                            },
+                            icon: const Icon(Icons.refresh, size: 14),
+                            label: const Text('Ganti', style: TextStyle(fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      InkWell(
+                        onTap: () async {
+                          final picker = ImagePicker();
+                          final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+                          if (file != null) {
+                            final bytes = await file.readAsBytes();
+                            setDialogState(() {
+                              proofBytes = bytes;
+                              proofFileName = file.name;
+                            });
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFCBD5E1), style: BorderStyle.solid),
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(Icons.add_photo_alternate_outlined, size: 36, color: Colors.blue.shade700),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Klik untuk pilih foto struk / bukti transfer',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A)),
+                              ),
+                              const SizedBox(height: 2),
+                              const Text(
+                                'Mendukung format JPG, PNG, atau WEBP',
+                                style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade700, foregroundColor: Colors.white),
-            onPressed: () async {
-              if (refController.text.trim().isEmpty) {
-                return;
-              }
-              Navigator.pop(context);
-              final payoutProvider = Provider.of<PayoutProvider>(context, listen: false);
-              final success = await payoutProvider.approvePayout(payout.id);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(success
-                        ? 'Pencairan untuk ${payout.tutorName} dikonfirmasi berhasil! Ref: ${refController.text.trim()}'
-                        : (payoutProvider.error ?? 'Gagal mengonfirmasi transfer.')),
-                    backgroundColor: success ? Colors.green : Colors.red,
-                  ),
-                );
-              }
-            },
-            child: const Text('Konfirmasi Sukses'),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade700, foregroundColor: Colors.white),
+                onPressed: () async {
+                  Navigator.pop(context);
+                  final payoutProvider = Provider.of<PayoutProvider>(context, listen: false);
+                  final success = await payoutProvider.approvePayout(
+                    payout.id,
+                    referenceNumber: refController.text.trim(),
+                    proofBytes: proofBytes,
+                    proofFileName: proofFileName,
+                  );
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(success
+                            ? 'Pencairan untuk ${payout.tutorName} dikonfirmasi berhasil!'
+                            : (payoutProvider.error ?? 'Gagal mengonfirmasi transfer.')),
+                        backgroundColor: success ? Colors.green : Colors.red,
+                      ),
+                    );
+                  }
+                },
+                child: const Text('Konfirmasi & Selesaikan Payout'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

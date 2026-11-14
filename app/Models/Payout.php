@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payout extends Model
@@ -18,6 +19,8 @@ class Payout extends Model
         'bank_account_name',
         'status',
         'rejection_note',
+        'proof_url',
+        'reference_number',
         'requested_at',
         'processed_at',
     ];
@@ -28,8 +31,27 @@ class Payout extends Model
         'processed_at' => 'datetime',
     ];
 
+    protected $appends = [
+        'proof_full_url',
+    ];
+
     public function tutor(): BelongsTo
     {
         return $this->belongsTo(TutorProfile::class, 'tutor_id');
+    }
+
+    protected function proofFullUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if (!$this->proof_url) {
+                    return null;
+                }
+                if (str_starts_with($this->proof_url, 'http://') || str_starts_with($this->proof_url, 'https://')) {
+                    return $this->proof_url;
+                }
+                return asset('storage/' . $this->proof_url);
+            }
+        );
     }
 }

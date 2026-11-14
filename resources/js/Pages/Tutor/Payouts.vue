@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
@@ -6,6 +7,19 @@ const props = defineProps({
     profile: Object,
     payouts: Array,
 });
+
+const showProofModal = ref(false);
+const activeProof = ref(null);
+
+const openProofModal = (payout) => {
+    activeProof.value = payout;
+    showProofModal.value = true;
+};
+
+const closeProofModal = () => {
+    showProofModal.value = false;
+    activeProof.value = null;
+};
 
 const form = useForm({
     amount: '',
@@ -302,16 +316,105 @@ const statusBadge = (status) => {
                                     <strong class="font-semibold">Catatan Admin:</strong> {{ payout.rejection_note }}
                                 </div>
                             </div>
-                            <div class="text-xs text-slate-500 sm:text-right shrink-0">
+                            <div class="text-xs text-slate-500 sm:text-right shrink-0 space-y-1">
                                 <div>Diajukan: {{ new Date(payout.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</div>
-                                <div v-if="payout.processed_at" class="text-emerald-700 font-medium mt-0.5">
+                                <div v-if="payout.processed_at" class="text-emerald-700 font-medium">
                                     Diproses: {{ new Date(payout.processed_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                                </div>
+                                <div v-if="payout.reference_number" class="text-[11px] text-slate-600 font-mono">
+                                    Ref: {{ payout.reference_number }}
+                                </div>
+                                <div v-if="payout.proof_full_url || payout.proof_url" class="pt-1">
+                                    <button
+                                        type="button"
+                                        @click="openProofModal(payout)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
+                                    >
+                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        <span>Lihat Bukti Transfer</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
+            </div>
+        </div>
+
+        <!-- MODAL BUKTI TRANSFER PENCAIRAN -->
+        <div
+            v-if="showProofModal && activeProof"
+            class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+            <div class="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 border border-slate-100">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Bukti Transfer Pencairan Dana</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Transfer resmi dari Admin TEGOH ke rekening Anda
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeProofModal"
+                        class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                    >
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Info Ringkas -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Nominal:</span>
+                        <strong class="text-emerald-700 font-bold text-sm">Rp {{ parseInt(activeProof.amount).toLocaleString('id-ID') }}</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tujuan:</span>
+                        <span class="font-medium text-slate-800">{{ activeProof.bank_name }} - {{ activeProof.bank_account_number }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Penerima:</span>
+                        <span class="font-medium text-slate-800">{{ activeProof.bank_account_name }}</span>
+                    </div>
+                    <div v-if="activeProof.reference_number" class="flex justify-between">
+                        <span class="text-slate-500">No. Referensi / TRX:</span>
+                        <span class="font-mono font-semibold text-slate-800">{{ activeProof.reference_number }}</span>
+                    </div>
+                </div>
+
+                <!-- Foto Bukti Transfer -->
+                <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 flex items-center justify-center p-2 min-h-48 max-h-[60vh]">
+                    <img
+                        :src="activeProof.proof_full_url || ('/storage/' + activeProof.proof_url)"
+                        alt="Bukti Transfer Pencairan"
+                        class="max-h-[55vh] w-auto max-w-full object-contain rounded-lg shadow-2xs"
+                    />
+                </div>
+
+                <!-- Footer Tombol -->
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <a
+                        :href="activeProof.proof_full_url || ('/storage/' + activeProof.proof_url)"
+                        target="_blank"
+                        class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition"
+                    >
+                        Buka Gambar Penuh ↗
+                    </a>
+                    <button
+                        type="button"
+                        @click="closeProofModal"
+                        class="px-4 py-2 bg-[#355982] hover:bg-[#284464] text-white text-xs font-semibold rounded-lg transition cursor-pointer"
+                    >
+                        Tutup
+                    </button>
+                </div>
             </div>
         </div>
     </AuthenticatedLayout>
