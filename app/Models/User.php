@@ -16,12 +16,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 
 #[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade', 'wallet_balance', 'last_seen_at'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasUuids, HasApiTokens;
@@ -31,11 +29,6 @@ class User extends Authenticatable implements FilamentUser
     protected $casts = [
         'wallet_balance' => 'decimal:2',
     ];
-
-    public function canAccessPanel(Panel $panel): bool
-    {
-        return $this->role === 'ADMIN';
-    }
 
     public function district(): BelongsTo
     {

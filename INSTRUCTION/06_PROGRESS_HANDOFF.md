@@ -6,7 +6,7 @@ Dokumen ini berisi rangkuman pekerjaan yang telah diselesaikan dan fitur-fitur y
 - **Tech Stack Backend:** Laravel 11/13, MySQL, Redis, Laravel Reverb (WebSockets).
 - **Tech Stack Web Frontend:** Vue 3 + Inertia.js, Tailwind CSS (Menggunakan tema terang/Light Theme berdasar logo baru: Steel Blue `#6981A4` & Pale Yellow `#E5DB91`).
 - **Tech Stack Mobile:** Rencana menggunakan Flutter (API belum dirakit).
-- **Admin Panel:** Filament CMS v3 telah terinstal dan terhubung dengan Guard otorisasi ketat (hanya `role === 'ADMIN'`).
+- **Admin Platform:** Menggunakan aplikasi mandiri **Dart / Flutter (`tegoh_admin_mobile`)** yang terhubung via REST API terotentikasi Sanctum (`/api/admin/*`). Web Filament telah dinonaktifkan dan dihapus sepenuhnya.
 - **Database PK:** Menggunakan `UUID` untuk seluruh primary key tabel, bukan Auto-Increment.
 - **Server/Hosting:** Rencana akan menggunakan Oracle Cloud Free Tier (AMD 1GB RAM atau ARM 24GB RAM).
 
@@ -52,5 +52,5 @@ Dokumen ini berisi rangkuman pekerjaan yang telah diselesaikan dan fitur-fitur y
    - Setup Nginx, PHP-FPM, MySQL, Redis, dan Reverb Daemon di peladen produksi.
 
 ## 4. Catatan Penting
-- Karena Reverb dan Filament digunakan, peladen artisan lokal (`php artisan serve` atau `npm run build`) harus dijalankan/dibangun ulang setiap kali ada perubahan lingkungan `.env` atau *views*.
+- Karena Reverb digunakan untuk real-time chat, peladen artisan lokal (`php artisan serve` atau `npm run build`) harus dijalankan/dibangun ulang setiap kali ada perubahan lingkungan `.env` atau *views*.
 - Jangan pernah mengubah Primary Key kembali ke Auto-Increment ID karena kode seluruh aplikasi bergantung pada UUID.

@@ -114,8 +114,5 @@ mobile/lib/
 ```
 
 ## 5. Admin Panel Note
-Portal admin (verifikasi KYC, moderasi, data master, transaksi/escrow, **dan sekarang
-pengelolaan Materi & Bank Soal**) sebaiknya dibangun dengan **Filament** di atas
-Laravel/Livewire — form builder, table builder, dan upload file sudah tersedia sebagai
-komponen siap pakai, mempercepat development CRUD/approval yang berat, termasuk manajemen
-konten materi yang sekarang sepenuhnya jadi tanggung jawab Admin.
+Portal operasional admin (verifikasi KYC tentor, validasi payout, resolusi sengketa/dispute, moderasi materi/bank soal, dan monitoring transaksi/escrow) dibangun sebagai aplikasi mobile mandiri menggunakan **Dart / Flutter (`tegoh_admin_mobile`)**. 
+Aplikasi Flutter Admin berkomunikasi langsung dengan backend Laravel melalui REST API terproteksi Sanctum (`routes/api.php` di bawah prefix `/api/admin/*` dengan `AdminApiMiddleware`). Web admin panel (Filament) telah dinonaktifkan dan dihapus sepenuhnya demi keamanan serta mobilitas operasional tim Admin.

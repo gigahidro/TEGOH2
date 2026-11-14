@@ -27,17 +27,14 @@ these strict technical rules:
 - The `materials` table has NO `tutor_id` — do not build any tutor-facing upload UI or API
   route for materials/bank soal. Tutor and Student both consume the SAME read-only
   `GET /api/v1/materials` and `GET /api/v1/materials/{id}/download` endpoints.
-- All write routes (`POST/PUT/DELETE`) live under `routes/web.php` behind Inertia + Admin
-  middleware (`role:ADMIN`), never under `routes/api.php`.
-- `UploadMaterialAction`, `UpdateMaterialAction`, `DeleteMaterialAction` in
-  `app/Actions/Materials/` are only ever invoked from Admin (Web) controllers.
+- Seluruh endpoint mutasi Admin (`POST/PUT/DELETE`) dilayani melalui REST API di `routes/api.php` di bawah prefix `/api/admin/*` menggunakan autentikasi Sanctum dan `AdminApiMiddleware`.
+- `UploadMaterialAction`, `UpdateMaterialAction`, `DeleteMaterialAction` di
+  `app/Actions/Materials/` dipanggil melalui `AdminMaterialController` API.
 
-## 3. Frontend Architecture Rules (Inertia.js & Vue 3 / React)
+## 3. Frontend Architecture Rules (Inertia.js & Vue 3 / Dart Flutter)
 - **Props Passing**: rely on Inertia server-side props; avoid client-side Axios calls to API
   routes except for debounced search.
-- **Admin Dashboard**: build with **Filament** — tutor KYC verification, district/subject
-  master data, payout processing, dispute resolution, AND the Materials & Question Bank CMS
-  (upload, edit, delete, categorize by subject/level) all belong here.
+- **Admin App**: dibangun menggunakan **Dart / Flutter (`tegoh_admin_mobile`)** — verifikasi KYC tentor, validasi payout, resolusi sengketa/dispute, moderasi bank soal/materi, dan verifikasi mutasi dompet admin dikelola langsung dari aplikasi Flutter Admin.
 - **Student & Tutor Web Dashboards**: build with **Inertia.js/Vue 3**. Must support the same core 
   features as the mobile apps (booking, schedule management, check-in, material read-only view).
 - **UI/UX Design Rules**: The application uses a **Light Theme** (`bg-slate-50`). Primary color is 
