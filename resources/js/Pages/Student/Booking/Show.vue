@@ -532,7 +532,7 @@ const disputeConclusion = computed(() => {
             <!-- ======================================================== -->
             <!-- SECTION 1: MENUNGGU PEMBAYARAN (PENDING_PAYMENT)        -->
             <!-- ======================================================== -->
-            <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
+            <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
                 <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
                     <div>
                         <div class="flex items-center gap-2.5">
@@ -640,7 +640,7 @@ const disputeConclusion = computed(() => {
             <!-- ======================================================== -->
             <!-- SECTION 2: BUKTI PEMBAYARAN & ESCROW (E-RECEIPT RESMI)    -->
             <!-- ======================================================== -->
-            <div v-if="isPaidOrHigher" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:shadow-none print:border-none print:p-0">
+            <div v-if="isPaidOrHigher" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:shadow-none print:border-none print:p-0">
                 <!-- Receipt Header -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
                     <div>
@@ -656,21 +656,28 @@ const disputeConclusion = computed(() => {
                         <button
                             type="button"
                             @click="printReceipt"
-                            class="px-4 py-2.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                            class="px-3.5 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
                         >
-                            <span>🖨️</span>
+                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24-1.076.673-2.079 1.77-2.079h7.02c1.097 0 2.01 1.003 1.77 2.079l-1.07 4.814A1.875 1.875 0 0 1 14.618 20.25H9.382a1.875 1.875 0 0 1-1.83-1.467l-1.07-4.814Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 9.75v-3.75A2.25 2.25 0 0 0 17.25 3.75H6.75A2.25 2.25 0 0 0 4.5 6v3.75" />
+                            </svg>
                             <span>Cetak Kwitansi</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Escrow Callout Badge -->
-                <div class="my-6 p-4 bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/80 rounded-2xl flex items-start gap-3">
-                    <span class="text-2xl shrink-0">🛡️</span>
+                <div class="my-6 p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#355982] flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.002A11.959 11.959 0 0 1 12 2.714Z" />
+                        </svg>
+                    </div>
                     <div>
-                        <h4 class="text-xs font-black text-[#355982] uppercase tracking-wider">Jaminan Perlindungan Escrow TEGOH</h4>
+                        <h4 class="text-xs font-bold text-[#355982] uppercase tracking-wider">Jaminan Perlindungan Escrow TEGOH</h4>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                            Dana bimbingan sebesar <strong>{{ formatRupiah(booking.total_amount) }}</strong> tersimpan aman di rekening penampung resmi TEGOH. Dana <strong>hanya akan dicairkan</strong> ke dompet tentor setelah sesi tatap muka selesai dan kedua belah pihak mengonfirmasi PIN verifikasi.
+                            Dana bimbingan sebesar <strong>{{ formatRupiah(booking.total_amount) }}</strong> tersimpan aman di rekening penampung resmi TEGOH. Dana hanya dicairkan ke dompet tentor setelah sesi tatap muka selesai dan kedua belah pihak mengonfirmasi PIN verifikasi.
                         </p>
                     </div>
                 </div>
@@ -753,176 +760,186 @@ const disputeConclusion = computed(() => {
             </div>
 
             <!-- ======================================================== -->
-            <!-- SECTION 3: PIN TATAP MUKA & VERIFIKASI KEHADIRAN          -->
+            <!-- SECTION 3: PROGRES SESI & VERIFIKASI KEHADIRAN           -->
             <!-- ======================================================== -->
-            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-2xs print:hidden">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#355982]">Validasi Tatap Muka</span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Wajib Sesi Selesai</span>
-                        </div>
-                        <h3 class="text-base font-bold text-slate-900">Verifikasi Dua Pihak (Selesai Bimbingan)</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed max-w-lg">
-                            <template v-if="!isTutor">
-                                PIN 6 digit ini adalah kunci pencairan dana escrow. Berikan PIN ini kepada tentor hanya setelah kegiatan bimbingan belajar tatap muka di rumah benar-benar selesai.
-                            </template>
-                            <template v-else>
-                                Minta 6 digit PIN verifikasi dari murid saat kegiatan bimbingan tatap muka di lokasi telah selesai, lalu masukkan pada formulir di bawah.
-                            </template>
+            <div v-if="['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'].includes(booking.status)" class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs print:hidden">
+                <!-- Header Status Sesi -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 tracking-tight">Progres Sesi &amp; Verifikasi</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            {{ isTutor ? 'Catat kedatangan di lokasi murid dan lakukan verifikasi PIN untuk menyelesaikan sesi.' : 'Pantau kedatangan tentor dan berikan PIN verifikasi setelah bimbingan belajar selesai.' }}
                         </p>
-
-                        <!-- Status konfirmasi badge -->
-                        <div class="flex flex-wrap gap-2 pt-2">
-                            <span :class="['px-2.5 py-1 rounded-md text-xs font-medium border', booking.checked_in_at ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                Check-in Tentor: {{ booking.checked_in_at ? 'Sudah Tiba' : 'Menunggu Tiba' }}
-                            </span>
-                            <span :class="['px-2.5 py-1 rounded-md text-xs font-medium border', booking.student_confirmed_at ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                Konfirmasi Murid: {{ booking.student_confirmed_at ? 'Selesai' : 'Menunggu' }}
-                            </span>
-                            <span :class="['px-2.5 py-1 rounded-md text-xs font-medium border', booking.tutor_confirmed_at ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200']">
-                                Verifikasi Tentor: {{ booking.tutor_confirmed_at ? 'Selesai' : 'Menunggu' }}
-                            </span>
-                        </div>
                     </div>
-
-                    <!-- PIN Box Khusus Murid -->
-                    <div v-if="!isTutor && booking.checkin_pin" class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center md:min-w-[220px]">
-                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">6-Digit PIN Murid</span>
-                        <div class="text-2xl font-bold font-mono tracking-widest text-[#355982] my-2 bg-white px-5 py-2 rounded-lg border border-slate-200 shadow-2xs">
-                            {{ booking.checkin_pin }}
-                        </div>
-                        <span class="text-[11px] text-slate-500 max-w-[200px]">Berikan ke tentor setelah selesai belajar di rumah.</span>
-                    </div>
-
-                    <!-- Box Edukasi untuk Tentor (Zero-Trust) -->
-                    <div v-else-if="isTutor" class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center md:min-w-[220px]">
-                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">PIN Terproteksi</span>
-                        <div class="text-xl font-bold font-mono tracking-widest text-slate-400 my-2 bg-white px-5 py-2 rounded-lg border border-slate-200">
-                            • • • • • •
-                        </div>
-                        <span class="text-[11px] text-slate-500 max-w-[200px]">Tanyakan PIN kepada murid/wali di lokasi bimbingan.</span>
+                    <div class="self-start sm:self-auto">
+                        <span
+                            :class="[
+                                'px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5',
+                                booking.tutor_confirmed_at
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    : (booking.checked_in_at
+                                        ? 'bg-blue-50 text-[#355982] border-blue-200'
+                                        : 'bg-slate-100 text-slate-600 border-slate-200')
+                            ]"
+                        >
+                            <span
+                                class="w-2 h-2 rounded-full"
+                                :class="booking.tutor_confirmed_at ? 'bg-emerald-500' : (booking.checked_in_at ? 'bg-[#355982] animate-pulse' : 'bg-slate-400')"
+                            ></span>
+                            <span>{{ booking.tutor_confirmed_at ? 'Sesi Selesai' : (booking.checked_in_at ? 'Sesi Berlangsung' : 'Menunggu Kedatangan') }}</span>
+                        </span>
                     </div>
                 </div>
 
-                <!-- Action Controls Sesuai Peran -->
-                <div class="mt-6 pt-5 border-t border-slate-100">
-                    <!-- ============================================== -->
-                    <!-- SISI TENTOR                                    -->
-                    <!-- ============================================== -->
-                    <div v-if="isTutor" class="space-y-4">
-                        <!-- Tahap 1: Belum Check-in -->
-                        <div v-if="!booking.checked_in_at && !showPinDirect" class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                            <div class="flex items-start gap-3">
-                                <div class="w-9 h-9 rounded-lg bg-[#355982] text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-900">Langkah 1: Konfirmasi Kehadiran</h4>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Tekan tombol saat Anda telah tiba di rumah murid untuk memulai sesi.</p>
-                                    <p class="text-[11px] text-slate-400 mt-1">
-                                        Sudah selesai bimbingan?
-                                        <button type="button" @click="showPinDirect = true" class="text-[#355982] font-semibold hover:underline cursor-pointer">
-                                            Masukkan PIN murid langsung
-                                        </button>
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                                <button
-                                    type="button"
-                                    @click="checkinByTutor"
-                                    class="w-full sm:w-auto px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center justify-center gap-2"
-                                >
-                                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Saya Sudah Tiba (Check-in)</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="openTutorCancelModal"
-                                    class="w-full sm:w-auto px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
-                                >
-                                    Batalkan Sesi (Darurat)
-                                </button>
-                            </div>
+                <!-- 3-Step Linear Session Stepper -->
+                <div class="grid grid-cols-3 gap-2 py-3 border-y border-slate-100 text-center">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center justify-center gap-1.5 text-xs font-semibold" :class="booking.checked_in_at ? 'text-emerald-700' : 'text-[#355982]'">
+                            <svg v-if="booking.checked_in_at" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="m16.704 4.153-8 8a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 1 1 1.06-1.06L8.174 10.56l7.47-7.47a.75.75 0 0 1 1.06 1.06Z" clip-rule="evenodd" />
+                            </svg>
+                            <span v-else class="w-2 h-2 rounded-full bg-[#355982]"></span>
+                            <span>1. Kedatangan</span>
                         </div>
-
-                        <!-- Tahap 2: Sudah Check-in (atau Buka Input PIN Langsung) -->
-                        <div v-else-if="!booking.tutor_confirmed_at" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                            <div class="flex items-start gap-3">
-                                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-900">Langkah 2: Selesaikan Sesi &amp; Verifikasi PIN</h4>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Minta 6 digit PIN dari murid saat bimbingan selesai, lalu masukkan untuk mencairkan honor.</p>
-                                </div>
-                            </div>
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                                <input
-                                    type="text"
-                                    v-model="tutorPinInput"
-                                    placeholder="6 digit PIN murid"
-                                    maxlength="6"
-                                    class="text-xs font-mono font-bold tracking-widest text-center sm:text-left rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-full sm:w-36 bg-white"
-                                />
-                                <button
-                                    type="button"
-                                    @click="confirmByTutor"
-                                    class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-emerald-700 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
-                                >
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                    </svg>
-                                    <span>Verifikasi PIN &amp; Cairkan</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="openTutorCancelModal"
-                                    class="w-full sm:w-auto px-3 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
-                                >
-                                    Kendala
-                                </button>
-                            </div>
+                        <p class="text-[11px] text-slate-500">{{ booking.checked_in_at ? 'Tiba di Lokasi' : 'Menuju Rumah' }}</p>
+                    </div>
+                    <div class="space-y-0.5 border-x border-slate-100 px-2">
+                        <div class="flex items-center justify-center gap-1.5 text-xs font-semibold" :class="booking.tutor_confirmed_at ? 'text-emerald-700' : (booking.checked_in_at ? 'text-[#355982]' : 'text-slate-400')">
+                            <svg v-if="booking.tutor_confirmed_at" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="m16.704 4.153-8 8a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 1 1 1.06-1.06L8.174 10.56l7.47-7.47a.75.75 0 0 1 1.06 1.06Z" clip-rule="evenodd" />
+                            </svg>
+                            <span v-else class="w-2 h-2 rounded-full" :class="booking.checked_in_at ? 'bg-[#355982]' : 'bg-slate-300'"></span>
+                            <span>2. Bimbingan</span>
                         </div>
+                        <p class="text-[11px] text-slate-500">{{ booking.tutor_confirmed_at ? 'Selesai' : (booking.checked_in_at ? 'Berlangsung' : 'Menunggu') }}</p>
+                    </div>
+                    <div class="space-y-0.5">
+                        <div class="flex items-center justify-center gap-1.5 text-xs font-semibold" :class="booking.tutor_confirmed_at ? 'text-emerald-700' : 'text-slate-400'">
+                            <svg v-if="booking.tutor_confirmed_at" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="m16.704 4.153-8 8a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 1 1 1.06-1.06L8.174 10.56l7.47-7.47a.75.75 0 0 1 1.06 1.06Z" clip-rule="evenodd" />
+                            </svg>
+                            <span v-else class="w-2 h-2 rounded-full bg-slate-300"></span>
+                            <span>3. Verifikasi PIN</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">{{ booking.tutor_confirmed_at ? 'Terverifikasi' : 'Belum Selesai' }}</p>
+                    </div>
+                </div>
 
-                        <!-- Tahap 3: Tentor Sudah Konfirmasi -->
-                        <div v-else class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center gap-3">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                </svg>
-                            </div>
-                            <span class="text-xs font-semibold text-emerald-800">
-                                Sesi belajar telah selesai diverifikasi oleh Anda.
+                <!-- ============================================== -->
+                <!-- SISI MURID: PIN KREDENSIAL                     -->
+                <!-- ============================================== -->
+                <div v-if="!isTutor" class="mt-4 space-y-4">
+                    <div v-if="booking.checkin_pin" class="p-4 sm:p-5 bg-slate-50 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="space-y-1 text-center sm:text-left">
+                            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">PIN Verifikasi Bimbingan</span>
+                            <p class="text-xs text-slate-600">Berikan 6 digit PIN ini ke tentor hanya setelah kegiatan bimbingan belajar tatap muka selesai.</p>
+                        </div>
+                        <div class="px-5 py-2.5 bg-white border border-slate-200 rounded-lg shadow-2xs text-center shrink-0">
+                            <span class="text-2xl font-bold font-mono tracking-[0.25em] text-[#355982] pl-1">
+                                {{ booking.checkin_pin }}
                             </span>
                         </div>
                     </div>
 
-                    <!-- ============================================== -->
-                    <!-- SISI MURID                                     -->
-                    <!-- ============================================== -->
-                    <div v-else-if="!isTutor && !booking.student_confirmed_at" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+                    <div v-if="!booking.student_confirmed_at" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
                         <button
                             type="button"
                             @click="openCancelModal"
-                            class="px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
+                            class="px-4 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
                         >
                             Batalkan Pesanan
                         </button>
                         <button
                             type="button"
                             @click="confirmByStudent"
-                            class="px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center justify-center gap-2"
+                            class="px-5 py-2.5 bg-[#355982] hover:bg-[#284464] text-white font-semibold text-xs rounded-lg shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
                         >
                             <span>Konfirmasi Sesi Selesai</span>
                         </button>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SISI TENTOR: CHECK-IN & INPUT PIN              -->
+                <!-- ============================================== -->
+                <div v-else class="mt-4 space-y-4">
+                    <!-- Tahap 1: Belum Check-in -->
+                    <div v-if="!booking.checked_in_at && !showPinDirect" class="p-4 sm:p-5 bg-slate-50 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-bold text-slate-900">Konfirmasi Kedatangan di Lokasi</h4>
+                            <p class="text-xs text-slate-500">Tekan tombol saat Anda telah tiba di rumah murid untuk memulai sesi.</p>
+                            <p class="text-[11px] text-slate-400">
+                                Sudah selesai mengajar?
+                                <button type="button" @click="showPinDirect = true" class="text-[#355982] font-semibold hover:underline cursor-pointer">
+                                    Masukkan PIN murid langsung
+                                </button>
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                            <button
+                                type="button"
+                                @click="checkinByTutor"
+                                class="w-full sm:w-auto px-5 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center justify-center gap-2"
+                            >
+                                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
+                                </svg>
+                                <span>Saya Sudah Tiba di Lokasi</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="openTutorCancelModal"
+                                class="w-full sm:w-auto px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
+                            >
+                                Batalkan Sesi (Darurat)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tahap 2: Sudah Check-in (atau Buka Input PIN Langsung) -->
+                    <div v-else-if="!booking.tutor_confirmed_at" class="p-4 sm:p-5 bg-emerald-50/60 border border-emerald-200/80 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-bold text-slate-900">Selesaikan Sesi dengan PIN</h4>
+                            <p class="text-xs text-slate-600">Minta 6 digit PIN dari murid untuk menyelesaikan sesi dan mencairkan honor.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
+                            <input
+                                type="text"
+                                v-model="tutorPinInput"
+                                placeholder="PIN 6 Digit"
+                                maxlength="6"
+                                class="text-xs font-mono font-bold tracking-widest text-center sm:text-left rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-full sm:w-36 bg-white"
+                            />
+                            <button
+                                type="button"
+                                @click="confirmByTutor"
+                                class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-emerald-700 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            >
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                <span>Verifikasi PIN &amp; Cairkan</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="openTutorCancelModal"
+                                class="w-full sm:w-auto px-3 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
+                            >
+                                Kendala
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tahap 3: Tentor Sudah Konfirmasi -->
+                    <div v-else class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-800">
+                            Sesi bimbingan telah selesai diverifikasi. Honor telah otomatis ditransfer ke dompet tentor Anda.
+                        </span>
                     </div>
                 </div>
             </div>
@@ -934,7 +951,7 @@ const disputeConclusion = computed(() => {
             <div
                 v-if="booking.dispute"
                 :class="[
-                    'rounded-3xl p-6 sm:p-8 border shadow-sm print:hidden',
+                    'rounded-2xl p-6 sm:p-8 border shadow-sm print:hidden',
                     ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)
                         ? 'bg-amber-50/90 border-amber-300 text-amber-950'
                         : (booking.dispute.status === 'RESOLVED_REFUND' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-emerald-50 border-emerald-300 text-emerald-950')
@@ -942,9 +959,10 @@ const disputeConclusion = computed(() => {
             >
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-black/10">
                     <div class="flex items-center gap-3">
-                        <span class="text-3xl shrink-0">
-                            {{ ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status) ? '⚠️' : '⚖️' }}
-                        </span>
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" :class="['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status) ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'">
+                            <svg v-if="['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                            <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                        </div>
                         <div>
                             <span
                                 :class="[
@@ -982,7 +1000,7 @@ const disputeConclusion = computed(() => {
 
                     <!-- Escrow Notice if under review -->
                     <div v-if="['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)" class="p-4 bg-amber-100/70 border border-amber-200/80 text-amber-900 rounded-2xl flex items-start gap-3">
-                        <span class="text-lg shrink-0">🛡️</span>
+                        <svg class="w-4 h-4 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.002A11.959 11.959 0 0 1 12 2.714Z" /></svg>
                         <p class="leading-relaxed">
                             <strong>Perlindungan Escrow:</strong> Dana pemesanan sesi ini telah dibekukan sementara di sistem penampung TEGOH hingga tim mediasi Admin menyelesaikan pemeriksaan kronologi kendala.
                         </p>
@@ -992,7 +1010,7 @@ const disputeConclusion = computed(() => {
                     <div v-if="isDisputeResolved" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
                         <div>
                             <div class="flex items-center gap-2 text-slate-900 font-bold mb-1">
-                                <span>📋</span>
+                                <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
                                 <span class="uppercase tracking-wider text-[11px]">Catatan Resolusi Admin:</span>
                             </div>
                             <p class="text-xs text-slate-700 italic bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
@@ -1021,11 +1039,11 @@ const disputeConclusion = computed(() => {
             <!-- 2. JIKA BELUM ADA DISPUTE & STATUS MEMENUHI SYARAT -->
             <div
                 v-else-if="isEligibleForDispute"
-                class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm print:hidden flex flex-col sm:flex-row items-center justify-between gap-4"
+                class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm print:hidden flex flex-col sm:flex-row items-center justify-between gap-4"
             >
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="text-lg">⚠️</span>
+                        <div class="w-6 h-6 rounded-md bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg></div>
                         <h3 class="font-black text-slate-800 text-base">Mengalami Kendala pada Sesi Bimbingan?</h3>
                     </div>
                     <p class="text-xs text-slate-500 mt-1 max-w-xl">
@@ -1038,8 +1056,8 @@ const disputeConclusion = computed(() => {
                     @click="openDisputeModal"
                     class="px-5 py-3 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 font-black text-xs rounded-xl shadow-2xs transition whitespace-nowrap cursor-pointer flex items-center gap-2 shrink-0"
                 >
-                    <span>⚠️</span>
-                    <span>Laporkan Kendala / Ajukan Sengketa</span>
+                    <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                    <span>Laporkan Kendala</span>
                 </button>
             </div>
 
@@ -1047,7 +1065,7 @@ const disputeConclusion = computed(() => {
             <!-- ======================================================== -->
             <!-- SECTION 5: REVIEW & ULASAN (JIKA SUDAH COMPLETED)         -->
             <!-- ======================================================== -->
-            <div v-if="booking.status === 'COMPLETED' && !isTutor" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
+            <div v-if="booking.status === 'COMPLETED' && !isTutor" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
                 <div v-if="booking.review">
                     <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">Ulasan Anda untuk Sesi Ini</h2>
                     <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
@@ -1105,7 +1123,7 @@ const disputeConclusion = computed(() => {
             <!-- ======================================================== -->
             <!-- SECTION 6: INFORMASI SESI & RINCIAN BIAYA               -->
             <!-- ======================================================== -->
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden divide-y divide-slate-100 print:shadow-none print:border-none">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden divide-y divide-slate-100 print:shadow-none print:border-none">
                 <!-- Sesi & Profil Rekan Belajar -->
                 <div class="p-6 sm:p-8">
                     <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
