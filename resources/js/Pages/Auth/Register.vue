@@ -53,13 +53,32 @@ const switchRole = (role) => {
     form.role = role;
 };
 
+const clientErrors = ref({});
+
+const activeErrors = computed(() => {
+    return {
+        ...clientErrors.value,
+        ...form.errors,
+    };
+});
+
+const hasAnyErrors = computed(() => Object.keys(activeErrors.value).length > 0);
+
 // Handle CV file selection
 const cvFileName = ref('');
 const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-        if (file.type !== 'application/pdf') {
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
             alert('File CV wajib berformat PDF!');
+            e.target.value = '';
+            cvFileName.value = '';
+            form.cv_file = null;
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            alert('Ukuran file CV maksimal 10MB!');
             e.target.value = '';
             cvFileName.value = '';
             form.cv_file = null;
@@ -67,6 +86,9 @@ const handleFileChange = (e) => {
         }
         form.cv_file = file;
         cvFileName.value = file.name;
+        if (clientErrors.value.cv_file) {
+            delete clientErrors.value.cv_file;
+        }
     }
 };
 
@@ -81,6 +103,9 @@ const toggleSubject = (subj) => {
     } else {
         form.subjects.push(subj);
     }
+    if (form.subjects.length > 0 && clientErrors.value.subjects) {
+        delete clientErrors.value.subjects;
+    }
 };
 
 const toggleDistrict = (distId) => {
@@ -90,6 +115,9 @@ const toggleDistrict = (distId) => {
     } else {
         form.coverage_district_ids.push(distId);
     }
+    if (form.coverage_district_ids.length > 0 && clientErrors.value.coverage_district_ids) {
+        delete clientErrors.value.coverage_district_ids;
+    }
 };
 
 const selectAllDistricts = () => {
@@ -97,6 +125,9 @@ const selectAllDistricts = () => {
         form.coverage_district_ids = [];
     } else {
         form.coverage_district_ids = props.districts.map(d => d.id);
+        if (clientErrors.value.coverage_district_ids) {
+            delete clientErrors.value.coverage_district_ids;
+        }
     }
 };
 
@@ -106,15 +137,69 @@ const isPasswordConfirmed = computed(() => {
     return Boolean(form.password && form.password === form.password_confirmation);
 });
 
+const scrollToFirstError = () => {
+    setTimeout(() => {
+        const banner = document.getElementById('error-summary-banner');
+        if (banner) {
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, 100);
+};
+
 const submit = () => {
+    clientErrors.value = {};
+
+    // Validasi dasar
+    if (!form.name || form.name.trim() === '') {
+        clientErrors.value.name = 'Nama lengkap wajib diisi.';
+    }
+    if (!form.email || form.email.trim() === '') {
+        clientErrors.value.email = 'Alamat email aktif wajib diisi.';
+    }
+    if (!form.password || form.password.length < 8) {
+        clientErrors.value.password = 'Kata sandi minimal 8 karakter.';
+    }
+    if (form.password !== form.password_confirmation) {
+        clientErrors.value.password_confirmation = 'Konfirmasi sandi tidak sesuai dengan kata sandi.';
+    }
+
+    // Validasi khusus peran
+    if (activeRole.value === 'TUTOR') {
+        if (!form.phone || form.phone.trim() === '') {
+            clientErrors.value.phone = 'Nomor WhatsApp / telepon wajib diisi.';
+        }
+        if (!form.university || form.university.trim() === '') {
+            clientErrors.value.university = 'Nama perguruan tinggi / universitas wajib diisi.';
+        }
+        if (!form.major || form.major.trim() === '') {
+            clientErrors.value.major = 'Program studi / jurusan wajib diisi.';
+        }
+        if (!form.cv_file) {
+            clientErrors.value.cv_file = 'Wajib mengunggah berkas CV (format PDF).';
+        }
+        if (!form.subjects || form.subjects.length === 0) {
+            clientErrors.value.subjects = 'Pilih minimal satu mata pelajaran yang siap diajar.';
+        }
+        if (!form.coverage_district_ids || form.coverage_district_ids.length === 0) {
+            clientErrors.value.coverage_district_ids = 'Pilih minimal satu kecamatan zonasi jangkauan ajar.';
+        }
+    } else {
+        if (!form.district_id) {
+            clientErrors.value.district_id = 'Pilih zona/kecamatan domisili Anda.';
+        }
+        if (!form.address || form.address.trim() === '') {
+            clientErrors.value.address = 'Alamat lengkap bimbingan wajib diisi.';
+        }
+    }
+
+    if (Object.keys(clientErrors.value).length > 0) {
+        scrollToFirstError();
+        return;
+    }
+
     form.post(route('register'), {
         onError: () => {
-            setTimeout(() => {
-                const firstError = document.querySelector('.text-red-600, .text-sm.text-red-600');
-                if (firstError) {
-                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, 100);
+            scrollToFirstError();
         },
     });
 };
@@ -207,7 +292,7 @@ const submit = () => {
                                 autocomplete="name"
                                 :placeholder="activeRole === 'STUDENT' ? 'Contoh: Aditya Pratama' : 'Contoh: Siti Aminah, S.Pd'"
                             />
-                            <InputError class="mt-2" :message="form.errors.name" />
+                            <InputError class="mt-2" :message="activeErrors.name" />
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -222,7 +307,7 @@ const submit = () => {
                                     autocomplete="username"
                                     placeholder="nama@email.com"
                                 />
-                                <InputError class="mt-2" :message="form.errors.email" />
+                                <InputError class="mt-2" :message="activeErrors.email" />
                             </div>
 
                             <div>
@@ -235,7 +320,7 @@ const submit = () => {
                                     :required="activeRole === 'TUTOR'"
                                     placeholder="081234567890"
                                 />
-                                <InputError class="mt-2" :message="form.errors.phone" />
+                                <InputError class="mt-2" :message="activeErrors.phone" />
                             </div>
                         </div>
 
@@ -250,7 +335,7 @@ const submit = () => {
                                     autocomplete="new-password"
                                     placeholder="Minimal 8 karakter"
                                 />
-                                <InputError class="mt-2" :message="form.errors.password" />
+                                <InputError class="mt-2" :message="activeErrors.password" />
                             </div>
 
                             <div>
@@ -263,7 +348,7 @@ const submit = () => {
                                     autocomplete="new-password"
                                     placeholder="Ulangi kata sandi"
                                 />
-                                <InputError class="mt-2" :message="form.errors.password_confirmation" />
+                                <InputError class="mt-2" :message="activeErrors.password_confirmation" />
                             </div>
                         </div>
 
@@ -324,7 +409,7 @@ const submit = () => {
                                     {{ d.city }} - {{ d.district_name }}
                                 </option>
                             </select>
-                            <InputError class="mt-2" :message="form.errors.district_id" />
+                            <InputError class="mt-2" :message="activeErrors.district_id" />
                         </div>
 
                         <!-- Alamat Lengkap Titik Belajar -->
@@ -338,7 +423,7 @@ const submit = () => {
                                 class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
                                 placeholder="Contoh: Jl. Ir. Sutami No. 36A, RT 02 / RW 04, Kel. Jebres (patokan: pagar hitam dekat minimarket)"
                             ></textarea>
-                            <InputError class="mt-2" :message="form.errors.address" />
+                            <InputError class="mt-2" :message="activeErrors.address" />
                         </div>
 
                         <!-- Info Sekolah & Jenjang -->
@@ -352,7 +437,7 @@ const submit = () => {
                                     v-model="form.school_name"
                                     placeholder="Contoh: SMA Negeri 1 Surakarta"
                                 />
-                                <InputError class="mt-2" :message="form.errors.school_name" />
+                                <InputError class="mt-2" :message="activeErrors.school_name" />
                             </div>
 
                             <div>
@@ -367,7 +452,7 @@ const submit = () => {
                                     <option value="Kelas 12 SMA">Kelas 12 SMA</option>
                                     <option value="Alumni / Persiapan UTBK">Alumni / Persiapan UTBK</option>
                                 </select>
-                                <InputError class="mt-2" :message="form.errors.grade" />
+                                <InputError class="mt-2" :message="activeErrors.grade" />
                             </div>
                         </div>
                     </div>
@@ -390,7 +475,7 @@ const submit = () => {
                                     required
                                     placeholder="Contoh: Universitas Sebelas Maret (UNS)"
                                 />
-                                <InputError class="mt-2" :message="form.errors.university" />
+                                <InputError class="mt-2" :message="activeErrors.university" />
                             </div>
 
                             <div>
@@ -404,7 +489,7 @@ const submit = () => {
                                     v-model="form.semester"
                                     required
                                 />
-                                <InputError class="mt-2" :message="form.errors.semester" />
+                                <InputError class="mt-2" :message="activeErrors.semester" />
                             </div>
                         </div>
 
@@ -418,13 +503,16 @@ const submit = () => {
                                 required
                                 placeholder="Contoh: Pendidikan Fisika / Matematika"
                             />
-                            <InputError class="mt-2" :message="form.errors.major" />
+                            <InputError class="mt-2" :message="activeErrors.major" />
                         </div>
 
                         <!-- Upload CV Berkas PDF -->
                         <div>
                             <InputLabel for="cv_file" value="Upload Dokumen CV (PDF)" />
-                            <div class="mt-1 flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 rounded-2xl hover:border-[#355982] transition bg-slate-50/50">
+                            <div
+                                class="mt-1 flex flex-col items-center justify-center p-5 border-2 border-dashed rounded-2xl transition"
+                                :class="activeErrors.cv_file ? 'border-red-400 bg-red-50/30' : form.cv_file ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-300 hover:border-[#355982] bg-slate-50/50'"
+                            >
                                 <input
                                     type="file"
                                     id="cv_file"
@@ -433,13 +521,22 @@ const submit = () => {
                                     class="hidden"
                                 />
                                 <label for="cv_file" class="cursor-pointer flex flex-col items-center">
-                                    <div class="w-12 h-12 rounded-full bg-blue-50 text-[#355982] flex items-center justify-center mb-2">
-                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <div
+                                        class="w-12 h-12 rounded-full flex items-center justify-center mb-2 transition"
+                                        :class="form.cv_file ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-[#355982]'"
+                                    >
+                                        <svg v-if="form.cv_file" class="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <svg v-else class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>
                                     </div>
-                                    <span class="text-sm font-semibold text-[#355982] hover:underline">
-                                        {{ cvFileName ? 'Ganti File: ' + cvFileName : 'Pilih Berkas CV Anda (.pdf)' }}
+                                    <span
+                                        class="text-sm font-semibold transition"
+                                        :class="form.cv_file ? 'text-emerald-700' : 'text-[#355982] hover:underline'"
+                                    >
+                                        {{ cvFileName ? 'Berkas CV: ' + cvFileName + ' (Klik ganti)' : 'Pilih Berkas CV Anda (.pdf)' }}
                                     </span>
                                     <span class="text-xs text-slate-500 mt-1">Maksimal 10MB • Format PDF</span>
                                 </label>
@@ -447,7 +544,7 @@ const submit = () => {
                             <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 flex items-start gap-2">
                                 <span><strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.</span>
                             </p>
-                            <InputError class="mt-2" :message="form.errors.cv_file" />
+                            <InputError class="mt-2" :message="activeErrors.cv_file" />
                         </div>
 
                         <!-- Pilihan Mata Pelajaran -->
@@ -473,7 +570,7 @@ const submit = () => {
                                     <span v-if="form.subjects.includes(s)" class="text-[#355982] font-bold">✓</span>
                                 </button>
                             </div>
-                            <InputError class="mt-2" :message="form.errors.subjects" />
+                            <InputError class="mt-2" :message="activeErrors.subjects" />
                         </div>
 
                         <!-- Pilihan Zonasi Wilayah Ajar -->
@@ -483,15 +580,26 @@ const submit = () => {
                                     <InputLabel value="Pilihan Wilayah Jangkauan Ajar (Zonasi)" />
                                     <p class="text-xs text-slate-500">Pilih kecamatan yang sanggup Anda datangi untuk sesi tatap muka.</p>
                                 </div>
-                                <button
-                                    type="button"
-                                    @click="selectAllDistricts"
-                                    class="text-xs font-semibold text-[#355982] hover:underline"
-                                >
-                                    {{ form.coverage_district_ids.length === districts.length ? 'Batal Semua' : 'Pilih Semua' }}
-                                </button>
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="text-xs font-semibold px-2.5 py-1 rounded-lg transition"
+                                        :class="form.coverage_district_ids.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                    >
+                                        {{ form.coverage_district_ids.length }} zona dipilih
+                                    </span>
+                                    <button
+                                        type="button"
+                                        @click="selectAllDistricts"
+                                        class="text-xs font-semibold text-[#355982] hover:underline"
+                                    >
+                                        {{ form.coverage_district_ids.length === districts.length ? 'Batal Semua' : 'Pilih Semua' }}
+                                    </button>
+                                </div>
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 border rounded-xl bg-slate-50">
+                            <div
+                                class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 border rounded-xl bg-slate-50 transition"
+                                :class="activeErrors.coverage_district_ids ? 'border-red-400 bg-red-50/20' : 'border-slate-200'"
+                            >
                                 <button
                                     type="button"
                                     v-for="d in districts"
@@ -508,7 +616,7 @@ const submit = () => {
                                     <span v-if="form.coverage_district_ids.includes(d.id)" class="text-emerald-600 font-bold ml-1">✓</span>
                                 </button>
                             </div>
-                            <InputError class="mt-2" :message="form.errors.coverage_district_ids" />
+                            <InputError class="mt-2" :message="activeErrors.coverage_district_ids" />
                         </div>
 
                         <!-- Standar Tarif Honor Tentor -->
@@ -540,7 +648,40 @@ const submit = () => {
                                 class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
                                 placeholder="Contoh: Berpengalaman mengajar bimbingan belajar privat SMA selama 2 tahun dengan fokus persiapan olimpiade dan UTBK SNBT..."
                             ></textarea>
-                            <InputError class="mt-2" :message="form.errors.bio" />
+                            <InputError class="mt-2" :message="activeErrors.bio" />
+                        </div>
+                    </div>
+
+                    <!-- Error Summary Banner di atas tombol submit -->
+                    <div
+                        v-if="hasAnyErrors"
+                        id="error-summary-banner"
+                        class="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 space-y-2"
+                    >
+                        <div class="flex items-center gap-2 font-bold text-red-900">
+                            <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <span>Pendaftaran Belum Lengkap</span>
+                        </div>
+                        <ul class="list-disc list-inside text-xs space-y-1 text-red-700">
+                            <li v-for="(msg, field) in activeErrors" :key="field">
+                                {{ msg }}
+                            </li>
+                        </ul>
+                        <p class="text-[11px] text-slate-500 pt-1 border-t border-red-200/70">
+                            Silakan lengkapi atau perbaiki bagian yang bertanda merah di atas sebelum mengirim formulir.
+                        </p>
+                    </div>
+
+                    <!-- Indikator Upload Progres -->
+                    <div v-if="form.progress" class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-semibold text-[#355982]">
+                            <span>Mengunggah Berkas CV...</span>
+                            <span>{{ form.progress.percentage }}%</span>
+                        </div>
+                        <div class="w-full bg-blue-200/60 rounded-full h-2 overflow-hidden">
+                            <div class="bg-[#355982] h-2 rounded-full transition-all duration-300" :style="{ width: `${form.progress.percentage}%` }"></div>
                         </div>
                     </div>
 
@@ -554,11 +695,20 @@ const submit = () => {
                         </Link>
 
                         <PrimaryButton
-                            class="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-sm shadow-md"
-                            :class="{ 'opacity-25': form.processing }"
+                            class="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-sm shadow-md transition disabled:cursor-not-allowed"
+                            :class="{ 'opacity-75 cursor-wait': form.processing }"
                             :disabled="form.processing"
                         >
-                            {{ activeRole === 'STUDENT' ? 'Daftar Akun Murid' : 'Kirim Pendaftaran Tentor' }}
+                            <span v-if="form.processing" class="flex items-center justify-center gap-2">
+                                <svg class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                </svg>
+                                <span>Sedang Mengirim Pendaftaran...</span>
+                            </span>
+                            <span v-else>
+                                {{ activeRole === 'STUDENT' ? 'Daftar Akun Murid' : 'Kirim Pendaftaran Tentor' }}
+                            </span>
                         </PrimaryButton>
                     </div>
                 </form>
