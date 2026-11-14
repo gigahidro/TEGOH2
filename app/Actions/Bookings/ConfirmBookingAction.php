@@ -39,6 +39,9 @@ class ConfirmBookingAction
 
             if ($isTutor) {
                 $booking->tutor_confirmed_at = $now;
+                if (!$booking->checked_in_at) {
+                    $booking->checked_in_at = $now;
+                }
             }
 
             $booking->save();

@@ -141,6 +141,7 @@ onUnmounted(() => {
 
 // PIN Input & Verification
 const tutorPinInput = ref('');
+const showPinDirect = ref(false);
 const isPaying = ref(false);
 const isCheckingStatus = ref(false);
 const statusCheckMessage = ref('');
@@ -805,63 +806,120 @@ const disputeConclusion = computed(() => {
                 </div>
 
                 <!-- Action Controls Sesuai Peran -->
-                <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-end items-center">
-                    <!-- Sisi Tentor: Tombol Check-in -->
-                    <div v-if="isTutor && !booking.checked_in_at">
-                        <button
-                            type="button"
-                            @click="checkinByTutor"
-                            class="px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center gap-2"
-                        >
-                            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
-                            </svg>
-                            <span>Saya Sudah Tiba di Lokasi (Check-in)</span>
-                        </button>
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <!-- ============================================== -->
+                    <!-- SISI TENTOR                                    -->
+                    <!-- ============================================== -->
+                    <div v-if="isTutor" class="space-y-4">
+                        <!-- Tahap 1: Belum Check-in -->
+                        <div v-if="!booking.checked_in_at && !showPinDirect" class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-[#355982] text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-900">Langkah 1: Konfirmasi Kehadiran</h4>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Tekan tombol saat Anda telah tiba di rumah murid untuk memulai sesi.</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">
+                                        Sudah selesai bimbingan?
+                                        <button type="button" @click="showPinDirect = true" class="text-[#355982] font-semibold hover:underline cursor-pointer">
+                                            Masukkan PIN murid langsung
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                                <button
+                                    type="button"
+                                    @click="checkinByTutor"
+                                    class="w-full sm:w-auto px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center justify-center gap-2"
+                                >
+                                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.36 7.587a15.766 15.766 0 0 0 2.273 1.765 11.758 11.758 0 0 0 .758.433l.28.14.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>Saya Sudah Tiba (Check-in)</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="openTutorCancelModal"
+                                    class="w-full sm:w-auto px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
+                                >
+                                    Batalkan Sesi (Darurat)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 2: Sudah Check-in (atau Buka Input PIN Langsung) -->
+                        <div v-else-if="!booking.tutor_confirmed_at" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-900">Langkah 2: Selesaikan Sesi &amp; Verifikasi PIN</h4>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Minta 6 digit PIN dari murid saat bimbingan selesai, lalu masukkan untuk mencairkan honor.</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                                <input
+                                    type="text"
+                                    v-model="tutorPinInput"
+                                    placeholder="6 digit PIN murid"
+                                    maxlength="6"
+                                    class="text-xs font-mono font-bold tracking-widest text-center sm:text-left rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-full sm:w-36 bg-white"
+                                />
+                                <button
+                                    type="button"
+                                    @click="confirmByTutor"
+                                    class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-emerald-700 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                                >
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                    </svg>
+                                    <span>Verifikasi PIN &amp; Cairkan</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="openTutorCancelModal"
+                                    class="w-full sm:w-auto px-3 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
+                                >
+                                    Kendala
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 3: Tentor Sudah Konfirmasi -->
+                        <div v-else class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                            </div>
+                            <span class="text-xs font-semibold text-emerald-800">
+                                Sesi belajar telah selesai diverifikasi oleh Anda.
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Sisi Tentor: Input PIN Murid & Konfirmasi Pencairan -->
-                    <div v-if="isTutor && !booking.tutor_confirmed_at" class="flex gap-2 w-full sm:w-auto">
-                        <input
-                            type="text"
-                            v-model="tutorPinInput"
-                            placeholder="6 digit PIN murid"
-                            maxlength="6"
-                            class="text-xs font-mono font-bold tracking-wider rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-44"
-                        />
-                        <button
-                            type="button"
-                            @click="confirmByTutor"
-                            class="px-4 py-2.5 bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-emerald-700 transition whitespace-nowrap cursor-pointer"
-                        >
-                            Verifikasi PIN &amp; Cairkan
-                        </button>
-                    </div>
-
-                    <!-- Sisi Tentor: Tombol Batalkan Sesi (Darurat) -->
-                    <div v-if="isTutor && !booking.tutor_confirmed_at">
-                        <button
-                            type="button"
-                            @click="openTutorCancelModal"
-                            class="px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer"
-                        >
-                            Batalkan Sesi (Darurat)
-                        </button>
-                    </div>
-
-                    <!-- Sisi Murid: Batalkan & Konfirmasi Selesai -->
-                    <div v-if="!isTutor && !booking.student_confirmed_at" class="flex items-center gap-3">
+                    <!-- ============================================== -->
+                    <!-- SISI MURID                                     -->
+                    <!-- ============================================== -->
+                    <div v-else-if="!isTutor && !booking.student_confirmed_at" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
                         <button
                             type="button"
                             @click="openCancelModal"
-                            class="px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer"
+                            class="px-3.5 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
                         >
                             Batalkan Pesanan
                         </button>
                         <button
                             type="button"
                             @click="confirmByStudent"
-                            class="px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center gap-2"
+                            class="px-4 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center justify-center gap-2"
                         >
                             <span>Konfirmasi Sesi Selesai</span>
                         </button>
