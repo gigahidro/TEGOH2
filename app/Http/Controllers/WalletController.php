@@ -29,25 +29,12 @@ class WalletController extends Controller
 
         $platformAccounts = [
             [
-                'bank' => 'BCA',
-                'account_number' => '8720192831',
+                'bank' => 'QRIS TEGOH',
+                'account_number' => 'NMID: ID1020304050607',
                 'account_name' => 'PT TEGOH EDUKASI NUSANTARA',
-                'logo_badge' => 'BCA',
-                'color' => '#00529C',
-            ],
-            [
-                'bank' => 'Bank Mandiri',
-                'account_number' => '1370018293012',
-                'account_name' => 'PT TEGOH EDUKASI NUSANTARA',
-                'logo_badge' => 'MANDIRI',
-                'color' => '#003366',
-            ],
-            [
-                'bank' => 'BRI',
-                'account_number' => '034101002345501',
-                'account_name' => 'PT TEGOH EDUKASI NUSANTARA',
-                'logo_badge' => 'BRI',
-                'color' => '#00529C',
+                'logo_badge' => 'QRIS',
+                'color' => '#E11D48',
+                'description' => 'Mendukung GoPay, OVO, DANA, ShopeePay, BCA Mobile, Mandiri Livin, BRImo, BNI & seluruh m-Banking.',
             ],
         ];
 
@@ -62,13 +49,13 @@ class WalletController extends Controller
     }
 
     /**
-     * Ajukan deposit / top-up saldo dengan upload bukti transfer manual / QRIS.
+     * Ajukan deposit / top-up saldo dengan upload bukti bayar QRIS.
      */
     public function storeTopUp(Request $request, RequestTopUpAction $action)
     {
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:10000', 'max:50000000'],
-            'payment_method' => ['required', 'string', 'in:BANK_BCA,BANK_MANDIRI,BANK_BRI,QRIS'],
+            'payment_method' => ['required', 'string', 'in:QRIS'],
             'bank_name' => ['nullable', 'string', 'max:100'],
             'bank_account_number' => ['nullable', 'string', 'max:50'],
             'bank_account_name' => ['nullable', 'string', 'max:150'],
@@ -77,15 +64,16 @@ class WalletController extends Controller
             'amount.required' => 'Nominal top up wajib diisi.',
             'amount.min' => 'Nominal top up minimal Rp 10.000.',
             'amount.max' => 'Nominal top up maksimal Rp 50.000.000.',
-            'payment_method.required' => 'Pilih metode pembayaran transfer.',
-            'proof_file.required' => 'Unggah foto struk / bukti transfer Anda.',
-            'proof_file.image' => 'File bukti transfer harus berupa gambar (JPG, PNG, atau WEBP).',
-            'proof_file.max' => 'Ukuran file bukti transfer maksimal 5 MB.',
+            'payment_method.required' => 'Metode pembayaran QRIS wajib dipilih.',
+            'payment_method.in' => 'Metode pembayaran yang didukung saat ini adalah QRIS.',
+            'proof_file.required' => 'Unggah tangkapan layar / bukti transfer QRIS Anda.',
+            'proof_file.image' => 'File bukti pembayaran harus berupa gambar (JPG, PNG, atau WEBP).',
+            'proof_file.max' => 'Ukuran file bukti pembayaran maksimal 5 MB.',
         ]);
 
         $action->execute(auth()->user(), $validated, $request->file('proof_file'));
 
-        return back()->with('success', 'Permohonan top-up saldo sebesar Rp ' . number_format($validated['amount'], 0, ',', '.') . ' berhasil dikirim! Admin TEGOH akan memverifikasi bukti transfer Anda secepatnya.');
+        return back()->with('success', 'Permohonan top-up saldo via QRIS sebesar Rp ' . number_format($validated['amount'], 0, ',', '.') . ' berhasil dikirim! Admin TEGOH akan memverifikasi bukti pembayaran Anda secepatnya.');
     }
 
     /**

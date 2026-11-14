@@ -85,8 +85,8 @@ class WalletDepositWithdrawTest extends TestCase
 
         $response = $this->actingAs($this->student)->post(route('student.wallet.top_up'), [
             'amount' => 150000,
-            'payment_method' => 'BANK_BCA',
-            'bank_name' => 'BCA',
+            'payment_method' => 'QRIS',
+            'bank_name' => 'GoPay',
             'bank_account_name' => 'Budi Santoso',
             'proof_file' => $file,
         ]);
@@ -99,7 +99,7 @@ class WalletDepositWithdrawTest extends TestCase
             'type' => 'TOP_UP',
             'amount' => 150000.00,
             'status' => 'PENDING',
-            'payment_method' => 'BANK_BCA',
+            'payment_method' => 'QRIS',
         ]);
     }
 

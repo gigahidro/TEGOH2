@@ -56,8 +56,8 @@ const copyText = (text, idx) => {
 const showTopUpModal = ref(false);
 const topUpForm = useForm({
     amount: '',
-    payment_method: 'BANK_BCA',
-    bank_name: '',
+    payment_method: 'QRIS',
+    bank_name: 'QRIS',
     bank_account_number: '',
     bank_account_name: '',
     proof_file: null,
@@ -221,15 +221,15 @@ onMounted(() => {
                     </div>
                 </div>
 
-                <!-- REKENING RESMI DEPOSIT TEGOH (MANUAL BANK TRANSFER / QRIS) -->
+                <!-- REKENING RESMI DEPOSIT TEGOH (QRIS ONLY) -->
                 <div class="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
                             <h2 class="text-sm font-bold text-slate-900">
-                                Rekening Resmi Deposit TEGOH
+                                Pembayaran Resmi Deposit TEGOH
                             </h2>
                             <p class="text-xs text-slate-500">
-                                Lakukan transfer ke salah satu rekening resmi platform di bawah ini, lalu unggah bukti transfer.
+                                Lakukan pembayaran via QRIS TEGOH menggunakan aplikasi e-wallet atau mobile banking apa saja, lalu unggah bukti transfer.
                             </p>
                         </div>
                         <span class="text-[11px] font-semibold text-slate-500 self-start sm:self-auto bg-slate-100 px-2.5 py-1 rounded-md">
@@ -237,37 +237,54 @@ onMounted(() => {
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-                        <div
-                            v-for="(acc, idx) in platformAccounts"
-                            :key="acc.bank"
-                            class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-[#355982]/40 transition space-y-2.5"
-                        >
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-[#355982] tracking-wider uppercase bg-blue-50 px-2 py-0.5 rounded border border-blue-200/50">
-                                    {{ acc.bank }}
-                                </span>
-                                <span class="text-[11px] text-slate-400 font-medium">Bank Transfer</span>
-                            </div>
+                    <div class="pt-1">
+                        <div class="p-5 rounded-xl border border-slate-200 bg-linear-to-br from-slate-50 via-white to-rose-50/20 hover:border-[#355982]/40 transition">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold text-rose-700 tracking-wider uppercase bg-rose-50 px-2.5 py-1 rounded border border-rose-200/60">
+                                            QRIS STANDAR PEMBAYARAN NASIONAL
+                                        </span>
+                                        <span class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/50">
+                                            Bebas Biaya Admin
+                                        </span>
+                                    </div>
 
-                            <div>
-                                <div class="text-[11px] text-slate-500 font-medium">Nomor Rekening:</div>
-                                <div class="flex items-center justify-between gap-2 mt-0.5">
-                                    <span class="font-mono text-base font-bold text-slate-900 tracking-wide">
-                                        {{ acc.account_number }}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        @click="copyText(acc.account_number, idx)"
-                                        class="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
-                                    >
-                                        {{ copiedIndex === idx ? 'Tersalin' : 'Salin' }}
-                                    </button>
+                                    <div>
+                                        <div class="text-[11px] text-slate-500 font-medium">NMID / Kode Merchant:</div>
+                                        <div class="flex items-center gap-3 mt-1">
+                                            <span class="font-mono text-lg font-bold text-slate-900 tracking-wide">
+                                                ID1020304050607
+                                            </span>
+                                            <button
+                                                type="button"
+                                                @click="copyText('ID1020304050607', 'qris_nmid')"
+                                                class="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
+                                            >
+                                                {{ copiedIndex === 'qris_nmid' ? 'Tersalin' : 'Salin NMID' }}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-xs text-slate-600">
+                                        Merchant: <strong class="font-semibold text-slate-900">PT TEGOH EDUKASI NUSANTARA</strong>
+                                    </div>
+
+                                    <div class="text-[11px] text-slate-500 leading-relaxed max-w-xl">
+                                        Mendukung pembayaran dari seluruh aplikasi: <strong>BCA Mobile, Mandiri Livin, BRImo, BNI, GoPay, OVO, DANA, ShopeePay, LinkAja</strong>, dan seluruh aplikasi m-banking berlogo QRIS.
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="text-[11px] text-slate-600">
-                                Atas Nama: <strong class="font-semibold text-slate-800">{{ acc.account_name }}</strong>
+                                <div class="shrink-0 flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-slate-200 shadow-2xs self-center sm:self-auto">
+                                    <div class="w-28 h-28 bg-slate-900 rounded-lg flex flex-col items-center justify-center text-white p-2 text-center">
+                                        <svg class="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h3v3h-3v-3zM13.5 19.5h3.75v-3H16.5m1.5 3h2.25v-3M19.5 13.5h.75v.75h-.75v-.75z" />
+                                        </svg>
+                                        <span class="text-[9px] font-bold tracking-widest uppercase mt-1">QRIS TEGOH</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-medium mt-2">Scan & Bayar Instan</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -473,87 +490,48 @@ onMounted(() => {
                         <p v-if="topUpForm.errors.amount" class="text-xs text-rose-500 mt-1">{{ topUpForm.errors.amount }}</p>
                     </div>
 
-                    <!-- Pilihan Bank Tujuan Transfer -->
+                    <!-- Metode Pembayaran: QRIS TEGOH -->
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Tujuan Transfer Bank TEGOH <span class="text-rose-500">*</span>
+                            Metode Pembayaran
                         </label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <label
-                                :class="[
-                                    'flex items-center gap-2 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition',
-                                    topUpForm.payment_method === 'BANK_BCA' ? 'border-[#355982] bg-blue-50/50 text-[#355982]' : 'border-slate-200 bg-white text-slate-700'
-                                ]"
-                            >
-                                <input type="radio" value="BANK_BCA" v-model="topUpForm.payment_method" class="sr-only" />
-                                <span class="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center shrink-0">
-                                    <span v-if="topUpForm.payment_method === 'BANK_BCA'" class="w-2 h-2 rounded-full bg-[#355982]"></span>
+                        <div class="p-3 rounded-lg border border-rose-200 bg-rose-50/40 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white tracking-wider">
+                                    QRIS
                                 </span>
-                                <span>BCA (8720192831)</span>
-                            </label>
-
-                            <label
-                                :class="[
-                                    'flex items-center gap-2 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition',
-                                    topUpForm.payment_method === 'BANK_MANDIRI' ? 'border-[#355982] bg-blue-50/50 text-[#355982]' : 'border-slate-200 bg-white text-slate-700'
-                                ]"
-                            >
-                                <input type="radio" value="BANK_MANDIRI" v-model="topUpForm.payment_method" class="sr-only" />
-                                <span class="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center shrink-0">
-                                    <span v-if="topUpForm.payment_method === 'BANK_MANDIRI'" class="w-2 h-2 rounded-full bg-[#355982]"></span>
-                                </span>
-                                <span>Mandiri (1370018293012)</span>
-                            </label>
-
-                            <label
-                                :class="[
-                                    'flex items-center gap-2 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition',
-                                    topUpForm.payment_method === 'BANK_BRI' ? 'border-[#355982] bg-blue-50/50 text-[#355982]' : 'border-slate-200 bg-white text-slate-700'
-                                ]"
-                            >
-                                <input type="radio" value="BANK_BRI" v-model="topUpForm.payment_method" class="sr-only" />
-                                <span class="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center shrink-0">
-                                    <span v-if="topUpForm.payment_method === 'BANK_BRI'" class="w-2 h-2 rounded-full bg-[#355982]"></span>
-                                </span>
-                                <span>BRI (034101002345501)</span>
-                            </label>
-
-                            <label
-                                :class="[
-                                    'flex items-center gap-2 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition',
-                                    topUpForm.payment_method === 'QRIS' ? 'border-[#355982] bg-blue-50/50 text-[#355982]' : 'border-slate-200 bg-white text-slate-700'
-                                ]"
-                            >
-                                <input type="radio" value="QRIS" v-model="topUpForm.payment_method" class="sr-only" />
-                                <span class="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center shrink-0">
-                                    <span v-if="topUpForm.payment_method === 'QRIS'" class="w-2 h-2 rounded-full bg-[#355982]"></span>
-                                </span>
-                                <span>QRIS TEGOH</span>
-                            </label>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-900">QRIS TEGOH (NMID: ID1020304050607)</div>
+                                    <div class="text-[11px] text-slate-500">PT TEGOH EDUKASI NUSANTARA</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
+                                Bebas Biaya
+                            </span>
                         </div>
                     </div>
 
-                    <!-- Nama Pengirim (Opsional tapi membantu verifikasi) -->
+                    <!-- Nama Pengirim & Aplikasi (Opsional tapi membantu verifikasi) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">
-                                Nama Pengirim Transfer
+                                Nama Pengirim / Akun
                             </label>
                             <input
                                 type="text"
                                 v-model="topUpForm.bank_account_name"
-                                placeholder="Nama rekening pengirim"
+                                placeholder="Nama akun / rekening pengirim"
                                 class="w-full text-xs font-medium border border-slate-200 rounded-lg p-2.5 focus:border-[#355982] focus:ring-1 focus:ring-[#355982]"
                             />
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">
-                                Bank Pengirim
+                                Aplikasi Pembayaran
                             </label>
                             <input
                                 type="text"
                                 v-model="topUpForm.bank_name"
-                                placeholder="Contoh: BCA, Mandiri, GoPay"
+                                placeholder="Contoh: BCA Mobile, GoPay, DANA"
                                 class="w-full text-xs font-medium border border-slate-200 rounded-lg p-2.5 focus:border-[#355982] focus:ring-1 focus:ring-[#355982]"
                             />
                         </div>

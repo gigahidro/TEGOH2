@@ -36,7 +36,7 @@ class AdminWalletApiTest extends TestCase
             'type' => 'TOP_UP',
             'amount' => 100000.00,
             'status' => 'PENDING',
-            'payment_method' => 'BANK_BCA',
+            'payment_method' => 'QRIS',
         ]);
 
         Sanctum::actingAs($this->admin);
@@ -59,7 +59,7 @@ class AdminWalletApiTest extends TestCase
             'type' => 'TOP_UP',
             'amount' => 150000.00,
             'status' => 'PENDING',
-            'payment_method' => 'BANK_BCA',
+            'payment_method' => 'QRIS',
         ]);
 
         Sanctum::actingAs($this->admin);
