@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -40,6 +40,7 @@ const emit = defineEmits([
     'update:address',
     'update:gmapsLink',
     'districtSelected',
+    'coverageStatus',
 ]);
 
 const mapContainer = ref(null);
@@ -50,6 +51,10 @@ const searchQuery = ref('');
 const searchResults = ref([]);
 const isSearching = ref(false);
 const isDetecting = ref(false);
+
+const isOutOfCoverage = ref(false);
+const coverageWarning = ref('');
+const detectedLocationName = ref('');
 
 const lat = ref(props.modelLatitude ? Number(props.modelLatitude) : -7.5561);
 const lng = ref(props.modelLongitude ? Number(props.modelLongitude) : 110.8316);
@@ -79,7 +84,7 @@ onMounted(() => {
     }).addTo(map);
 
     // Marker drag event
-    marker.on('dragend', async (e) => {
+    marker.on('dragend', async () => {
         const position = marker.getLatLng();
         await updateLocationData(position.lat, position.lng);
     });
@@ -110,18 +115,18 @@ const updateLocationData = async (latitude, longitude, customAddress = null) => 
     emit('update:gmapsLink', gmapsLink);
 
     let address = customAddress;
-    if (!address) {
-        try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat.value}&lon=${lng.value}`);
-            const data = await res.json();
-            if (data && data.display_name) {
+    try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat.value}&lon=${lng.value}`);
+        const data = await res.json();
+        if (data && data.display_name) {
+            if (!address) {
                 address = data.display_name;
-                // Try matching district
-                matchDistrictFromNominatim(data);
             }
-        } catch (err) {
-            console.error('Reverse geocode error:', err);
+            // Strict zonasi matching
+            matchDistrictFromNominatim(data);
         }
+    } catch (err) {
+        console.error('Reverse geocode error:', err);
     }
 
     if (address) {
@@ -130,26 +135,59 @@ const updateLocationData = async (latitude, longitude, customAddress = null) => 
     }
 };
 
-// Match district from Nominatim reverse data
+// Match district from Nominatim reverse data with strict coverage enforcement
 const matchDistrictFromNominatim = (nominatimData) => {
-    if (!props.districts || props.districts.length === 0) return;
+    if (!props.districts || props.districts.length === 0) {
+        isOutOfCoverage.value = false;
+        coverageWarning.value = '';
+        emit('coverageStatus', { isOutOfCoverage: false, message: '' });
+        return;
+    }
+
     const addressObj = nominatimData.address || {};
     const fullText = (nominatimData.display_name || '').toLowerCase();
 
+    let matchedDistrict = null;
     for (const dist of props.districts) {
-        const distName = (dist.district_name || '').toLowerCase();
-        const cityName = (dist.city || '').toLowerCase();
+        const rawName = (dist.district_name || '').toLowerCase();
+        // Bersihkan nama kecamatan jika ada tanda kurung (cth: "Grogol (Solo Baru)" -> "grogol")
+        const cleanName = rawName.split('(')[0].trim();
 
         if (
-            (addressObj.suburb && addressObj.suburb.toLowerCase().includes(distName)) ||
-            (addressObj.city_district && addressObj.city_district.toLowerCase().includes(distName)) ||
-            (addressObj.village && addressObj.village.toLowerCase().includes(distName)) ||
-            (addressObj.town && addressObj.town.toLowerCase().includes(distName)) ||
-            fullText.includes(distName)
+            (addressObj.suburb && addressObj.suburb.toLowerCase().includes(cleanName)) ||
+            (addressObj.city_district && addressObj.city_district.toLowerCase().includes(cleanName)) ||
+            (addressObj.village && addressObj.village.toLowerCase().includes(cleanName)) ||
+            (addressObj.town && addressObj.town.toLowerCase().includes(cleanName)) ||
+            fullText.includes(cleanName)
         ) {
-            emit('districtSelected', dist.id);
+            matchedDistrict = dist;
             break;
         }
+    }
+
+    if (matchedDistrict) {
+        isOutOfCoverage.value = false;
+        coverageWarning.value = '';
+        detectedLocationName.value = matchedDistrict.district_name;
+        emit('districtSelected', matchedDistrict.id);
+        emit('coverageStatus', {
+            isOutOfCoverage: false,
+            message: '',
+            districtId: matchedDistrict.id,
+            districtName: matchedDistrict.district_name,
+        });
+    } else {
+        isOutOfCoverage.value = true;
+        const detectedLoc = addressObj.suburb || addressObj.city_district || addressObj.town || addressObj.village || addressObj.city || 'Wilayah Terdeteksi';
+        detectedLocationName.value = detectedLoc;
+        const allowedList = props.districts.map(d => d.district_name).join(', ');
+        coverageWarning.value = `Titik peta yang Anda pilih (${detectedLoc}) berada di luar wilayah jangkauan tentor ini. Tentor hanya melayani wilayah: ${allowedList}.`;
+        emit('coverageStatus', {
+            isOutOfCoverage: true,
+            message: coverageWarning.value,
+            detectedLocation: detectedLoc,
+            allowedDistricts: allowedList,
+        });
     }
 };
 
@@ -230,9 +268,11 @@ const selectResult = async (item) => {
                     v-model="searchQuery"
                     @input="searchLocation"
                     placeholder="Cari lokasi, jalan, atau landmark (cth: Kentingan, UNS)..."
-                    class="w-full text-xs rounded-xl border-slate-200 focus:border-[#6981A4] focus:ring-[#6981A4] bg-slate-50 font-medium pl-9 pr-3 py-2.5"
+                    class="w-full text-xs rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium pl-9 pr-3 py-2.5"
                 />
-                <span class="absolute left-3 top-3 text-slate-400 text-sm">🔍</span>
+                <svg class="w-4 h-4 absolute left-3 top-3 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
 
                 <!-- Search Results Dropdown -->
                 <div v-if="searchResults.length > 0" class="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100">
@@ -243,7 +283,10 @@ const selectResult = async (item) => {
                         @click="selectResult(item)"
                         class="w-full text-left p-2.5 text-xs text-slate-700 hover:bg-slate-50 transition flex items-start gap-2 cursor-pointer"
                     >
-                        <span class="text-sm mt-0.5">📍</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.242-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
                         <span class="line-clamp-2 leading-relaxed">{{ item.display_name }}</span>
                     </button>
                 </div>
@@ -253,9 +296,12 @@ const selectResult = async (item) => {
                 type="button"
                 @click="detectLocation"
                 :disabled="isDetecting"
-                class="px-4 py-2.5 bg-[#6981A4]/10 hover:bg-[#6981A4]/20 text-[#6981A4] font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
+                class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-[#355982] font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 border border-blue-200/50"
             >
-                <span :class="{'animate-spin': isDetecting}">📍</span>
+                <svg :class="['w-4 h-4 shrink-0', {'animate-spin': isDetecting}]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.242-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
                 <span>{{ isDetecting ? 'Mendeteksi...' : 'Deteksi Lokasi Saya' }}</span>
             </button>
         </div>
@@ -270,6 +316,24 @@ const selectResult = async (item) => {
                 <span>Lat: {{ lat }}, Lng: {{ lng }}</span>
             </div>
         </div>
-        <p class="text-[11px] text-slate-400">💡 Tip: Anda dapat menggeser (drag) pin merah di peta atau klik pada peta untuk menyesuaikan titik rumah secara presisi.</p>
+
+        <!-- Strict Zonasi Out-of-Coverage Warning Banner -->
+        <div v-if="isOutOfCoverage" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="space-y-1">
+                <p class="font-bold text-amber-950">Titik Peta di Luar Zonasi Tentor</p>
+                <p class="text-amber-800 leading-relaxed">{{ coverageWarning }}</p>
+                <p class="text-[11px] text-amber-700 font-medium">Mohon geser titik pin merah pada peta ke dalam wilayah yang dilayani tentor untuk dapat melanjutkan.</p>
+            </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Tip: Anda dapat menggeser (drag) pin merah di peta atau klik pada peta untuk menyesuaikan titik rumah secara presisi.</span>
+        </p>
     </div>
 </template>

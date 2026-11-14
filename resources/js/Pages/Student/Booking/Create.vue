@@ -248,7 +248,19 @@ const formattedSelectedDate = computed(() => {
     return `${dayNames[d.getDay()]}, ${d.getDate()} ${monthNamesShort[d.getMonth()]} ${d.getFullYear()}`;
 });
 
+const isOutOfCoverage = ref(false);
+const coverageWarningMessage = ref('');
+
+const handleCoverageStatus = (status) => {
+    isOutOfCoverage.value = !!status.isOutOfCoverage;
+    coverageWarningMessage.value = status.message || '';
+};
+
 const submit = () => {
+    if (isOutOfCoverage.value) {
+        alert('Titik lokasi bimbingan berada di luar wilayah jangkauan tentor. Silakan sesuaikan titik pin peta ke dalam wilayah yang dilayani tentor.');
+        return;
+    }
     form.post(route('student.booking.store'));
 };
 </script>
@@ -534,6 +546,7 @@ const submit = () => {
                                         @update:address="form.learning_address = $event"
                                         @update:gmapsLink="form.gmaps_link = $event"
                                         @districtSelected="(id) => form.district_id = id"
+                                        @coverageStatus="handleCoverageStatus"
                                     />
                                     <p v-if="form.errors.latitude || form.errors.longitude" class="text-red-500 text-xs mt-1">
                                         Koordinat peta wajib ditentukan.
@@ -676,12 +689,16 @@ const submit = () => {
                         <button
                             type="button"
                             @click="submit"
-                            :disabled="form.processing || !form.start_time"
-                            class="w-full py-3.5 bg-[#355982] hover:bg-[#2d4b6e] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 transition disabled:opacity-50 text-center cursor-pointer block"
+                            :disabled="form.processing || !form.start_time || isOutOfCoverage"
+                            class="w-full py-3.5 bg-[#355982] hover:bg-[#2d4b6e] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 transition disabled:opacity-50 text-center cursor-pointer block disabled:cursor-not-allowed"
                         >
                             <span v-if="form.processing">Memproses Reservasi...</span>
+                            <span v-else-if="isOutOfCoverage">Titik di Luar Zonasi Tentor</span>
                             <span v-else>Konfirmasi &amp; Lanjut Pembayaran (Rp {{ totalAmount.toLocaleString('id-ID') }})</span>
                         </button>
+                        <p v-if="isOutOfCoverage" class="text-xs text-rose-600 font-medium text-center mt-2">
+                            Pindahkan titik pin peta ke dalam zonasi tentor untuk melanjutkan pemesanan.
+                        </p>
                     </div>
                 </div>
             </div>
