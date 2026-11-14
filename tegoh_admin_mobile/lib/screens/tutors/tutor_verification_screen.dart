@@ -37,11 +37,25 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
   }
 
   Future<void> _launchCvUrl(String urlString) async {
-    final Uri url = Uri.parse(urlString);
+    if (urlString.trim().isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Berkas dokumen tidak tersedia.')),
+        );
+      }
+      return;
+    }
+
+    String formattedUrl = urlString.trim();
+    if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+      formattedUrl = 'https://tegoh.id/storage/${formattedUrl.replaceFirst(RegExp(r"^/+"), "")}';
+    }
+
+    final Uri url = Uri.parse(formattedUrl);
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tidak dapat membuka tautan dokumen: $urlString')),
+          SnackBar(content: Text('Tidak dapat membuka tautan dokumen: $formattedUrl')),
         );
       }
     }

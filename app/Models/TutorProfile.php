@@ -12,11 +12,26 @@ class TutorProfile extends Model
 {
     use HasUuids;
 
+    protected $appends = ['cv_full_url'];
+
     protected $fillable = [
         'user_id', 'university', 'major', 'semester', 'student_card_url', 'cv_url', 'bio',
         'subjects', 'hourly_rate', 'verification_status', 'verification_note', 'verified_at',
         'rating_avg', 'total_reviews', 'wallet_balance'
     ];
+
+    public function getCvFullUrlAttribute(): ?string
+    {
+        if (!$this->cv_url) {
+            return null;
+        }
+
+        if (str_starts_with($this->cv_url, 'http://') || str_starts_with($this->cv_url, 'https://')) {
+            return $this->cv_url;
+        }
+
+        return asset('storage/' . ltrim($this->cv_url, '/'));
+    }
 
     protected $casts = [
         'subjects' => 'array',

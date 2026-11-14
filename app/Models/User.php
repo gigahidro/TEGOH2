@@ -26,6 +26,19 @@ class User extends Authenticatable
 
     protected $appends = ['avatar_full_url'];
 
+    public function getAvatarFullUrlAttribute(): ?string
+    {
+        if (!$this->avatar_url) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar_url, 'http://') || str_starts_with($this->avatar_url, 'https://')) {
+            return $this->avatar_url;
+        }
+
+        return asset('storage/' . ltrim($this->avatar_url, '/'));
+    }
+
     protected $casts = [
         'wallet_balance' => 'decimal:2',
     ];

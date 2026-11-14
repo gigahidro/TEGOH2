@@ -65,11 +65,14 @@ const activeErrors = computed(() => {
 const hasAnyErrors = computed(() => Object.keys(activeErrors.value).length > 0);
 
 // Handle CV file selection
+const cvFileInput = ref(null);
 const cvFileName = ref('');
 const handleFileChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (file) {
-        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        const isPdf = file.type === 'application/pdf'
+            || file.name.toLowerCase().endsWith('.pdf')
+            || (file.type && file.type.includes('pdf'));
         if (!isPdf) {
             alert('File CV wajib berformat PDF!');
             e.target.value = '';
@@ -510,17 +513,19 @@ const submit = () => {
                         <div>
                             <InputLabel for="cv_file" value="Upload Dokumen CV (PDF)" />
                             <div
-                                class="mt-1 flex flex-col items-center justify-center p-5 border-2 border-dashed rounded-2xl transition"
+                                @click="cvFileInput?.click()"
+                                class="mt-1 flex flex-col items-center justify-center p-5 border-2 border-dashed rounded-2xl transition cursor-pointer select-none"
                                 :class="activeErrors.cv_file ? 'border-red-400 bg-red-50/30' : form.cv_file ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-300 hover:border-[#355982] bg-slate-50/50'"
                             >
                                 <input
+                                    ref="cvFileInput"
                                     type="file"
                                     id="cv_file"
-                                    accept=".pdf"
+                                    accept="application/pdf,.pdf"
                                     @change="handleFileChange"
-                                    class="hidden"
+                                    class="sr-only"
                                 />
-                                <label for="cv_file" class="cursor-pointer flex flex-col items-center">
+                                <div class="flex flex-col items-center pointer-events-none text-center">
                                     <div
                                         class="w-12 h-12 rounded-full flex items-center justify-center mb-2 transition"
                                         :class="form.cv_file ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-[#355982]'"
@@ -539,7 +544,7 @@ const submit = () => {
                                         {{ cvFileName ? 'Berkas CV: ' + cvFileName + ' (Klik ganti)' : 'Pilih Berkas CV Anda (.pdf)' }}
                                     </span>
                                     <span class="text-xs text-slate-500 mt-1">Maksimal 10MB • Format PDF</span>
-                                </label>
+                                </div>
                             </div>
                             <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 flex items-start gap-2">
                                 <span><strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.</span>

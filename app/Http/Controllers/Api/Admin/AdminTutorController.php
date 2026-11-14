@@ -15,6 +15,21 @@ class AdminTutorController extends Controller
             ->latest()
             ->paginate($request->get('per_page', 15));
 
+        $tutors->getCollection()->transform(function ($tutor) {
+            $fullCvUrl = $tutor->cv_url
+                ? (str_starts_with($tutor->cv_url, 'http') ? $tutor->cv_url : asset('storage/' . ltrim($tutor->cv_url, '/')))
+                : null;
+
+            $tutor->cv_url = $fullCvUrl;
+            $tutor->cv_full_url = $fullCvUrl;
+
+            if ($tutor->student_card_url && !str_starts_with($tutor->student_card_url, 'http')) {
+                $tutor->student_card_url = asset('storage/' . ltrim($tutor->student_card_url, '/'));
+            }
+
+            return $tutor;
+        });
+
         return response()->json([
             'success' => true,
             'data' => $tutors,

@@ -53,12 +53,21 @@ class PendingTutor {
       major: json['major']?.toString() ?? '',
       semester: parseInt(json['semester']),
       subjects: subjects,
-      cvUrl: json['cv_url']?.toString() ?? '',
-      studentCardUrl: json['student_card_url']?.toString() ?? '',
+      cvUrl: _resolveUrl(json['cv_url'] ?? json['cv_full_url']),
+      studentCardUrl: _resolveUrl(json['student_card_url']),
       submittedAt: json['created_at'] != null
           ? (DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now())
           : DateTime.now(),
     );
+  }
+
+  static String _resolveUrl(dynamic url) {
+    if (url == null || url.toString().trim().isEmpty) return '';
+    final str = url.toString().trim();
+    if (str.startsWith('http://') || str.startsWith('https://')) {
+      return str;
+    }
+    return 'https://tegoh.id/storage/${str.replaceFirst(RegExp(r"^/+"), "")}';
   }
 
   Map<String, dynamic> toJson() {
