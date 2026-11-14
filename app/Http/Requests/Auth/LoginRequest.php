@@ -50,6 +50,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+        if ($user && in_array($user->status, ['BANNED', 'SUSPENDED'])) {
+            Auth::logout();
+            $statusLabel = $user->status === 'BANNED' ? 'diblokir permanen (BANNED)' : 'dinonaktifkan sementara (SUSPENDED)';
+            throw ValidationException::withMessages([
+                'email' => "Akun Anda telah {$statusLabel}. Silakan hubungi tim Administrator TEGOH.",
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

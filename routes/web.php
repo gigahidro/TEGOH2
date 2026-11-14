@@ -23,6 +23,9 @@ Route::get('/', function () {
         $districts = CoverageDistrict::orderBy('city')->orderBy('district_name')->get(['id', 'district_name', 'city']);
         $featuredTutors = TutorProfile::with('user')
             ->where('verification_status', 'APPROVED')
+            ->whereHas('user', function ($q) {
+                $q->where('status', 'ACTIVE');
+            })
             ->orderByDesc('rating_avg')
             ->take(4)
             ->get()
@@ -43,7 +46,9 @@ Route::get('/', function () {
 
         $stats = [
             'districts_count' => CoverageDistrict::count(),
-            'tutors_count' => TutorProfile::where('verification_status', 'APPROVED')->count(),
+            'tutors_count' => TutorProfile::where('verification_status', 'APPROVED')
+                ->whereHas('user', fn($q) => $q->where('status', 'ACTIVE'))
+                ->count(),
             'completed_sessions' => Booking::where('status', 'COMPLETED')->count(),
         ];
     } catch (\Throwable $e) {
