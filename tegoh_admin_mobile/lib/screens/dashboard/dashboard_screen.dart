@@ -200,7 +200,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () => widget.onNavigateTab(1), // Tab Pengguna
-                icon: const Icon(Icons.people_alt),
+                icon: const Icon(Icons.people),
                 label: const Text('Kelola Master Pengguna (Daftar Siswa & Tentor)', style: TextStyle(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E3A8A),

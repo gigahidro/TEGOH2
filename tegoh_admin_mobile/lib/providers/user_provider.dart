@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
 import '../models/admin_user_item.dart';
@@ -118,6 +119,11 @@ class UserProvider with ChangeNotifier {
         return null;
       }
       return 'Gagal menghapus pengguna';
+    } on DioException catch (e) {
+      if (e.response?.data is Map && e.response?.data['message'] != null) {
+        return e.response!.data['message'].toString();
+      }
+      return 'Terjadi kendala saat menghapus: ${e.message}';
     } catch (e) {
       return 'Terjadi kendala saat menghapus: $e';
     } finally {

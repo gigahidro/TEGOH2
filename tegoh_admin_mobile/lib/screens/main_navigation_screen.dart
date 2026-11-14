@@ -187,8 +187,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               label: 'Dashboard',
             ),
             const BottomNavigationBarItem(
-              icon: Icon(Icons.people_alt_outlined),
-              activeIcon: Icon(Icons.people_alt),
+              icon: Icon(Icons.people_outline),
+              activeIcon: Icon(Icons.people),
               label: 'Pengguna',
             ),
             BottomNavigationBarItem(

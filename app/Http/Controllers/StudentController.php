@@ -44,6 +44,7 @@ class StudentController extends Controller
             ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
             ->select('tutor_profiles.*', 'users.name', 'users.avatar_url', 'users.phone')
             ->where('users.role', 'TUTOR')
+            ->where('users.status', 'ACTIVE')
             ->where('tutor_profiles.verification_status', 'APPROVED');
 
         if ($districtId) {
@@ -110,9 +111,11 @@ class StudentController extends Controller
             ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
             ->select('tutor_profiles.*', 'users.name', 'users.avatar_url', 'users.phone')
             ->where('tutor_profiles.id', $id)
+            ->where('users.status', 'ACTIVE')
+            ->where('tutor_profiles.verification_status', 'APPROVED')
             ->first();
 
-        if (!$tutor) return abort(404);
+        if (!$tutor) return abort(404, 'Tentor tidak ditemukan atau akun sedang dinonaktifkan.');
 
         $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
         $tutor->subjects_list = is_string($tutor->subjects) ? json_decode($tutor->subjects, true) : ($tutor->subjects ?? []);

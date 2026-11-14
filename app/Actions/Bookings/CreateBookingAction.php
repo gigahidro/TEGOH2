@@ -16,7 +16,13 @@ class CreateBookingAction
 {
     public function execute(array $data, User $student): Booking
     {
-        $tutor = TutorProfile::findOrFail($data['tutor_id']);
+        $tutor = TutorProfile::with('user')->findOrFail($data['tutor_id']);
+
+        if (!$tutor->user || $tutor->user->status !== 'ACTIVE' || $tutor->verification_status !== 'APPROVED') {
+            throw ValidationException::withMessages([
+                'tutor_id' => 'Tentor tidak dapat menerima pesanan sesi baru karena akun sedang dinonaktifkan atau belum diverifikasi.',
+            ]);
+        }
 
         $startTime = Carbon::createFromFormat('H:i', $data['start_time']);
         $durationHours = (int) $data['duration_hours'];

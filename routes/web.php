@@ -179,6 +179,7 @@ Route::get('/dashboard', function () {
 
     $recommendedQuery = DB::table('tutor_profiles')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
+        ->where('users.status', 'ACTIVE')
         ->where('tutor_profiles.verification_status', 'APPROVED')
         ->select('tutor_profiles.*', 'users.name', 'users.avatar_url');
 

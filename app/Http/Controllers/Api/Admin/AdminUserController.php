@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -201,7 +202,7 @@ class AdminUserController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::with(['tutorProfile'])->findOrFail($id);
 
         // Jangan hapus akun admin yang sedang login
         if ($user->id === $request->user()->id) {
@@ -211,11 +212,51 @@ class AdminUserController extends Controller
             ], 403);
         }
 
-        $user->delete();
+        // Cek riwayat transaksi / sesi belajar yang membuat akun tidak boleh di-hard delete (Audit & Financial Trail)
+        $hasStudentBookings = $user->studentBookings()->exists();
+        $hasTutorBookings = $user->tutorProfile && $user->tutorProfile->bookings()->exists();
+        $hasPayouts = $user->tutorProfile && $user->tutorProfile->payouts()->exists();
+        $hasTransactions = $user->walletTransactions()->exists();
 
-        return response()->json([
-            'success' => true,
-            'message' => "Pengguna {$user->name} berhasil dihapus dari sistem.",
-        ]);
+        if ($hasStudentBookings || $hasTutorBookings || $hasPayouts || $hasTransactions) {
+            $reason = [];
+            if ($hasStudentBookings || $hasTutorBookings) $reason[] = 'riwayat sesi belajar/booking';
+            if ($hasPayouts) $reason[] = 'riwayat pencairan dana (payout)';
+            if ($hasTransactions) $reason[] = 'riwayat transaksi dompet';
+            $reasonStr = implode(', ', $reason);
+
+            return response()->json([
+                'success' => false,
+                'message' => "Pengguna {$user->name} tidak dapat dihapus permanen karena memiliki data krusial ({$reasonStr}). Untuk menonaktifkannya dari platform, silakan ubah status pengguna menjadi BANNED atau SUSPENDED melalui menu Ubah Data.",
+            ], 422);
+        }
+
+        try {
+            DB::transaction(function () use ($user) {
+                // Hapus relasi pendukung tutor jika belum ada transaksi/booking
+                if ($user->tutorProfile) {
+                    $tp = $user->tutorProfile;
+                    $tp->subjects()->detach();
+                    $tp->certifications()->delete();
+                    $tp->availabilities()->delete();
+                    $tp->delete();
+                }
+
+                // Hapus relasi pendukung user
+                $user->chatMessages()->delete();
+                $user->tokens()->delete();
+                $user->delete();
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => "Pengguna {$user->name} berhasil dihapus dari sistem.",
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => "Gagal menghapus pengguna karena memiliki keterikatan data sistem. Silakan nonaktifkan akun (BANNED/SUSPENDED) sebagai gantinya.",
+            ], 422);
+        }
     }
 }

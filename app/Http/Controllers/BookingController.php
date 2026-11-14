@@ -23,10 +23,12 @@ class BookingController extends Controller
             ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
             ->select('tutor_profiles.*', 'users.name as tutor_name', 'users.avatar_url', 'users.email as tutor_email', 'users.phone as tutor_phone')
             ->where('tutor_profiles.id', $tutor_id)
+            ->where('users.status', 'ACTIVE')
+            ->where('tutor_profiles.verification_status', 'APPROVED')
             ->first();
 
         if (!$tutor) {
-            abort(404, 'Tentor tidak ditemukan');
+            abort(404, 'Tentor tidak ditemukan atau akun sedang dinonaktifkan.');
         }
 
         $tutor->avatar_full_url = $tutor->avatar_url ? asset('storage/' . $tutor->avatar_url) : null;
