@@ -62,7 +62,7 @@ const isMainTabPage = computed(() => {
         ]">
             <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->
             <nav :class="[
-                'border-b border-slate-200/80 bg-white shadow-xs',
+                'border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs',
                 route().current('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
             ]">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -137,6 +137,12 @@ const isMainTabPage = computed(() => {
                                         :active="route().current('tutor.schedule')"
                                     >
                                         Jadwal Mengajar
+                                    </NavLink>
+                                    <NavLink
+                                        :href="route('tutor.settings')"
+                                        :active="route().current('tutor.settings')"
+                                    >
+                                        Mapel &amp; Zonasi
                                     </NavLink>
                                     <NavLink
                                         :href="route('tutor.payouts')"
@@ -252,7 +258,7 @@ const isMainTabPage = computed(() => {
             <!-- ========================================================= -->
             <!-- FLOATING 5-TAB BOTTOM NAVIGATION BAR (FIGMA PROTOTYPE SPEC) -->
             <!-- ========================================================= -->
-            <div v-if="isMainTabPage" class="md:hidden fixed bottom-3 inset-x-3 z-30">
+            <div v-if="isMainTabPage" class="md:hidden fixed bottom-3 inset-x-3 z-40">
                 <nav class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1 shadow-2xl shadow-blue-950/15 grid grid-cols-5 gap-0.5 items-center justify-items-stretch w-full overflow-hidden select-none">
                     <!-- TAB 1: BERANDA -->
                     <Link
