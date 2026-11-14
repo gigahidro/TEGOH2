@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../models/dashboard_stats.dart';
 import '../disputes/dispute_management_screen.dart';
 import '../wallet/wallet_approval_screen.dart';
+import '../users/user_management_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Function(int) onNavigateTab;
@@ -255,6 +256,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 label: Text('Mediasi Sengketa Escrow ($openDisputesCount Terbuka)'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber.shade800,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const UserManagementScreen()),
+                  );
+                },
+                icon: const Icon(Icons.people_alt),
+                label: const Text('Kelola Master Pengguna (Daftar Siswa & Tentor)'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF334155),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

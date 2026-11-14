@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\AdminBookingController;
 use App\Http\Controllers\Api\Admin\AdminDisputeController;
 use App\Http\Controllers\Api\Admin\AdminMaterialController;
 use App\Http\Controllers\Api\Admin\AdminWalletController;
+use App\Http\Controllers\Api\Admin\AdminUserController;
 
 Route::prefix('admin')->group(function () {
     // Public / Auth routes (rate limited to prevent brute force)
@@ -42,6 +43,13 @@ Route::prefix('admin')->group(function () {
         // Verifikasi Deposit & Penarikan Saldo Dompet (Wallet) untuk Aplikasi Admin Dart/Flutter
         Route::get('/wallet-transactions', [AdminWalletController::class, 'index']);
         Route::post('/wallet-transactions/{id}/action', [AdminWalletController::class, 'action']);
+
+        // Manajemen Pengguna (CRUD Users: Siswa, Tentor, Admin)
+        Route::get('/users', [AdminUserController::class, 'index']);
+        Route::post('/users', [AdminUserController::class, 'store']);
+        Route::get('/users/{id}', [AdminUserController::class, 'show']);
+        Route::put('/users/{id}', [AdminUserController::class, 'update']);
+        Route::delete('/users/{id}', [AdminUserController::class, 'destroy']);
     });
 });
 

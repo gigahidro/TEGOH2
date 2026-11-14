@@ -10,6 +10,7 @@ import 'providers/booking_provider.dart';
 import 'providers/dispute_provider.dart';
 import 'providers/material_provider.dart';
 import 'providers/wallet_provider.dart';
+import 'providers/user_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 
@@ -36,6 +37,7 @@ class TegohAdminApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => DisputeProvider()),
         ChangeNotifierProvider(create: (_) => MaterialProvider()),
         ChangeNotifierProvider(create: (_) => WalletProvider()),
+        ChangeNotifierProvider(create: (_) => UserProvider()),
       ],
       child: MaterialApp(
         title: 'TEGOH Admin Console',
