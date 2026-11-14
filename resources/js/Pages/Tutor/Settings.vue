@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     profile: Object,
@@ -76,6 +76,14 @@ const submit = () => {
         }
     });
 };
+
+const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit(route('dashboard'));
+    }
+};
 </script>
 
 <template>
@@ -84,13 +92,26 @@ const submit = () => {
 
         <template #header>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-bold leading-tight text-slate-800">
-                        Pengaturan Mengajar &amp; Zonasi Ajar
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda
-                    </p>
+                <div class="flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="goBack"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        title="Kembali ke Halaman Sebelumnya"
+                        aria-label="Kembali ke Halaman Sebelumnya"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold leading-tight text-slate-800">
+                            Pengaturan Mengajar &amp; Zonasi Ajar
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda
+                        </p>
+                    </div>
                 </div>
 
                 <!-- Status jika belum terverifikasi (Pending / Ditolak) -->
