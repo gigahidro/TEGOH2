@@ -171,4 +171,120 @@ class AdminMaterialTest extends TestCase
 
         Storage::disk($disk)->assertMissing($storageKey);
     }
+
+    public function test_admin_can_create_material_via_google_drive_link(): void
+    {
+        $admin = $this->createAdmin();
+        Sanctum::actingAs($admin);
+
+        $gdriveUrl = 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view?usp=sharing';
+
+        $payload = [
+            'title' => 'Bank Soal TPS UTBK SNBT 2026',
+            'subject_name' => 'Persiapan UTBK/SNBT',
+            'category' => 'BANK_SOAL',
+            'education_level' => 'UMUM',
+            'description' => 'Akses bank soal via Google Drive publik TEGOH.',
+            'external_url' => $gdriveUrl,
+        ];
+
+        $response = $this->postJson('/api/admin/materials', $payload);
+
+        $response->assertCreated()
+            ->assertJson([
+                'success' => true,
+                'message' => 'Materi/Bank Soal berhasil diunggah.',
+                'data' => [
+                    'title' => 'Bank Soal TPS UTBK SNBT 2026',
+                    'file_type' => 'GDRIVE',
+                    'file_size_kb' => 0,
+                    'file_url' => $gdriveUrl,
+                ],
+            ]);
+
+        $this->assertDatabaseHas('materials', [
+            'title' => 'Bank Soal TPS UTBK SNBT 2026',
+            'external_url' => $gdriveUrl,
+            'storage_key' => null,
+            'file_type' => 'GDRIVE',
+            'file_size_kb' => 0,
+        ]);
+    }
+
+    public function test_admin_cannot_create_material_without_file_and_external_url(): void
+    {
+        $admin = $this->createAdmin();
+        Sanctum::actingAs($admin);
+
+        $payload = [
+            'title' => 'Materi Kosong',
+            'subject_name' => 'Fisika SMA',
+            'category' => 'MATERI',
+            'education_level' => 'SMA',
+        ];
+
+        $response = $this->postJson('/api/admin/materials', $payload);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['file', 'external_url']);
+    }
+
+    public function test_admin_can_delete_material_with_external_url(): void
+    {
+        $admin = $this->createAdmin();
+        Sanctum::actingAs($admin);
+
+        $material = Material::create([
+            'uploaded_by' => $admin->id,
+            'subject_name' => 'Biologi SMA',
+            'title' => 'Ringkasan Biologi Sel',
+            'category' => 'MATERI',
+            'education_level' => 'SMA',
+            'description' => 'Link gdrive ringkasan',
+            'external_url' => 'https://drive.google.com/file/d/sample-biologi',
+            'storage_key' => null,
+            'file_type' => 'GDRIVE',
+            'file_size_kb' => 0,
+            'download_count' => 0,
+        ]);
+
+        $response = $this->deleteJson('/api/admin/materials/' . $material->id);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => 'Materi/Bank Soal berhasil dihapus.',
+            ]);
+
+        $this->assertDatabaseMissing('materials', [
+            'id' => $material->id,
+        ]);
+    }
+
+    public function test_student_download_redirects_for_external_url_material(): void
+    {
+        $admin = $this->createAdmin();
+        $student = $this->createStudent();
+        $gdriveUrl = 'https://drive.google.com/file/d/student-view-link';
+
+        $material = Material::create([
+            'uploaded_by' => $admin->id,
+            'subject_name' => 'Matematika SMA',
+            'title' => 'Paket Soal Geometri 2026',
+            'category' => 'BANK_SOAL',
+            'education_level' => 'SMA',
+            'description' => 'Link GDrive soal geometri',
+            'external_url' => $gdriveUrl,
+            'storage_key' => null,
+            'file_type' => 'GDRIVE',
+            'file_size_kb' => 0,
+            'download_count' => 0,
+        ]);
+
+        $response = $this->actingAs($student)->get('/bank-soal/' . $material->id . '/download');
+
+        $response->assertRedirect($gdriveUrl);
+
+        $this->assertEquals(1, $material->fresh()->download_count);
+    }
 }

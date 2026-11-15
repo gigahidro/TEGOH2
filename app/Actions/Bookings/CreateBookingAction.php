@@ -32,6 +32,13 @@ class CreateBookingAction
         $startTimeFormatted = $startTime->format('H:i:s');
         $endTimeFormatted = $endTime->format('H:i:s');
 
+        // Pertahanan mendalam: Jadwal bimbingan minimal 1 jam dari waktu pemesanan saat ini
+        if (Carbon::parse("{$scheduledDate} {$startTimeFormatted}")->lte(now()->addMinutes(60))) {
+            throw ValidationException::withMessages([
+                'start_time' => 'Jadwal bimbingan minimal 1 jam dari waktu pemesanan saat ini agar tentor dapat mempersiapkan perjalanan.',
+            ]);
+        }
+
         $gmapsLink = $data['gmaps_link'] ?? null;
         if (empty($gmapsLink) && !empty($data['latitude']) && !empty($data['longitude'])) {
             $gmapsLink = "https://www.google.com/maps?q={$data['latitude']},{$data['longitude']}";

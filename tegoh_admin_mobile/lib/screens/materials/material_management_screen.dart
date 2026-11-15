@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:file_picker/file_picker.dart';
 import '../../models/material_item.dart';
 import '../../providers/material_provider.dart';
 
@@ -84,6 +85,16 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
           ),
           child: const Icon(Icons.slideshow, color: Colors.orange, size: 28),
         );
+      case 'GDRIVE':
+      case 'LINK':
+        return Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.teal.shade50,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(Icons.cloud_outlined, color: Colors.teal, size: 28),
+        );
       default:
         return Container(
           padding: const EdgeInsets.all(10),
@@ -139,7 +150,11 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
   void _showUploadBottomSheet() {
     final titleController = TextEditingController();
     final descController = TextEditingController();
-    final filePathController = TextEditingController();
+    final urlController = TextEditingController();
+    String? selectedFilePath;
+    String? selectedFileName;
+    int? selectedFileSizeKb;
+    String sourceMode = 'FILE'; // 'FILE' or 'GDRIVE'
     String selectedSubject = 'Matematika SMA';
     String selectedCat = 'BANK_SOAL';
     String selectedLevel = 'SMA';
@@ -263,17 +278,262 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                         isDense: true,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: filePathController,
-                      decoration: const InputDecoration(
-                        labelText: 'Path Berkas PDF / Dokumen *',
-                        hintText: 'C:\\path\\file.pdf atau /storage/file.pdf',
-                        prefixIcon: Icon(Icons.attach_file),
-                        border: OutlineInputBorder(),
-                        isDense: true,
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Sumber Materi *',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.all(4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setModalState(() => sourceMode = 'FILE'),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: sourceMode == 'FILE' ? Colors.white : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(6),
+                                  boxShadow: sourceMode == 'FILE'
+                                      ? [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.06),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.upload_file,
+                                      size: 16,
+                                      color: sourceMode == 'FILE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Unggah Berkas Fisik',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: sourceMode == 'FILE' ? FontWeight.w600 : FontWeight.normal,
+                                        color: sourceMode == 'FILE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setModalState(() => sourceMode = 'GDRIVE'),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: sourceMode == 'GDRIVE' ? Colors.white : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(6),
+                                  boxShadow: sourceMode == 'GDRIVE'
+                                      ? [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.06),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.cloud_outlined,
+                                      size: 16,
+                                      color: sourceMode == 'GDRIVE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Tautan Google Drive',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: sourceMode == 'GDRIVE' ? FontWeight.w600 : FontWeight.normal,
+                                        color: sourceMode == 'GDRIVE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (sourceMode == 'FILE')
+                      Builder(
+                        builder: (ctx) {
+                          Future<void> pickFile() async {
+                            try {
+                              final result = await FilePicker.pickFiles(
+                                type: FileType.custom,
+                                allowedExtensions: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'zip'],
+                              );
+                              if (result != null && result.files.single.path != null) {
+                                setModalState(() {
+                                  selectedFilePath = result.files.single.path;
+                                  selectedFileName = result.files.single.name;
+                                  selectedFileSizeKb = (result.files.single.size / 1024).round();
+                                });
+                              }
+                            } catch (e) {
+                              if (ctx.mounted) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(
+                                  SnackBar(content: Text('Gagal memilih berkas: $e')),
+                                );
+                              }
+                            }
+                          }
+
+                          if (selectedFilePath == null) {
+                            return InkWell(
+                              onTap: pickFile,
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFFEFF6FF),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.file_upload_outlined,
+                                        color: Color(0xFF1E3A8A),
+                                        size: 28,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      'Pilih Berkas Dokumen dari Perangkat',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF1E3A8A),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    const Text(
+                                      'Mendukung PDF, DOC, DOCX, PPT, PPTX, ZIP (Maks. 25 MB)',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          } else {
+                            return Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFCBD5E1)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.insert_drive_file_outlined,
+                                      color: Color(0xFF1E3A8A),
+                                      size: 26,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          selectedFileName ?? 'Berkas Terpilih',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF0F172A),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          _formatFileSize(selectedFileSizeKb ?? 0),
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.refresh, size: 20, color: Color(0xFF1E3A8A)),
+                                    tooltip: 'Ganti Berkas',
+                                    onPressed: pickFile,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close, size: 20, color: Colors.red),
+                                    tooltip: 'Hapus Pilihan',
+                                    onPressed: () {
+                                      setModalState(() {
+                                        selectedFilePath = null;
+                                        selectedFileName = null;
+                                        selectedFileSizeKb = null;
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                        },
+                      )
+                    else
+                      TextField(
+                        controller: urlController,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Tautan Google Drive (URL) *',
+                          hintText: 'https://drive.google.com/...',
+                          prefixIcon: Icon(Icons.link),
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                      ),
                     const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
@@ -286,48 +546,85 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        icon: const Icon(Icons.cloud_upload),
-                        label: const Text('Unggah Modul', style: TextStyle(fontWeight: FontWeight.bold)),
+                        icon: Icon(sourceMode == 'FILE' ? Icons.cloud_upload : Icons.link),
+                        label: Text(
+                          sourceMode == 'FILE' ? 'Unggah Modul' : 'Simpan Tautan',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         onPressed: () async {
                           final title = titleController.text.trim();
-                          final path = filePathController.text.trim();
                           if (title.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Harap isi judul modul/soal.')),
                             );
                             return;
                           }
-                          if (path.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Harap masukkan path berkas yang akan diunggah.')),
+
+                          if (sourceMode == 'FILE') {
+                            if (selectedFilePath == null || selectedFilePath!.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Harap pilih berkas dokumen yang akan diunggah.')),
+                              );
+                              return;
+                            }
+
+                            Navigator.pop(ctx);
+                            final fileName = selectedFileName ?? selectedFilePath!.split(RegExp(r'[/\\]')).last;
+                            final success = await Provider.of<MaterialProvider>(context, listen: false)
+                                .uploadMaterial(
+                              title: title,
+                              subjectName: selectedSubject,
+                              category: selectedCat,
+                              educationLevel: selectedLevel,
+                              description: descController.text.trim(),
+                              filePath: selectedFilePath!,
+                              fileName: fileName,
                             );
-                            return;
-                          }
 
-                          Navigator.pop(ctx);
-                          final fileName = path.split(RegExp(r'[/\\]')).last;
-                          final success = await Provider.of<MaterialProvider>(context, listen: false)
-                              .uploadMaterial(
-                            title: title,
-                            subjectName: selectedSubject,
-                            category: selectedCat,
-                            educationLevel: selectedLevel,
-                            description: descController.text.trim(),
-                            filePath: path,
-                            fileName: fileName,
-                          );
-
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  success
-                                      ? 'Materi "$title" berhasil diunggah!'
-                                      : 'Gagal mengunggah materi.',
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    success
+                                        ? 'Materi "$title" berhasil diunggah!'
+                                        : 'Gagal mengunggah materi.',
+                                  ),
+                                  backgroundColor: success ? Colors.green : Colors.red,
                                 ),
-                                backgroundColor: success ? Colors.green : Colors.red,
-                              ),
+                              );
+                            }
+                          } else {
+                            final url = urlController.text.trim();
+                            if (url.isEmpty || !url.startsWith('http')) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Harap masukkan tautan Google Drive / URL yang valid (diawali http/https).')),
+                              );
+                              return;
+                            }
+
+                            Navigator.pop(ctx);
+                            final success = await Provider.of<MaterialProvider>(context, listen: false)
+                                .uploadMaterial(
+                              title: title,
+                              subjectName: selectedSubject,
+                              category: selectedCat,
+                              educationLevel: selectedLevel,
+                              description: descController.text.trim(),
+                              externalUrl: url,
                             );
+
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    success
+                                        ? 'Tautan materi "$title" berhasil disimpan!'
+                                        : 'Gagal menyimpan tautan materi.',
+                                  ),
+                                  backgroundColor: success ? Colors.green : Colors.red,
+                                ),
+                              );
+                            }
                           }
                         },
                       ),
@@ -553,6 +850,31 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                               ),
                                             ),
                                           ),
+                                          if (item.externalUrl != null && item.externalUrl!.isNotEmpty) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: Colors.teal.shade50,
+                                                borderRadius: BorderRadius.circular(6),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.cloud_outlined, size: 12, color: Colors.teal.shade700),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    'Google Drive',
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Colors.teal.shade700,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ],
@@ -562,33 +884,41 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                   onSelected: (val) {
                                     if (val == 'delete') {
                                       _showDeleteDialog(item);
-                                    } else if (val == 'open' && item.fileUrl != null) {
-                                      launchUrl(Uri.parse(item.fileUrl!), mode: LaunchMode.externalApplication);
+                                    } else if (val == 'open') {
+                                      final url = item.externalUrl ?? item.fileUrl;
+                                      if (url != null && url.isNotEmpty) {
+                                        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                      }
                                     }
                                   },
-                                  itemBuilder: (ctx) => [
-                                    if (item.fileUrl != null)
+                                  itemBuilder: (ctx) {
+                                    final url = item.externalUrl ?? item.fileUrl;
+                                    return [
+                                      if (url != null && url.isNotEmpty)
+                                        PopupMenuItem(
+                                          value: 'open',
+                                          child: Row(
+                                            children: [
+                                              const Icon(Icons.open_in_new, size: 18),
+                                              const SizedBox(width: 8),
+                                              Text(item.externalUrl != null && item.externalUrl!.isNotEmpty
+                                                  ? 'Buka Tautan'
+                                                  : 'Buka Berkas'),
+                                            ],
+                                          ),
+                                        ),
                                       const PopupMenuItem(
-                                        value: 'open',
+                                        value: 'delete',
                                         child: Row(
                                           children: [
-                                            Icon(Icons.open_in_new, size: 18),
+                                            Icon(Icons.delete, color: Colors.red, size: 18),
                                             SizedBox(width: 8),
-                                            Text('Buka Berkas'),
+                                            Text('Hapus', style: TextStyle(color: Colors.red)),
                                           ],
                                         ),
                                       ),
-                                    const PopupMenuItem(
-                                      value: 'delete',
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.delete, color: Colors.red, size: 18),
-                                          SizedBox(width: 8),
-                                          Text('Hapus', style: TextStyle(color: Colors.red)),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                    ];
+                                  },
                                 ),
                               ],
                             ),
@@ -612,10 +942,18 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                       style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                                     ),
                                     const SizedBox(width: 12),
-                                    const Icon(Icons.sd_storage, size: 14, color: Color(0xFF94A3B8)),
+                                    Icon(
+                                      item.externalUrl != null && item.externalUrl!.isNotEmpty
+                                          ? Icons.link
+                                          : Icons.sd_storage,
+                                      size: 14,
+                                      color: const Color(0xFF94A3B8),
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      _formatFileSize(item.fileSizeKb),
+                                      item.externalUrl != null && item.externalUrl!.isNotEmpty
+                                          ? 'Google Drive'
+                                          : _formatFileSize(item.fileSizeKb),
                                       style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                                     ),
                                   ],

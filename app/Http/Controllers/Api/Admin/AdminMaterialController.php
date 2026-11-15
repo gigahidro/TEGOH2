@@ -48,24 +48,39 @@ class AdminMaterialController extends Controller
             'category' => 'required|in:MATERI,BANK_SOAL',
             'education_level' => 'nullable|string|max:20',
             'description' => 'nullable|string',
-            'file' => 'required|file|mimes:pdf,doc,docx,ppt,pptx,zip|max:25600',
+            'file' => 'nullable|required_without:external_url|file|mimes:pdf,doc,docx,ppt,pptx,zip|max:25600',
+            'external_url' => 'nullable|required_without:file|url|max:1000',
         ]);
 
-        $file = $request->file('file');
-        $extension = strtolower($file->getClientOriginalExtension());
-        
+        $externalUrl = null;
+        $storagePath = null;
         $fileType = 'DOCUMENT';
-        if ($extension === 'pdf') {
-            $fileType = 'PDF';
-        } elseif (in_array($extension, ['ppt', 'pptx'])) {
-            $fileType = 'SLIDE';
+        $fileSizeKb = 0;
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $extension = strtolower($file->getClientOriginalExtension());
+            
+            $fileType = 'DOCUMENT';
+            if ($extension === 'pdf') {
+                $fileType = 'PDF';
+            } elseif (in_array($extension, ['ppt', 'pptx'])) {
+                $fileType = 'SLIDE';
+            }
+
+            $fileSizeKb = (int) round($file->getSize() / 1024);
+
+            $disk = config('filesystems.default');
+            $filename = Str::uuid() . '.' . $extension;
+            $storagePath = $file->storeAs('materials', $filename, $disk);
+        } else {
+            $externalUrl = $request->external_url;
+            $fileType = (str_contains(strtolower($externalUrl), 'drive.google.com') || str_contains(strtolower($externalUrl), 'docs.google.com'))
+                ? 'GDRIVE'
+                : 'LINK';
+            $storagePath = null;
+            $fileSizeKb = 0;
         }
-
-        $fileSizeKb = (int) round($file->getSize() / 1024);
-
-        $disk = config('filesystems.default');
-        $filename = Str::uuid() . '.' . $extension;
-        $storagePath = $file->storeAs('materials', $filename, $disk);
 
         $material = Material::create([
             'uploaded_by' => $request->user()->id,
@@ -74,6 +89,7 @@ class AdminMaterialController extends Controller
             'category' => $request->category,
             'education_level' => $request->education_level ?? 'SMA',
             'description' => $request->description,
+            'external_url' => $externalUrl,
             'storage_key' => $storagePath,
             'file_type' => $fileType,
             'file_size_kb' => $fileSizeKb,
@@ -92,7 +108,7 @@ class AdminMaterialController extends Controller
         $material = Material::findOrFail($id);
 
         $disk = config('filesystems.default');
-        if ($material->storage_key && Storage::disk($disk)->exists($material->storage_key)) {
+        if (!empty($material->storage_key) && Storage::disk($disk)->exists($material->storage_key)) {
             Storage::disk($disk)->delete($material->storage_key);
         }
 

@@ -65,21 +65,71 @@ const availableSubjects = computed(() => {
     ];
 });
 
+// Helper format tanggal YYYY-MM-DD sesuai waktu lokal
+const formatLocalDate = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+};
+
 // Tanggal awal (hari ini)
-const todayIso = new Date().toISOString().split('T')[0];
+const todayIso = formatLocalDate(new Date());
 
 // Strip Tanggal 14 Hari ke Depan
 const availableDates = computed(() => {
     const list = [];
     const base = new Date();
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes() + 60; // buffer 60 menit
+    const hasAnySlotsConfigured = (props.activeSlots || []).length > 0;
+
     for (let i = 0; i < 14; i++) {
         const d = new Date(base);
         d.setDate(base.getDate() + i);
-        const iso = d.toISOString().split('T')[0];
+        const iso = formatLocalDate(d);
         const dayOfWeek = d.getDay();
-        const hasTutorSlot = (props.activeSlots || []).some(
-            (slot) => slot.day_of_week === dayOfWeek && slot.is_active
-        );
+        const isToday = i === 0;
+
+        let hasTutorSlot = false;
+
+        if (hasAnySlotsConfigured) {
+            const tutorSlotsForDay = (props.activeSlots || []).filter(
+                (slot) => slot.day_of_week === dayOfWeek && slot.is_active
+            );
+
+            if (tutorSlotsForDay.length > 0) {
+                if (isToday) {
+                    // Periksa apakah masih ada slot hari ini yang >= currentMinutes
+                    hasTutorSlot = tutorSlotsForDay.some((slot) => {
+                        if (!slot.start_time || !slot.end_time) return false;
+                        const [startH, startM] = slot.start_time.substring(0, 5).split(':').map(Number);
+                        const [endH, endM] = slot.end_time.substring(0, 5).split(':').map(Number);
+                        const slotStartMin = startH * 60 + startM;
+                        const slotEndMin = endH * 60 + endM;
+                        for (let m = slotStartMin; m + 60 <= slotEndMin; m += 30) {
+                            if (m >= currentMinutes) return true;
+                        }
+                        return false;
+                    });
+                } else {
+                    hasTutorSlot = true;
+                }
+            }
+        } else {
+            // Fallback default jika tentor belum mengatur jadwal mingguan
+            if (isToday) {
+                const fallbackStarts = [
+                    '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:30', '19:00'
+                ];
+                hasTutorSlot = fallbackStarts.some((t) => {
+                    const [h, m] = t.split(':').map(Number);
+                    return (h * 60 + m) >= currentMinutes;
+                });
+            } else {
+                hasTutorSlot = true;
+            }
+        }
 
         list.push({
             dateIso: iso,
@@ -88,7 +138,7 @@ const availableDates = computed(() => {
             dayShort: dayNamesShort[dayOfWeek],
             dayNumber: d.getDate(),
             monthShort: monthNamesShort[d.getMonth()],
-            isToday: i === 0,
+            isToday,
             hasTutorSlot,
         });
     }
@@ -207,6 +257,16 @@ const gridTimeSlots = computed(() => {
         const endM = endTotalMin % 60;
         const timeEndStr = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
 
+        // Cek apakah slot sudah lewat waktu (khusus hari ini dengan buffer 60 menit)
+        let isPassed = false;
+        if (form.scheduled_date === todayIso) {
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes() + 60;
+            if (startTotalMin < currentMinutes) {
+                isPassed = true;
+            }
+        }
+
         // Cek bentrok dengan booking yang sudah ada
         const isBooked = (props.existingBookings || []).some((b) => {
             if (b.scheduled_date !== form.scheduled_date) return false;
@@ -215,11 +275,19 @@ const gridTimeSlots = computed(() => {
             return time < bEnd && timeEndStr > bStart;
         });
 
+        let status = 'available';
+        if (isPassed) {
+            status = 'passed';
+        } else if (isBooked) {
+            status = 'booked';
+        }
+
         return {
             time,
             timeEnd: timeEndStr,
-            status: isBooked ? 'booked' : 'available',
+            status,
             isBooked,
+            isPassed,
         };
     });
 });
@@ -441,7 +509,7 @@ const submit = () => {
                                         </div>
                                         <div class="flex items-center gap-1">
                                             <span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span>
-                                            <span>Terisi</span>
+                                            <span>Terisi / Lewat</span>
                                         </div>
                                     </div>
                                 </div>
@@ -476,6 +544,12 @@ const submit = () => {
                                                 class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold"
                                             >
                                                 Tersedia
+                                            </span>
+                                            <span
+                                                v-else-if="slot.status === 'passed'"
+                                                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-medium"
+                                            >
+                                                Lewat Waktu
                                             </span>
                                             <span
                                                 v-else

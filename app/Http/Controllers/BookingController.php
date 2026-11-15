@@ -6,6 +6,9 @@ use App\Actions\Bookings\CreateBookingAction;
 use App\Actions\Bookings\CheckinBookingAction;
 use App\Actions\Bookings\ConfirmBookingAction;
 use App\Actions\Bookings\CancelBookingAction;
+use App\Actions\Bookings\RequestRescheduleAction;
+use App\Actions\Bookings\ApproveRescheduleAction;
+use App\Actions\Bookings\RejectRescheduleAction;
 use App\Actions\Reviews\CreateReviewAction;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
@@ -150,6 +153,22 @@ class BookingController extends Controller
             $cancellationPreview = app(CancelBookingAction::class)->previewStudentCancellation($booking);
         }
 
+        // Ambil jadwal ketersediaan tentor (mingguan) untuk keperluan penjadwalan ulang
+        $activeSlots = DB::table('availability_slots')
+            ->where('tutor_id', $booking->tutor_id)
+            ->where('is_active', true)
+            ->orderBy('day_of_week')
+            ->get();
+
+        // Ambil existing bookings tentor 14 hari ke depan untuk menandai slot terisi
+        $existingBookings = DB::table('bookings')
+            ->where('tutor_id', $booking->tutor_id)
+            ->where('scheduled_date', '>=', now()->toDateString())
+            ->where('scheduled_date', '<=', now()->addDays(14)->toDateString())
+            ->whereNotIn('status', ['CANCELLED'])
+            ->select('id', 'scheduled_date', 'start_time', 'end_time', 'status')
+            ->get();
+
         return Inertia::render('Student/Booking/Show', [
             'booking' => $booking,
             'isTutor' => $isTutor,
@@ -161,6 +180,8 @@ class BookingController extends Controller
             'studentWalletBalance' => $isStudent ? (float) ($user->wallet_balance ?? 0) : 0,
             'midtransClientKey' => config('services.midtrans.client_key'),
             'midtransIsProduction' => $isProduction,
+            'activeSlots' => $activeSlots,
+            'existingBookings' => $existingBookings,
         ]);
     }
 
@@ -418,5 +439,40 @@ class BookingController extends Controller
 
         return redirect()->route('student.booking.show', $booking->id)
             ->with('success', 'Pembayaran berhasil disimulasikan!');
+    }
+
+    public function requestReschedule(Request $request, $id, RequestRescheduleAction $action)
+    {
+        $validated = $request->validate([
+            'proposed_date' => ['required', 'date'],
+            'proposed_start_time' => ['required', 'string'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'proposed_date.required' => 'Tanggal jadwal baru wajib diisi.',
+            'proposed_date.date' => 'Format tanggal tidak valid.',
+            'proposed_start_time.required' => 'Jam mulai jadwal baru wajib diisi.',
+            'reason.max' => 'Alasan maksimal 1000 karakter.',
+        ]);
+
+        $booking = Booking::with('tutor')->findOrFail($id);
+        $action->execute($booking, $request->user(), $validated);
+
+        return back()->with('success', 'Pengajuan jadwal ulang berhasil dikirim dan menunggu persetujuan.');
+    }
+
+    public function approveReschedule(Request $request, $id, ApproveRescheduleAction $action)
+    {
+        $booking = Booking::with(['tutor', 'transaction'])->findOrFail($id);
+        $action->execute($booking, $request->user());
+
+        return back()->with('success', 'Jadwal ulang berhasil disetujui. Jadwal bimbingan telah diperbarui.');
+    }
+
+    public function rejectReschedule(Request $request, $id, RejectRescheduleAction $action)
+    {
+        $booking = Booking::with('tutor')->findOrFail($id);
+        $action->execute($booking, $request->user());
+
+        return back()->with('success', 'Pengajuan jadwal ulang telah ditolak.');
     }
 }

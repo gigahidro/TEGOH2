@@ -3,7 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import Modal from '@/Components/Modal.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -26,6 +26,14 @@ const props = defineProps({
     studentWalletBalance: Number,
     midtransClientKey: String,
     midtransIsProduction: Boolean,
+    activeSlots: {
+        type: Array,
+        default: () => [],
+    },
+    existingBookings: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const statusLabels = {
@@ -478,6 +486,377 @@ const disputeConclusion = computed(() => {
     }
     return null;
 });
+
+// ========================================================
+// JADWAL ULANG (RESCHEDULE) LOGIC & STATE
+// ========================================================
+const formatLocalDate = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+};
+
+const todayIso = formatLocalDate(new Date());
+
+const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const dayNamesShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+const formatDisplayDate = (dateStr) => {
+    if (!dateStr) return '-';
+    try {
+        const parts = String(dateStr).split('T')[0].split('-');
+        if (parts.length === 3) {
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return d.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+    } catch (e) {
+        return dateStr;
+    }
+};
+
+const formatTimeRange = (start, end) => {
+    if (!start) return '-';
+    const s = String(start).slice(0, 5);
+    const e = end ? String(end).slice(0, 5) : '';
+    return e ? `${s} - ${e} WIB` : `${s} WIB`;
+};
+
+// Sesi berjarak minimal 2 jam dari sekarang (> H-2 jam)
+const isMoreThan2HoursBeforeSession = computed(() => {
+    if (!props.booking.scheduled_date || !props.booking.start_time) return false;
+    try {
+        const datePart = String(props.booking.scheduled_date).split('T')[0];
+        const timePart = String(props.booking.start_time).slice(0, 8);
+        const sessionDateTime = new Date(`${datePart}T${timePart}`);
+        const diffMs = sessionDateTime.getTime() - Date.now();
+        const diffMinutes = diffMs / (1000 * 60);
+        return diffMinutes >= 120;
+    } catch (e) {
+        return false;
+    }
+});
+
+const isReschedulePending = computed(() => {
+    return props.booking.reschedule_status === 'PENDING_APPROVAL';
+});
+
+// Pihak penerima permohonan jadwal ulang (butuh persetujuan)
+const isRescheduleReceiver = computed(() => {
+    if (!isReschedulePending.value) return false;
+    if (props.booking.reschedule_requested_by === 'STUDENT' && props.isTutor) return true;
+    if (props.booking.reschedule_requested_by === 'TUTOR' && !props.isTutor) return true;
+    return false;
+});
+
+// Pihak pengaju permohonan jadwal ulang (menunggu tanggapan lawan)
+const isRescheduleRequester = computed(() => {
+    if (!isReschedulePending.value) return false;
+    if (props.booking.reschedule_requested_by === 'STUDENT' && !props.isTutor) return true;
+    if (props.booking.reschedule_requested_by === 'TUTOR' && props.isTutor) return true;
+    return false;
+});
+
+const requesterDisplayName = computed(() => {
+    if (props.booking.reschedule_requested_by === 'STUDENT') {
+        return props.booking.student?.name || 'Murid';
+    }
+    return props.booking.tutor?.user?.name || 'Tentor';
+});
+
+const receiverDisplayName = computed(() => {
+    if (props.booking.reschedule_requested_by === 'STUDENT') {
+        return props.booking.tutor?.user?.name || 'Tentor';
+    }
+    return props.booking.student?.name || 'Murid';
+});
+
+// Tombol Ajukan Jadwal Ulang aktif jika PAID/CONFIRMED_BY_TUTOR, belum check-in, bukan pending approval, dan > H-2 jam
+const canRequestReschedule = computed(() => {
+    return ['PAID', 'CONFIRMED_BY_TUTOR'].includes(props.booking.status)
+        && props.booking.reschedule_status !== 'PENDING_APPROVAL'
+        && !props.booking.checked_in_at
+        && isMoreThan2HoursBeforeSession.value;
+});
+
+// Jika sesi sudah < H-2 jam
+const isRescheduleClosedDueToTime = computed(() => {
+    return ['PAID', 'CONFIRMED_BY_TUTOR'].includes(props.booking.status)
+        && props.booking.reschedule_status !== 'PENDING_APPROVAL'
+        && !props.booking.checked_in_at
+        && !isMoreThan2HoursBeforeSession.value;
+});
+
+// Aksi Reschedule
+const isApprovingReschedule = ref(false);
+const isRejectingReschedule = ref(false);
+
+const approveReschedule = () => {
+    if (confirm('Konfirmasi Jadwal Ulang:\n\nSetujui pengalihan sesi bimbingan ke jadwal baru yang diajukan?')) {
+        isApprovingReschedule.value = true;
+        router.post(route('booking.reschedule.approve', props.booking.id), {}, {
+            preserveScroll: true,
+            onFinish: () => {
+                isApprovingReschedule.value = false;
+            }
+        });
+    }
+};
+
+const rejectReschedule = () => {
+    if (confirm('Konfirmasi Penolakan:\n\nTolak pengajuan jadwal ulang ini? Sesi bimbingan akan tetap berjalan sesuai jadwal semula.')) {
+        isRejectingReschedule.value = true;
+        router.post(route('booking.reschedule.reject', props.booking.id), {}, {
+            preserveScroll: true,
+            onFinish: () => {
+                isRejectingReschedule.value = false;
+            }
+        });
+    }
+};
+
+// Modal Reschedule
+const showRescheduleModal = ref(false);
+const rescheduleForm = useForm({
+    proposed_date: '',
+    proposed_start_time: '',
+    reason: '',
+});
+
+// Strip 14 Hari ke Depan
+const availableRescheduleDates = computed(() => {
+    const list = [];
+    const base = new Date();
+    const now = new Date();
+    const currentMinutesPlus2Hours = now.getHours() * 60 + now.getMinutes() + 120;
+    const hasAnySlotsConfigured = (props.activeSlots || []).length > 0;
+    const durationMin = Math.round(Number(props.booking.total_hours || 2) * 60);
+
+    for (let i = 0; i < 14; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const iso = formatLocalDate(d);
+        const dayOfWeek = d.getDay();
+        const isToday = i === 0;
+
+        let hasTutorSlot = false;
+
+        if (hasAnySlotsConfigured) {
+            const tutorSlotsForDay = (props.activeSlots || []).filter(
+                (slot) => slot.day_of_week === dayOfWeek && slot.is_active
+            );
+
+            if (tutorSlotsForDay.length > 0) {
+                if (isToday) {
+                    hasTutorSlot = tutorSlotsForDay.some((slot) => {
+                        if (!slot.start_time || !slot.end_time) return false;
+                        const [startH, startM] = slot.start_time.substring(0, 5).split(':').map(Number);
+                        const [endH, endM] = slot.end_time.substring(0, 5).split(':').map(Number);
+                        const slotStartMin = startH * 60 + startM;
+                        const slotEndMin = endH * 60 + endM;
+                        for (let m = slotStartMin; m + durationMin <= slotEndMin; m += 30) {
+                            if (m >= currentMinutesPlus2Hours) return true;
+                        }
+                        return false;
+                    });
+                } else {
+                    hasTutorSlot = true;
+                }
+            }
+        } else {
+            if (isToday) {
+                const fallbackStarts = [
+                    '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:30', '19:00'
+                ];
+                hasTutorSlot = fallbackStarts.some((t) => {
+                    const [h, m] = t.split(':').map(Number);
+                    return (h * 60 + m) >= currentMinutesPlus2Hours;
+                });
+            } else {
+                hasTutorSlot = true;
+            }
+        }
+
+        list.push({
+            dateIso: iso,
+            dayOfWeek,
+            dayName: dayNames[dayOfWeek],
+            dayShort: dayNamesShort[dayOfWeek],
+            dayNumber: d.getDate(),
+            monthShort: monthNamesShort[d.getMonth()],
+            isToday,
+            hasTutorSlot,
+        });
+    }
+    return list;
+});
+
+// Grid Slot Jam Mulai yang Tersedia
+const rescheduleTimeSlots = computed(() => {
+    if (!rescheduleForm.proposed_date) return [];
+
+    const selectedParts = rescheduleForm.proposed_date.split('-');
+    const selectedD = new Date(Number(selectedParts[0]), Number(selectedParts[1]) - 1, Number(selectedParts[2]));
+    const dayOfWeek = selectedD.getDay();
+
+    const tutorSlotsForDay = (props.activeSlots || []).filter(
+        (s) => s.day_of_week === dayOfWeek && s.is_active
+    );
+    const hasAnySlotsConfigured = (props.activeSlots || []).length > 0;
+
+    if (hasAnySlotsConfigured && tutorSlotsForDay.length === 0) {
+        return [];
+    }
+
+    const candidateTimes = new Set();
+    const durationMin = Math.round(Number(props.booking.total_hours || 2) * 60);
+
+    if (hasAnySlotsConfigured) {
+        tutorSlotsForDay.forEach((slot) => {
+            if (!slot.start_time || !slot.end_time) return;
+            const [startH, startM] = slot.start_time.substring(0, 5).split(':').map(Number);
+            const [endH, endM] = slot.end_time.substring(0, 5).split(':').map(Number);
+            const slotStartMin = startH * 60 + startM;
+            const slotEndMin = endH * 60 + endM;
+
+            for (let m = slotStartMin; m + durationMin <= slotEndMin; m += 30) {
+                const hStr = String(Math.floor(m / 60)).padStart(2, '0');
+                const mStr = String(m % 60).padStart(2, '0');
+                candidateTimes.add(`${hStr}:${mStr}`);
+            }
+        });
+    } else {
+        const fallbackStarts = [
+            '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:30', '19:00'
+        ];
+        fallbackStarts.forEach((t) => {
+            const [h, m] = t.split(':').map(Number);
+            const startMin = h * 60 + m;
+            if (startMin + durationMin <= 21 * 60) {
+                candidateTimes.add(t);
+            }
+        });
+    }
+
+    const sortedTimes = Array.from(candidateTimes).sort((a, b) => a.localeCompare(b));
+
+    return sortedTimes.map((time) => {
+        const [h, m] = time.split(':').map(Number);
+        const startTotalMin = h * 60 + m;
+        const endTotalMin = startTotalMin + durationMin;
+        const endH = Math.floor(endTotalMin / 60);
+        const endM = endTotalMin % 60;
+        const timeEndStr = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+
+        // Syarat 1: Jika memilih hari ini, wajib berjarak minimal 2 jam (> now + 120 menit)
+        let isPassed = false;
+        if (rescheduleForm.proposed_date === todayIso) {
+            const now = new Date();
+            const currentMinutesPlus2Hours = now.getHours() * 60 + now.getMinutes() + 120;
+            if (startTotalMin < currentMinutesPlus2Hours) {
+                isPassed = true;
+            }
+        }
+
+        // Syarat 2: Filter bentrok dengan existingBookings (kecuali pesanan ini sendiri)
+        const isBooked = (props.existingBookings || []).some((b) => {
+            if (b.id === props.booking.id) return false;
+            if (b.scheduled_date !== rescheduleForm.proposed_date) return false;
+            const bStart = b.start_time.substring(0, 5);
+            const bEnd = b.end_time.substring(0, 5);
+            return time < bEnd && timeEndStr > bStart;
+        });
+
+        let status = 'available';
+        if (isPassed) {
+            status = 'passed';
+        } else if (isBooked) {
+            status = 'booked';
+        }
+
+        return {
+            time,
+            timeEnd: timeEndStr,
+            status,
+            isBooked,
+            isPassed,
+        };
+    });
+});
+
+const proposedSessionEndTime = computed(() => {
+    if (!rescheduleForm.proposed_start_time) return '';
+    const parts = rescheduleForm.proposed_start_time.split(':');
+    const hours = parseInt(parts[0], 10);
+    const minutes = parseInt(parts[1] || '0', 10);
+    const totalMinutes = hours * 60 + minutes + Math.round(Number(props.booking.total_hours || 2) * 60);
+    const endH = Math.floor(totalMinutes / 60);
+    const endM = totalMinutes % 60;
+    return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+});
+
+const openRescheduleModal = () => {
+    rescheduleForm.reset();
+    const firstActive = availableRescheduleDates.value.find((d) => d.hasTutorSlot && !d.isToday)
+        || availableRescheduleDates.value.find((d) => d.hasTutorSlot)
+        || availableRescheduleDates.value[1]
+        || availableRescheduleDates.value[0];
+
+    rescheduleForm.proposed_date = firstActive ? firstActive.dateIso : todayIso;
+    rescheduleForm.proposed_start_time = '';
+    rescheduleForm.reason = '';
+
+    const firstSlot = rescheduleTimeSlots.value.find((s) => s.status === 'available');
+    if (firstSlot) {
+        rescheduleForm.proposed_start_time = firstSlot.time;
+    }
+
+    showRescheduleModal.value = true;
+};
+
+const closeRescheduleModal = () => {
+    showRescheduleModal.value = false;
+    rescheduleForm.reset();
+};
+
+const submitReschedule = () => {
+    if (rescheduleForm.reason.trim().length < 5) {
+        alert('Mohon tuliskan alasan jadwal ulang minimal 5 karakter.');
+        return;
+    }
+
+    rescheduleForm.post(route('booking.reschedule.request', props.booking.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showRescheduleModal.value = false;
+            rescheduleForm.reset();
+        },
+    });
+};
+
+watch(
+    () => rescheduleForm.proposed_date,
+    () => {
+        rescheduleForm.proposed_start_time = '';
+        const firstAvail = rescheduleTimeSlots.value.find((s) => s.status === 'available');
+        if (firstAvail) {
+            rescheduleForm.proposed_start_time = firstAvail.time;
+        }
+    }
+);
 </script>
 
 <template>
@@ -523,6 +902,9 @@ const disputeConclusion = computed(() => {
                         <span :class="['px-4 py-2 rounded-2xl text-xs font-black border tracking-wide uppercase', currentStatus.bg, currentStatus.text, currentStatus.border]">
                             {{ currentStatus.label }}
                         </span>
+                        <span v-if="booking.reschedule_status === 'PENDING_APPROVAL'" class="px-3 py-1.5 rounded-2xl text-xs font-bold border tracking-wide uppercase bg-amber-400 text-slate-900 border-amber-300">
+                            Jadwal Ulang Diajukan
+                        </span>
                     </div>
                 </div>
             </div>
@@ -530,13 +912,163 @@ const disputeConclusion = computed(() => {
 
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6 print:m-0 print:p-6 print:max-w-full">
             <!-- ======================================================== -->
+            <!-- SECTION: STATUS / KARTU PENGAJUAN JADWAL ULANG          -->
+            <!-- ======================================================== -->
+            <!-- 1. KARTU PERMINTAAN JADWAL ULANG (SISI PENERIMA: BUTUH PERSETUJUAN) -->
+            <div
+                v-if="isRescheduleReceiver"
+                class="bg-white rounded-2xl p-6 sm:p-7 border border-[#355982]/20 shadow-sm print:hidden"
+            >
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#355982]/10 text-[#355982] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                                Menunggu Tanggapan Anda
+                            </span>
+                            <h3 class="text-base font-bold text-slate-900 mt-0.5">Permintaan Jadwal Ulang Sesi</h3>
+                            <p class="text-xs text-slate-500">Diajukan oleh <strong class="text-slate-700 font-semibold">{{ requesterDisplayName }}</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perbandingan Waktu: Jadwal Semula vs Jadwal Baru -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-4">
+                    <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Jadwal Semula</span>
+                        <div class="text-xs font-bold text-slate-800">
+                            {{ formatDisplayDate(booking.scheduled_date) }}
+                        </div>
+                        <div class="text-xs text-slate-600">
+                            Pukul {{ formatTimeRange(booking.start_time, booking.end_time) }} ({{ booking.total_hours }} Jam)
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-xl space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Jadwal Baru yang Diajukan</span>
+                            <span class="text-[10px] font-semibold text-emerald-700 bg-white/80 px-2 py-0.5 rounded border border-emerald-200">Pengajuan</span>
+                        </div>
+                        <div class="text-xs font-bold text-emerald-950">
+                            {{ formatDisplayDate(booking.reschedule_proposed_date) }}
+                        </div>
+                        <div class="text-xs text-emerald-800">
+                            Pukul {{ formatTimeRange(booking.reschedule_proposed_start_time, booking.reschedule_proposed_end_time) }} ({{ booking.total_hours }} Jam)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alasan Pengajuan -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 mb-4">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Alasan Pengajuan:</div>
+                    <p class="italic leading-relaxed whitespace-pre-wrap">"{{ booking.reschedule_reason || 'Tidak ada catatan alasan khusus.' }}"</p>
+                </div>
+
+                <!-- Aksi: Setujui atau Tolak -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                    <button
+                        type="button"
+                        @click="rejectReschedule"
+                        :disabled="isRejectingReschedule || isApprovingReschedule"
+                        class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300 font-semibold text-xs rounded-lg transition shadow-2xs text-center cursor-pointer disabled:opacity-50"
+                    >
+                        <span v-if="isRejectingReschedule">Memproses...</span>
+                        <span v-else>Tolak</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="approveReschedule"
+                        :disabled="isApprovingReschedule || isRejectingReschedule"
+                        class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-lg shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        <span v-if="isApprovingReschedule">Menyetujui...</span>
+                        <span v-else>Setujui Jadwal Ulang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. BANNER INFORMATIF (SISI PENGAJU: MENUNGGU PERSETUJUAN LAWAN) -->
+            <div
+                v-else-if="isRescheduleRequester"
+                class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 sm:p-6 text-amber-900 print:hidden"
+            >
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <h3 class="text-sm font-bold text-amber-950">
+                                Pengajuan Jadwal Ulang Sedang Menunggu Persetujuan {{ receiverDisplayName }}
+                            </h3>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200 self-start sm:self-auto">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                <span>Menunggu Persetujuan</span>
+                            </span>
+                        </div>
+                        <p class="text-xs text-amber-900 leading-relaxed">
+                            Jadwal baru yang diajukan: <strong>{{ formatDisplayDate(booking.reschedule_proposed_date) }}</strong> pukul <strong>{{ formatTimeRange(booking.reschedule_proposed_start_time, booking.reschedule_proposed_end_time) }}</strong>.
+                        </p>
+                        <div v-if="booking.reschedule_reason" class="text-xs text-amber-800 bg-white/70 p-3 rounded-lg border border-amber-200/70 italic">
+                            Alasan: "{{ booking.reschedule_reason }}"
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. NOTIFIKASI JADWAL ULANG BERHASIL DISETUJUI -->
+            <div
+                v-else-if="booking.reschedule_status === 'APPROVED'"
+                class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 print:hidden flex items-start gap-3"
+            >
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                </div>
+                <div class="text-xs text-emerald-900">
+                    <span class="font-bold block">Jadwal Sesi Berhasil Diperbarui</span>
+                    <span>Jadwal bimbingan telah disesuaikan ke tanggal <strong>{{ formatDisplayDate(booking.scheduled_date) }}</strong> pukul <strong>{{ formatTimeRange(booking.start_time, booking.end_time) }}</strong> atas persetujuan kedua belah pihak.</span>
+                </div>
+            </div>
+
+            <!-- 4. NOTIFIKASI JADWAL ULANG DITOLAK -->
+            <div
+                v-else-if="booking.reschedule_status === 'REJECTED'"
+                class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 print:hidden flex items-start gap-3 text-xs text-slate-700"
+            >
+                <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-slate-900 block">Pengajuan Jadwal Ulang Tidak Disetujui</span>
+                    <span>Pengajuan jadwal ulang sebelumnya telah ditolak. Sesi bimbingan tetap berpedoman pada jadwal yang tertera.</span>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
             <!-- SECTION 1: MENUNGGU PEMBAYARAN (PENDING_PAYMENT)        -->
             <!-- ======================================================== -->
             <div v-if="booking.status === 'PENDING_PAYMENT'" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
                 <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
                     <div>
                         <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">⏳</span>
+                            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                            </div>
                             <div>
                                 <h3 class="font-black text-slate-900 text-lg">Menunggu Pembayaran</h3>
                                 <p class="text-xs text-slate-500 mt-0.5">Selesaikan pembayaran sebelum slot jadwal tentor dilepas.</p>
@@ -843,6 +1375,17 @@ const disputeConclusion = computed(() => {
 
                     <div v-if="!booking.student_confirmed_at" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
                         <button
+                            v-if="canRequestReschedule"
+                            type="button"
+                            @click="openRescheduleModal"
+                            class="px-4 py-2.5 bg-white hover:bg-slate-50 text-[#355982] border border-[#355982]/30 hover:border-[#355982] font-semibold text-xs rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs text-center"
+                        >
+                            <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
+                            </svg>
+                            <span>Ajukan Jadwal Ulang</span>
+                        </button>
+                        <button
                             type="button"
                             @click="openCancelModal"
                             class="px-4 py-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 font-semibold text-xs rounded-lg transition cursor-pointer text-center"
@@ -856,6 +1399,9 @@ const disputeConclusion = computed(() => {
                         >
                             <span>Konfirmasi Sesi Selesai</span>
                         </button>
+                    </div>
+                    <div v-if="isRescheduleClosedDueToTime && !booking.student_confirmed_at" class="text-[11px] text-slate-400 text-right">
+                        Pengajuan jadwal ulang mandiri telah ditutup karena sesi dimulai dalam kurang dari 2 jam. Silakan koordinasikan via fitur chat.
                     </div>
                 </div>
 
@@ -877,6 +1423,17 @@ const disputeConclusion = computed(() => {
                         </div>
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
                             <button
+                                v-if="canRequestReschedule"
+                                type="button"
+                                @click="openRescheduleModal"
+                                class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-50 text-[#355982] border border-[#355982]/30 hover:border-[#355982] font-semibold text-xs rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs text-center"
+                            >
+                                <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
+                                </svg>
+                                <span>Ajukan Jadwal Ulang</span>
+                            </button>
+                            <button
                                 type="button"
                                 @click="checkinByTutor"
                                 class="w-full sm:w-auto px-5 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] transition cursor-pointer flex items-center justify-center gap-2"
@@ -894,6 +1451,9 @@ const disputeConclusion = computed(() => {
                                 Batalkan Sesi (Darurat)
                             </button>
                         </div>
+                    </div>
+                    <div v-if="isRescheduleClosedDueToTime && !booking.checked_in_at" class="text-[11px] text-slate-400 text-right">
+                        Pengajuan jadwal ulang mandiri telah ditutup karena sesi dimulai dalam kurang dari 2 jam. Silakan koordinasikan via fitur chat.
                     </div>
 
                     <!-- Tahap 2: Sudah Check-in (atau Buka Input PIN Langsung) -->
@@ -1203,7 +1763,10 @@ const disputeConclusion = computed(() => {
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#355982] border border-[#355982]/30 rounded-xl text-xs font-bold hover:bg-[#355982]/5 transition shadow-2xs"
                             >
-                                🗺️ Buka Rute di Google Maps &rarr;
+                                <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.688A1.125 1.125 0 0 0 3 6.694v13.06c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
+                                </svg>
+                                <span>Buka Rute di Google Maps &rarr;</span>
                             </a>
                         </div>
                     </div>
@@ -1236,12 +1799,26 @@ const disputeConclusion = computed(() => {
             </div>
 
             <!-- Action Buttons Footer (Hidden on Print) -->
-            <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2 print:hidden">
+            <div class="flex flex-col sm:flex-row justify-end items-stretch sm:items-center gap-3 pt-2 print:hidden">
+                <button
+                    v-if="canRequestReschedule"
+                    type="button"
+                    @click="openRescheduleModal"
+                    class="px-5 py-3 bg-white hover:bg-slate-50 text-[#355982] border border-[#355982]/30 hover:border-[#355982] font-semibold text-xs rounded-xl shadow-2xs transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
+                    </svg>
+                    <span>Ajukan Jadwal Ulang</span>
+                </button>
                 <Link
                     :href="route('chat.show', booking.id)"
-                    class="px-6 py-3.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md shadow-[#355982]/20 hover:bg-[#284464] transition text-center flex items-center justify-center gap-2"
+                    class="px-6 py-3 bg-[#355982] text-white font-semibold text-xs rounded-xl shadow-sm hover:bg-[#284464] transition text-center flex items-center justify-center gap-2"
                 >
-                    💬 Buka Ruang Chat {{ isTutor ? 'Murid' : 'Tentor' }}
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.974-.94 6.342 6.342 0 0 0 .601-2.457C3.36 16.12 3 14.15 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                    </svg>
+                    <span>Buka Ruang Chat {{ isTutor ? 'Murid' : 'Tentor' }}</span>
                 </Link>
             </div>
         </div>
@@ -1484,6 +2061,160 @@ const disputeConclusion = computed(() => {
                         >
                             <span v-if="disputeForm.processing">Mengirim...</span>
                             <span v-else>Kirim Laporan Sengketa</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </Modal>
+
+        <!-- ======================================================== -->
+        <!-- MODAL: AJUKAN JADWAL ULANG SESI (RESCHEDULE MODAL)        -->
+        <!-- ======================================================== -->
+        <Modal :show="showRescheduleModal" @close="closeRescheduleModal" maxWidth="2xl">
+            <div class="p-6 sm:p-7">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Ajukan Jadwal Ulang Sesi</h3>
+                        <p class="text-xs text-slate-500">Pilih tanggal dan jam baru sesuai ketersediaan tentor (Durasi: {{ booking.total_hours }} Jam)</p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeRescheduleModal"
+                        class="text-slate-400 hover:text-slate-700 font-bold text-base p-1 cursor-pointer"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Info Jadwal Sesi Saat Ini -->
+                <div class="mb-5 p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                    <span class="text-slate-500 font-medium">Jadwal Sesi Saat Ini:</span>
+                    <span class="font-bold text-slate-800">
+                        {{ formatDisplayDate(booking.scheduled_date) }}, {{ formatTimeRange(booking.start_time, booking.end_time) }}
+                    </span>
+                </div>
+
+                <form @submit.prevent="submitReschedule" class="space-y-5">
+                    <!-- 1. Pilihan Tanggal (14 Hari ke Depan) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-semibold text-slate-700">
+                                1. Pilih Tanggal Baru (14 Hari ke Depan)
+                            </label>
+                            <span class="text-[11px] text-slate-400">Titik hijau menandai hari aktif tentor</span>
+                        </div>
+                        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                            <button
+                                type="button"
+                                v-for="d in availableRescheduleDates"
+                                :key="d.dateIso"
+                                @click="rescheduleForm.proposed_date = d.dateIso"
+                                :class="[
+                                    'p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center justify-center relative',
+                                    rescheduleForm.proposed_date === d.dateIso
+                                        ? 'bg-[#355982] text-white border-[#355982] shadow-xs'
+                                        : (d.hasTutorSlot
+                                            ? 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                                            : 'bg-slate-50/70 text-slate-400 border-slate-100')
+                                ]"
+                            >
+                                <span class="text-[10px] font-medium" :class="rescheduleForm.proposed_date === d.dateIso ? 'text-white/80' : 'text-slate-500'">
+                                    {{ d.dayShort }}
+                                </span>
+                                <span class="text-base font-bold my-0.5">
+                                    {{ d.dayNumber }}
+                                </span>
+                                <span class="text-[10px]" :class="rescheduleForm.proposed_date === d.dateIso ? 'text-white/80' : 'text-slate-400'">
+                                    {{ d.monthShort }}
+                                </span>
+                                <span
+                                    v-if="d.hasTutorSlot && rescheduleForm.proposed_date !== d.dateIso"
+                                    class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1"
+                                    title="Tersedia slot jadwal"
+                                ></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Pilihan Jam Mulai -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-semibold text-slate-700">
+                                2. Pilih Jam Mulai
+                            </label>
+                            <span v-if="rescheduleForm.proposed_start_time" class="text-xs font-bold text-[#355982]">
+                                Selesai: {{ proposedSessionEndTime }} WIB ({{ booking.total_hours }} Jam)
+                            </span>
+                        </div>
+
+                        <div v-if="rescheduleTimeSlots.length > 0" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-52 overflow-y-auto pr-1">
+                            <button
+                                type="button"
+                                v-for="slot in rescheduleTimeSlots"
+                                :key="slot.time"
+                                @click="slot.status === 'available' ? rescheduleForm.proposed_start_time = slot.time : null"
+                                :disabled="slot.status !== 'available'"
+                                :class="[
+                                    'py-2.5 px-3 rounded-lg border text-xs font-medium transition cursor-pointer flex flex-col items-center justify-center',
+                                    rescheduleForm.proposed_start_time === slot.time
+                                        ? 'bg-[#355982] text-white border-[#355982] shadow-xs font-bold'
+                                        : (slot.status === 'available'
+                                            ? 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                                            : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60')
+                                ]"
+                            >
+                                <span>{{ slot.time }} - {{ slot.timeEnd }}</span>
+                                <span v-if="slot.isBooked" class="text-[9px] text-rose-500 font-semibold mt-0.5">Sudah Terisi</span>
+                                <span v-else-if="slot.isPassed" class="text-[9px] text-slate-400 mt-0.5">&lt; 2 Jam</span>
+                            </button>
+                        </div>
+                        <div v-else class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center text-xs text-slate-500">
+                            Tidak ada slot waktu tersedia pada tanggal ini. Silakan pilih tanggal lain.
+                        </div>
+                        <div v-if="rescheduleForm.errors.proposed_start_time" class="text-rose-600 text-[11px] mt-1.5 font-semibold">
+                            {{ rescheduleForm.errors.proposed_start_time }}
+                        </div>
+                    </div>
+
+                    <!-- 3. Alasan Jadwal Ulang -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            3. Alasan Jadwal Ulang <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea
+                            v-model="rescheduleForm.reason"
+                            rows="3"
+                            placeholder="Tuliskan alasan pengajuan jadwal ulang (minimal 5 karakter, misal: ada ujian kampus mendadak, keperluan keluarga mendesak)..."
+                            class="w-full text-xs rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-slate-50/50 p-3 leading-relaxed"
+                            required
+                        ></textarea>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Wajib diisi agar pihak lawan memahami alasan permohonan.</span>
+                            <span :class="rescheduleForm.reason.trim().length >= 5 ? 'text-emerald-600 font-semibold' : 'text-slate-400'">
+                                {{ rescheduleForm.reason.trim().length }} / min. 5 karakter
+                            </span>
+                        </div>
+                        <div v-if="rescheduleForm.errors.reason" class="text-rose-600 text-[11px] mt-1 font-semibold">
+                            {{ rescheduleForm.errors.reason }}
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button
+                            type="button"
+                            @click="closeRescheduleModal"
+                            class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="rescheduleForm.processing || !rescheduleForm.proposed_date || !rescheduleForm.proposed_start_time || rescheduleForm.reason.trim().length < 5"
+                            class="px-5 py-2.5 bg-[#355982] text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-[#284464] disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
+                        >
+                            <span v-if="rescheduleForm.processing">Mengirim Pengajuan...</span>
+                            <span v-else>Kirim Pengajuan Jadwal Ulang</span>
                         </button>
                     </div>
                 </form>

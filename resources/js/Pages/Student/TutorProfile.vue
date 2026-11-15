@@ -25,12 +25,46 @@ const dayLabels = {
     6: 'Sabtu',
 };
 
-const getNextDateForDay = (dayOfWeek) => {
+const isSessionPassedToday = (sessionStartTime) => {
+    if (!sessionStartTime) return false;
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes() + 60; // buffer 60 menit
+    const [h, m] = sessionStartTime.substring(0, 5).split(':').map(Number);
+    return (h * 60 + m) < currentMinutes;
+};
+
+const hasActiveUpcomingSessionsToday = (day) => {
+    if (!day || !day.is_active) return false;
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes() + 60; // buffer 60 menit
+
+    if (day.sessions && day.sessions.length > 0) {
+        return day.sessions.some((s) => {
+            if (!s.start_time) return false;
+            const [h, m] = s.start_time.substring(0, 5).split(':').map(Number);
+            return (h * 60 + m) >= currentMinutes;
+        });
+    }
+
+    if (day.start_time) {
+        const [h, m] = day.start_time.substring(0, 5).split(':').map(Number);
+        return (h * 60 + m) >= currentMinutes;
+    }
+
+    return false;
+};
+
+const getNextDateForDay = (dayOfWeek, dayObj = null) => {
     const now = new Date();
     const currentDay = now.getDay();
     let diff = dayOfWeek - currentDay;
     if (diff < 0) {
         diff += 7;
+    } else if (diff === 0) {
+        const targetDay = dayObj || (props.availabilitySlots || []).find((d) => d.day_of_week === dayOfWeek);
+        if (targetDay && !hasActiveUpcomingSessionsToday(targetDay)) {
+            diff += 7;
+        }
     }
     const target = new Date();
     target.setDate(now.getDate() + diff);
@@ -41,8 +75,19 @@ const getNextDateForDay = (dayOfWeek) => {
 };
 
 const getTutorStartTimeForDay = (day) => {
-    if (day.sessions && day.sessions.length > 0 && day.sessions[0].start_time) {
-        return day.sessions[0].start_time.substring(0, 5);
+    const now = new Date();
+    const isToday = day.day_of_week === now.getDay();
+
+    if (day.sessions && day.sessions.length > 0) {
+        if (isToday) {
+            const upcoming = day.sessions.find((s) => !isSessionPassedToday(s.start_time));
+            if (upcoming && upcoming.start_time) {
+                return upcoming.start_time.substring(0, 5);
+            }
+        }
+        if (day.sessions[0].start_time) {
+            return day.sessions[0].start_time.substring(0, 5);
+        }
     }
     if (day.start_time) {
         return day.start_time.substring(0, 5);
@@ -240,22 +285,43 @@ const getTutorStartTimeForDay = (day) => {
                                         <!-- Multi-sesi list per hari -->
                                         <div class="my-2.5 space-y-1.5">
                                             <template v-if="day.is_active && day.sessions && day.sessions.length > 0">
-                                                <Link
-                                                    v-for="(session, sIdx) in day.sessions"
-                                                    :key="session.id || sIdx"
-                                                    :href="route('student.booking.create', { id: tutor.id, date: getNextDateForDay(day.day_of_week), time: session.start_time ? session.start_time.substring(0, 5) : null })"
-                                                    class="text-[11px] font-medium text-slate-800 bg-white hover:bg-emerald-50 border border-emerald-200/80 rounded-md px-2.5 py-1.5 flex items-center justify-between transition-colors cursor-pointer group"
-                                                    title="Pilih sesi ini"
-                                                >
-                                                    <span class="text-[10px] font-semibold text-emerald-700">Sesi {{ sIdx + 1 }}</span>
-                                                    <span class="font-medium text-slate-700 group-hover:text-[#355982]">{{ session.formatted_time || (session.start_time + ' - ' + session.end_time + ' WIB') }}</span>
-                                                </Link>
+                                                <template v-for="(session, sIdx) in day.sessions" :key="session.id || sIdx">
+                                                    <!-- Sesi hari ini yang sudah lewat waktu -->
+                                                    <div
+                                                        v-if="day.day_of_week === new Date().getDay() && isSessionPassedToday(session.start_time)"
+                                                        class="text-[11px] font-medium text-slate-400 bg-slate-100/70 border border-slate-200/60 rounded-md px-2.5 py-1.5 flex items-center justify-between cursor-not-allowed opacity-75"
+                                                        title="Sesi hari ini sudah lewat waktu"
+                                                    >
+                                                        <span class="text-[10px] font-semibold text-slate-500">Sesi {{ sIdx + 1 }}</span>
+                                                        <div class="flex items-center gap-1.5">
+                                                            <span class="text-slate-400 line-through">{{ session.formatted_time || (session.start_time + ' - ' + session.end_time + ' WIB') }}</span>
+                                                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-medium">Lewat Waktu</span>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Sesi aktif / mendatang -->
+                                                    <Link
+                                                        v-else
+                                                        :href="route('student.booking.create', { id: tutor.id, date: getNextDateForDay(day.day_of_week, day), time: session.start_time ? session.start_time.substring(0, 5) : null })"
+                                                        class="text-[11px] font-medium text-slate-800 bg-white hover:bg-emerald-50 border border-emerald-200/80 rounded-md px-2.5 py-1.5 flex items-center justify-between transition-colors cursor-pointer group"
+                                                        title="Pilih sesi ini"
+                                                    >
+                                                        <span class="text-[10px] font-semibold text-emerald-700">Sesi {{ sIdx + 1 }}</span>
+                                                        <span class="font-medium text-slate-700 group-hover:text-[#355982]">{{ session.formatted_time || (session.start_time + ' - ' + session.end_time + ' WIB') }}</span>
+                                                    </Link>
+                                                </template>
                                             </template>
-                                            <div v-else-if="day.is_active && day.start_time" class="text-xs font-medium text-emerald-800 flex items-center gap-1.5 py-0.5">
-                                                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                                                </svg>
-                                                <span>{{ day.start_time.substring(0, 5) }} - {{ day.end_time.substring(0, 5) }} WIB</span>
+                                            <div v-else-if="day.is_active && day.start_time" class="text-xs font-medium text-emerald-800 flex items-center justify-between py-0.5">
+                                                <div class="flex items-center gap-1.5">
+                                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                                                    </svg>
+                                                    <span :class="{'line-through text-slate-400': day.day_of_week === new Date().getDay() && isSessionPassedToday(day.start_time)}">
+                                                        {{ day.start_time.substring(0, 5) }} - {{ day.end_time.substring(0, 5) }} WIB
+                                                    </span>
+                                                </div>
+                                                <span v-if="day.day_of_week === new Date().getDay() && isSessionPassedToday(day.start_time)" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-medium">
+                                                    Lewat Waktu
+                                                </span>
                                             </div>
                                             <div v-else class="text-[11px] text-slate-400 italic py-1">
                                                 Tidak membuka sesi belajar
@@ -265,10 +331,10 @@ const getTutorStartTimeForDay = (day) => {
 
                                     <Link
                                         v-if="day.is_active"
-                                        :href="route('student.booking.create', { id: tutor.id, date: getNextDateForDay(day.day_of_week), time: getTutorStartTimeForDay(day) })"
+                                        :href="route('student.booking.create', { id: tutor.id, date: getNextDateForDay(day.day_of_week, day), time: getTutorStartTimeForDay(day) })"
                                         class="mt-1 text-[11px] font-semibold text-[#355982] hover:text-[#264263] flex items-center justify-between pt-2 border-t border-emerald-200/60 transition-colors"
                                     >
-                                        <span>Pilih Jadwal</span>
+                                        <span>{{ (day.day_of_week === new Date().getDay() && !hasActiveUpcomingSessionsToday(day)) ? 'Pilih Minggu Depan' : 'Pilih Jadwal' }}</span>
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
                                         </svg>

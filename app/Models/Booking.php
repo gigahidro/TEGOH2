@@ -40,6 +40,14 @@ class Booking extends Model
         'checked_in_at',
         'student_confirmed_at',
         'tutor_confirmed_at',
+        'reschedule_status',
+        'reschedule_requested_by',
+        'reschedule_reason',
+        'reschedule_proposed_date',
+        'reschedule_proposed_start_time',
+        'reschedule_proposed_end_time',
+        'reschedule_requested_at',
+        'reschedule_responded_at',
     ];
 
     protected $casts = [
@@ -56,6 +64,9 @@ class Booking extends Model
         'checked_in_at' => 'datetime',
         'student_confirmed_at' => 'datetime',
         'tutor_confirmed_at' => 'datetime',
+        'reschedule_proposed_date' => 'date',
+        'reschedule_requested_at' => 'datetime',
+        'reschedule_responded_at' => 'datetime',
     ];
 
     public function student(): BelongsTo

@@ -59,22 +59,32 @@ class MaterialProvider with ChangeNotifier {
     required String category,
     String? educationLevel,
     String? description,
-    required String filePath,
-    required String fileName,
+    String? filePath,
+    String? fileName,
+    String? externalUrl,
   }) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      final formData = FormData.fromMap({
+      final Map<String, dynamic> dataMap = {
         'title': title,
         'subject_name': subjectName,
         'category': category,
         'education_level': educationLevel ?? 'SMA',
         'description': description ?? '',
-        'file': await MultipartFile.fromFile(filePath, filename: fileName),
-      });
+      };
+
+      if (externalUrl != null && externalUrl.trim().isNotEmpty) {
+        dataMap['external_url'] = externalUrl.trim();
+      }
+
+      if (filePath != null && filePath.isNotEmpty && fileName != null && fileName.isNotEmpty) {
+        dataMap['file'] = await MultipartFile.fromFile(filePath, filename: fileName);
+      }
+
+      final formData = FormData.fromMap(dataMap);
 
       final response = await _apiClient.dio.post(
         '/materials',

@@ -7,7 +7,8 @@ class MaterialItem {
   final String category; // 'BANK_SOAL', 'MATERI'
   final String educationLevel;
   final String? description;
-  final String fileType; // 'PDF', 'SLIDE', 'DOCUMENT'
+  final String? externalUrl;
+  final String fileType; // 'PDF', 'SLIDE', 'DOCUMENT', 'GDRIVE', 'LINK'
   final int fileSizeKb;
   final int downloadCount;
   final String? fileUrl;
@@ -21,6 +22,7 @@ class MaterialItem {
     required this.category,
     required this.educationLevel,
     this.description,
+    this.externalUrl,
     required this.fileType,
     required this.fileSizeKb,
     required this.downloadCount,
@@ -38,6 +40,7 @@ class MaterialItem {
       category: json['category']?.toString() ?? 'BANK_SOAL',
       educationLevel: json['education_level']?.toString() ?? 'SMA',
       description: json['description']?.toString(),
+      externalUrl: json['external_url']?.toString(),
       fileType: json['file_type']?.toString() ?? 'PDF',
       fileSizeKb: parseInt(json['file_size_kb']),
       downloadCount: parseInt(json['download_count']),
@@ -57,6 +60,7 @@ class MaterialItem {
       'category': category,
       'education_level': educationLevel,
       'description': description,
+      'external_url': externalUrl,
       'file_type': fileType,
       'file_size_kb': fileSizeKb,
       'download_count': downloadCount,

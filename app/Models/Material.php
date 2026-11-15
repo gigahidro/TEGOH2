@@ -13,7 +13,7 @@ class Material extends Model
 
     protected $fillable = [
         'uploaded_by', 'subject_name', 'title', 'category', 'education_level',
-        'description', 'storage_key', 'file_type', 'file_size_kb', 'download_count'
+        'description', 'external_url', 'storage_key', 'file_type', 'file_size_kb', 'download_count'
     ];
 
     protected $appends = ['file_url'];
@@ -23,8 +23,16 @@ class Material extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
-    public function getFileUrlAttribute(): string
+    public function getFileUrlAttribute(): ?string
     {
+        if (!empty($this->external_url)) {
+            return $this->external_url;
+        }
+
+        if (empty($this->storage_key)) {
+            return null;
+        }
+
         $disk = config('filesystems.default');
         if ($disk === 'r2') {
             $baseUrl = config('filesystems.disks.r2.url');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -85,6 +86,23 @@ class StoreBookingRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
+            $date = $this->input('scheduled_date');
+            $time = $this->input('start_time');
+
+            if ($date && $time) {
+                try {
+                    $scheduledDateTime = Carbon::parse("{$date} {$time}");
+                    if ($scheduledDateTime->lte(now()->addMinutes(60))) {
+                        $validator->errors()->add(
+                            'start_time',
+                            'Jadwal bimbingan minimal 1 jam dari waktu pemesanan saat ini agar tentor dapat mempersiapkan perjalanan.'
+                        );
+                    }
+                } catch (\Throwable $e) {
+                    // Handled by date and date_format rules
+                }
+            }
+
             $districtId = $this->input('district_id');
             $lat = $this->input('latitude');
             $lng = $this->input('longitude');

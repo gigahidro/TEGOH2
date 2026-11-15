@@ -91,11 +91,24 @@ Route::get('/dashboard', function () {
             $tutorProfile->cv_full_url = $tutorProfile->cv_url ? asset('storage/' . $tutorProfile->cv_url) : null;
             $tutorProfile->subjects_list = is_string($tutorProfile->subjects) ? json_decode($tutorProfile->subjects, true) : ($tutorProfile->subjects ?? []);
 
+            $today = now()->toDateString();
+            $currentTime = now()->format('H:i:s');
+
             $upcomingBookings = DB::table('bookings')
                 ->join('users', 'bookings.student_id', '=', 'users.id')
                 ->where('bookings.tutor_id', $tutorProfile->id)
-                ->where('bookings.scheduled_date', '>=', now()->toDateString())
+                ->whereDate('bookings.scheduled_date', '>=', $today)
                 ->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CONFIRMED_BY_TUTOR', 'CHECKED_IN', 'IN_PROGRESS'])
+                ->where(function ($query) use ($today, $currentTime) {
+                    $query->whereDate('bookings.scheduled_date', '>', $today)
+                        ->orWhere(function ($q) use ($currentTime) {
+                            $q->whereIn('bookings.status', ['CHECKED_IN', 'IN_PROGRESS'])
+                                ->orWhere(function ($sub) use ($currentTime) {
+                                    $sub->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CONFIRMED_BY_TUTOR'])
+                                        ->where('bookings.end_time', '>', $currentTime);
+                                });
+                        });
+                })
                 ->select('bookings.*', 'users.name as student_name', 'users.phone as student_phone', 'users.avatar_url as student_avatar_url')
                 ->orderBy('bookings.scheduled_date', 'asc')
                 ->orderBy('bookings.start_time', 'asc')
@@ -149,12 +162,25 @@ Route::get('/dashboard', function () {
 
     $availableSubjects = Subject::getActiveSubjectNames();
 
+    $today = now()->toDateString();
+    $currentTime = now()->format('H:i:s');
+
     $upcomingBookings = DB::table('bookings')
         ->join('tutor_profiles', 'bookings.tutor_id', '=', 'tutor_profiles.id')
         ->join('users', 'tutor_profiles.user_id', '=', 'users.id')
         ->where('bookings.student_id', $user->id)
-        ->where('bookings.scheduled_date', '>=', now()->toDateString())
+        ->whereDate('bookings.scheduled_date', '>=', $today)
         ->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CONFIRMED_BY_TUTOR', 'CHECKED_IN', 'IN_PROGRESS'])
+        ->where(function ($query) use ($today, $currentTime) {
+            $query->whereDate('bookings.scheduled_date', '>', $today)
+                ->orWhere(function ($q) use ($currentTime) {
+                    $q->whereIn('bookings.status', ['CHECKED_IN', 'IN_PROGRESS'])
+                        ->orWhere(function ($sub) use ($currentTime) {
+                            $sub->whereIn('bookings.status', ['PAID', 'CONFIRMED', 'CONFIRMED_BY_TUTOR'])
+                                ->where('bookings.end_time', '>', $currentTime);
+                        });
+                });
+        })
         ->select('bookings.*', 'users.name as tutor_name', 'users.avatar_url as tutor_avatar_url', 'tutor_profiles.university', 'tutor_profiles.major')
         ->orderBy('bookings.scheduled_date', 'asc')
         ->orderBy('bookings.start_time', 'asc')
@@ -257,6 +283,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
+    Route::post('/booking/{id}/reschedule/request', [BookingController::class, 'requestReschedule'])->name('booking.reschedule.request');
+    Route::post('/booking/{id}/reschedule/approve', [BookingController::class, 'approveReschedule'])->name('booking.reschedule.approve');
+    Route::post('/booking/{id}/reschedule/reject', [BookingController::class, 'rejectReschedule'])->name('booking.reschedule.reject');
     Route::post('/bookings/{id}/dispute', [DisputeController::class, 'store'])->name('booking.dispute');
     Route::post('/booking/{id}/dispute', [DisputeController::class, 'store']);
 
