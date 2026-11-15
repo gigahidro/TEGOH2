@@ -95,39 +95,21 @@ const goBack = () => {
                     </svg>
                 </button>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                    <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                         Pencarian Tentor Tatap Muka
-                    </h1>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Temukan pengajar mahasiswa berprestasi berdasarkan zonasi tempat tinggal dan mata pelajaran SMA
+                    </p>
                 </div>
             </div>
         </template>
 
-        <div class="py-8 bg-slate-50 min-h-screen">
+        <div class="py-6 sm:py-8 bg-slate-50 min-h-screen">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
 
-                <!-- HEADER & FILTER PANEL -->
+                <!-- FILTER PANEL -->
                 <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
-                    <div class="flex items-center gap-3">
-                        <button
-                            type="button"
-                            @click="goBack"
-                            class="sm:hidden p-2 -ml-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer"
-                            title="Kembali ke Dashboard"
-                        >
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                            </svg>
-                        </button>
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                                Pencarian Tentor Tatap Muka
-                            </h1>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                Temukan pengajar mahasiswa berprestasi berdasarkan zonasi tempat tinggal dan mata pelajaran SMA yang Anda butuhkan.
-                            </p>
-                        </div>
-                    </div>
-
                     <!-- Filter Bar Inputs -->
                     <form @submit.prevent="applyFilters" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                         <!-- Input Search Keyword -->
