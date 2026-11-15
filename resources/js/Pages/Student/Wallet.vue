@@ -449,42 +449,87 @@ onMounted(() => {
 
                     <!-- Metode Pembayaran: QRIS TEGOH -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Metode Pembayaran Resmi TEGOH
-                        </label>
-                        <div class="p-3.5 rounded-xl border border-rose-200/80 bg-rose-50/30 space-y-3">
-                            <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700">
+                                Metode Pembayaran Resmi TEGOH (QRIS)
+                            </label>
+                            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
+                                Bebas Biaya Admin
+                            </span>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-sky-200 bg-linear-to-b from-sky-50/50 via-white to-slate-50/50 space-y-3.5">
+                            <!-- Header GoPay Merchant & GPN -->
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white tracking-wider">
-                                        QRIS
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00AED6] text-white tracking-wider uppercase">
+                                        GoPay Merchant
                                     </span>
-                                    <span class="text-xs font-bold text-slate-900">QRIS STANDAR NASIONAL</span>
+                                    <span class="text-xs font-bold text-slate-800">QRIS GPN NASIONAL</span>
                                 </div>
-                                <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
-                                    Bebas Biaya Admin
+                                <span class="text-[11px] font-semibold text-slate-500">
+                                    Verifikasi Cepat 5-15 Menit
                                 </span>
                             </div>
 
+                            <!-- Gambar QR Code Barcode Resmi -->
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center text-center">
+                                <img
+                                    src="/images/qris-tegoh.jpg"
+                                    alt="QRIS Deposit TEGOH - Fildza Azifatul Zatalini"
+                                    class="max-w-[230px] sm:max-w-[260px] w-full rounded-lg object-contain shadow-xs border border-slate-100"
+                                />
+
+                                <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                                    <a
+                                        href="/images/qris-tegoh.jpg"
+                                        download="QRIS-TEGOH-Deposit.jpg"
+                                        target="_blank"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition cursor-pointer"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                        </svg>
+                                        <span>Unduh Barcode QR</span>
+                                    </a>
+                                    <a
+                                        href="/images/qris-tegoh.jpg"
+                                        target="_blank"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-lg border border-slate-200 transition cursor-pointer"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        <span>Buka Ukuran Penuh</span>
+                                    </a>
+                                </div>
+                                <span class="text-[10px] text-slate-400 mt-1.5">
+                                    Simpan gambar ke galeri HP untuk dipindai via menu QRIS aplikasi bank/e-wallet Anda.
+                                </span>
+                            </div>
+
+                            <!-- NMID / Merchant Code & Copy Button -->
                             <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
                                 <div>
                                     <div class="text-[10px] text-slate-500 font-medium">NMID / Kode Merchant:</div>
-                                    <div class="font-mono text-sm font-bold text-slate-900">ID1020304050607</div>
+                                    <div class="font-mono text-sm font-bold text-slate-900">ID1025436839464</div>
                                 </div>
                                 <button
                                     type="button"
-                                    @click="copyText('ID1020304050607', 'qris_modal_nmid')"
+                                    @click="copyText('ID1025436839464', 'qris_modal_nmid')"
                                     class="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer"
                                 >
                                     {{ copiedIndex === 'qris_modal_nmid' ? 'Tersalin' : 'Salin NMID' }}
                                 </button>
                             </div>
 
-                            <div class="text-xs text-slate-600">
-                                Merchant: <strong class="font-semibold text-slate-900">PT TEGOH EDUKASI NUSANTARA</strong>
+                            <div class="text-xs text-slate-700">
+                                Nama Merchant: <strong class="font-bold text-slate-900">FILDZA AZIFATUL ZATALINI</strong>
                             </div>
 
                             <div class="text-[11px] text-slate-500 leading-relaxed">
-                                Mendukung pembayaran seluruh m-banking & e-wallet: <strong>BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay</strong>, dan aplikasi berlogo QRIS lainnya.
+                                Mendukung pembayaran seluruh aplikasi m-banking & e-wallet: <strong>BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay, LinkAja</strong>, dan seluruh aplikasi berlogo QRIS.
                             </div>
                         </div>
                     </div>

@@ -29,12 +29,13 @@ class WalletController extends Controller
 
         $platformAccounts = [
             [
-                'bank' => 'QRIS TEGOH',
-                'account_number' => 'NMID: ID1020304050607',
-                'account_name' => 'PT TEGOH EDUKASI NUSANTARA',
-                'logo_badge' => 'QRIS',
-                'color' => '#E11D48',
-                'description' => 'Mendukung GoPay, OVO, DANA, ShopeePay, BCA Mobile, Mandiri Livin, BRImo, BNI & seluruh m-Banking.',
+                'bank' => 'QRIS GoPay Merchant',
+                'account_number' => 'NMID: ID1025436839464',
+                'account_name' => 'FILDZA AZIFATUL ZATALINI',
+                'logo_badge' => 'QRIS GPN',
+                'qris_image_url' => '/images/qris-tegoh.jpg',
+                'color' => '#00AED6',
+                'description' => 'Mendukung GoPay, BCA Mobile, Livin Mandiri, BRImo, BNI, OVO, DANA, ShopeePay & seluruh m-Banking berlogo QRIS.',
             ],
         ];
 
