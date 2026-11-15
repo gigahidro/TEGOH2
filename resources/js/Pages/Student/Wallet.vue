@@ -82,26 +82,6 @@ const setPresetAmount = (amt) => {
     topUpForm.amount = amt;
 };
 
-// Lock body scrolling when modal is active
-watch([showTopUpModal, showWithdrawModal], ([topUpOpen, withdrawOpen]) => {
-    if (typeof document !== 'undefined') {
-        if (topUpOpen || withdrawOpen) {
-            document.body.style.overflow = 'hidden';
-            document.documentElement.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-            document.documentElement.style.overflow = '';
-        }
-    }
-});
-
-onUnmounted(() => {
-    if (typeof document !== 'undefined') {
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-    }
-});
-
 const submitTopUp = () => {
     topUpForm.post(route('student.wallet.top_up'), {
         preserveScroll: true,
@@ -145,6 +125,26 @@ const submitWithdraw = () => {
         },
     });
 };
+
+// Lock body scrolling when modal is active
+watch([showTopUpModal, showWithdrawModal], ([topUpOpen, withdrawOpen]) => {
+    if (typeof document !== 'undefined') {
+        if (topUpOpen || withdrawOpen) {
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+        }
+    }
+});
+
+onUnmounted(() => {
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+    }
+});
 
 const goBack = () => {
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -237,75 +237,6 @@ onMounted(() => {
                                 </svg>
                                 <span>Tarik Saldo</span>
                             </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- REKENING RESMI DEPOSIT TEGOH (QRIS ONLY) -->
-                <div class="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <h2 class="text-sm font-bold text-slate-900">
-                                Pembayaran Resmi Deposit TEGOH
-                            </h2>
-                            <p class="text-xs text-slate-500">
-                                Lakukan pembayaran via QRIS TEGOH menggunakan aplikasi e-wallet atau mobile banking apa saja, lalu unggah bukti transfer.
-                            </p>
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-500 self-start sm:self-auto bg-slate-100 px-2.5 py-1 rounded-md">
-                            Verifikasi Cepat 5-15 Menit
-                        </span>
-                    </div>
-
-                    <div class="pt-1">
-                        <div class="p-5 rounded-xl border border-slate-200 bg-linear-to-br from-slate-50 via-white to-rose-50/20 hover:border-[#355982]/40 transition">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div class="space-y-3">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs font-bold text-rose-700 tracking-wider uppercase bg-rose-50 px-2.5 py-1 rounded border border-rose-200/60">
-                                            QRIS STANDAR PEMBAYARAN NASIONAL
-                                        </span>
-                                        <span class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/50">
-                                            Bebas Biaya Admin
-                                        </span>
-                                    </div>
-
-                                    <div>
-                                        <div class="text-[11px] text-slate-500 font-medium">NMID / Kode Merchant:</div>
-                                        <div class="flex items-center gap-3 mt-1">
-                                            <span class="font-mono text-lg font-bold text-slate-900 tracking-wide">
-                                                ID1020304050607
-                                            </span>
-                                            <button
-                                                type="button"
-                                                @click="copyText('ID1020304050607', 'qris_nmid')"
-                                                class="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
-                                            >
-                                                {{ copiedIndex === 'qris_nmid' ? 'Tersalin' : 'Salin NMID' }}
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div class="text-xs text-slate-600">
-                                        Merchant: <strong class="font-semibold text-slate-900">PT TEGOH EDUKASI NUSANTARA</strong>
-                                    </div>
-
-                                    <div class="text-[11px] text-slate-500 leading-relaxed max-w-xl">
-                                        Mendukung pembayaran dari seluruh aplikasi: <strong>BCA Mobile, Mandiri Livin, BRImo, BNI, GoPay, OVO, DANA, ShopeePay, LinkAja</strong>, dan seluruh aplikasi m-banking berlogo QRIS.
-                                    </div>
-                                </div>
-
-                                <div class="shrink-0 flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-slate-200 shadow-2xs self-center sm:self-auto">
-                                    <div class="w-28 h-28 bg-slate-900 rounded-lg flex flex-col items-center justify-center text-white p-2 text-center">
-                                        <svg class="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h3v3h-3v-3zM13.5 19.5h3.75v-3H16.5m1.5 3h2.25v-3M19.5 13.5h.75v.75h-.75v-.75z" />
-                                        </svg>
-                                        <span class="text-[9px] font-bold tracking-widest uppercase mt-1">QRIS TEGOH</span>
-                                    </div>
-                                    <span class="text-[10px] text-slate-500 font-medium mt-2">Scan & Bayar Instan</span>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -517,21 +448,42 @@ onMounted(() => {
                     <!-- Metode Pembayaran: QRIS TEGOH -->
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Metode Pembayaran
+                            Metode Pembayaran Resmi TEGOH
                         </label>
-                        <div class="p-3 rounded-lg border border-rose-200 bg-rose-50/40 flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white tracking-wider">
-                                    QRIS
-                                </span>
-                                <div>
-                                    <div class="text-xs font-bold text-slate-900">QRIS TEGOH (NMID: ID1020304050607)</div>
-                                    <div class="text-[11px] text-slate-500">PT TEGOH EDUKASI NUSANTARA</div>
+                        <div class="p-3.5 rounded-xl border border-rose-200/80 bg-rose-50/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white tracking-wider">
+                                        QRIS
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-900">QRIS STANDAR NASIONAL</span>
                                 </div>
+                                <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
+                                    Bebas Biaya Admin
+                                </span>
                             </div>
-                            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
-                                Bebas Biaya
-                            </span>
+
+                            <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
+                                <div>
+                                    <div class="text-[10px] text-slate-500 font-medium">NMID / Kode Merchant:</div>
+                                    <div class="font-mono text-sm font-bold text-slate-900">ID1020304050607</div>
+                                </div>
+                                <button
+                                    type="button"
+                                    @click="copyText('ID1020304050607', 'qris_modal_nmid')"
+                                    class="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+                                >
+                                    {{ copiedIndex === 'qris_modal_nmid' ? 'Tersalin' : 'Salin NMID' }}
+                                </button>
+                            </div>
+
+                            <div class="text-xs text-slate-600">
+                                Merchant: <strong class="font-semibold text-slate-900">PT TEGOH EDUKASI NUSANTARA</strong>
+                            </div>
+
+                            <div class="text-[11px] text-slate-500 leading-relaxed">
+                                Mendukung pembayaran seluruh m-banking & e-wallet: <strong>BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay</strong>, dan aplikasi berlogo QRIS lainnya.
+                            </div>
                         </div>
                     </div>
 
