@@ -55,7 +55,8 @@ const filterByCategory = (cat) => {
     applyFilters();
 };
 
-const onSubjectChange = () => {
+const filterBySubject = (subj) => {
+    activeSubject.value = activeSubject.value === subj ? '' : subj;
     applyFilters();
 };
 
@@ -112,10 +113,10 @@ const closePreview = () => {
                     </form>
                 </div>
 
-                <!-- CONTROLS: SEGMENTED TABS & SUBJECT DROPDOWN (NO HORIZONTAL SCROLL) -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <!-- CONTROLS: CATEGORY TABS & WRAPPING SUBJECT CHIPS (OPSI 1) -->
+                <div class="space-y-2.5">
                     <!-- SEGMENTED TABS: SEMUA | MODUL | BANK SOAL -->
-                    <div class="inline-flex p-0.5 rounded-lg bg-slate-200/70 border border-slate-200 text-xs font-semibold text-slate-600 self-start sm:self-auto">
+                    <div class="inline-flex p-0.5 rounded-lg bg-slate-200/70 border border-slate-200 text-xs font-semibold text-slate-600">
                         <button
                             type="button"
                             @click="filterByCategory('')"
@@ -154,27 +155,34 @@ const closePreview = () => {
                         </button>
                     </div>
 
-                    <!-- SUBJECT DROPDOWN (NO SCROLL, COMPACT & INTUITIVE) -->
-                    <div class="relative w-full sm:w-auto">
-                        <select
-                            v-model="activeSubject"
-                            @change="onSubjectChange"
-                            class="w-full sm:w-52 pl-3 pr-8 py-1.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 focus:border-[#355982] focus:ring-[#355982] shadow-xs cursor-pointer appearance-none"
+                    <!-- WRAPPING SUBJECT CHIPS: LANGSUNG TERLIHAT, MENGALIR KE BAWAH, TANPA GESER & TANPA ANGKA -->
+                    <div v-if="availableSubjects.length > 0" class="flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            @click="filterBySubject('')"
+                            :class="[
+                                'px-2.5 py-1 rounded-lg text-xs font-medium transition border',
+                                !activeSubject
+                                    ? 'bg-[#355982] text-white border-[#355982]'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                            ]"
                         >
-                            <option value="">Semua Mata Pelajaran</option>
-                            <option
-                                v-for="subj in availableSubjects"
-                                :key="subj.subject_name"
-                                :value="subj.subject_name"
-                            >
-                                {{ subj.subject_name }}
-                            </option>
-                        </select>
-                        <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </div>
+                            Semua Mapel
+                        </button>
+                        <button
+                            v-for="subj in availableSubjects"
+                            :key="subj.subject_name"
+                            type="button"
+                            @click="filterBySubject(subj.subject_name)"
+                            :class="[
+                                'px-2.5 py-1 rounded-lg text-xs font-medium transition border',
+                                activeSubject === subj.subject_name
+                                    ? 'bg-[#355982] text-white border-[#355982]'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                            ]"
+                        >
+                            {{ subj.subject_name }}
+                        </button>
                     </div>
                 </div>
 
