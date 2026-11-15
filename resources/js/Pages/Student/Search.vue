@@ -98,9 +98,6 @@ const goBack = () => {
                     <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                         Pencarian Tentor Tatap Muka
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Temukan pengajar mahasiswa berprestasi berdasarkan zonasi tempat tinggal dan mata pelajaran SMA
-                    </p>
                 </div>
             </div>
         </template>
