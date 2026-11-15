@@ -113,15 +113,15 @@ const closePreview = () => {
                     </form>
                 </div>
 
-                <!-- CONTROLS: CATEGORY TABS (GAYA B: PILL SOLID KONTRAS TINGGI) & WRAPPING SUBJECT CHIPS -->
+                <!-- CONTROLS: CATEGORY TABS (GRID 1 BARIS PENUH) & WRAPPING SUBJECT CHIPS -->
                 <div class="space-y-3">
-                    <!-- GAYA B: SOLID HIGH-CONTRAST PILLS -->
-                    <div class="flex flex-wrap items-center gap-2">
+                    <!-- GRID 1 BARIS: SEMUA | MODUL BELAJAR | LATIHAN SOAL -->
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full">
                         <button
                             type="button"
                             @click="filterByCategory('')"
                             :class="[
-                                'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center gap-1.5 border',
+                                'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center border',
                                 activeCategory === ''
                                     ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
                                     : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
@@ -133,31 +133,31 @@ const closePreview = () => {
                             type="button"
                             @click="filterByCategory('MATERI')"
                             :class="[
-                                'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center gap-2 border',
+                                'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
                                 activeCategory === 'MATERI'
                                     ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
                                     : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
                             ]"
                         >
-                            <span :class="['w-2 h-2 rounded-full', activeCategory === 'MATERI' ? 'bg-emerald-300' : 'bg-emerald-500']"></span>
-                            <span>Modul Belajar</span>
+                            <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'MATERI' ? 'bg-emerald-300' : 'bg-emerald-500']"></span>
+                            <span class="truncate">Modul Belajar</span>
                         </button>
                         <button
                             type="button"
                             @click="filterByCategory('BANK_SOAL')"
                             :class="[
-                                'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center gap-2 border',
+                                'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
                                 activeCategory === 'BANK_SOAL'
                                     ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
                                     : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
                             ]"
                         >
-                            <span :class="['w-2 h-2 rounded-full', activeCategory === 'BANK_SOAL' ? 'bg-blue-300' : 'bg-blue-500']"></span>
-                            <span>Latihan Soal</span>
+                            <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'BANK_SOAL' ? 'bg-blue-300' : 'bg-blue-500']"></span>
+                            <span class="truncate">Latihan Soal</span>
                         </button>
                     </div>
 
-                    <!-- WRAPPING SUBJECT CHIPS: MENGALIR KE BAWAH, BERSIH TANPA ANGKA -->
+                    <!-- WRAPPING SUBJECT CHIPS: TEGOH NAVY (#355982), MENGALIR KE BAWAH, BERSIH TANPA ANGKA -->
                     <div v-if="availableSubjects.length > 0" class="flex flex-wrap items-center gap-1.5 pt-0.5">
                         <button
                             type="button"
@@ -165,8 +165,8 @@ const closePreview = () => {
                             :class="[
                                 'px-3 py-1 rounded-lg text-xs font-medium transition border',
                                 !activeSubject
-                                    ? 'bg-slate-900 text-white border-slate-900 font-semibold shadow-2xs'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900 shadow-2xs'
+                                    ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
                             ]"
                         >
                             Semua Mapel
@@ -179,8 +179,8 @@ const closePreview = () => {
                             :class="[
                                 'px-3 py-1 rounded-lg text-xs font-medium transition border',
                                 activeSubject === subj.subject_name
-                                    ? 'bg-slate-900 text-white border-slate-900 font-semibold shadow-2xs'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900 shadow-2xs'
+                                    ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
                             ]"
                         >
                             {{ subj.subject_name }}
