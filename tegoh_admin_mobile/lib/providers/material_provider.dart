@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
@@ -60,6 +62,7 @@ class MaterialProvider with ChangeNotifier {
     String? educationLevel,
     String? description,
     String? filePath,
+    Uint8List? fileBytes,
     String? fileName,
     String? externalUrl,
   }) async {
@@ -80,8 +83,19 @@ class MaterialProvider with ChangeNotifier {
         dataMap['external_url'] = externalUrl.trim();
       }
 
-      if (filePath != null && filePath.isNotEmpty && fileName != null && fileName.isNotEmpty) {
-        dataMap['file'] = await MultipartFile.fromFile(filePath, filename: fileName);
+      final resolvedFileName = fileName ??
+          (filePath != null ? filePath.split(RegExp(r'[/\\]')).last : 'dokumen.pdf');
+
+      if (fileBytes != null && fileBytes.isNotEmpty) {
+        dataMap['file'] = MultipartFile.fromBytes(
+          fileBytes,
+          filename: resolvedFileName,
+        );
+      } else if (filePath != null && filePath.isNotEmpty && !kIsWeb) {
+        dataMap['file'] = await MultipartFile.fromFile(
+          filePath,
+          filename: resolvedFileName,
+        );
       }
 
       final formData = FormData.fromMap(dataMap);

@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -153,6 +154,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
     final urlController = TextEditingController();
     String? selectedFilePath;
     String? selectedFileName;
+    Uint8List? selectedFileBytes;
     int? selectedFileSizeKb;
     String sourceMode = 'FILE'; // 'FILE' or 'GDRIVE'
     String selectedSubject = 'Matematika SMA';
@@ -388,12 +390,15 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                               final result = await FilePicker.pickFiles(
                                 type: FileType.custom,
                                 allowedExtensions: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'zip'],
+                                withData: true,
                               );
-                              if (result != null && result.files.single.path != null) {
+                              if (result != null && result.files.isNotEmpty) {
+                                final picked = result.files.single;
                                 setModalState(() {
-                                  selectedFilePath = result.files.single.path;
-                                  selectedFileName = result.files.single.name;
-                                  selectedFileSizeKb = (result.files.single.size / 1024).round();
+                                  selectedFileName = picked.name;
+                                  selectedFileBytes = picked.bytes;
+                                  selectedFilePath = picked.path;
+                                  selectedFileSizeKb = (picked.size / 1024).round();
                                 });
                               }
                             } catch (e) {
@@ -405,7 +410,10 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                             }
                           }
 
-                          if (selectedFilePath == null) {
+                          final bool hasFile = (selectedFileBytes != null && selectedFileBytes!.isNotEmpty) ||
+                              (selectedFilePath != null && selectedFilePath!.isNotEmpty);
+
+                          if (!hasFile) {
                             return InkWell(
                               onTap: pickFile,
                               borderRadius: BorderRadius.circular(12),
@@ -511,6 +519,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                     onPressed: () {
                                       setModalState(() {
                                         selectedFilePath = null;
+                                        selectedFileBytes = null;
                                         selectedFileName = null;
                                         selectedFileSizeKb = null;
                                       });
@@ -561,7 +570,9 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                           }
 
                           if (sourceMode == 'FILE') {
-                            if (selectedFilePath == null || selectedFilePath!.isEmpty) {
+                            final bool hasFile = (selectedFileBytes != null && selectedFileBytes!.isNotEmpty) ||
+                                (selectedFilePath != null && selectedFilePath!.isNotEmpty);
+                            if (!hasFile) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Harap pilih berkas dokumen yang akan diunggah.')),
                               );
@@ -569,7 +580,8 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                             }
 
                             Navigator.pop(ctx);
-                            final fileName = selectedFileName ?? selectedFilePath!.split(RegExp(r'[/\\]')).last;
+                            final fileName = selectedFileName ??
+                                (selectedFilePath != null ? selectedFilePath!.split(RegExp(r'[/\\]')).last : 'dokumen.pdf');
                             final success = await Provider.of<MaterialProvider>(context, listen: false)
                                 .uploadMaterial(
                               title: title,
@@ -577,19 +589,21 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                               category: selectedCat,
                               educationLevel: selectedLevel,
                               description: descController.text.trim(),
-                              filePath: selectedFilePath!,
+                              filePath: selectedFilePath,
+                              fileBytes: selectedFileBytes,
                               fileName: fileName,
                             );
 
                             if (mounted) {
+                              final provider = Provider.of<MaterialProvider>(context, listen: false);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
                                     success
                                         ? 'Materi "$title" berhasil diunggah!'
-                                        : 'Gagal mengunggah materi.',
+                                        : (provider.error ?? 'Gagal mengunggah materi.'),
                                   ),
-                                  backgroundColor: success ? Colors.green : Colors.red,
+                                  backgroundColor: success ? Colors.green.shade700 : Colors.red.shade700,
                                 ),
                               );
                             }
