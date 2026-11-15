@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch, onUnmounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
@@ -10,6 +10,25 @@ const props = defineProps({
 
 const showProofModal = ref(false);
 const activeProof = ref(null);
+
+watch(showProofModal, (isOpen) => {
+    if (typeof document !== 'undefined') {
+        if (isOpen) {
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+        }
+    }
+});
+
+onUnmounted(() => {
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+    }
+});
 
 const openProofModal = (payout) => {
     activeProof.value = payout;
@@ -348,6 +367,7 @@ const statusBadge = (status) => {
         <!-- MODAL BUKTI TRANSFER PENCAIRAN -->
         <div
             v-if="showProofModal && activeProof"
+            @click.self="closeProofModal"
             class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
             <div class="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 border border-slate-100">

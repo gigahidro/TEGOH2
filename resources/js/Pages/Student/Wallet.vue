@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
@@ -77,10 +77,30 @@ const removeProofFile = () => {
     previewProofUrl.value = null;
 };
 
-const presetAmounts = [50000, 100000, 200000, 500000, 1000000];
+const presetAmounts = [60000, 120000, 180000, 240000, 300000, 360000];
 const setPresetAmount = (amt) => {
     topUpForm.amount = amt;
 };
+
+// Lock body scrolling when modal is active
+watch([showTopUpModal, showWithdrawModal], ([topUpOpen, withdrawOpen]) => {
+    if (typeof document !== 'undefined') {
+        if (topUpOpen || withdrawOpen) {
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+        }
+    }
+});
+
+onUnmounted(() => {
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+    }
+});
 
 const submitTopUp = () => {
     topUpForm.post(route('student.wallet.top_up'), {
@@ -433,7 +453,7 @@ onMounted(() => {
         <!-- ======================================================== -->
         <!-- MODAL TOP UP SALDO (DEPOSIT)                             -->
         <!-- ======================================================== -->
-        <div v-if="showTopUpModal" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showTopUpModal" @click.self="showTopUpModal = false" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
@@ -454,21 +474,25 @@ onMounted(() => {
                 <form @submit.prevent="submitTopUp" class="space-y-4">
                     <!-- Preset Nominal -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Pilih Nominal Deposit
-                        </label>
-                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700">
+                                Pilih Nominal Deposit (Sesuai Tarif Sesi)
+                            </label>
+                            <span class="text-[11px] text-slate-500 font-medium">Rp 60.000 / sesi</span>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                             <button
-                                v-for="preset in presetAmounts"
+                                v-for="(preset, idx) in presetAmounts"
                                 :key="preset"
                                 type="button"
                                 @click="setPresetAmount(preset)"
                                 :class="[
-                                    'py-2 text-xs font-semibold rounded-lg border transition cursor-pointer text-center',
-                                    topUpForm.amount == preset ? 'border-[#355982] bg-blue-50 text-[#355982] font-bold' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                    'py-2 px-1 text-xs font-semibold rounded-lg border transition cursor-pointer text-center flex flex-col items-center justify-center',
+                                    topUpForm.amount == preset ? 'border-[#355982] bg-blue-50 text-[#355982] font-bold ring-1 ring-[#355982]' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                                 ]"
                             >
-                                {{ preset / 1000 }}rb
+                                <span class="font-bold">{{ preset / 1000 }}rb</span>
+                                <span class="text-[10px] text-slate-400 font-normal">({{ idx + 1 }} Sesi)</span>
                             </button>
                         </div>
                     </div>
@@ -602,7 +626,7 @@ onMounted(() => {
         <!-- ======================================================== -->
         <!-- MODAL TARIK SALDO (WITHDRAW)                             -->
         <!-- ======================================================== -->
-        <div v-if="showWithdrawModal" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div v-if="showWithdrawModal" @click.self="showWithdrawModal = false" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
             <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
