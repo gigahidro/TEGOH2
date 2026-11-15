@@ -47,7 +47,7 @@ const submit = () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#F4F7FB] py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white flex flex-col justify-center items-center">
+    <div class="min-h-screen bg-[#F8FAFC] py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white flex flex-col justify-center items-center">
         <Head :title="activeRole === 'TUTOR' ? 'Masuk Portal Tentor' : 'Masuk Akun Murid'" />
 
         <div class="max-w-md w-full">
@@ -102,9 +102,9 @@ const submit = () => {
             </div>
 
             <!-- Card Container -->
-            <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-blue-900/5 border border-slate-200/80">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
                 <div class="mb-6">
-                    <h2 class="text-2xl font-extrabold text-slate-900">
+                    <h2 class="text-2xl font-bold text-slate-900">
                         {{ activeRole === 'TUTOR' ? 'Masuk Portal Tentor' : 'Masuk Akun Murid' }}
                     </h2>
                     <p class="mt-1 text-sm text-slate-600">
@@ -187,7 +187,7 @@ const submit = () => {
 
                     <div class="pt-3">
                         <PrimaryButton
-                            class="w-full py-3.5 rounded-xl bg-[#355982] hover:bg-[#284464] text-white font-bold text-sm shadow-md flex justify-center items-center"
+                            class="w-full py-3 rounded-lg bg-[#355982] hover:bg-[#264263] text-white font-bold text-sm shadow-xs flex justify-center items-center"
                             :class="{ 'opacity-25': form.processing }"
                             :disabled="form.processing"
                         >

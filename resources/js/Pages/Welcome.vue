@@ -123,7 +123,7 @@ const faqs = [
                     <template v-if="$page.props.auth.user">
                         <Link
                             :href="route('dashboard')"
-                            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
+                            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#264263] active:scale-[0.98] transition duration-200"
                         >
                             <span>Dashboard ({{ $page.props.auth.user.name.split(' ')[0] }})</span>
                         </Link>
@@ -137,7 +137,7 @@ const faqs = [
                         </Link>
                         <a
                             href="#roles"
-                            class="inline-flex items-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#284464] active:scale-[0.98] transition duration-200"
+                            class="inline-flex items-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#355982] text-white text-xs sm:text-sm font-bold shadow-md hover:bg-[#264263] active:scale-[0.98] transition duration-200"
                         >
                             Daftar Sekarang
                         </a>
@@ -151,7 +151,7 @@ const faqs = [
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <!-- Left Column: Copywriting & Value Prop -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15]">
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15]">
                         Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
                         <span class="text-[#355982]">
                             Datang ke Rumahmu
@@ -162,7 +162,7 @@ const faqs = [
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                         <a
                             href="#search-section"
-                            class="w-full sm:w-auto px-7 py-3.5 bg-[#355982] text-white text-base font-extrabold rounded-2xl shadow-lg shadow-blue-900/25 hover:bg-[#284464] active:scale-[0.99] transition duration-200 text-center flex items-center justify-center gap-2"
+                            class="w-full sm:w-auto px-7 py-3.5 bg-[#355982] text-white text-base font-bold rounded-xl shadow-lg shadow-blue-900/25 hover:bg-[#264263] active:scale-[0.99] transition duration-200 text-center flex items-center justify-center gap-2"
                         >
                             <svg class="w-5 h-5 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -171,7 +171,7 @@ const faqs = [
                         </a>
                         <a
                             href="#roles"
-                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-2xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs flex items-center justify-center gap-2"
+                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs flex items-center justify-center gap-2"
                         >
                             <span>Gabung Jadi Tentor</span>
                         </a>
@@ -180,7 +180,7 @@ const faqs = [
 
                 <!-- Right Column: Interactive Search & Booking Form (Zero Mockup!) -->
                 <div id="search-section" class="lg:col-span-5">
-                    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-2xl shadow-blue-950/10 border border-slate-200/90 relative">
+                    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-8 shadow-xl shadow-blue-950/10 border border-slate-200 relative">
                         <div class="flex items-center justify-between mb-5">
                             <div class="flex items-center gap-3">
                                 <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
@@ -189,7 +189,7 @@ const faqs = [
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                                         Cari Tentor Zonasi
                                     </h2>
                                 </div>
@@ -255,7 +255,7 @@ const faqs = [
                             <!-- Submit Button -->
                             <button
                                 type="submit"
-                                class="w-full py-4 px-6 rounded-2xl bg-[#355982] hover:bg-[#284464] text-white font-extrabold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
+                                class="w-full py-4 px-6 rounded-xl bg-[#355982] hover:bg-[#264263] text-white font-bold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
                             >
                                 <span>Cari Tentor Sekarang</span>
                             </button>
@@ -269,7 +269,7 @@ const faqs = [
         <section id="keunggulan" class="relative z-10 py-16 bg-white border-y border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-3xl mx-auto mb-14">
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
                         Mengapa Belajar Tatap Muka di TEGOH Jauh Lebih Aman?
                     </h2>
                     <p class="text-slate-600 mt-3 text-sm sm:text-base">
@@ -279,8 +279,8 @@ const faqs = [
 
                 <div class="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
                     <!-- Feature 1: Escrow -->
-                    <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                    <div class="bg-[#F8FAFC] rounded-2xl p-6 border border-slate-200 hover:border-[#355982] transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
@@ -294,8 +294,8 @@ const faqs = [
                     </div>
 
                     <!-- Feature 2: Anti No-Show & Dispute -->
-                    <div class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/80 hover:border-[#355982] transition group">
-                        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                    <div class="bg-[#F8FAFC] rounded-2xl p-6 border border-slate-200 hover:border-[#355982] transition group">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
                             </svg>
@@ -314,7 +314,7 @@ const faqs = [
         <!-- CARA KERJA (HOW IT WORKS) -->
         <section id="how-it-works" class="relative z-10 py-16 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
                     4 Langkah Mudah Memulai Belajar
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -324,11 +324,11 @@ const faqs = [
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <!-- Step 1 -->
-                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 relative">
-                    <div class="w-10 h-10 rounded-full bg-[#355982] text-white flex items-center justify-center font-black text-base mb-4 shadow-sm">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative">
+                    <div class="w-10 h-10 rounded-full bg-[#355982] text-white flex items-center justify-center font-bold text-base mb-4 shadow-sm">
                         1
                     </div>
-                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">
                         Pilih Mapel & Alamat
                     </h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
@@ -337,11 +337,11 @@ const faqs = [
                 </div>
 
                 <!-- Step 2 -->
-                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 relative">
-                    <div class="w-10 h-10 rounded-full bg-[#355982] text-white flex items-center justify-center font-black text-base mb-4 shadow-sm">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative">
+                    <div class="w-10 h-10 rounded-full bg-[#355982] text-white flex items-center justify-center font-bold text-base mb-4 shadow-sm">
                         2
                     </div>
-                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">
                         Pilih Tentor & Jam Luang
                     </h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
@@ -350,11 +350,11 @@ const faqs = [
                 </div>
 
                 <!-- Step 3 -->
-                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 relative">
-                    <div class="w-10 h-10 rounded-full bg-[#355982] text-white flex items-center justify-center font-black text-base mb-4 shadow-sm">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative">
+                    <div class="w-10 h-10 rounded-full bg-[#355982] text-white flex items-center justify-center font-bold text-base mb-4 shadow-sm">
                         3
                     </div>
-                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">
                         Bayar via Escrow Aman
                     </h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
@@ -363,11 +363,11 @@ const faqs = [
                 </div>
 
                 <!-- Step 4 -->
-                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 relative">
-                    <div class="w-10 h-10 rounded-full bg-[#00D615] text-slate-900 flex items-center justify-center font-black text-base mb-4 shadow-sm">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative">
+                    <div class="w-10 h-10 rounded-full bg-[#00D615] text-slate-900 flex items-center justify-center font-bold text-base mb-4 shadow-sm">
                         4
                     </div>
-                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">
                         Sesi Tatap Muka & PIN
                     </h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
@@ -382,7 +382,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
                     <div>
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
                             Tentor Terverifikasi Siap Mengajar
                         </h2>
                         <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -401,7 +401,7 @@ const faqs = [
                     <div
                         v-for="tutor in featuredTutors"
                         :key="tutor.id"
-                        class="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-[#355982] transition duration-300 flex flex-col justify-between group"
+                        class="bg-[#F8FAFC] rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-[#355982] transition duration-300 flex flex-col justify-between group"
                     >
                         <div>
                             <!-- Header Profile -->
@@ -453,14 +453,14 @@ const faqs = [
                         <div class="pt-4 border-t border-slate-200/80 flex items-center justify-between">
                             <div>
                                 <span class="text-xs text-slate-600 block">Tarif Bimbingan</span>
-                                <span class="text-base font-black text-slate-900">
+                                <span class="text-base font-bold text-slate-900">
                                     Rp 60.000
                                     <span class="text-xs font-normal text-slate-500">/ jam</span>
                                 </span>
                             </div>
                             <Link
                                 :href="route('student.tutor_profile', tutor.id)"
-                                class="px-4 py-2 rounded-xl bg-[#355982] text-white text-xs font-bold shadow-sm hover:bg-[#284464] transition"
+                                class="px-4 py-2 rounded-xl bg-[#355982] text-white text-xs font-bold shadow-sm hover:bg-[#264263] transition"
                             >
                                 Lihat Profil
                             </Link>
@@ -475,7 +475,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-8 space-y-4">
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
                             Akses Bank Soal & Rangkuman Materi SMA Gratis
                         </h2>
                         <p class="text-blue-100 text-sm sm:text-base max-w-2xl leading-relaxed">
@@ -484,18 +484,18 @@ const faqs = [
                         <div class="flex flex-wrap gap-4 pt-2">
                             <Link
                                 :href="route('bank_soal.index')"
-                                class="px-6 py-3 bg-white text-[#355982] text-sm font-black rounded-xl shadow-lg hover:bg-blue-50 transition"
+                                class="px-6 py-3 bg-white text-[#355982] text-sm font-bold rounded-xl shadow-lg hover:bg-blue-50 transition"
                             >
                                 Jelajahi Bank Soal SMA
                             </Link>
                         </div>
                     </div>
                     <div class="lg:col-span-4 flex justify-center lg:justify-end">
-                        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white/10 border border-white/20 flex flex-col items-center justify-center p-6 text-center shadow-xl">
+                        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl bg-white/10 border border-white/20 flex flex-col items-center justify-center p-6 text-center shadow-xl">
                             <svg class="w-10 h-10 text-white mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                             </svg>
-                            <span class="text-sm font-extrabold">Bank Soal</span>
+                            <span class="text-sm font-bold">Bank Soal</span>
                             <span class="text-xs text-blue-200">Terbuka 24/7</span>
                         </div>
                     </div>
@@ -506,7 +506,7 @@ const faqs = [
         <!-- PILIH PERAN ANDA (ROLE CARDS) -->
         <section id="roles" class="relative z-10 py-16 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
                     Pilih Peran Anda di TEGOH
                 </h2>
             </div>
@@ -514,7 +514,7 @@ const faqs = [
             <!-- Role Cards Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                 <!-- Card 1: Murid (Learner) -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
                     <div>
                         <div class="flex items-center justify-between mb-5">
                             <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#355982] flex items-center justify-center group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
@@ -527,7 +527,7 @@ const faqs = [
                             </span>
                         </div>
 
-                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
                             Murid
                         </h3>
                         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
@@ -538,7 +538,7 @@ const faqs = [
                     <div class="space-y-2 pt-4 border-t border-slate-100">
                         <Link
                             :href="route('register', { role: 'STUDENT' })"
-                            class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
+                            class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#264263] active:scale-[0.99] transition duration-200"
                         >
                             Daftar sebagai Murid
                         </Link>
@@ -552,7 +552,7 @@ const faqs = [
                 </div>
 
                 <!-- Card 2: Tentor (Expert) -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200/80 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xl shadow-blue-900/5 border border-slate-200 hover:border-[#355982] transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
                     <div>
                         <div class="flex items-center justify-between mb-5">
                             <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-[#355982] group-hover:text-white transition duration-200 shadow-xs">
@@ -566,7 +566,7 @@ const faqs = [
                             </span>
                         </div>
 
-                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
                             Tentor
                         </h3>
                         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
@@ -577,7 +577,7 @@ const faqs = [
                     <div class="space-y-2 pt-4 border-t border-slate-100">
                         <Link
                             :href="route('register', { role: 'TUTOR' })"
-                            class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#284464] active:scale-[0.99] transition duration-200"
+                            class="w-full flex items-center justify-center py-3 px-5 rounded-xl bg-[#355982] text-white font-bold text-sm shadow-md hover:bg-[#264263] active:scale-[0.99] transition duration-200"
                         >
                             Daftar sebagai Tentor
                         </Link>
@@ -595,7 +595,7 @@ const faqs = [
         <!-- FAQ SECTION -->
         <section id="faq" class="relative z-10 py-20 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
                     Frequently Asked Questions (FAQ)
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -615,7 +615,7 @@ const faqs = [
                         class="w-full px-6 py-4.5 text-left font-bold text-slate-900 flex items-center justify-between gap-4 hover:bg-slate-50 transition"
                     >
                         <span class="text-base">{{ faq.q }}</span>
-                        <span class="w-6 h-6 flex items-center justify-center text-lg font-black text-[#355982] shrink-0">
+                        <span class="w-6 h-6 flex items-center justify-center text-lg font-bold text-[#355982] shrink-0">
                             {{ openFaq === index ? '−' : '+' }}
                         </span>
                     </button>

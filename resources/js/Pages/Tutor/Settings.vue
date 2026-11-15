@@ -134,7 +134,7 @@ const goBack = () => {
             </div>
         </template>
 
-        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans">
+        <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <div class="max-w-4xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Feedback -->

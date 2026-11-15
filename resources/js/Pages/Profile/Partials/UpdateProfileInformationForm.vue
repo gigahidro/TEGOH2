@@ -112,8 +112,11 @@ const form = useForm({
                             {{ d.city }} - {{ d.district_name }}
                         </option>
                     </select>
-                    <p class="mt-1 text-xs text-slate-500">
-                        💡 Rekomendasi tentor di Beranda akan otomatis memprioritaskan tentor yang mencakup kecamatan ini.
+                    <p class="mt-1.5 text-xs text-slate-500 flex items-start gap-1.5">
+                        <svg class="w-4 h-4 text-[#355982] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                        </svg>
+                        <span>Rekomendasi tentor di Beranda akan otomatis memprioritaskan tentor yang mencakup kecamatan ini.</span>
                     </p>
                     <InputError class="mt-2" :message="form.errors.district_id" />
                 </div>

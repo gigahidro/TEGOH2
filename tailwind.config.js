@@ -16,8 +16,16 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Poppins', ...defaultTheme.fontFamily.sans],
                 poppins: ['Poppins', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                tegoh: {
+                    navy: '#355982',
+                    'navy-hover': '#264263',
+                    'navy-dark': '#1d324b',
+                    canvas: '#F8FAFC',
+                },
             },
         },
     },

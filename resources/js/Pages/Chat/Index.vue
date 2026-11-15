@@ -50,17 +50,17 @@ const totalUnread = computed(() => {
     <Head title="Pesan &amp; Obrolan Bimbingan" />
 
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F4F7FB] pb-24">
+        <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <div class="max-w-3xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
                 <!-- Top Header -->
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                             Pesan
                         </h1>
                         <span
                             v-if="totalUnread > 0"
-                            class="px-2 py-0.5 rounded-full text-xs font-black bg-[#355982] text-white shadow-xs"
+                            class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#355982] text-white shadow-xs"
                         >
                             {{ totalUnread }} baru
                         </span>
@@ -78,7 +78,7 @@ const totalUnread = computed(() => {
                         type="text"
                         v-model="searchQuery"
                         placeholder="Cari nama, mata pelajaran, atau isi pesan..."
-                        class="w-full pl-11 pr-10 py-3 rounded-2xl border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#355982] focus:ring focus:ring-[#355982]/20 shadow-xs transition"
+                        class="w-full pl-11 pr-10 py-3 rounded-xl border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#355982] focus:ring focus:ring-[#355982]/20 shadow-xs transition"
                     />
                     <button
                         v-if="searchQuery"
@@ -143,9 +143,13 @@ const totalUnread = computed(() => {
                 <!-- Search Empty State -->
                 <div
                     v-if="filteredChats.length === 0 && chats.length > 0"
-                    class="text-center py-12 bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80"
+                    class="text-center py-12 bg-white rounded-2xl p-6 shadow-sm border border-slate-200"
                 >
-                    <span class="text-3xl block mb-2">🔍</span>
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
                     <h3 class="text-sm font-bold text-slate-800">Percakapan Tidak Ditemukan</h3>
                     <p class="text-xs text-slate-500 max-w-xs mx-auto mt-1">
                         Tidak ada hasil yang cocok dengan kata kunci "{{ searchQuery }}".
@@ -153,7 +157,7 @@ const totalUnread = computed(() => {
                     <button
                         type="button"
                         @click="searchQuery = ''; activeFilter = 'ALL'"
-                        class="mt-4 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition cursor-pointer"
+                        class="mt-4 px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition cursor-pointer"
                     >
                         Reset Filter
                     </button>
@@ -162,10 +166,12 @@ const totalUnread = computed(() => {
                 <!-- Zero Chats Empty State -->
                 <div
                     v-else-if="chats.length === 0"
-                    class="text-center py-16 bg-white rounded-3xl p-8 shadow-sm border border-slate-200/80"
+                    class="text-center py-16 bg-white rounded-2xl p-8 shadow-sm border border-slate-200"
                 >
-                    <div class="w-16 h-16 mx-auto rounded-3xl bg-blue-50 text-[#355982] flex items-center justify-center text-3xl mb-4">
-                        💬
+                    <div class="w-14 h-14 mx-auto rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center mb-4">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
                     </div>
                     <h3 class="text-base font-bold text-slate-900">Belum Ada Percakapan</h3>
                     <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1.5 leading-relaxed">
@@ -178,16 +184,16 @@ const totalUnread = computed(() => {
                         <Link
                             v-if="isTutor"
                             :href="route('tutor.schedule')"
-                            class="px-6 py-2.5 rounded-xl bg-[#355982] text-white text-xs font-bold hover:bg-[#284464] shadow-sm transition"
+                            class="px-6 py-2.5 rounded-lg bg-[#355982] text-white text-xs font-semibold hover:bg-[#264263] shadow-xs transition"
                         >
-                            📅 Cek Jadwal Mengajar
+                            Cek Jadwal Mengajar
                         </Link>
                         <Link
                             v-else
                             :href="route('student.search')"
-                            class="px-6 py-2.5 rounded-xl bg-[#355982] text-white text-xs font-bold hover:bg-[#284464] shadow-sm transition"
+                            class="px-6 py-2.5 rounded-lg bg-[#355982] text-white text-xs font-semibold hover:bg-[#264263] shadow-xs transition"
                         >
-                            🔎 Cari Tentor Bimbingan
+                            Cari Tentor Bimbingan
                         </Link>
                     </div>
                 </div>
@@ -198,7 +204,7 @@ const totalUnread = computed(() => {
                         v-for="chat in filteredChats"
                         :key="chat.booking_id"
                         :href="route('chat.show', chat.booking_id)"
-                        class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-[#355982] hover:shadow-md transition group relative overflow-hidden"
+                        class="flex items-center gap-3.5 bg-white p-4 rounded-xl border border-slate-200 hover:border-[#355982] hover:shadow-sm transition group relative overflow-hidden"
                     >
                         <!-- Active Accent Line if Unread -->
                         <div
@@ -235,7 +241,7 @@ const totalUnread = computed(() => {
                                     <h3
                                         :class="[
                                             'text-sm truncate transition group-hover:text-[#355982]',
-                                            chat.unread_count > 0 ? 'font-black text-slate-900' : 'font-bold text-slate-800'
+                                            chat.unread_count > 0 ? 'font-bold text-slate-900' : 'font-semibold text-slate-800'
                                         ]"
                                     >
                                         {{ chat.partner_name }}
@@ -253,7 +259,7 @@ const totalUnread = computed(() => {
 
                             <!-- Row 2: Subject Badge + Status + Subtext -->
                             <div class="flex items-center gap-1.5 mt-0.5 mb-1 text-xs flex-wrap">
-                                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-[10px] font-extrabold truncate max-w-[140px] sm:max-w-xs">
+                                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#355982] text-[10px] font-bold truncate max-w-[140px] sm:max-w-xs">
                                     {{ chat.subject_name }}
                                 </span>
                                 <span
@@ -281,12 +287,15 @@ const totalUnread = computed(() => {
                                     ]"
                                 >
                                     <!-- Double check if sent by me -->
-                                    <span v-if="chat.last_message_mine" class="text-[#355982] font-black text-xs inline-block">
+                                    <span v-if="chat.last_message_mine" class="text-[#355982] font-bold text-xs inline-block">
                                         ✓✓
                                     </span>
                                     <template v-if="chat.last_message && chat.last_message.includes('📷')">
                                         <span class="inline-flex items-center gap-1 font-semibold text-[#355982]">
-                                            <span class="text-xs">📷</span>
+                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
                                             <span class="truncate">{{ chat.last_message.replace('📷', '').trim() || 'Foto' }}</span>
                                         </span>
                                     </template>
@@ -295,7 +304,7 @@ const totalUnread = computed(() => {
 
                                 <span
                                     v-if="chat.unread_count > 0"
-                                    class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-[#355982] text-white text-[11px] font-black flex items-center justify-center shadow-xs"
+                                    class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-[#355982] text-white text-[11px] font-bold flex items-center justify-center shadow-xs"
                                 >
                                     {{ chat.unread_count }}
                                 </span>

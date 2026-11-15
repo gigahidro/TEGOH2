@@ -357,7 +357,7 @@ const submit = () => {
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-white/10 text-white/90 text-xs font-medium mb-2 border border-white/15">
                             Bimbingan Tatap Muka
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Reservasi Sesi Belajar</h1>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Reservasi Sesi Belajar</h1>
                         <p class="text-white/80 text-sm mt-1">Tentukan jadwal belajar dan lokasi bimbingan privat di rumah Anda.</p>
                     </div>
 
@@ -385,7 +385,7 @@ const submit = () => {
                         <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
                             <div class="flex items-center justify-between mb-2">
                                 <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">1</span>
+                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-bold">1</span>
                                     Pilih Mata Pelajaran
                                 </h2>
                                 <span class="text-xs text-slate-500 font-medium">
@@ -420,7 +420,7 @@ const submit = () => {
                         <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
                             <div class="flex items-center justify-between mb-2">
                                 <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">2</span>
+                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-bold">2</span>
                                     Waktu &amp; Durasi Belajar
                                 </h2>
                                 <span class="text-xs text-slate-500 font-medium">Jadwal Sesi</span>
@@ -473,7 +473,7 @@ const submit = () => {
                                         ]"
                                     >
                                         <span class="text-[10px] font-semibold uppercase tracking-wider opacity-80">{{ item.dayShort }}</span>
-                                        <span class="text-sm font-black">{{ item.dayNumber }}</span>
+                                        <span class="text-sm font-bold">{{ item.dayNumber }}</span>
                                         <span class="text-[9px] opacity-75">{{ item.monthShort }}</span>
                                         <span
                                             v-if="item.hasTutorSlot"
@@ -598,7 +598,7 @@ const submit = () => {
                         <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
                             <div class="flex items-center justify-between mb-2">
                                 <h2 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-black">3</span>
+                                    <span class="w-6 h-6 rounded-md bg-[#355982] text-white flex items-center justify-center text-xs font-bold">3</span>
                                     Lokasi Belajar (Tatap Muka)
                                 </h2>
                                 <span class="text-xs text-slate-500 font-medium">Rumah Siswa</span>
@@ -744,7 +744,7 @@ const submit = () => {
                         <div class="pt-4 mb-5">
                             <div class="flex justify-between items-baseline">
                                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Biaya</span>
-                                <span class="text-2xl font-black text-[#355982]">Rp {{ totalAmount.toLocaleString('id-ID') }}</span>
+                                <span class="text-2xl font-bold text-[#355982]">Rp {{ totalAmount.toLocaleString('id-ID') }}</span>
                             </div>
                             <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
                                 <div class="flex items-center gap-1.5 font-bold text-slate-800">
@@ -764,7 +764,7 @@ const submit = () => {
                             type="button"
                             @click="submit"
                             :disabled="form.processing || !form.start_time || isOutOfCoverage"
-                            class="w-full py-3.5 bg-[#355982] hover:bg-[#2d4b6e] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 transition disabled:opacity-50 text-center cursor-pointer block disabled:cursor-not-allowed"
+                            class="w-full py-3.5 bg-[#355982] hover:bg-[#264263] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 transition disabled:opacity-50 text-center cursor-pointer block disabled:cursor-not-allowed"
                         >
                             <span v-if="form.processing">Memproses Reservasi...</span>
                             <span v-else-if="isOutOfCoverage">Titik di Luar Zonasi Tentor</span>

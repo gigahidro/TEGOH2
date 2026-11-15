@@ -460,8 +460,8 @@ onUnmounted(() => {
     <Head :title="`Obrolan - ${partnerName}`" />
 
     <AuthenticatedLayout>
-        <div class="h-full w-full bg-[#F4F7FB] flex flex-col overflow-hidden sm:p-4">
-            <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col min-h-0 bg-white sm:rounded-3xl shadow-sm border-x sm:border border-slate-200/80 overflow-hidden">
+        <div class="h-full w-full bg-[#F8FAFC] flex flex-col overflow-hidden sm:p-4">
+            <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col min-h-0 bg-white sm:rounded-2xl shadow-sm border-x sm:border border-slate-200 overflow-hidden">
                 <!-- Top Navigation Bar (Fixed Top) -->
                 <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 z-10">
                     <div class="flex items-center gap-3 min-w-0">
@@ -491,7 +491,7 @@ onUnmounted(() => {
                         </div>
 
                         <div class="min-w-0">
-                            <h2 class="text-sm font-black text-slate-900 truncate">
+                            <h2 class="text-sm font-bold text-slate-900 truncate">
                                 {{ partnerName }}
                             </h2>
                             <p class="text-[11px] text-slate-500 truncate flex items-center gap-1.5">

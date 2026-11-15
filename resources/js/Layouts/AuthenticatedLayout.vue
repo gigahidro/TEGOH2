@@ -57,7 +57,7 @@ const isMainTabPage = computed(() => {
 <template>
     <div class="w-full max-w-full overflow-x-clip">
         <div :class="[
-            'bg-[#F4F7FB] font-poppins selection:bg-[#355982] selection:text-white w-full max-w-full overflow-x-clip',
+            'bg-[#F8FAFC] font-sans selection:bg-[#355982] selection:text-white w-full max-w-full overflow-x-clip text-slate-900',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
             <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->

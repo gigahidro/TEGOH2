@@ -47,7 +47,7 @@ const formatRupiah = (val) => {
     <Head title="Dashboard Tentor - TEGOH" />
 
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24 text-slate-800 font-sans w-full max-w-full overflow-x-hidden">
+        <div class="min-h-screen bg-[#F8FAFC] pb-24 w-full max-w-full overflow-x-hidden">
             <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Peninjauan Berkas CV (Hanya Muncul Jika PENDING) -->

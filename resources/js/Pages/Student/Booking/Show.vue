@@ -867,11 +867,11 @@ watch(
         <div class="hidden print:block p-8 border-b border-slate-300">
             <div class="flex justify-between items-start">
                 <div>
-                    <h1 class="text-2xl font-black text-[#355982] tracking-tight">TEGOH.ID</h1>
+                    <h1 class="text-2xl font-bold text-[#355982] tracking-tight">TEGOH.ID</h1>
                     <p class="text-xs text-slate-500">Platform Bimbingan Belajar Tatap Muka Terpercaya</p>
                 </div>
                 <div class="text-right">
-                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-lg">
+                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">
                         BUKTI PEMBAYARAN RESMI
                     </span>
                     <p class="text-xs font-mono text-slate-600 mt-1">{{ invoiceNumber }}</p>
@@ -896,13 +896,13 @@ watch(
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-widest text-[#E5DB91]">Kode Pemesanan</span>
-                        <h1 class="text-2xl sm:text-3xl font-black text-white mt-0.5 tracking-tight">{{ booking.booking_code }}</h1>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-0.5 tracking-tight">{{ booking.booking_code }}</h1>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span :class="['px-4 py-2 rounded-2xl text-xs font-black border tracking-wide uppercase', currentStatus.bg, currentStatus.text, currentStatus.border]">
+                        <span :class="['px-3.5 py-1.5 rounded-lg text-xs font-bold border tracking-wide uppercase', currentStatus.bg, currentStatus.text, currentStatus.border]">
                             {{ currentStatus.label }}
                         </span>
-                        <span v-if="booking.reschedule_status === 'PENDING_APPROVAL'" class="px-3 py-1.5 rounded-2xl text-xs font-bold border tracking-wide uppercase bg-amber-400 text-slate-900 border-amber-300">
+                        <span v-if="booking.reschedule_status === 'PENDING_APPROVAL'" class="px-3 py-1.5 rounded-lg text-xs font-bold border tracking-wide uppercase bg-amber-400 text-slate-900 border-amber-300">
                             Jadwal Ulang Diajukan
                         </span>
                     </div>
@@ -1070,16 +1070,16 @@ watch(
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="font-black text-slate-900 text-lg">Menunggu Pembayaran</h3>
+                                <h3 class="font-bold text-slate-900 text-lg">Menunggu Pembayaran</h3>
                                 <p class="text-xs text-slate-500 mt-0.5">Selesaikan pembayaran sebelum slot jadwal tentor dilepas.</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Countdown Box -->
-                    <div v-if="countdownText" class="bg-amber-50/80 border border-amber-200 px-5 py-3 rounded-2xl flex items-center gap-3">
+                    <div v-if="countdownText" class="bg-amber-50/80 border border-amber-200 px-5 py-3 rounded-xl flex items-center gap-3">
                         <span class="text-xs font-bold text-amber-800">Sisa Waktu Bayar:</span>
-                        <span class="font-mono text-xl font-black text-amber-900 tracking-wider animate-pulse">{{ countdownText }}</span>
+                        <span class="font-mono text-xl font-bold text-amber-900 tracking-wider animate-pulse">{{ countdownText }}</span>
                     </div>
                 </div>
 
@@ -1177,10 +1177,14 @@ watch(
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-black">✓</span>
-                            <span class="text-xs font-black uppercase tracking-wider text-emerald-700">Pembayaran Terverifikasi (Escrow Aktif)</span>
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                            </span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pembayaran Terverifikasi (Escrow Aktif)</span>
                         </div>
-                        <h2 class="text-xl font-black text-slate-900 mt-1">Kwitansi Resmi Bimbingan Tatap Muka</h2>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1">Kwitansi Resmi Bimbingan Tatap Muka</h2>
                         <p class="text-xs text-slate-500 font-mono mt-0.5">No. Faktur: {{ invoiceNumber }}</p>
                     </div>
 
@@ -1215,10 +1219,10 @@ watch(
                 </div>
 
                 <!-- Transaction Meta Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs mb-6">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs mb-6">
                     <div>
                         <span class="text-slate-400 font-bold block text-[10px] uppercase">Metode Pembayaran</span>
-                        <span class="font-black text-slate-800">{{ booking.transaction?.payment_method || 'Midtrans Snap' }}</span>
+                        <span class="font-bold text-slate-800">{{ booking.transaction?.payment_method || 'Midtrans Snap' }}</span>
                     </div>
                     <div>
                         <span class="text-slate-400 font-bold block text-[10px] uppercase">Waktu Pembayaran</span>
@@ -1230,7 +1234,7 @@ watch(
                     </div>
                     <div>
                         <span class="text-slate-400 font-bold block text-[10px] uppercase">Status Dana</span>
-                        <span :class="['font-black', booking.transaction?.escrow_status === 'DISBURSED' ? 'text-emerald-600' : 'text-blue-600']">
+                        <span :class="['font-bold', booking.transaction?.escrow_status === 'DISBURSED' ? 'text-emerald-600' : 'text-blue-600']">
                             {{ booking.transaction?.escrow_status === 'DISBURSED' ? 'Tercairkan ke Tentor' : 'Ditahan Aman (HELD)' }}
                         </span>
                     </div>
@@ -1526,7 +1530,7 @@ watch(
                         <div>
                             <span
                                 :class="[
-                                    'inline-block px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border',
+                                    'inline-block px-3 py-1 rounded-lg text-xs font-bold tracking-wider uppercase border',
                                     ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status)
                                         ? 'bg-amber-100 text-amber-900 border-amber-300'
                                         : (booking.dispute.status === 'RESOLVED_REFUND' ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300')
@@ -1534,7 +1538,7 @@ watch(
                             >
                                 {{ ['OPEN', 'UNDER_REVIEW'].includes(booking.dispute.status) ? 'SESI DALAM PROSES SENGKETA' : 'SENGKETA DISELESAIKAN' }}
                             </span>
-                            <h3 class="text-lg font-black mt-1">Laporan Kendala / Sengketa Sesi</h3>
+                            <h3 class="text-lg font-bold mt-1">Laporan Kendala / Sengketa Sesi</h3>
                         </div>
                     </div>
 
@@ -1582,7 +1586,7 @@ watch(
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-slate-700">Kesimpulan / Keputusan:</span>
                                 <span :class="[
-                                    'px-3 py-1 rounded-xl text-xs font-black border',
+                                    'px-3 py-1 rounded-lg text-xs font-bold border',
                                     booking.dispute.status === 'RESOLVED_REFUND' ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                 ]">
                                     {{ disputeConclusion }}
@@ -1604,7 +1608,7 @@ watch(
                 <div>
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 rounded-md bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg></div>
-                        <h3 class="font-black text-slate-800 text-base">Mengalami Kendala pada Sesi Bimbingan?</h3>
+                        <h3 class="font-bold text-slate-800 text-base">Mengalami Kendala pada Sesi Bimbingan?</h3>
                     </div>
                     <p class="text-xs text-slate-500 mt-1 max-w-xl">
                         Jika tentor tidak hadir, terlambat lebih dari 30 menit, atau materi tidak sesuai, Anda berhak mengajukan penengahan sengketa resmi ke Admin TEGOH.
@@ -1614,7 +1618,7 @@ watch(
                 <button
                     type="button"
                     @click="openDisputeModal"
-                    class="px-5 py-3 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 font-black text-xs rounded-xl shadow-2xs transition whitespace-nowrap cursor-pointer flex items-center gap-2 shrink-0"
+                    class="px-5 py-2.5 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 font-bold text-xs rounded-lg shadow-2xs transition whitespace-nowrap cursor-pointer flex items-center gap-2 shrink-0"
                 >
                     <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
                     <span>Laporkan Kendala</span>
@@ -1627,18 +1631,28 @@ watch(
             <!-- ======================================================== -->
             <div v-if="booking.status === 'COMPLETED' && !isTutor" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm print:hidden">
                 <div v-if="booking.review">
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">Ulasan Anda untuk Sesi Ini</h2>
-                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                        <div class="flex items-center gap-1 text-amber-400 mb-2">
-                            <span v-for="star in 5" :key="star" :class="star <= booking.review.rating ? 'text-amber-400' : 'text-slate-200'">★</span>
-                            <span class="text-xs font-bold text-slate-700 ml-2">{{ booking.review.rating }}.0 / 5.0</span>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ulasan Anda untuk Sesi Ini</h2>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="flex items-center gap-1 mb-2">
+                            <div class="flex items-center">
+                                <svg
+                                    v-for="star in 5"
+                                    :key="star"
+                                    class="w-3.5 h-3.5"
+                                    :class="star <= booking.review.rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'"
+                                    viewBox="0 0 20 20"
+                                >
+                                    <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700 ml-1.5">{{ booking.review.rating }}.0 / 5.0</span>
                         </div>
                         <p class="text-xs text-slate-600 italic">"{{ booking.review.comment || 'Tidak ada komentar tertulis.' }}"</p>
                     </div>
                 </div>
                 <div v-else>
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-1">Beri Penilaian &amp; Ulasan</h2>
-                    <h3 class="text-lg font-black text-slate-800 mb-4">Bagaimana pengalaman belajar dengan {{ booking.tutor?.user?.name }}?</h3>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Beri Penilaian &amp; Ulasan</h2>
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Bagaimana pengalaman belajar dengan {{ booking.tutor?.user?.name }}?</h3>
 
                     <form @submit.prevent="submitReview" class="space-y-4">
                         <div>
@@ -1650,11 +1664,14 @@ watch(
                                     :key="r"
                                     @click="reviewForm.rating = r"
                                     :class="[
-                                        'w-10 h-10 rounded-xl font-black text-sm border flex items-center justify-center transition cursor-pointer',
-                                        reviewForm.rating >= r ? 'bg-amber-400 text-white border-amber-400 shadow-xs' : 'bg-slate-50 text-slate-400 border-slate-200'
+                                        'w-11 h-10 rounded-lg font-bold text-xs border flex items-center justify-center gap-1 transition cursor-pointer',
+                                        reviewForm.rating >= r ? 'bg-amber-400 text-white border-amber-400 shadow-2xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                                     ]"
                                 >
-                                    {{ r }}★
+                                    <span>{{ r }}</span>
+                                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd"/>
+                                    </svg>
                                 </button>
                             </div>
                         </div>
@@ -1665,14 +1682,14 @@ watch(
                                 v-model="reviewForm.comment"
                                 rows="2"
                                 placeholder="Ceritakan bagaimana cara mengajar tentor, ketepatan waktu, dan pemahaman materi..."
-                                class="w-full text-xs rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50"
+                                class="w-full text-xs rounded-lg border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50"
                             ></textarea>
                         </div>
 
                         <button
                             type="submit"
                             :disabled="reviewForm.processing"
-                            class="px-6 py-2.5 bg-[#355982] text-white font-black text-xs rounded-xl shadow-md hover:bg-[#284464] transition disabled:opacity-50 cursor-pointer"
+                            class="px-6 py-2.5 bg-[#355982] text-white font-bold text-xs rounded-lg shadow-sm hover:bg-[#264263] transition disabled:opacity-50 cursor-pointer"
                         >
                             Kirim Ulasan
                         </button>
@@ -1733,10 +1750,10 @@ watch(
 
                 <!-- Lokasi Tatap Muka -->
                 <div class="p-6 sm:p-8">
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Lokasi Belajar Tatap Muka</h2>
-                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-3">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Lokasi Belajar Tatap Muka</h2>
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 space-y-3">
                         <!-- Leaflet Mini Map -->
-                        <div v-if="bookingCoordinates" class="w-full h-[200px] rounded-2xl overflow-hidden border border-slate-200 relative shadow-2xs z-10 mb-4">
+                        <div v-if="bookingCoordinates" class="w-full h-[200px] rounded-xl overflow-hidden border border-slate-200 relative shadow-2xs z-10 mb-4">
                             <div ref="miniMapRef" class="w-full h-full"></div>
                             <div class="absolute bottom-2.5 left-2.5 z-20 bg-slate-900/80 backdrop-blur-md text-white px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1.5 pointer-events-none">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -1761,7 +1778,7 @@ watch(
                                 :href="booking.gmaps_link"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#355982] border border-[#355982]/30 rounded-xl text-xs font-bold hover:bg-[#355982]/5 transition shadow-2xs"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white text-[#355982] border border-[#355982]/30 rounded-lg text-xs font-bold hover:bg-[#355982]/5 transition shadow-2xs"
                             >
                                 <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.688A1.125 1.125 0 0 0 3 6.694v13.06c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
@@ -1774,7 +1791,7 @@ watch(
 
                 <!-- Rincian Biaya & Transaksi -->
                 <div class="p-6 sm:p-8">
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Rincian Pembayaran &amp; Escrow</h2>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Rincian Pembayaran &amp; Escrow</h2>
                     <div class="space-y-2.5 text-sm">
                         <div class="flex justify-between text-slate-600">
                             <span>Honor Sesi Belajar ({{ booking.total_hours }} Jam)</span>
@@ -1784,7 +1801,7 @@ watch(
                             <span>Biaya Layanan &amp; Asuransi Platform TEGOH</span>
                             <span class="font-bold text-slate-800">{{ formatRupiah(booking.platform_fee) }}</span>
                         </div>
-                        <div class="flex justify-between text-base font-black pt-3 border-t border-slate-100 text-slate-900">
+                        <div class="flex justify-between text-base font-bold pt-3 border-t border-slate-100 text-slate-900">
                             <span>Total Pembayaran</span>
                             <span class="text-[#355982] text-xl font-mono">{{ formatRupiah(booking.total_amount) }}</span>
                         </div>

@@ -53,17 +53,17 @@ defineProps({
             </div>
         </template>
 
-        <div class="py-10 bg-[#F4F7FB] min-h-screen">
+        <div class="py-10 bg-[#F8FAFC] min-h-screen">
             <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
                 <!-- ── Avatar Uploader ── -->
-                <div class="bg-white p-6 shadow-sm border border-slate-200/80 rounded-3xl flex flex-col items-center">
+                <div class="bg-white p-6 shadow-sm border border-slate-200 rounded-2xl flex flex-col items-center">
                     <h3 class="text-base font-bold text-slate-800 mb-4">Foto Profil</h3>
                     <AvatarUploader />
                 </div>
 
                 <!-- ── Update Profile & Zonasi Info ── -->
-                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 rounded-3xl">
+                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200 rounded-2xl">
                     <UpdateProfileInformationForm
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
@@ -72,12 +72,12 @@ defineProps({
                 </div>
 
                 <!-- ── Update Password ── -->
-                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 rounded-3xl">
+                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200 rounded-2xl">
                     <UpdatePasswordForm />
                 </div>
 
                 <!-- ── Delete Account ── -->
-                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 rounded-3xl">
+                <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200 rounded-2xl">
                     <DeleteUserForm />
                 </div>
 

@@ -293,7 +293,7 @@ onMounted(() => {
                         <button
                             type="button"
                             @click="showTopUpModal = true"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#355982] text-white text-xs font-semibold rounded-lg hover:bg-[#284464] transition cursor-pointer"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#355982] text-white text-xs font-semibold rounded-lg hover:bg-[#264263] transition cursor-pointer"
                         >
                             <span>Top Up Saldo Sekarang</span>
                         </button>

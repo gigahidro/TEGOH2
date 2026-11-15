@@ -96,7 +96,7 @@ const openLegalModal = (type) => {
     <Head title="Profil Pengguna" />
 
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F4F7FB] pb-24">
+        <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <!-- Toast Notice -->
             <transition
                 enter-active-class="transition ease-out duration-300 transform"
@@ -106,8 +106,10 @@ const openLegalModal = (type) => {
                 leave-from-class="opacity-100"
                 leave-to-class="opacity-0"
             >
-                <div v-if="toastMessage || status" class="fixed top-20 right-4 z-50 bg-[#355982] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold border border-white/20">
-                    <span>✓</span>
+                <div v-if="toastMessage || status" class="fixed top-20 right-4 z-50 bg-[#355982] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold border border-white/20">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
                     <span>{{ toastMessage || status }}</span>
                 </div>
             </transition>
@@ -115,11 +117,11 @@ const openLegalModal = (type) => {
             <div class="max-w-2xl mx-auto px-4 pt-6 sm:px-6">
                 <!-- Top Bar Navigation -->
                 <div class="mb-4">
-                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Profil Pengguna</h1>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Profil Pengguna</h1>
                 </div>
 
                 <!-- Main Profile Identity Card (Figma Style) -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center relative overflow-hidden mb-5">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center relative overflow-hidden mb-5">
                     <!-- Ambient Glow -->
                     <div class="absolute -top-12 -right-12 w-32 h-32 bg-blue-100/60 rounded-full blur-2xl pointer-events-none"></div>
 
@@ -143,7 +145,7 @@ const openLegalModal = (type) => {
                     </div>
 
                     <!-- User Name & Role Pill -->
-                    <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-1">
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight mb-1">
                         {{ user.name }}
                     </h2>
 
@@ -177,29 +179,31 @@ const openLegalModal = (type) => {
                     <!-- Quick Metrics Chips Grid (ATM Enhancement) -->
                     <div class="grid grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-slate-100 text-left">
                         <!-- Chip 1: Sesi Selesai -->
-                        <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-100">
+                        <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-100">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Sesi Selesai</span>
-                            <span class="text-lg font-black text-slate-800">{{ stats.completed_sessions }}</span>
+                            <span class="text-lg font-bold text-slate-800">{{ stats.completed_sessions }}</span>
                             <span class="text-[10px] text-slate-500 ml-1">sesi</span>
                         </div>
 
                         <!-- Chip 2: Total Jam -->
-                        <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-100">
+                        <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-100">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total Jam</span>
-                            <span class="text-lg font-black text-slate-800">{{ stats.total_hours }}</span>
+                            <span class="text-lg font-bold text-slate-800">{{ stats.total_hours }}</span>
                             <span class="text-[10px] text-slate-500 ml-1">jam</span>
                         </div>
 
                         <!-- Chip 3: Saldo / Rating / Investasi -->
-                        <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-100">
+                        <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-100">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5 truncate">
                                 {{ user.role === 'TUTOR' ? 'Rating' : 'Zonasi' }}
                             </span>
-                            <div v-if="user.role === 'TUTOR'" class="flex items-center gap-1">
-                                <span class="text-amber-500 text-sm">★</span>
-                                <span class="text-lg font-black text-slate-800">{{ stats.rating_avg || '5.0' }}</span>
+                            <div v-if="user.role === 'TUTOR'" class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="text-lg font-bold text-slate-800">{{ stats.rating_avg || '5.0' }}</span>
                             </div>
-                            <div v-else class="truncate text-sm font-black text-[#355982] mt-0.5">
+                            <div v-else class="truncate text-sm font-bold text-[#355982] mt-0.5">
                                 {{ user.district ? user.district.district_name : 'Belum Set' }}
                             </div>
                         </div>
@@ -207,7 +211,7 @@ const openLegalModal = (type) => {
                 </div>
 
                 <!-- Group 1: Navigation Menu Cards (Figma Style) -->
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 divide-y divide-slate-100 overflow-hidden mb-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100 overflow-hidden mb-5">
                     <!-- Item Dompet & Saldo -->
                     <Link
                         :href="user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet', { from: 'profile' })"
@@ -335,7 +339,7 @@ const openLegalModal = (type) => {
                 </div>
 
                 <!-- Group 2: Support & Bantuan (Figma Style) -->
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden mb-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
                     <button
                         type="button"
                         @click="showHelpModal = true"
@@ -361,7 +365,7 @@ const openLegalModal = (type) => {
                     <button
                         type="button"
                         @click="showLogoutModal = true"
-                        class="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-3xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50/60 active:scale-[0.99] font-bold text-sm shadow-xs transition duration-200 cursor-pointer"
+                        class="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50/60 active:scale-[0.99] font-bold text-sm shadow-xs transition duration-200 cursor-pointer"
                     >
                         <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -390,9 +394,11 @@ const openLegalModal = (type) => {
 
         <!-- ── MODAL: KONFIRMASI LOGOUT ── -->
         <div v-if="showLogoutModal" @click.self="showLogoutModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center animate-in fade-in zoom-in-95 duration-200">
-                <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 text-2xl shadow-xs">
-                    🚪
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center animate-in fade-in zoom-in-95 duration-200">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 shadow-xs">
+                    <svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
                 </div>
                 <h3 class="text-lg font-bold text-slate-900 mb-1">Konfirmasi Keluar</h3>
                 <p class="text-xs text-slate-500 mb-6 leading-relaxed">
@@ -402,7 +408,7 @@ const openLegalModal = (type) => {
                     <button
                         type="button"
                         @click="showLogoutModal = false"
-                        class="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition"
+                        class="flex-1 py-2.5 px-4 rounded-lg border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition"
                     >
                         Batal
                     </button>
@@ -410,7 +416,7 @@ const openLegalModal = (type) => {
                         type="button"
                         @click="handleLogout"
                         :disabled="logoutForm.processing"
-                        class="flex-1 py-3 px-4 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 shadow-md shadow-rose-600/20 transition disabled:opacity-50"
+                        class="flex-1 py-2.5 px-4 rounded-lg bg-rose-600 text-white font-semibold text-xs hover:bg-rose-700 shadow-xs transition disabled:opacity-50"
                     >
                         <span v-if="logoutForm.processing">Keluar...</span>
                         <span v-else>Ya, Keluar</span>
@@ -421,10 +427,12 @@ const openLegalModal = (type) => {
 
         <!-- ── MODAL: PENGATURAN NOTIFIKASI ── -->
         <div v-if="showNotificationModal" @click.self="showNotificationModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-xl">🔔</span>
+                        <svg class="w-5 h-5 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                        </svg>
                         <h3 class="text-base font-bold text-slate-900">Pengaturan Notifikasi</h3>
                     </div>
                     <button @click="showNotificationModal = false" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
@@ -488,14 +496,14 @@ const openLegalModal = (type) => {
                     <button
                         type="button"
                         @click="showNotificationModal = false"
-                        class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50"
+                        class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50"
                     >
                         Tutup
                     </button>
                     <button
                         type="button"
                         @click="saveNotificationSettings"
-                        class="px-6 py-2.5 rounded-xl bg-[#355982] text-white text-xs font-bold shadow-md hover:bg-[#284464]"
+                        class="px-5 py-2 rounded-lg bg-[#355982] text-white text-xs font-semibold shadow-xs hover:bg-[#264263]"
                     >
                         Simpan Preferensi
                     </button>
@@ -505,31 +513,33 @@ const openLegalModal = (type) => {
 
         <!-- ── MODAL: BANTUAN & FAQ ── -->
         <div v-if="showHelpModal" @click.self="showHelpModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 shrink-0">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-xl">💡</span>
+                        <svg class="w-5 h-5 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.451 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
+                        </svg>
                         <h3 class="text-base font-bold text-slate-900">Pusat Bantuan &amp; FAQ</h3>
                     </div>
                     <button @click="showHelpModal = false" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
                 </div>
 
                 <div class="overflow-y-auto space-y-3.5 pr-1 flex-1 text-left">
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                         <h4 class="font-bold text-xs text-slate-800 mb-1">Bagaimana cara kerja pembayaran Escrow?</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Dana bimbingan Anda aman ditampung di sistem TEGOH saat reservasi. Honor baru diteruskan ke rekening tentor setelah sesi tatap muka selesai dan dikonfirmasi oleh murid.
                         </p>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                         <h4 class="font-bold text-xs text-slate-800 mb-1">Bagaimana verifikasi kehadiran tentor?</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Tentor melakukan Check-In lokasi saat tiba di tempat belajar murid, dan murid memberikan konfirmasi PIN atau review di akhir sesi untuk tanda selesai.
                         </p>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                         <h4 class="font-bold text-xs text-slate-800 mb-1">Bagaimana jika tentor tidak hadir?</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Jika tentor berhalangan atau tidak hadir tanpa kabar, dana Anda akan dikembalikan 100% secara utuh ke saldo Anda tanpa potongan biaya admin.
@@ -542,15 +552,17 @@ const openLegalModal = (type) => {
                         href="https://wa.me/6281234567890?text=Halo%20Admin%20TEGOH,%20saya%20membutuhkan%20bantuan%20terkait%20layanan%20bimbingan%20belajar"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 shadow-sm transition"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 shadow-xs transition"
                     >
-                        <span>💬</span>
+                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-1.154-.683c.094-.78.43-1.637.95-2.39C3.805 16.386 3 14.302 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                        </svg>
                         <span>Hubungi CS WhatsApp</span>
                     </a>
                     <button
                         type="button"
                         @click="showHelpModal = false"
-                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50"
                     >
                         Tutup
                     </button>
@@ -560,7 +572,7 @@ const openLegalModal = (type) => {
 
         <!-- ── MODAL: LEGAL (PRIVACY / TERMS) ── -->
         <div v-if="showLegalModal" @click.self="showLegalModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 shrink-0">
                     <h3 class="text-base font-bold text-slate-900">{{ legalModalTitle }}</h3>
                     <button @click="showLegalModal = false" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
@@ -570,7 +582,7 @@ const openLegalModal = (type) => {
                     <button
                         type="button"
                         @click="showLegalModal = false"
-                        class="px-6 py-2.5 rounded-xl bg-[#355982] text-white text-xs font-bold hover:bg-[#284464] shadow-sm"
+                        class="px-5 py-2.5 rounded-lg bg-[#355982] text-white text-xs font-semibold hover:bg-[#264263] shadow-xs"
                     >
                         Mengerti &amp; Tutup
                     </button>

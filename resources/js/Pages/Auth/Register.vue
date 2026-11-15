@@ -278,7 +278,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#F4F7FB] py-10 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white">
+    <div class="min-h-screen bg-[#F8FAFC] py-10 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white">
         <Head :title="activeRole === 'TUTOR' ? 'Pendaftaran Tentor (Expert)' : 'Pendaftaran Murid (Learner)'" />
 
         <div class="max-w-2xl mx-auto">
@@ -333,9 +333,9 @@ onUnmounted(() => {
             </div>
 
             <!-- Card Container -->
-            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-blue-900/5 border border-slate-200/80">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
                 <div class="mb-8">
-                    <h2 class="text-2xl font-extrabold text-slate-900">
+                    <h2 class="text-2xl font-bold text-slate-900">
                         {{ activeRole === 'STUDENT' ? 'Formulir Registrasi Murid' : 'Formulir Pendaftaran Tentor' }}
                     </h2>
                     <p class="mt-1 text-sm text-slate-600">
@@ -717,7 +717,7 @@ onUnmounted(() => {
                             <div class="flex items-center justify-between">
                                 <div>
                                     <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Honor Mengajar Tentor</div>
-                                    <div class="text-xl font-black text-[#1E3A8A] mt-0.5">Rp 50.000 <span class="text-xs font-medium text-slate-500">/ jam</span></div>
+                                    <div class="text-xl font-bold text-[#1E3A8A] mt-0.5">Rp 50.000 <span class="text-xs font-medium text-slate-500">/ jam</span></div>
                                 </div>
                                 <div class="text-right">
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">

@@ -102,7 +102,7 @@ const goBack = () => {
             </div>
         </template>
 
-        <div class="py-6 sm:py-8 bg-slate-50 min-h-screen">
+        <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- FILTER PANEL -->

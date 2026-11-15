@@ -306,10 +306,10 @@ const closePreview = () => {
                 <!-- PREVIEW MODAL -->
                 <div
                     v-if="previewMaterial"
-                    class="fixed inset-0 z-[100] bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+                    class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
                     @click.self="closePreview"
                 >
-                    <div class="bg-white rounded-xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-lg border border-slate-200">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl border border-slate-200">
                         <div class="flex items-start justify-between gap-3">
                             <div class="space-y-1 min-w-0">
                                 <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
@@ -326,9 +326,12 @@ const closePreview = () => {
                             <button
                                 type="button"
                                 @click="closePreview"
-                                class="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs font-bold transition shrink-0"
+                                class="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center transition shrink-0 cursor-pointer"
+                                aria-label="Tutup Pratinjau"
                             >
-                                ✕
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                             </button>
                         </div>
 
