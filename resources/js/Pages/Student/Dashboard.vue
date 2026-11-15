@@ -522,13 +522,14 @@ const getStatusBadge = (status) => {
                                         </span>
                                     </div>
 
-                                    <Link
+                                    <a
                                         :href="route('bank_soal.download', mat.id)"
+                                        target="_blank"
                                         class="px-2 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-[#355982] border border-blue-100 text-[10px] font-semibold uppercase tracking-wider shrink-0 transition"
-                                        title="Unduh Modul"
+                                        title="Buka / Unduh Modul"
                                     >
                                         {{ mat.file_type || 'PDF' }}
-                                    </Link>
+                                    </a>
                                 </div>
                             </div>
                         </div>

@@ -11,26 +11,48 @@ use Inertia\Inertia;
 class BankSoalController extends Controller
 {
     /**
-     * Tampilkan halaman Bank Soal & Modul Belajar sesuai Figma.
+     * Tampilkan halaman Bank Soal & Modul Belajar.
      */
     public function index(Request $request)
     {
-        $subject = $request->query('subject', '');
-        $query = $request->query('q', '');
-        $category = $request->query('category', '');
+        $subject = trim($request->query('subject', ''));
+        $query = trim($request->query('q', ''));
+        $category = strtoupper(trim($request->query('category', ''))); // 'MATERI', 'BANK_SOAL', or empty for all
 
-        $materialsQuery = DB::table('materials')
-            ->select('materials.*')
-            ->orderBy('created_at', 'desc');
+        $materialsQuery = Material::query()->orderBy('created_at', 'desc');
 
+        // Filter Subject (baik kategori kluster maupun nama mapel spesifik)
         if ($subject) {
-            $materialsQuery->where('subject_name', $subject);
+            if (strcasecmp($subject, 'Matematika') === 0) {
+                $materialsQuery->where('subject_name', 'like', 'Matematika%');
+            } elseif (strcasecmp($subject, 'IPA') === 0) {
+                $materialsQuery->where(function ($q) {
+                    $q->where('subject_name', 'like', 'Fisika%')
+                      ->orWhere('subject_name', 'like', 'Kimia%')
+                      ->orWhere('subject_name', 'like', 'Biologi%')
+                      ->orWhere('subject_name', 'like', 'IPA%');
+                });
+            } elseif (strcasecmp($subject, 'Bahasa') === 0) {
+                $materialsQuery->where('subject_name', 'like', 'Bahasa%');
+            } elseif (strcasecmp($subject, 'IPS') === 0) {
+                $materialsQuery->where(function ($q) {
+                    $q->where('subject_name', 'like', 'Ekonomi%')
+                      ->orWhere('subject_name', 'like', 'Geografi%')
+                      ->orWhere('subject_name', 'like', 'Sosiologi%')
+                      ->orWhere('subject_name', 'like', 'Sejarah%')
+                      ->orWhere('subject_name', 'like', 'IPS%');
+                });
+            } else {
+                $materialsQuery->where('subject_name', $subject);
+            }
         }
 
-        if ($category) {
+        // Filter Category ('MATERI' vs 'BANK_SOAL')
+        if (in_array($category, ['MATERI', 'BANK_SOAL'])) {
             $materialsQuery->where('category', $category);
         }
 
+        // Pencarian Teks
         if ($query) {
             $materialsQuery->where(function ($q) use ($query) {
                 $q->where('title', 'like', "%{$query}%")
@@ -44,41 +66,72 @@ class BankSoalController extends Controller
             return $item;
         });
 
-        // Hitung total materi per 4 kategori mata pelajaran utama (Figma: Matematika, IPA, Bahasa, IPS)
+        // Hitung total materi per 4 kategori mata pelajaran utama secara RIIL dari database
+        $mathCount = Material::where('subject_name', 'like', 'Matematika%')->count();
+        $ipaCount = Material::where(function ($q) {
+            $q->where('subject_name', 'like', 'Fisika%')
+              ->orWhere('subject_name', 'like', 'Kimia%')
+              ->orWhere('subject_name', 'like', 'Biologi%')
+              ->orWhere('subject_name', 'like', 'IPA%');
+        })->count();
+        $bahasaCount = Material::where('subject_name', 'like', 'Bahasa%')->count();
+        $ipsCount = Material::where(function ($q) {
+            $q->where('subject_name', 'like', 'Ekonomi%')
+              ->orWhere('subject_name', 'like', 'Geografi%')
+              ->orWhere('subject_name', 'like', 'Sosiologi%')
+              ->orWhere('subject_name', 'like', 'Sejarah%')
+              ->orWhere('subject_name', 'like', 'IPS%');
+        })->count();
+
         $subjectStats = [
             'Matematika' => [
                 'name' => 'Matematika',
-                'question_label' => '450+ Soal',
-                'count' => DB::table('materials')->where('subject_name', 'Matematika')->count(),
+                'question_label' => $mathCount > 0 ? "{$mathCount} Berkas" : 'Belum Ada',
+                'count' => $mathCount,
                 'icon' => 'math',
                 'color' => 'blue',
             ],
             'IPA' => [
                 'name' => 'IPA',
-                'question_label' => '320+ Soal',
-                'count' => DB::table('materials')->where('subject_name', 'IPA')->count(),
+                'question_label' => $ipaCount > 0 ? "{$ipaCount} Berkas" : 'Belum Ada',
+                'count' => $ipaCount,
                 'icon' => 'science',
                 'color' => 'emerald',
             ],
             'Bahasa' => [
                 'name' => 'Bahasa',
-                'question_label' => '280+ Soal',
-                'count' => DB::table('materials')->where('subject_name', 'Bahasa')->count(),
+                'question_label' => $bahasaCount > 0 ? "{$bahasaCount} Berkas" : 'Belum Ada',
+                'count' => $bahasaCount,
                 'icon' => 'language',
                 'color' => 'amber',
             ],
             'IPS' => [
                 'name' => 'IPS',
-                'question_label' => '190+ Soal',
-                'count' => DB::table('materials')->where('subject_name', 'IPS')->count(),
+                'question_label' => $ipsCount > 0 ? "{$ipsCount} Berkas" : 'Belum Ada',
+                'count' => $ipsCount,
                 'icon' => 'social',
                 'color' => 'indigo',
             ],
         ];
 
+        // Daftar mapel spesifik yang memiliki modul/soal untuk filter cepat
+        $availableSubjects = Material::select('subject_name', DB::raw('count(*) as count'))
+            ->groupBy('subject_name')
+            ->orderBy('count', 'desc')
+            ->get();
+
+        // Hitungan per kategori: Semua, Modul Belajar, Bank Soal
+        $categoryCounts = [
+            'ALL' => Material::count(),
+            'MATERI' => Material::where('category', 'MATERI')->count(),
+            'BANK_SOAL' => Material::where('category', 'BANK_SOAL')->count(),
+        ];
+
         return Inertia::render('Student/BankSoal', [
             'materials' => $materials,
             'subjectStats' => $subjectStats,
+            'availableSubjects' => $availableSubjects,
+            'categoryCounts' => $categoryCounts,
             'selectedSubject' => $subject,
             'searchQuery' => $query,
             'selectedCategory' => $category,
@@ -86,31 +139,30 @@ class BankSoalController extends Controller
     }
 
     /**
-     * Unduh berkas modul / bank soal PDF secara aman.
+     * Unduh atau buka berkas modul / bank soal PDF secara aman.
      */
     public function download($id)
     {
-        $material = DB::table('materials')->where('id', $id)->first();
+        $material = Material::find($id);
         if (!$material) {
             abort(404, 'Materi tidak ditemukan.');
         }
 
         // Increment hitungan unduh
-        DB::table('materials')->where('id', $id)->increment('download_count');
+        $material->increment('download_count');
 
         if (!empty($material->external_url)) {
             return redirect()->away($material->external_url);
         }
 
+        // Jika file_url accessor menghasilkan URL publik (misal Cloudflare R2)
+        if (!empty($material->file_url)) {
+            return redirect()->away($material->file_url);
+        }
+
         $disk = config('filesystems.default');
         
         if (!empty($material->storage_key) && Storage::disk($disk)->exists($material->storage_key)) {
-            if ($disk === 'r2') {
-                $url = config('filesystems.disks.r2.url');
-                if ($url) {
-                    return redirect()->away(rtrim($url, '/') . '/' . ltrim($material->storage_key, '/'));
-                }
-            }
             return Storage::disk($disk)->download($material->storage_key, $material->title . '.' . strtolower($material->file_type ?? 'pdf'));
         }
 
@@ -127,7 +179,7 @@ class BankSoalController extends Controller
             return response()->download($samplePath, $material->title . '.pdf');
         }
 
-        return response("Dokumen soal: {$material->title}\nDeskripsi: {$material->description}\n\n[Diterbitkan resmi oleh TEGOH (tegoh.id)]", 200, [
+        return response("Dokumen: {$material->title}\nDeskripsi: {$material->description}\n\n[Diterbitkan resmi oleh TEGOH (tegoh.id)]", 200, [
             'Content-Type' => 'text/plain',
             'Content-Disposition' => 'attachment; filename="' . $material->title . '.txt"',
         ]);
