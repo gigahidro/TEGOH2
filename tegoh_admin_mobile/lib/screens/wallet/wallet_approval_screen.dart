@@ -343,7 +343,7 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
                         child: Icon(
                           item.isTopUp ? Icons.arrow_downward : Icons.arrow_upward,
                           size: 18,
-                          color: item.isTopUp ? const Color(0xFF1E3A8A) : Colors.orange.shade800,
+                          color: item.isTopUp ? const Color(0xFF355982) : Colors.orange.shade800,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -399,7 +399,7 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: item.isTopUp ? Colors.green.shade800 : const Color(0xFF1E3A8A),
+                    color: item.isTopUp ? Colors.green.shade800 : const Color(0xFF355982),
                   ),
                 ),
               ],
@@ -448,8 +448,8 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
                 icon: const Icon(Icons.image, size: 16),
                 label: const Text('Lihat Bukti Struk Transfer', style: TextStyle(fontSize: 12)),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1E3A8A),
-                  side: const BorderSide(color: Color(0xFF1E3A8A)),
+                  foregroundColor: const Color(0xFF355982),
+                  side: const BorderSide(color: Color(0xFF355982)),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -493,3 +493,4 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
     );
   }
 }
+

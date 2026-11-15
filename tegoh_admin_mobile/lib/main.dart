@@ -47,8 +47,8 @@ class TegohAdminApp extends StatelessWidget {
         title: 'TEGOH Admin Console',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
+        darkTheme: AppTheme.lightTheme,
+        themeMode: ThemeMode.light,
         home: const AuthGate(),
       ),
     );

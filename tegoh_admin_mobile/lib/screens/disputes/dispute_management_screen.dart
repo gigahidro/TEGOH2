@@ -155,7 +155,7 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mediasi Sengketa (Escrow Dispute)'),
-        backgroundColor: const Color(0xFF1E3A8A),
+        backgroundColor: const Color(0xFF355982),
         foregroundColor: Colors.white,
       ),
       body: Consumer<DisputeProvider>(
@@ -228,14 +228,14 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
                                       children: [
                                         Row(
                                           children: [
-                                            const Icon(Icons.bookmark, size: 16, color: Color(0xFF1E3A8A)),
+                                            const Icon(Icons.bookmark, size: 16, color: Color(0xFF355982)),
                                             const SizedBox(width: 6),
                                             Text(
                                               dispute.bookingCode,
                                               style: const TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 14,
-                                                color: Color(0xFF1E3A8A),
+                                                color: Color(0xFF355982),
                                               ),
                                             ),
                                           ],
@@ -264,7 +264,7 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1E3A8A),
+                                        color: Color(0xFF355982),
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -424,13 +424,13 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
       label: Text(
         label,
         style: TextStyle(
-          color: isSelected ? Colors.white : const Color(0xFF1E3A8A),
+          color: isSelected ? Colors.white : const Color(0xFF355982),
           fontSize: 12,
           fontWeight: FontWeight.bold,
         ),
       ),
       selected: isSelected,
-      selectedColor: const Color(0xFF1E3A8A),
+      selectedColor: const Color(0xFF355982),
       backgroundColor: Colors.grey.shade200,
       onSelected: (selected) {
         if (selected) {
@@ -440,3 +440,4 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
     );
   }
 }
+

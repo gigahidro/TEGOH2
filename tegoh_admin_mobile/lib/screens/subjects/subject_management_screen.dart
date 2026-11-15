@@ -94,7 +94,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E3A8A),
+                backgroundColor: const Color(0xFF355982),
                 foregroundColor: Colors.white,
               ),
               onPressed: () async {
@@ -231,7 +231,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                       icon: const Icon(Icons.add, size: 18),
                       label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E3A8A),
+                        backgroundColor: const Color(0xFF355982),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -292,7 +292,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                                     child: Icon(
                                       Icons.school,
                                       size: 18,
-                                      color: s.isActive ? const Color(0xFF1E3A8A) : Colors.grey,
+                                      color: s.isActive ? const Color(0xFF355982) : Colors.grey,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -355,7 +355,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                                         value: 'EDIT',
                                         child: Row(
                                           children: [
-                                            Icon(Icons.edit, size: 16, color: Color(0xFF1E3A8A)),
+                                            Icon(Icons.edit, size: 16, color: Color(0xFF355982)),
                                             SizedBox(width: 8),
                                             Text('Ubah', style: TextStyle(fontSize: 12)),
                                           ],
@@ -390,7 +390,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: const Color(0xFF1E3A8A),
+      selectedColor: const Color(0xFF355982),
       labelStyle: TextStyle(
         color: isSelected ? Colors.white : const Color(0xFF334155),
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -406,3 +406,4 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
     );
   }
 }
+

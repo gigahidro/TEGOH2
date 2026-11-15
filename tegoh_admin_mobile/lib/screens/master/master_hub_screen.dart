@@ -41,9 +41,9 @@ class _MasterHubScreenState extends State<MasterHubScreen> with SingleTickerProv
           color: Colors.white,
           child: TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF1E3A8A),
+            labelColor: const Color(0xFF355982),
             unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: const Color(0xFF1E3A8A),
+            indicatorColor: const Color(0xFF355982),
             indicatorWeight: 3,
             labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
             unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 12),
@@ -80,3 +80,4 @@ class _MasterHubScreenState extends State<MasterHubScreen> with SingleTickerProv
     );
   }
 }
+

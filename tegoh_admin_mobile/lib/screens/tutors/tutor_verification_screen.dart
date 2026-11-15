@@ -196,7 +196,7 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1E3A8A),
+              color: Color(0xFF355982),
             ),
           ),
           const SizedBox(height: 12),
@@ -267,7 +267,7 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
                                       children: [
                                         CircleAvatar(
                                           radius: 24,
-                                          backgroundColor: const Color(0xFF1E3A8A),
+                                          backgroundColor: const Color(0xFF355982),
                                           child: Text(
                                             tutor.name.substring(0, 2).toUpperCase(),
                                             style: const TextStyle(
@@ -286,7 +286,7 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
                                                 style: const TextStyle(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF1E3A8A),
+                                                  color: Color(0xFF355982),
                                                 ),
                                               ),
                                               const SizedBox(height: 2),
@@ -363,7 +363,7 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
                                                   tutor.cvUrl.isNotEmpty ? 'Lihat CV' : 'Lihat KTM',
                                                 ),
                                                 style: OutlinedButton.styleFrom(
-                                                  foregroundColor: const Color(0xFF1E3A8A),
+                                                  foregroundColor: const Color(0xFF355982),
                                                 ),
                                               )
                                             : const SizedBox.shrink(),
@@ -403,3 +403,4 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
     );
   }
 }
+

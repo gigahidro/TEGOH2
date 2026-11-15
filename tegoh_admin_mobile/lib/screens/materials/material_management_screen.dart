@@ -189,7 +189,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E3A8A),
+                            color: Color(0xFF355982),
                           ),
                         ),
                         IconButton(
@@ -320,7 +320,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                     Icon(
                                       Icons.upload_file,
                                       size: 16,
-                                      color: sourceMode == 'FILE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                      color: sourceMode == 'FILE' ? const Color(0xFF355982) : const Color(0xFF64748B),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -328,7 +328,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: sourceMode == 'FILE' ? FontWeight.w600 : FontWeight.normal,
-                                        color: sourceMode == 'FILE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                        color: sourceMode == 'FILE' ? const Color(0xFF355982) : const Color(0xFF64748B),
                                       ),
                                     ),
                                   ],
@@ -360,7 +360,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                     Icon(
                                       Icons.cloud_outlined,
                                       size: 16,
-                                      color: sourceMode == 'GDRIVE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                      color: sourceMode == 'GDRIVE' ? const Color(0xFF355982) : const Color(0xFF64748B),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -368,7 +368,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: sourceMode == 'GDRIVE' ? FontWeight.w600 : FontWeight.normal,
-                                        color: sourceMode == 'GDRIVE' ? const Color(0xFF1E3A8A) : const Color(0xFF64748B),
+                                        color: sourceMode == 'GDRIVE' ? const Color(0xFF355982) : const Color(0xFF64748B),
                                       ),
                                     ),
                                   ],
@@ -427,7 +427,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                       ),
                                       child: const Icon(
                                         Icons.file_upload_outlined,
-                                        color: Color(0xFF1E3A8A),
+                                        color: Color(0xFF355982),
                                         size: 28,
                                       ),
                                     ),
@@ -437,7 +437,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1E3A8A),
+                                        color: Color(0xFF355982),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -470,7 +470,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                     ),
                                     child: const Icon(
                                       Icons.insert_drive_file_outlined,
-                                      color: Color(0xFF1E3A8A),
+                                      color: Color(0xFF355982),
                                       size: 26,
                                     ),
                                   ),
@@ -501,7 +501,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.refresh, size: 20, color: Color(0xFF1E3A8A)),
+                                    icon: const Icon(Icons.refresh, size: 20, color: Color(0xFF355982)),
                                     tooltip: 'Ganti Berkas',
                                     onPressed: pickFile,
                                   ),
@@ -540,7 +540,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                       height: 48,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E3A8A),
+                          backgroundColor: const Color(0xFF355982),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -702,7 +702,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                       icon: const Icon(Icons.add, size: 16),
                       label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E3A8A),
+                        backgroundColor: const Color(0xFF355982),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -991,12 +991,15 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
           _loadMaterials();
         }
       },
-      selectedColor: const Color(0xFF1E3A8A),
+      selectedColor: const Color(0xFF355982),
+      backgroundColor: const Color(0xFFF1F5F9),
+      side: BorderSide(color: isSelected ? const Color(0xFF355982) : const Color(0xFFE2E8F0)),
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : const Color(0xFF1E293B),
+        color: isSelected ? Colors.white : const Color(0xFF334155),
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         fontSize: 12,
       ),
     );
   }
 }
+

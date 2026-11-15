@@ -82,7 +82,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
+                  colors: [Color(0xFF355982), Color(0xFF2563EB)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -160,7 +160,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   title: 'Sesi Aktif',
                   value: stats == null ? '-' : '${stats.activeSessionsCount} Sesi Berjalan',
                   icon: Icons.event_available_outlined,
-                  color: const Color(0xFF1E3A8A),
+                  color: const Color(0xFF355982),
                   onTap: () => widget.onNavigateTab(1), // Monitor tab
                 ),
                 _buildStatCard(
@@ -284,7 +284,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (pendingTutorsCount > 0)
                 _buildActionInboxTile(
                   icon: Icons.person_add_alt_1,
-                  iconColor: const Color(0xFF1E3A8A),
+                  iconColor: const Color(0xFF355982),
                   iconBg: const Color(0xFFDBEAFE),
                   title: 'Verifikasi Calon Tentor',
                   subtitle: '$pendingTutorsCount pendaftar tentor menunggu review dokumen KTP/CV/Ijazah.',
@@ -361,7 +361,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 TextButton(
                   onPressed: () => widget.onNavigateTab(2), // Master Hub
-                  child: const Text('Buka Semua →', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A))),
+                  child: const Text('Buka Semua →', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF355982))),
                 ),
               ],
             ),
@@ -449,7 +449,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 8),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A8A),
+              backgroundColor: const Color(0xFF355982),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -480,7 +480,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFF1E3A8A), size: 20),
+            Icon(icon, color: const Color(0xFF355982), size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -643,3 +643,4 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 }
+

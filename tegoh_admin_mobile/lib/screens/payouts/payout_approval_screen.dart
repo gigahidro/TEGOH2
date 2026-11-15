@@ -142,7 +142,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                               const SizedBox(height: 8),
                               const Text(
                                 'Klik untuk pilih foto struk / bukti transfer',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A)),
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF355982)),
                               ),
                               const SizedBox(height: 2),
                               const Text(
@@ -268,10 +268,10 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E3A8A),
+                  color: Color(0xFF355982),
                 ),
               ),
-              const Icon(Icons.account_balance, color: Color(0xFF1E3A8A)),
+              const Icon(Icons.account_balance, color: Color(0xFF355982)),
             ],
           ),
           const SizedBox(height: 12),
@@ -357,7 +357,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1E3A8A),
+                                        color: Color(0xFF355982),
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -369,7 +369,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.account_balance_wallet_outlined, size: 20, color: Color(0xFF1E3A8A)),
+                                          const Icon(Icons.account_balance_wallet_outlined, size: 20, color: Color(0xFF355982)),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Column(
@@ -406,9 +406,9 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                                                         child: const Row(
                                                           mainAxisSize: MainAxisSize.min,
                                                           children: [
-                                                            Icon(Icons.copy, size: 12, color: Color(0xFF1E3A8A)),
+                                                            Icon(Icons.copy, size: 12, color: Color(0xFF355982)),
                                                             SizedBox(width: 4),
-                                                            Text('Salin', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A))),
+                                                            Text('Salin', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF355982))),
                                                           ],
                                                         ),
                                                       ),
@@ -485,3 +485,4 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
     );
   }
 }
+

@@ -176,7 +176,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E3A8A),
+                  backgroundColor: const Color(0xFF355982),
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () async {
@@ -285,7 +285,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       case 'ADMIN':
         return Colors.purple.shade700;
       case 'TUTOR':
-        return const Color(0xFF1E3A8A);
+        return const Color(0xFF355982);
       case 'STUDENT':
       default:
         return Colors.teal.shade700;
@@ -406,7 +406,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       icon: const Icon(Icons.person_add, size: 16),
                       label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E3A8A),
+                        backgroundColor: const Color(0xFF355982),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -563,7 +563,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                         value: 'EDIT',
                                         child: Row(
                                           children: [
-                                            Icon(Icons.edit, size: 16, color: Color(0xFF1E3A8A)),
+                                            Icon(Icons.edit, size: 16, color: Color(0xFF355982)),
                                             SizedBox(width: 8),
                                             Text('Ubah Data', style: TextStyle(fontSize: 12)),
                                           ],
@@ -607,7 +607,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: const Color(0xFF1E3A8A),
+      selectedColor: const Color(0xFF355982),
       labelStyle: TextStyle(
         color: isSelected ? Colors.white : const Color(0xFF334155),
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -623,3 +623,4 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     );
   }
 }
+

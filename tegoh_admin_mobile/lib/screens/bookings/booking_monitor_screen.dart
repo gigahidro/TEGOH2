@@ -105,7 +105,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E3A8A),
+                  color: Color(0xFF355982),
                 ),
               ),
               Container(
@@ -166,7 +166,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E3A8A),
+                    color: Color(0xFF355982),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -220,7 +220,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1E3A8A),
+                              backgroundColor: const Color(0xFF355982),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                               shape: RoundedRectangleBorder(
@@ -318,11 +318,11 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E3A8A),
+                  color: Color(0xFF355982),
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.refresh, color: Color(0xFF1E3A8A), size: 20),
+                icon: const Icon(Icons.refresh, color: Color(0xFF355982), size: 20),
                 tooltip: 'Muat ulang',
                 onPressed: _loadBookings,
               ),
@@ -364,12 +364,12 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                     label: Text(
                       filter == 'SEMUA' ? 'Semua' : _getStatusLabel(filter),
                       style: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF1E3A8A),
+                        color: isSelected ? Colors.white : const Color(0xFF355982),
                         fontSize: 12,
                       ),
                     ),
                     selected: isSelected,
-                    selectedColor: const Color(0xFF1E3A8A),
+                    selectedColor: const Color(0xFF355982),
                     backgroundColor: Colors.white,
                     onSelected: (selected) {
                       setState(() => _selectedFilter = filter);
@@ -450,7 +450,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1E3A8A),
+                                    color: Color(0xFF355982),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -470,7 +470,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                                 const Divider(height: 20),
                                 Row(
                                   children: [
-                                    const Icon(Icons.school_outlined, size: 16, color: Color(0xFF1E3A8A)),
+                                    const Icon(Icons.school_outlined, size: 16, color: Color(0xFF355982)),
                                     const SizedBox(width: 8),
                                     Text(
                                       'Tentor: ${session.tutorName}',
@@ -544,7 +544,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                                               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                             ),
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFF1E3A8A),
+                                              backgroundColor: const Color(0xFF355982),
                                               foregroundColor: Colors.white,
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                               shape: RoundedRectangleBorder(
@@ -613,3 +613,4 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
     );
   }
 }
+

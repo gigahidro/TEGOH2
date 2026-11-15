@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           width: 72,
                           height: 72,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E3A8A),
+                            color: const Color(0xFF355982),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: const Center(
@@ -94,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E3A8A),
+                          color: Color(0xFF355982),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -170,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ElevatedButton(
                         onPressed: authProvider.isLoading ? null : _submitLogin,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E3A8A),
+                          backgroundColor: const Color(0xFF355982),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
@@ -216,3 +216,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+

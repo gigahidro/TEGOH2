@@ -180,7 +180,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             currentIndex: _currentIndex,
             onTap: _onTabTapped,
             type: BottomNavigationBarType.fixed,
-            selectedItemColor: const Color(0xFF1E3A8A),
+            selectedItemColor: const Color(0xFF355982),
             unselectedItemColor: const Color(0xFF94A3B8),
             selectedFontSize: 12,
             unselectedFontSize: 11,
@@ -220,3 +220,4 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 }
+
