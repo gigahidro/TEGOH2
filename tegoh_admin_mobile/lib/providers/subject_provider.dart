@@ -15,15 +15,19 @@ class SubjectProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  Future<void> fetchSubjects({String? search, String? status}) async {
+  Future<void> fetchSubjects({String? search, String? status, bool all = true}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
       final queryParams = <String, dynamic>{};
+      if (all) {
+        queryParams['all'] = 'true';
+      }
       if (search != null && search.trim().isNotEmpty) {
         queryParams['search'] = search.trim();
+        queryParams.remove('all');
       }
       if (status != null && status != 'ALL') {
         queryParams['status'] = status;

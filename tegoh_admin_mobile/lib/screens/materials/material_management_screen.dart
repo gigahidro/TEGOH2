@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../models/material_item.dart';
 import '../../providers/material_provider.dart';
+import '../../providers/subject_provider.dart';
 
 class MaterialManagementScreen extends StatefulWidget {
   const MaterialManagementScreen({Key? key}) : super(key: key);
@@ -35,6 +36,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadMaterials();
+      Provider.of<SubjectProvider>(context, listen: false).fetchSubjects(all: true);
     });
   }
 
@@ -149,6 +151,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
   }
 
   void _showUploadBottomSheet() {
+    Provider.of<SubjectProvider>(context, listen: false).fetchSubjects(all: true);
     final titleController = TextEditingController();
     final descController = TextEditingController();
     final urlController = TextEditingController();
@@ -254,19 +257,47 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      value: selectedSubject,
-                      decoration: const InputDecoration(
-                        labelText: 'Mata Pelajaran *',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      items: _subjects
-                          .where((s) => s != 'Semua Mapel')
-                          .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null) setModalState(() => selectedSubject = val);
+                    Consumer<SubjectProvider>(
+                      builder: (context, subjectProv, _) {
+                        final dynamicSubjects = subjectProv.subjects
+                            .where((s) => s.isActive)
+                            .map((s) => s.name.trim())
+                            .where((s) => s.isNotEmpty)
+                            .toList();
+
+                        final defaultList = [
+                          'Matematika SMA',
+                          'Fisika SMA',
+                          'Kimia SMA',
+                          'Biologi SMA',
+                          'Bahasa Inggris SMA',
+                          'Bahasa Indonesia SMA',
+                          'Persiapan UTBK/SNBT',
+                        ];
+
+                        final Set<String> mergedSet = {...dynamicSubjects, ...defaultList};
+                        final availableSubjects = mergedSet.toList()..sort();
+
+                        if (!availableSubjects.contains(selectedSubject)) {
+                          selectedSubject = availableSubjects.isNotEmpty
+                              ? availableSubjects.first
+                              : 'Matematika SMA';
+                        }
+
+                        return DropdownButtonFormField<String>(
+                          value: selectedSubject,
+                          decoration: const InputDecoration(
+                            labelText: 'Mata Pelajaran *',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                          items: availableSubjects
+                              .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) setModalState(() => selectedSubject = val);
+                          },
+                        );
                       },
                     ),
                     const SizedBox(height: 12),
