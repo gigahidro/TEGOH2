@@ -384,9 +384,10 @@ onMounted(() => {
         <!-- ======================================================== -->
         <!-- MODAL TOP UP SALDO (DEPOSIT)                             -->
         <!-- ======================================================== -->
-        <div v-if="showTopUpModal" @click.self="showTopUpModal = false" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div v-if="showTopUpModal" @click.self="showTopUpModal = false" class="fixed inset-0 z-[100] overflow-y-auto p-3 sm:p-6 flex items-start sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs">
+            <div class="relative w-full max-w-lg my-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-hidden">
+                <!-- Header (Sticky) -->
+                <div class="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5 shrink-0 bg-white">
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Top Up Saldo Dompet</h3>
                         <p class="text-xs text-slate-500">Transfer dana deposit ke rekening TEGOH dan unggah bukti transfer.</p>
@@ -394,7 +395,7 @@ onMounted(() => {
                     <button
                         type="button"
                         @click="showTopUpModal = false"
-                        class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
+                        class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -402,7 +403,8 @@ onMounted(() => {
                     </button>
                 </div>
 
-                <form @submit.prevent="submitTopUp" class="space-y-4">
+                <!-- Form Body (Scrollable) -->
+                <form @submit.prevent="submitTopUp" class="overflow-y-auto p-4 sm:p-5 space-y-4 flex-1">
                     <!-- Preset Nominal -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -554,7 +556,7 @@ onMounted(() => {
                     </div>
 
                     <!-- Footer Action Buttons -->
-                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                         <button
                             type="button"
                             @click="showTopUpModal = false"
@@ -578,9 +580,10 @@ onMounted(() => {
         <!-- ======================================================== -->
         <!-- MODAL TARIK SALDO (WITHDRAW)                             -->
         <!-- ======================================================== -->
-        <div v-if="showWithdrawModal" @click.self="showWithdrawModal = false" class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div v-if="showWithdrawModal" @click.self="showWithdrawModal = false" class="fixed inset-0 z-[100] overflow-y-auto p-3 sm:p-6 flex items-start sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs">
+            <div class="relative w-full max-w-lg my-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-hidden">
+                <!-- Header (Sticky) -->
+                <div class="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5 shrink-0 bg-white">
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Penarikan Saldo Dompet</h3>
                         <p class="text-xs text-slate-500">Tarik dana dompet Anda ke rekening bank pribadi.</p>
@@ -588,7 +591,7 @@ onMounted(() => {
                     <button
                         type="button"
                         @click="showWithdrawModal = false"
-                        class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
+                        class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -596,12 +599,13 @@ onMounted(() => {
                     </button>
                 </div>
 
-                <div class="p-3 bg-blue-50/70 border border-blue-200/60 rounded-xl flex items-center justify-between text-xs">
-                    <span class="text-slate-600 font-medium">Saldo Tersedia:</span>
-                    <strong class="font-bold text-[#355982] text-sm">{{ formatRupiah(balance) }}</strong>
-                </div>
+                <!-- Form Body (Scrollable) -->
+                <form @submit.prevent="submitWithdraw" class="overflow-y-auto p-4 sm:p-5 space-y-4 flex-1">
+                    <div class="p-3 bg-blue-50/70 border border-blue-200/60 rounded-xl flex items-center justify-between text-xs">
+                        <span class="text-slate-600 font-medium">Saldo Tersedia:</span>
+                        <strong class="font-bold text-[#355982] text-sm">{{ formatRupiah(balance) }}</strong>
+                    </div>
 
-                <form @submit.prevent="submitWithdraw" class="space-y-4">
                     <!-- Nominal Penarikan -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -674,7 +678,7 @@ onMounted(() => {
                     </div>
 
                     <!-- Footer Action Buttons -->
-                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                         <button
                             type="button"
                             @click="showWithdrawModal = false"
