@@ -50,13 +50,12 @@ const handleSearch = () => {
     applyFilters();
 };
 
-const filterBySubject = (subj) => {
-    activeSubject.value = activeSubject.value === subj ? '' : subj;
+const filterByCategory = (cat) => {
+    activeCategory.value = activeCategory.value === cat ? '' : cat;
     applyFilters();
 };
 
-const filterByCategory = (cat) => {
-    activeCategory.value = activeCategory.value === cat ? '' : cat;
+const onSubjectChange = () => {
     applyFilters();
 };
 
@@ -113,10 +112,10 @@ const closePreview = () => {
                     </form>
                 </div>
 
-                <!-- CONTROLS: SEGMENTED TABS & SUBJECT CHIPS -->
-                <div class="space-y-2.5">
+                <!-- CONTROLS: SEGMENTED TABS & SUBJECT DROPDOWN (NO HORIZONTAL SCROLL) -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <!-- SEGMENTED TABS: SEMUA | MODUL | BANK SOAL -->
-                    <div class="inline-flex p-0.5 rounded-lg bg-slate-200/70 border border-slate-200 text-xs font-semibold text-slate-600">
+                    <div class="inline-flex p-0.5 rounded-lg bg-slate-200/70 border border-slate-200 text-xs font-semibold text-slate-600 self-start sm:self-auto">
                         <button
                             type="button"
                             @click="filterByCategory('')"
@@ -127,7 +126,7 @@ const closePreview = () => {
                                     : 'hover:text-slate-900'
                             ]"
                         >
-                            Semua ({{ categoryCounts.ALL ?? materials.length }})
+                            Semua
                         </button>
                         <button
                             type="button"
@@ -139,7 +138,7 @@ const closePreview = () => {
                                     : 'hover:text-slate-900'
                             ]"
                         >
-                            Modul ({{ categoryCounts.MATERI ?? 0 }})
+                            Modul
                         </button>
                         <button
                             type="button"
@@ -151,39 +150,31 @@ const closePreview = () => {
                                     : 'hover:text-slate-900'
                             ]"
                         >
-                            Latihan Soal ({{ categoryCounts.BANK_SOAL ?? 0 }})
+                            Latihan Soal
                         </button>
                     </div>
 
-                    <!-- SUBJECT CHIPS -->
-                    <div v-if="availableSubjects.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                        <button
-                            type="button"
-                            @click="filterBySubject('')"
-                            :class="[
-                                'px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition border',
-                                !activeSubject
-                                    ? 'bg-[#355982] text-white border-[#355982]'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-                            ]"
+                    <!-- SUBJECT DROPDOWN (NO SCROLL, COMPACT & INTUITIVE) -->
+                    <div class="relative w-full sm:w-auto">
+                        <select
+                            v-model="activeSubject"
+                            @change="onSubjectChange"
+                            class="w-full sm:w-52 pl-3 pr-8 py-1.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 focus:border-[#355982] focus:ring-[#355982] shadow-xs cursor-pointer appearance-none"
                         >
-                            Semua Mapel
-                        </button>
-                        <button
-                            v-for="subj in availableSubjects"
-                            :key="subj.subject_name"
-                            type="button"
-                            @click="filterBySubject(subj.subject_name)"
-                            :class="[
-                                'px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition border',
-                                activeSubject === subj.subject_name
-                                    ? 'bg-[#355982] text-white border-[#355982]'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-                            ]"
-                        >
-                            {{ subj.subject_name }}
-                            <span class="text-[10px] opacity-75 font-normal ml-0.5">({{ subj.count }})</span>
-                        </button>
+                            <option value="">Semua Mata Pelajaran</option>
+                            <option
+                                v-for="subj in availableSubjects"
+                                :key="subj.subject_name"
+                                :value="subj.subject_name"
+                            >
+                                {{ subj.subject_name }}
+                            </option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
                     </div>
                 </div>
 
