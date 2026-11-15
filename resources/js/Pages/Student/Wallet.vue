@@ -449,27 +449,22 @@ onMounted(() => {
 
                     <!-- Metode Pembayaran: QRIS TEGOH -->
                     <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-bold text-slate-700">
-                                Scan QRIS Pembayaran Deposit
-                            </label>
-                            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded">
-                                Bebas Biaya Admin
-                            </span>
-                        </div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Scan QRIS Pembayaran Deposit
+                        </label>
 
                         <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
                             <!-- Gambar QR Code Barcode Resmi -->
                             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center text-center">
                                 <img
-                                    src="/images/qris-tegoh.jpg"
+                                    src="/images/qris-tegoh-v2.jpg?v=2"
                                     alt="QRIS Deposit TEGOH"
                                     class="w-52 h-52 sm:w-60 sm:h-60 rounded-lg object-contain"
                                 />
 
                                 <div class="mt-2.5 flex items-center justify-center gap-2">
                                     <a
-                                        href="/images/qris-tegoh.jpg"
+                                        href="/images/qris-tegoh-v2.jpg"
                                         download="QRIS-TEGOH-Deposit.jpg"
                                         target="_blank"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition cursor-pointer"
@@ -480,7 +475,7 @@ onMounted(() => {
                                         <span>Unduh QR</span>
                                     </a>
                                     <a
-                                        href="/images/qris-tegoh.jpg"
+                                        href="/images/qris-tegoh-v2.jpg"
                                         target="_blank"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-lg border border-slate-200 transition cursor-pointer"
                                     >

@@ -33,7 +33,7 @@ class WalletController extends Controller
                 'account_number' => 'NMID: ID1025436839464',
                 'account_name' => 'FILDZA AZIFATUL ZATALINI',
                 'logo_badge' => 'QRIS GPN',
-                'qris_image_url' => '/images/qris-tegoh.jpg',
+                'qris_image_url' => '/images/qris-tegoh-v2.jpg',
                 'color' => '#00AED6',
                 'description' => 'Mendukung GoPay, BCA Mobile, Livin Mandiri, BRImo, BNI, OVO, DANA, ShopeePay & seluruh m-Banking berlogo QRIS.',
             ],
