@@ -113,78 +113,88 @@ const closePreview = () => {
                     </form>
                 </div>
 
-                <!-- CONTROLS: CATEGORY TABS (GRID 1 BARIS PENUH) & WRAPPING SUBJECT CHIPS -->
-                <div class="space-y-3">
-                    <!-- GRID 1 BARIS: SEMUA | MODUL BELAJAR | LATIHAN SOAL -->
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full">
-                        <button
-                            type="button"
-                            @click="filterByCategory('')"
-                            :class="[
-                                'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center border',
-                                activeCategory === ''
-                                    ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
-                                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-                            ]"
-                        >
-                            <span>Semua</span>
-                        </button>
-                        <button
-                            type="button"
-                            @click="filterByCategory('MATERI')"
-                            :class="[
-                                'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
-                                activeCategory === 'MATERI'
-                                    ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
-                                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-                            ]"
-                        >
-                            <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'MATERI' ? 'bg-emerald-300' : 'bg-emerald-500']"></span>
-                            <span class="truncate">Modul Belajar</span>
-                        </button>
-                        <button
-                            type="button"
-                            @click="filterByCategory('BANK_SOAL')"
-                            :class="[
-                                'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
-                                activeCategory === 'BANK_SOAL'
-                                    ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
-                                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-                            ]"
-                        >
-                            <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'BANK_SOAL' ? 'bg-blue-300' : 'bg-blue-500']"></span>
-                            <span class="truncate">Latihan Soal</span>
-                        </button>
+                <!-- CONTROLS: CATEGORY TABS & WRAPPING SUBJECT CHIPS -->
+                <div class="space-y-3.5">
+                    <!-- GROUP 1: JENIS -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-700 block">
+                            Jenis
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full">
+                            <button
+                                type="button"
+                                @click="filterByCategory('')"
+                                :class="[
+                                    'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center border',
+                                    activeCategory === ''
+                                        ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
+                                ]"
+                            >
+                                <span>Semua</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="filterByCategory('MATERI')"
+                                :class="[
+                                    'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
+                                    activeCategory === 'MATERI'
+                                        ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
+                                ]"
+                            >
+                                <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'MATERI' ? 'bg-emerald-300' : 'bg-emerald-500']"></span>
+                                <span class="truncate">Modul Belajar</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="filterByCategory('BANK_SOAL')"
+                                :class="[
+                                    'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
+                                    activeCategory === 'BANK_SOAL'
+                                        ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
+                                ]"
+                            >
+                                <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'BANK_SOAL' ? 'bg-blue-300' : 'bg-blue-500']"></span>
+                                <span class="truncate">Latihan Soal</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- WRAPPING SUBJECT CHIPS: TEGOH NAVY (#355982), MENGALIR KE BAWAH, BERSIH TANPA ANGKA -->
-                    <div v-if="availableSubjects.length > 0" class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <button
-                            type="button"
-                            @click="filterBySubject('')"
-                            :class="[
-                                'px-3 py-1 rounded-lg text-xs font-medium transition border',
-                                !activeSubject
-                                    ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
-                            ]"
-                        >
-                            Semua Mapel
-                        </button>
-                        <button
-                            v-for="subj in availableSubjects"
-                            :key="subj.subject_name"
-                            type="button"
-                            @click="filterBySubject(subj.subject_name)"
-                            :class="[
-                                'px-3 py-1 rounded-lg text-xs font-medium transition border',
-                                activeSubject === subj.subject_name
-                                    ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
-                            ]"
-                        >
-                            {{ subj.subject_name }}
-                        </button>
+                    <!-- GROUP 2: MATA PELAJARAN -->
+                    <div v-if="availableSubjects.length > 0" class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-700 block">
+                            Mata Pelajaran
+                        </label>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button
+                                type="button"
+                                @click="filterBySubject('')"
+                                :class="[
+                                    'px-3 py-1 rounded-lg text-xs font-medium transition border',
+                                    !activeSubject
+                                        ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
+                                ]"
+                            >
+                                Semua Mapel
+                            </button>
+                            <button
+                                v-for="subj in availableSubjects"
+                                :key="subj.subject_name"
+                                type="button"
+                                @click="filterBySubject(subj.subject_name)"
+                                :class="[
+                                    'px-3 py-1 rounded-lg text-xs font-medium transition border',
+                                    activeSubject === subj.subject_name
+                                        ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
+                                ]"
+                            >
+                                {{ subj.subject_name }}
+                            </button>
+                        </div>
                     </div>
                 </div>
 
