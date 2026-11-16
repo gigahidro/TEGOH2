@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
@@ -13,6 +14,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+});
+
+const hasActiveSlots = computed(() => {
+    return (props.availabilitySlots || []).some((d) => d.is_active);
 });
 
 const dayLabels = {
@@ -164,7 +169,15 @@ const getTutorStartTimeForDay = (day) => {
 
                     <!-- Primary Booking Button -->
                     <div class="flex flex-col gap-2 w-full sm:w-auto shrink-0">
+                        <button
+                            v-if="!hasActiveSlots"
+                            disabled
+                            class="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-slate-200 text-slate-500 font-semibold text-xs sm:text-sm cursor-not-allowed whitespace-nowrap"
+                        >
+                            <span>Jadwal Belum Tersedia</span>
+                        </button>
                         <Link
+                            v-else
                             :href="route('student.booking.create', tutor.id)"
                             class="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-[#355982] hover:bg-[#264263] text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors whitespace-nowrap"
                         >
@@ -424,7 +437,15 @@ const getTutorStartTimeForDay = (day) => {
                                 </div>
                             </div>
 
+                            <button
+                                v-if="!hasActiveSlots"
+                                disabled
+                                class="w-full py-2.5 px-4 rounded-lg bg-slate-200 text-slate-500 font-semibold text-xs text-center cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+                            >
+                                <span>Jadwal Belum Tersedia</span>
+                            </button>
                             <Link
+                                v-else
                                 :href="route('student.booking.create', tutor.id)"
                                 class="w-full py-2.5 px-4 rounded-lg bg-[#355982] hover:bg-[#264263] text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2 mt-2"
                             >

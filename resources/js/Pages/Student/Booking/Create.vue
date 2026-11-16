@@ -116,19 +116,6 @@ const availableDates = computed(() => {
                     hasTutorSlot = true;
                 }
             }
-        } else {
-            // Fallback default jika tentor belum mengatur jadwal mingguan
-            if (isToday) {
-                const fallbackStarts = [
-                    '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:30', '19:00'
-                ];
-                hasTutorSlot = fallbackStarts.some((t) => {
-                    const [h, m] = t.split(':').map(Number);
-                    return (h * 60 + m) >= currentMinutes;
-                });
-            } else {
-                hasTutorSlot = true;
-            }
         }
 
         list.push({
@@ -201,51 +188,37 @@ const sessionEndTime = computed(() => {
 // Evaluasi Jam Langsung untuk Tanggal yang Dipilih ("Langsung Jam Saja")
 const gridTimeSlots = computed(() => {
     if (!form.scheduled_date) return [];
+    if (!props.activeSlots || props.activeSlots.length === 0) return [];
 
     const selectedD = new Date(form.scheduled_date + 'T00:00:00');
     const dayOfWeek = selectedD.getDay();
 
-    const tutorSlotsForDay = (props.activeSlots || []).filter(
+    const tutorSlotsForDay = props.activeSlots.filter(
         (s) => s.day_of_week === dayOfWeek && s.is_active
     );
-    const hasAnySlotsConfigured = (props.activeSlots || []).length > 0;
 
     // Jika tentor memiliki jadwal tetapi tidak mengajar di hari ini, jangan tampilkan slot libur
-    if (hasAnySlotsConfigured && tutorSlotsForDay.length === 0) {
+    if (tutorSlotsForDay.length === 0) {
         return [];
     }
 
     const candidateTimes = new Set();
     const durationMin = form.duration_hours * 60;
 
-    if (hasAnySlotsConfigured) {
-        tutorSlotsForDay.forEach((slot) => {
-            if (!slot.start_time || !slot.end_time) return;
-            const [startH, startM] = slot.start_time.substring(0, 5).split(':').map(Number);
-            const [endH, endM] = slot.end_time.substring(0, 5).split(':').map(Number);
-            const slotStartMin = startH * 60 + startM;
-            const slotEndMin = endH * 60 + endM;
+    tutorSlotsForDay.forEach((slot) => {
+        if (!slot.start_time || !slot.end_time) return;
+        const [startH, startM] = slot.start_time.substring(0, 5).split(':').map(Number);
+        const [endH, endM] = slot.end_time.substring(0, 5).split(':').map(Number);
+        const slotStartMin = startH * 60 + startM;
+        const slotEndMin = endH * 60 + endM;
 
-            // Generate jam mulai per 30 menit selama tidak melebihi jam tutup slot
-            for (let m = slotStartMin; m + durationMin <= slotEndMin; m += 30) {
-                const hStr = String(Math.floor(m / 60)).padStart(2, '0');
-                const mStr = String(m % 60).padStart(2, '0');
-                candidateTimes.add(`${hStr}:${mStr}`);
-            }
-        });
-    } else {
-        // Fallback default jika tentor belum mengatur jadwal mingguan
-        const fallbackStarts = [
-            '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:30', '19:00'
-        ];
-        fallbackStarts.forEach((t) => {
-            const [h, m] = t.split(':').map(Number);
-            const startMin = h * 60 + m;
-            if (startMin + durationMin <= 21 * 60) {
-                candidateTimes.add(t);
-            }
-        });
-    }
+        // Generate jam mulai per 30 menit selama tidak melebihi jam tutup slot
+        for (let m = slotStartMin; m + durationMin <= slotEndMin; m += 30) {
+            const hStr = String(Math.floor(m / 60)).padStart(2, '0');
+            const mStr = String(m % 60).padStart(2, '0');
+            candidateTimes.add(`${hStr}:${mStr}`);
+        }
+    });
 
     const sortedTimes = Array.from(candidateTimes).sort((a, b) => a.localeCompare(b));
 
@@ -426,6 +399,17 @@ const submit = () => {
                                 <span class="text-xs text-slate-500 font-medium">Jadwal Sesi</span>
                             </div>
                             <p class="text-xs text-slate-500 mb-5">Tentukan durasi bimbingan, pilih tanggal belajar, dan pilih jam mulai yang tersedia.</p>
+
+                            <!-- Peringatan jika Tentor Tidak Membuka Jadwal (0 jam aktif) -->
+                            <div v-if="!activeSlots || activeSlots.length === 0" class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
+                                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <div>
+                                    <p class="font-bold">Tentor Sedang Tidak Membuka Jadwal</p>
+                                    <p class="mt-0.5 text-amber-700 leading-relaxed">Tentor ini sedang mengatur ketersediaan mengajarnya menjadi 0 jam (libur / tidak menerima bimbingan baru saat ini). Anda belum dapat melakukan pemesanan.</p>
+                                </div>
+                            </div>
 
                             <!-- Sub-step 2A: Pemilihan Durasi -->
                             <div class="mb-5">
@@ -763,10 +747,11 @@ const submit = () => {
                         <button
                             type="button"
                             @click="submit"
-                            :disabled="form.processing || !form.start_time || isOutOfCoverage"
+                            :disabled="form.processing || !form.start_time || isOutOfCoverage || !activeSlots || activeSlots.length === 0"
                             class="w-full py-3.5 bg-[#355982] hover:bg-[#264263] text-white font-bold text-sm rounded-xl shadow-md shadow-[#355982]/20 transition disabled:opacity-50 text-center cursor-pointer block disabled:cursor-not-allowed"
                         >
                             <span v-if="form.processing">Memproses Reservasi...</span>
+                            <span v-else-if="!activeSlots || activeSlots.length === 0">Tentor Sedang Tidak Membuka Jadwal</span>
                             <span v-else-if="isOutOfCoverage">Titik di Luar Zonasi Tentor</span>
                             <span v-else>Konfirmasi &amp; Lanjut Pembayaran (Rp {{ totalAmount.toLocaleString('id-ID') }})</span>
                         </button>

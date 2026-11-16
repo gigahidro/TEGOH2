@@ -116,9 +116,9 @@ class TutorController extends Controller
             });
 
         // Ambil ketersediaan rutin per hari
-        $existingSlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)
-            ->get()
-            ->keyBy('day_of_week');
+        $rawSlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)->get();
+        $hasConfiguredSchedule = $rawSlots->isNotEmpty();
+        $existingSlots = $rawSlots->keyBy('day_of_week');
 
         $dayNames = [
             0 => 'Minggu',
@@ -136,18 +136,17 @@ class TutorController extends Controller
             $slots[] = [
                 'day_of_week' => $dayIndex,
                 'day_name' => $dayName,
-                'start_time' => $slot ? substr($slot->start_time, 0, 5) : '15:00',
-                'end_time' => $slot ? substr($slot->end_time, 0, 5) : '20:00',
-                'is_active' => $slot ? (bool) $slot->is_active : ($dayIndex >= 1 && $dayIndex <= 5),
+                'start_time' => ($slot && $slot->is_active) ? substr($slot->start_time, 0, 5) : '15:00',
+                'end_time' => ($slot && $slot->is_active) ? substr($slot->end_time, 0, 5) : '20:00',
+                'is_active' => $hasConfiguredSchedule ? ($slot ? (bool) $slot->is_active : false) : ($dayIndex >= 1 && $dayIndex <= 5),
             ];
         }
 
         // Hitung Matrix Ketersediaan untuk hari terpilih (Figma: Availability Matrix)
         $dayOfWeekIndex = $selectedDate->dayOfWeek;
-        $activeDaySlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)
+        $activeDaySlots = $rawSlots
             ->where('day_of_week', $dayOfWeekIndex)
-            ->where('is_active', true)
-            ->get();
+            ->where('is_active', true);
 
         // Interval jam standar bimbingan belajar tatap muka TEGOH (2 Jam per sesi)
         $timeBlocks = [
@@ -170,14 +169,11 @@ class TutorController extends Controller
             0 => ['name' => 'Minggu', 'short' => 'MIN'],
         ];
 
-        $allTutorSlots = AvailabilitySlot::where('tutor_id', $tutorProfile->id)
-            ->where('is_active', true)
-            ->get();
-        $hasAnySavedSlots = $allTutorSlots->isNotEmpty();
+        $activeTutorSlots = $rawSlots->where('is_active', true);
 
         $weeklyGrid = [];
         foreach ($dayOrder as $dayNum => $dayMeta) {
-            $daySlotsForTutor = $allTutorSlots->where('day_of_week', $dayNum);
+            $daySlotsForTutor = $activeTutorSlots->where('day_of_week', $dayNum);
 
             $blocks = [];
             foreach ($timeBlocks as $tb) {
@@ -185,12 +181,13 @@ class TutorController extends Controller
                 $tbEnd = $tb['end'] . ':00';
 
                 $isActive = false;
-                if ($hasAnySavedSlots) {
+                if ($hasConfiguredSchedule) {
                     $isActive = $daySlotsForTutor->contains(function ($s) use ($tbStart, $tbEnd) {
                         return ($s->start_time <= $tbStart && $s->end_time >= $tbEnd)
                             || ($s->start_time == $tbStart);
                     });
                 } else {
+                    // Fallback default hanya jika akun tentor baru belum pernah mengatur jadwal sama sekali
                     $isWeekday = ($dayNum >= 1 && $dayNum <= 5);
                     $isActive = $isWeekday && in_array($tb['id'], ['sore', 'malam1']);
                 }
