@@ -19,12 +19,6 @@ watch(
 
 onMounted(() => syncBodyLock(Boolean(notice.value.enabled)));
 onUnmounted(() => syncBodyLock(false));
-
-const reloadPage = () => {
-    if (typeof window !== 'undefined') {
-        window.location.reload();
-    }
-};
 </script>
 
 <template>
@@ -61,24 +55,13 @@ const reloadPage = () => {
                 </div>
 
                 <!-- Headings & Message -->
-                <div class="space-y-2">
+                <div class="space-y-2 pb-1">
                     <h2 id="maintenance-modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                         {{ notice.title }}
                     </h2>
                     <p class="text-sm text-slate-600 leading-relaxed">
                         {{ notice.message }}
                     </p>
-                </div>
-
-                <!-- Action -->
-                <div class="pt-1">
-                    <button
-                        type="button"
-                        @click="reloadPage"
-                        class="w-full py-3 px-4 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-sm font-semibold transition shadow-xs"
-                    >
-                        Muat Ulang Halaman
-                    </button>
                 </div>
             </div>
         </div>
