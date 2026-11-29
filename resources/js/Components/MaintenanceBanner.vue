@@ -36,9 +36,6 @@ const reloadPage = () => {
         class="fixed inset-0 z-[9999] bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
         <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
-            <!-- Top Brand Accent -->
-            <div class="h-1.5 w-full bg-[#355982]"></div>
-
             <div class="p-6 sm:p-8 text-center space-y-5">
                 <!-- Brand Header -->
                 <div class="flex items-center justify-center gap-2.5">
@@ -63,22 +60,14 @@ const reloadPage = () => {
                     </svg>
                 </div>
 
-                <!-- Status Pill & Headings -->
+                <!-- Headings & Message -->
                 <div class="space-y-2">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold uppercase tracking-wider">
-                        Pemeliharaan Sistem
-                    </span>
                     <h2 id="maintenance-modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                         {{ notice.title }}
                     </h2>
                     <p class="text-sm text-slate-600 leading-relaxed">
                         {{ notice.message }}
                     </p>
-                </div>
-
-                <!-- Notice Scope Note -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 leading-relaxed">
-                    Akses masuk (login), pendaftaran akun baru, dan seluruh transaksi pemesanan sementara dinonaktifkan selama pemeliharaan berlangsung.
                 </div>
 
                 <!-- Action -->
