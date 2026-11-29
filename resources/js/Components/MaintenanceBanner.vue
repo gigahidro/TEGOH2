@@ -32,7 +32,7 @@ onUnmounted(() => syncBodyLock(false));
         <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
             <div class="p-6 sm:p-8 text-center space-y-5">
                 <!-- Brand Header -->
-                <div class="flex items-center justify-center gap-2.5">
+                <div class="flex items-center justify-center gap-2.5 pb-3">
                     <img
                         src="/images/logo-color.png"
                         alt="TEGOH Logo"
