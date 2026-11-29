@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
                 ]) : null,
             ],
             'unread_notifications_count' => $user ? $user->unreadNotifications()->count() : 0,
+            'maintenance_notice' => config('app.maintenance_notice'),
             'flash' => [
                 'status' => session('status'),
             ],

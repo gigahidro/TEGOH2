@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
+import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 
 const props = defineProps({
     canLogin: {
@@ -97,6 +98,7 @@ const faqs = [
     <Head title="TEGOH - Bimbingan Belajar Tatap Muka SMA Terbaik di Rumahmu" />
 
     <div class="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-[#355982] selection:text-white flex flex-col relative overflow-x-clip">
+        <MaintenanceBanner />
         <!-- Sticky Navigation Header -->
         <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all duration-200 shadow-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">

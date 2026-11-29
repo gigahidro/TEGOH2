@@ -7,6 +7,7 @@ import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import NotificationBell from '@/Components/NotificationBell.vue';
+import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 
@@ -60,6 +61,7 @@ const isMainTabPage = computed(() => {
             'bg-[#F8FAFC] font-sans selection:bg-[#355982] selection:text-white w-full max-w-full overflow-x-clip text-slate-900',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
+            <MaintenanceBanner />
             <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->
             <nav :class="[
                 'border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs',

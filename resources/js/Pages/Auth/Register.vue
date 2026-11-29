@@ -6,6 +6,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 
 const props = defineProps({
     initialRole: {
@@ -278,9 +279,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#F8FAFC] py-10 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white">
+    <div class="min-h-screen bg-[#F8FAFC] font-sans selection:bg-[#355982] selection:text-white flex flex-col">
         <Head :title="activeRole === 'TUTOR' ? 'Pendaftaran Tentor (Expert)' : 'Pendaftaran Murid (Learner)'" />
+        <MaintenanceBanner />
 
+        <div class="flex-1 py-10 px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mx-auto">
             <!-- Header Brand & Back Link -->
             <div class="flex items-center justify-between mb-8">
@@ -811,6 +814,7 @@ onUnmounted(() => {
                     </div>
                 </form>
             </div>
+        </div>
         </div>
     </div>
 </template>

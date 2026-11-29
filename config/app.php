@@ -123,4 +123,10 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'maintenance_notice' => [
+        'enabled' => filter_var(env('MAINTENANCE_NOTICE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'title' => env('MAINTENANCE_NOTICE_TITLE', 'Pemeliharaan & Pembaruan Sistem'),
+        'message' => env('MAINTENANCE_NOTICE_MESSAGE', 'Platform TEGOH sedang dalam tahap pembaruan sistem untuk peningkatan layanan. Beberapa fitur mungkin mengalami penyesuaian sementara.'),
+    ],
+
 ];

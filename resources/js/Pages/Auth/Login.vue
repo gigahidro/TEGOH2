@@ -6,6 +6,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -47,9 +48,11 @@ const submit = () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#F8FAFC] py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#355982] selection:text-white flex flex-col justify-center items-center">
+    <div class="min-h-screen bg-[#F8FAFC] font-sans selection:bg-[#355982] selection:text-white flex flex-col">
         <Head :title="activeRole === 'TUTOR' ? 'Masuk Portal Tentor' : 'Masuk Akun Murid'" />
+        <MaintenanceBanner />
 
+        <div class="flex-1 py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
         <div class="max-w-md w-full">
             <!-- Header Brand & Back Link -->
             <div class="flex items-center justify-between mb-8">
@@ -206,6 +209,7 @@ const submit = () => {
                     </Link>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 </template>
