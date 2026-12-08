@@ -157,7 +157,7 @@ const faqs = [
                 </div>
 
                 <!-- Card 2: Portal Tentor -->
-                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-emerald-700 shadow-lg shadow-slate-900/5 transition flex flex-col justify-between">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#355982] shadow-lg shadow-slate-900/5 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-3 mb-5">
                             <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center">

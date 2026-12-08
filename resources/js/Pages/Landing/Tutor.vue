@@ -75,7 +75,7 @@ const faqs = [
                     <template v-if="$page.props.auth.user">
                         <Link
                             :href="route('dashboard')"
-                            class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
+                            class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
                         >
                             Dashboard Tentor
                         </Link>
@@ -89,7 +89,7 @@ const faqs = [
                         </Link>
                         <Link
                             :href="route('register')"
-                            class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
+                            class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
                         >
                             Daftar
                         </Link>
@@ -98,60 +98,76 @@ const faqs = [
             </div>
         </header>
 
-        <!-- Hero Section (Dark Slate + Emerald Accent from portal-auth.pen) -->
-        <section class="bg-gradient-to-br from-slate-900 via-[#1E293B] to-[#16273b] text-white py-12 md:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <!-- Hero Section (Light TEGOH Navy Theme matching Student Portal) -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-[#eef3f9] via-[#f6f9fc] to-[#F8FAFC] py-12 md:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-                    <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-white leading-[1.16]">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 leading-[1.15]">
                         Mengajar Lebih Fleksibel dengan
-                        <span class="text-emerald-300 italic font-medium">Honor Pasti di TEGOH</span>
+                        <span class="text-[#355982] italic font-medium">Honor Pasti di TEGOH</span>
                     </h1>
-                    <p class="text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                    <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                         Atur sendiri jadwal slot mengajar mingguan dan zonasi kecamatan Anda di Soloraya dengan pencairan saldo honor yang transparan ke rekening bank lokal.
                     </p>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
                         <Link
                             :href="route('register')"
-                            class="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-base font-semibold rounded-lg shadow-sm transition text-center"
+                            class="w-full sm:w-auto px-6 py-3 bg-[#355982] hover:bg-[#264263] text-white text-sm sm:text-base font-semibold rounded-lg shadow-sm transition text-center"
                         >
                             Daftar Sebagai Mitra Tentor
                         </Link>
                         <Link
                             :href="route('login')"
-                            class="w-full sm:w-auto px-6 py-3 bg-white/10 border border-white/20 text-white text-sm sm:text-base font-semibold rounded-lg hover:bg-white/15 transition text-center"
+                            class="w-full sm:w-auto px-6 py-3 bg-white border border-slate-300 text-slate-700 text-sm sm:text-base font-semibold rounded-lg hover:bg-slate-50 transition text-center shadow-2xs"
                         >
                             Masuk Akun Tentor
                         </Link>
                     </div>
+
+                    <!-- Trust Strip -->
+                    <div class="pt-4 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 text-left">
+                        <div>
+                            <div class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">Rp 50.000</div>
+                            <div class="text-xs text-slate-500">Honor bersih / jam</div>
+                        </div>
+                        <div>
+                            <div class="text-base sm:text-xl font-bold text-[#355982] tabular-nums">50%</div>
+                            <div class="text-xs text-slate-500">Proteksi batal H-24..H-2</div>
+                        </div>
+                        <div>
+                            <div class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}+</div>
+                            <div class="text-xs text-slate-500">Zonasi Soloraya</div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Right Highlight Card -->
+                <!-- Right Highlight Card (Light Card with TEGOH Navy Header) -->
                 <div class="lg:col-span-5">
-                    <div class="bg-slate-950/60 border border-white/15 text-white rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-                        <div>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Standar Honor Bersih</span>
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-xl shadow-blue-950/10 border border-slate-200">
+                        <div class="bg-[#355982] px-6 py-5 text-white">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Standar Honor Bersih</span>
                             <div class="text-3xl sm:text-4xl font-bold tabular-nums mt-1">
-                                Rp 50.000 <span class="text-sm font-normal text-slate-300">/ jam</span>
+                                Rp 50.000 <span class="text-sm font-normal text-blue-200">/ jam</span>
                             </div>
-                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-blue-100 mt-1.5 leading-relaxed">
                                 Masuk langsung ke dompet tentor segera setelah verifikasi 6-digit PIN murid selesai.
                             </p>
                         </div>
 
-                        <div class="pt-5 border-t border-white/10 space-y-3 text-sm">
+                        <div class="p-6 space-y-3.5 text-sm text-slate-700">
                             <div class="flex items-start gap-2.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <span class="text-slate-200"><strong>Perlindungan H-24 s.d. H-2:</strong> Kompensasi 50% honor bila murid batal mendadak.</span>
+                                <span class="w-2 h-2 rounded-full bg-[#355982] mt-2 shrink-0"></span>
+                                <span><strong class="text-slate-900">Perlindungan H-24 s.d. H-2:</strong> Kompensasi 50% honor bila murid batal mendadak.</span>
                             </div>
                             <div class="flex items-start gap-2.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <span class="text-slate-200"><strong>Zonasi Terkendali:</strong> Hanya menerima murid di kecamatan pilihan Anda.</span>
+                                <span class="w-2 h-2 rounded-full bg-[#355982] mt-2 shrink-0"></span>
+                                <span><strong class="text-slate-900">Zonasi Terkendali:</strong> Hanya menerima murid di kecamatan pilihan Anda.</span>
                             </div>
                             <div class="flex items-start gap-2.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <span class="text-slate-200"><strong>Akses Modul &amp; RPP:</strong> Materi ajar interaktif tersedia gratis di portal.</span>
+                                <span class="w-2 h-2 rounded-full bg-[#355982] mt-2 shrink-0"></span>
+                                <span><strong class="text-slate-900">Akses Modul &amp; RPP:</strong> Materi ajar interaktif tersedia gratis di portal.</span>
                             </div>
                         </div>
                     </div>
