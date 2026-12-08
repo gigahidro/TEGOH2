@@ -46,6 +46,7 @@ const isMainTabPage = computed(() => {
     return !!(
         route().current('dashboard') ||
         route().current('bank_soal.*') ||
+        route().current('modules.*') ||
         route().current('tutor.settings') ||
         route().current('chats.index') ||
         route().current('student.schedule') ||
@@ -96,7 +97,7 @@ const isMainTabPage = computed(() => {
                                 <template v-if="$page.props.auth.user.role === 'STUDENT'">
                                     <NavLink
                                         :href="route('bank_soal.index')"
-                                        :active="route().current('bank_soal.*')"
+                                        :active="route().current('bank_soal.*') || route().current('modules.*')"
                                     >
                                         Materi
                                     </NavLink>
@@ -130,7 +131,7 @@ const isMainTabPage = computed(() => {
                                 <template v-if="$page.props.auth.user.role === 'TUTOR'">
                                     <NavLink
                                         :href="route('bank_soal.index')"
-                                        :active="route().current('bank_soal.*')"
+                                        :active="route().current('bank_soal.*') || route().current('modules.*')"
                                     >
                                         Materi
                                     </NavLink>
@@ -281,7 +282,7 @@ const isMainTabPage = computed(() => {
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            route().current('bank_soal.*')
+                            (route().current('bank_soal.*') || route().current('modules.*'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"

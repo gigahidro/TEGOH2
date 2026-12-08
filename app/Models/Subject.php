@@ -21,6 +21,7 @@ class Subject extends Model
         'Geografi SMA',
         'Sosiologi SMA',
         'Sejarah SMA',
+        'Informatika SMA',
         'Persiapan UTBK/SNBT',
     ];
 

@@ -1,9 +1,13 @@
 <script setup>
 import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 const props = defineProps({
+    learningModules: {
+        type: Array,
+        default: () => [],
+    },
     materials: {
         type: Array,
         default: () => [],
@@ -111,6 +115,52 @@ const closePreview = () => {
                             Cari
                         </button>
                     </form>
+                </div>
+
+                <!-- MODUL PEMBELAJARAN INTERAKTIF (PP + TP + DMI) -->
+                <div v-if="learningModules.length > 0" class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-[#355982]">
+                            Modul &amp; Simulasi Interaktif
+                        </h2>
+                        <Link
+                            :href="route('modules.index')"
+                            class="text-xs font-semibold text-[#355982] hover:underline"
+                        >
+                            Lihat Semua Modul
+                        </Link>
+                    </div>
+                    <div
+                        v-for="mod in learningModules"
+                        :key="mod.id"
+                        class="rounded-xl border border-[#355982]/25 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span class="px-2 py-0.5 rounded-md bg-[#eef3f8] text-[#355982] font-bold">
+                                    {{ mod.subject_name }}
+                                </span>
+                                <span class="text-slate-500 font-medium">{{ mod.grade_level }}</span>
+                                <span
+                                    v-if="mod.best_score !== null"
+                                    :class="[
+                                        'px-2 py-0.5 rounded-md font-bold',
+                                        mod.is_passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                                    ]"
+                                >
+                                    {{ mod.is_passed ? `Tuntas (${mod.best_score})` : `Skor ${mod.best_score}` }}
+                                </span>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-900">{{ mod.title }}</h3>
+                            <p class="text-xs text-slate-600 line-clamp-2">{{ mod.summary }}</p>
+                        </div>
+                        <Link
+                            :href="route('modules.show', mod.slug)"
+                            class="px-3.5 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold shrink-0 text-center transition"
+                        >
+                            Buka Modul &amp; Game
+                        </Link>
+                    </div>
                 </div>
 
                 <!-- CONTROLS: CATEGORY TABS & WRAPPING SUBJECT CHIPS -->

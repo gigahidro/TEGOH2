@@ -24,6 +24,7 @@ class SubjectSeeder extends Seeder
             ['name' => 'Geografi SMA', 'category' => 'SMA'],
             ['name' => 'Sosiologi SMA', 'category' => 'SMA'],
             ['name' => 'Sejarah SMA', 'category' => 'SMA'],
+            ['name' => 'Informatika SMA', 'category' => 'SMA'],
             ['name' => 'Persiapan UTBK/SNBT', 'category' => 'UTBK'],
         ];
 

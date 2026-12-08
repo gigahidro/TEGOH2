@@ -48,8 +48,11 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Seed Default Subjects
-        $this->call(SubjectSeeder::class);
+        // Seed Default Subjects & Structured Learning Modules
+        $this->call([
+            SubjectSeeder::class,
+            LearningModuleSeeder::class,
+        ]);
 
         $jebres = CoverageDistrict::where('district_name', 'Jebres')->first();
         $banjarsari = CoverageDistrict::where('district_name', 'Banjarsari')->first();

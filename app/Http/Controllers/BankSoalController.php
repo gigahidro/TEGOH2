@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LearningModule;
 use App\Models\Material;
+use App\Models\ModuleUserProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -127,7 +129,32 @@ class BankSoalController extends Controller
             'BANK_SOAL' => Material::where('category', 'BANK_SOAL')->count(),
         ];
 
+        $learningModules = LearningModule::where('is_published', true)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function (LearningModule $mod) use ($request) {
+                $user = $request->user();
+                $progress = $user
+                    ? ModuleUserProgress::where('learning_module_id', $mod->id)
+                        ->where('user_id', $user->id)
+                        ->first()
+                    : null;
+
+                return [
+                    'id' => $mod->id,
+                    'slug' => $mod->slug,
+                    'title' => $mod->title,
+                    'subject_name' => $mod->subject_name,
+                    'grade_level' => $mod->grade_level,
+                    'duration_label' => $mod->duration_label,
+                    'summary' => $mod->summary,
+                    'best_score' => $progress?->best_score,
+                    'is_passed' => (bool) ($progress?->is_passed ?? false),
+                ];
+            });
+
         return Inertia::render('Student/BankSoal', [
+            'learningModules' => $learningModules,
             'materials' => $materials,
             'subjectStats' => $subjectStats,
             'availableSubjects' => $availableSubjects,

@@ -7,6 +7,7 @@ use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BankSoalController;
+use App\Http\Controllers\LearningModuleController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\WalletController;
@@ -263,6 +264,14 @@ Route::middleware('auth')->group(function () {
     // Bank Soal & Modul Belajar (Figma Screen)
     Route::get('/bank-soal', [BankSoalController::class, 'index'])->name('bank_soal.index');
     Route::get('/bank-soal/{id}/download', [BankSoalController::class, 'download'])->name('bank_soal.download');
+
+    // Modul Pembelajaran Interaktif Terpadu (PP + TP + DMI)
+    Route::get('/modul', [LearningModuleController::class, 'index'])->name('modules.index');
+    Route::get('/modul/{slug}', [LearningModuleController::class, 'show'])->name('modules.show');
+    Route::get('/modul/{slug}/rpp', [LearningModuleController::class, 'printRpp'])->name('modules.rpp');
+    Route::get('/modul/{slug}/rpp/docx', [LearningModuleController::class, 'downloadDocx'])->name('modules.rpp.docx');
+    Route::post('/modul/{slug}/progress', [LearningModuleController::class, 'saveProgress'])->name('modules.progress');
+    Route::post('/modul/{slug}/quiz', [LearningModuleController::class, 'submitQuiz'])->name('modules.quiz.submit');
 
     // Jadwal Belajar Siswa (Figma Screen)
     Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
