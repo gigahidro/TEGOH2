@@ -1,9 +1,19 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 
+const resolveAuthDomain = () => {
+    if (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN) {
+        return import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
+    }
+    if (typeof window !== 'undefined' && ['tegoh.id', 'www.tegoh.id'].includes(window.location.hostname)) {
+        return 'tegoh.id';
+    }
+    return 'tegoh-admin.firebaseapp.com';
+};
+
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyC5qX9wGANURJYB4Lc-Fs2WuNQvaQ_7uY8',
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'tegoh-admin.firebaseapp.com',
+    authDomain: resolveAuthDomain(),
     projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'tegoh-admin',
     storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'tegoh-admin.firebasestorage.app',
     messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '438027187869',
