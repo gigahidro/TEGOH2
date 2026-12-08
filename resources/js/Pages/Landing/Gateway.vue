@@ -67,16 +67,16 @@ const faqs = [
                     <a href="#faq" class="hover:text-[#355982] transition">FAQ</a>
                 </nav>
 
-                <div class="flex items-center gap-2 sm:gap-2.5">
+                <div class="flex items-center gap-3 sm:gap-5 shrink-0">
                     <a
                         :href="portalUrls.student"
-                        class="px-3 sm:px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+                        class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#355982] transition whitespace-nowrap"
                     >
                         Portal Murid
                     </a>
                     <a
                         :href="portalUrls.tutor"
-                        class="px-3.5 sm:px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+                        class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] transition whitespace-nowrap"
                     >
                         Portal Tentor
                     </a>

@@ -105,17 +105,17 @@ const faqs = [
                     <a href="#faq" class="hover:text-[#355982] transition">FAQ</a>
                 </nav>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-3 sm:gap-5 shrink-0">
                     <a
                         :href="portalUrls.tutor"
-                        class="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-500 hover:text-[#355982] transition"
+                        class="hidden sm:inline-flex text-xs font-semibold text-slate-500 hover:text-[#355982] transition whitespace-nowrap"
                     >
                         Portal Tentor
                     </a>
                     <template v-if="$page.props.auth.user">
                         <Link
                             :href="route('dashboard')"
-                            class="inline-flex items-center px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+                            class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] transition whitespace-nowrap"
                         >
                             Dashboard ({{ $page.props.auth.user.name.split(' ')[0] }})
                         </Link>
@@ -123,15 +123,15 @@ const faqs = [
                     <template v-else>
                         <Link
                             :href="route('login')"
-                            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#355982] hover:bg-slate-100 rounded-lg transition"
+                            class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#355982] transition whitespace-nowrap"
                         >
-                            Masuk Murid
+                            Sign In
                         </Link>
                         <Link
                             :href="route('register')"
-                            class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+                            class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] transition whitespace-nowrap"
                         >
-                            Daftar Murid
+                            Sign Up
                         </Link>
                     </template>
                 </div>
