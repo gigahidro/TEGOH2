@@ -67,16 +67,16 @@ const faqs = [
                     <a href="#faq" class="hover:text-[#355982] transition">FAQ</a>
                 </nav>
 
-                <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
                     <a
                         :href="portalUrls.student"
-                        class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#355982] transition whitespace-nowrap"
+                        class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
                     >
                         Portal Murid
                     </a>
                     <a
                         :href="portalUrls.tutor"
-                        class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] transition whitespace-nowrap"
+                        class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
                     >
                         Portal Tentor
                     </a>
@@ -84,40 +84,42 @@ const faqs = [
             </div>
         </header>
 
-        <!-- Hero & Gateway Section -->
-        <section id="portals" class="py-14 sm:py-20 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div class="text-center max-w-3xl mx-auto space-y-5 mb-14">
-                <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 leading-[1.16]">
+        <!-- Hero Band (Deep Navy from portal-auth.pen) -->
+        <section class="bg-gradient-to-br from-[#355982] via-[#2b4a6d] to-[#1e3550] text-white pt-12 pb-24 sm:pt-16 sm:pb-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-5">
+                <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-white leading-[1.16]">
                     Platform Bimbingan Belajar Tatap Muka
-                    <span class="text-[#355982] italic font-medium">Teraman &amp; Terverifikasi</span>
+                    <span class="text-blue-200 italic font-medium">Teraman &amp; Terverifikasi</span>
                 </h1>
-                <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed">
+                <p class="text-sm sm:text-base lg:text-lg text-blue-100 leading-relaxed">
                     Menghubungkan murid SMA dengan pengajar berkualitas dari kampus terkemuka melalui sistem Escrow 100% dan validasi kehadiran PIN Zero-Trust.
                 </p>
 
                 <!-- Compact Live Stats -->
                 <div class="pt-3 inline-flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-left">
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}+</div>
-                        <div class="text-xs text-slate-500">Kecamatan Soloraya</div>
+                        <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">{{ stats.districts_count || 11 }}+</div>
+                        <div class="text-xs text-blue-200">Kecamatan Soloraya</div>
                     </div>
-                    <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+                    <div class="h-7 w-px bg-white/20 hidden sm:block"></div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">{{ stats.tutors_count }}</div>
-                        <div class="text-xs text-slate-500">Tentor Terverifikasi</div>
+                        <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">{{ stats.tutors_count }}</div>
+                        <div class="text-xs text-blue-200">Tentor Terverifikasi</div>
                     </div>
-                    <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+                    <div class="h-7 w-px bg-white/20 hidden sm:block"></div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">100%</div>
-                        <div class="text-xs text-slate-500">Garansi Escrow</div>
+                        <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">100%</div>
+                        <div class="text-xs text-blue-200">Garansi Escrow</div>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Two Portal Gateway Cards -->
+        <!-- Overlapping Two Portal Gateway Cards -->
+        <section id="portals" class="-mt-14 sm:-mt-16 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
                 <!-- Card 1: Portal Murid -->
-                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#355982] shadow-xs transition flex flex-col justify-between">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#355982] shadow-lg shadow-slate-900/5 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-3 mb-5">
                             <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200/70 text-[#355982] flex items-center justify-center">
@@ -155,7 +157,7 @@ const faqs = [
                 </div>
 
                 <!-- Card 2: Portal Tentor -->
-                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#355982] shadow-xs transition flex flex-col justify-between">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-emerald-700 shadow-lg shadow-slate-900/5 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-3 mb-5">
                             <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center">

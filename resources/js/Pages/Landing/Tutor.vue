@@ -65,17 +65,17 @@ const faqs = [
                     <a href="#faq-tentor" class="hover:text-[#355982] transition">FAQ Tentor</a>
                 </nav>
 
-                <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
                     <a
                         :href="portalUrls.student"
-                        class="hidden sm:inline-flex text-xs font-semibold text-slate-500 hover:text-[#355982] transition whitespace-nowrap"
+                        class="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-[#355982] transition whitespace-nowrap"
                     >
                         Portal Murid
                     </a>
                     <template v-if="$page.props.auth.user">
                         <Link
                             :href="route('dashboard')"
-                            class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] transition whitespace-nowrap"
+                            class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
                         >
                             Dashboard Tentor
                         </Link>
@@ -83,43 +83,44 @@ const faqs = [
                     <template v-else>
                         <Link
                             :href="route('login')"
-                            class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#355982] transition whitespace-nowrap"
+                            class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
                         >
-                            Sign In
+                            Masuk
                         </Link>
                         <Link
                             :href="route('register')"
-                            class="text-xs sm:text-sm font-semibold text-[#355982] hover:text-[#264263] transition whitespace-nowrap"
+                            class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-xs whitespace-nowrap"
                         >
-                            Sign Up
+                            Daftar
                         </Link>
                     </template>
                 </div>
             </div>
         </header>
 
-        <!-- Hero Section -->
-        <section class="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <!-- Hero Section (Dark Slate + Emerald Accent from portal-auth.pen) -->
+        <section class="bg-gradient-to-br from-slate-900 via-[#1E293B] to-[#16273b] text-white py-12 md:py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-                    <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 leading-[1.16]">
+                    <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-white leading-[1.16]">
                         Mengajar Lebih Fleksibel dengan
-                        <span class="text-[#355982] italic font-medium">Honor Pasti di TEGOH</span>
+                        <span class="text-emerald-300 italic font-medium">Honor Pasti di TEGOH</span>
                     </h1>
-                    <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                    <p class="text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                         Atur sendiri jadwal slot mengajar mingguan dan zonasi kecamatan Anda di Soloraya dengan pencairan saldo honor yang transparan ke rekening bank lokal.
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                         <Link
                             :href="route('register')"
-                            class="w-full sm:w-auto px-6 py-3 bg-[#355982] hover:bg-[#264263] text-white text-sm sm:text-base font-semibold rounded-lg shadow-xs transition text-center"
+                            class="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-base font-semibold rounded-lg shadow-sm transition text-center"
                         >
                             Daftar Sebagai Mitra Tentor
                         </Link>
                         <Link
                             :href="route('login')"
-                            class="w-full sm:w-auto px-6 py-3 bg-white border border-slate-300 text-slate-700 text-sm sm:text-base font-semibold rounded-lg hover:bg-slate-50 transition text-center"
+                            class="w-full sm:w-auto px-6 py-3 bg-white/10 border border-white/20 text-white text-sm sm:text-base font-semibold rounded-lg hover:bg-white/15 transition text-center"
                         >
                             Masuk Akun Tentor
                         </Link>
@@ -128,33 +129,34 @@ const faqs = [
 
                 <!-- Right Highlight Card -->
                 <div class="lg:col-span-5">
-                    <div class="bg-[#355982] text-white rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="bg-slate-950/60 border border-white/15 text-white rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
                         <div>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Standar Honor Bersih</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Standar Honor Bersih</span>
                             <div class="text-3xl sm:text-4xl font-bold tabular-nums mt-1">
-                                Rp 50.000 <span class="text-sm font-normal text-blue-200">/ jam</span>
+                                Rp 50.000 <span class="text-sm font-normal text-slate-300">/ jam</span>
                             </div>
-                            <p class="text-xs sm:text-sm text-blue-100 mt-1.5 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
                                 Masuk langsung ke dompet tentor segera setelah verifikasi 6-digit PIN murid selesai.
                             </p>
                         </div>
 
-                        <div class="pt-5 border-t border-white/15 space-y-3 text-sm">
+                        <div class="pt-5 border-t border-white/10 space-y-3 text-sm">
                             <div class="flex items-start gap-2.5">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <span class="text-blue-50"><strong>Perlindungan H-24 s.d. H-2:</strong> Kompensasi 50% honor bila murid batal mendadak.</span>
+                                <span class="text-slate-200"><strong>Perlindungan H-24 s.d. H-2:</strong> Kompensasi 50% honor bila murid batal mendadak.</span>
                             </div>
                             <div class="flex items-start gap-2.5">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <span class="text-blue-50"><strong>Zonasi Terkendali:</strong> Hanya menerima murid di kecamatan pilihan Anda.</span>
+                                <span class="text-slate-200"><strong>Zonasi Terkendali:</strong> Hanya menerima murid di kecamatan pilihan Anda.</span>
                             </div>
                             <div class="flex items-start gap-2.5">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <span class="text-blue-50"><strong>Akses Modul &amp; RPP:</strong> Materi ajar interaktif tersedia gratis di portal.</span>
+                                <span class="text-slate-200"><strong>Akses Modul &amp; RPP:</strong> Materi ajar interaktif tersedia gratis di portal.</span>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
             </div>
         </section>
 
