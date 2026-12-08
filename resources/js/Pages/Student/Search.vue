@@ -95,7 +95,7 @@ const goBack = () => {
                     </svg>
                 </button>
                 <div>
-                    <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                    <h2 class="text-xl font-semibold text-slate-900 sm:text-2xl">
                         Pencarian Tentor Tatap Muka
                     </h2>
                 </div>

@@ -296,7 +296,7 @@ onUnmounted(() => {
 
                 <div class="flex items-center gap-2">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
-                    <span class="font-poppins font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
+                    <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                 </div>
             </div>
 
@@ -338,7 +338,7 @@ onUnmounted(() => {
             <!-- Card Container -->
             <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
                 <div class="mb-8">
-                    <h2 class="text-2xl font-bold text-slate-900">
+                    <h2 class="text-2xl font-semibold text-slate-900">
                         {{ activeRole === 'STUDENT' ? 'Formulir Registrasi Murid' : 'Formulir Pendaftaran Tentor' }}
                     </h2>
                     <p class="mt-1 text-sm text-slate-600">

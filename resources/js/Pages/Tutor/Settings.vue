@@ -105,7 +105,7 @@ const goBack = () => {
                         </svg>
                     </button>
                     <div>
-                        <h2 class="text-xl font-bold leading-tight text-slate-800">
+                        <h2 class="text-xl font-semibold leading-tight text-slate-800">
                             Pengaturan Mengajar &amp; Zonasi Ajar
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">

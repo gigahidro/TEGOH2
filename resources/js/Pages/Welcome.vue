@@ -105,7 +105,7 @@ const faqs = [
                 <!-- Brand Logo -->
                 <Link :href="'/'" class="flex items-center gap-2.5 sm:gap-3 group">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl shadow-md group-hover:scale-105 transition duration-200 object-contain" />
-                    <span class="font-poppins font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
+                    <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                 </Link>
 
                 <!-- Desktop Quick Links -->
@@ -153,9 +153,9 @@ const faqs = [
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <!-- Left Column: Copywriting & Value Prop -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15]">
+                    <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-semibold text-slate-900 tracking-[-0.015em] leading-[1.18] sm:leading-[1.15]">
                         Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
-                        <span class="text-[#355982]">
+                        <span class="text-[#355982] italic font-medium">
                             Datang ke Rumahmu
                         </span>
                     </h1>
@@ -191,7 +191,7 @@ const faqs = [
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                                    <h2 class="text-xl sm:text-2xl font-semibold text-slate-900">
                                         Cari Tentor Zonasi
                                     </h2>
                                 </div>
@@ -271,8 +271,8 @@ const faqs = [
         <section id="keunggulan" class="relative z-10 py-16 bg-white border-y border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-3xl mx-auto mb-14">
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
-                        Mengapa Belajar Tatap Muka di TEGOH Jauh Lebih Aman?
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 leading-snug">
+                        Mengapa Belajar Tatap Muka di TEGOH <span class="italic font-medium text-[#355982]">Jauh Lebih Aman?</span>
                     </h2>
                     <p class="text-slate-600 mt-3 text-sm sm:text-base">
                         Kami memadukan kenyamanan belajar tatap muka di rumah dengan keamanan transaksi digital modern.
@@ -316,7 +316,7 @@ const faqs = [
         <!-- CARA KERJA (HOW IT WORKS) -->
         <section id="how-it-works" class="relative z-10 py-16 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">
                     4 Langkah Mudah Memulai Belajar
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -384,7 +384,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
                     <div>
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">
                             Tentor Terverifikasi Siap Mengajar
                         </h2>
                         <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -477,7 +477,7 @@ const faqs = [
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-8 space-y-4">
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
                             Akses Bank Soal & Rangkuman Materi SMA Gratis
                         </h2>
                         <p class="text-blue-100 text-sm sm:text-base max-w-2xl leading-relaxed">
@@ -508,7 +508,7 @@ const faqs = [
         <!-- PILIH PERAN ANDA (ROLE CARDS) -->
         <section id="roles" class="relative z-10 py-16 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">
                     Pilih Peran Anda di TEGOH
                 </h2>
             </div>
@@ -597,7 +597,7 @@ const faqs = [
         <!-- FAQ SECTION -->
         <section id="faq" class="relative z-10 py-20 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">
                     Frequently Asked Questions (FAQ)
                 </h2>
                 <p class="text-slate-600 mt-2 text-sm sm:text-base">
@@ -639,7 +639,7 @@ const faqs = [
                     <div class="md:col-span-2 space-y-4">
                         <div class="flex items-center gap-3">
                             <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-10 h-10 rounded-xl shadow-md object-contain" />
-                            <span class="font-poppins font-extrabold text-xl text-white tracking-wider">TEGOH</span>
+                            <span class="font-sans font-extrabold text-xl text-white tracking-wider">TEGOH</span>
                         </div>
                         <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
                             Platform bimbingan belajar tatap muka SMA di rumah pertama dengan jaminan escrow 100% dan pencarian tentor berbasis zonasi GPS di Soloraya.

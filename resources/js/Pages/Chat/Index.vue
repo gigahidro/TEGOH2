@@ -55,7 +55,7 @@ const totalUnread = computed(() => {
                 <!-- Top Header -->
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                        <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
                             Pesan
                         </h1>
                         <span

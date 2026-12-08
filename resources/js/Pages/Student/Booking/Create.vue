@@ -330,7 +330,7 @@ const submit = () => {
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-white/10 text-white/90 text-xs font-medium mb-2 border border-white/15">
                             Bimbingan Tatap Muka
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Reservasi Sesi Belajar</h1>
+                        <h1 class="text-2xl sm:text-3xl font-semibold text-white">Reservasi Sesi Belajar</h1>
                         <p class="text-white/80 text-sm mt-1">Tentukan jadwal belajar dan lokasi bimbingan privat di rumah Anda.</p>
                     </div>
 

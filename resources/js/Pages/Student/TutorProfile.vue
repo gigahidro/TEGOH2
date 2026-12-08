@@ -134,7 +134,7 @@ const getTutorStartTimeForDay = (day) => {
 
                     <div class="flex-1 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                            <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
                                 {{ tutor.name }}
                             </h1>
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80">

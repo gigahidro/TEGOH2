@@ -38,7 +38,7 @@ onUnmounted(() => syncBodyLock(false));
                         alt="TEGOH Logo"
                         class="w-8 h-8 rounded-lg object-contain shadow-2xs"
                     />
-                    <span class="font-poppins font-extrabold text-xl tracking-wider text-[#355982]">
+                    <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">
                         TEGOH
                     </span>
                 </div>
@@ -56,7 +56,7 @@ onUnmounted(() => syncBodyLock(false));
 
                 <!-- Headings & Message -->
                 <div class="space-y-2 pb-1">
-                    <h2 id="maintenance-modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    <h2 id="maintenance-modal-title" class="text-xl sm:text-2xl font-semibold text-slate-900">
                         {{ notice.title }}
                     </h2>
                     <p class="text-sm text-slate-600 leading-relaxed">

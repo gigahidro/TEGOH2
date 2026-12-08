@@ -36,7 +36,7 @@ defineProps({
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
                     </Link>
-                    <h2 class="text-xl font-bold leading-tight text-slate-800">
+                    <h2 class="text-xl font-semibold leading-tight text-slate-800">
                         Edit Data &amp; Pengaturan Akun
                     </h2>
                 </div>

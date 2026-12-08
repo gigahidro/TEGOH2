@@ -90,7 +90,7 @@ const closePreview = () => {
                 <!-- TOP BAR: TITLE & SEARCH -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                        <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
                             Materi & Bank Soal
                         </h1>
                     </div>

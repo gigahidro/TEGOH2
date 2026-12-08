@@ -172,7 +172,7 @@ const switchTab = (tab) => {
                                     {{ module.grade_level }}
                                 </span>
                             </div>
-                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                            <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
                                 {{ module.title }}
                             </h1>
                             <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">

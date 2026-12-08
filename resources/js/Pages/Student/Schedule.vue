@@ -65,7 +65,7 @@ const goToWeek = (targetDate) => {
                 <!-- TOP BAR (HEADER) -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                        <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
                             Jadwal Belajar
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">

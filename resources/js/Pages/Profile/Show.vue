@@ -117,7 +117,7 @@ const openLegalModal = (type) => {
             <div class="max-w-2xl mx-auto px-4 pt-6 sm:px-6">
                 <!-- Top Bar Navigation -->
                 <div class="mb-4">
-                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Profil Pengguna</h1>
+                    <h1 class="text-xl font-semibold text-slate-900">Profil Pengguna</h1>
                 </div>
 
                 <!-- Main Profile Identity Card (Figma Style) -->
@@ -145,7 +145,7 @@ const openLegalModal = (type) => {
                     </div>
 
                     <!-- User Name & Role Pill -->
-                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight mb-1">
+                    <h2 class="text-2xl font-semibold text-slate-900 mb-1">
                         {{ user.name }}
                     </h2>
 

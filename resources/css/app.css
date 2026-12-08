@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+    body {
+        font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    h1:not(.font-sans),
+    h2:is(.text-xl, .text-2xl, .text-3xl, .text-4xl):not(.font-sans):not(.uppercase),
+    .font-heading {
+        font-family: 'Lora', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+}
+
 /* Optimasi Mobile Touch: hilangkan tap highlight abu-abu bawaan browser */
 * {
     -webkit-tap-highlight-color: transparent;

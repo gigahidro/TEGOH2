@@ -74,8 +74,8 @@ const getStatusBadge = (status) => {
                     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                         <!-- Left: Greeting Context -->
                         <div class="max-w-2xl space-y-2">
-                            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
-                                Halo, {{ ($page.props.auth.user.name || '').replace(/\s+siswa$/i, '') }}
+                            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white leading-tight">
+                                Halo, <span class="italic font-medium text-blue-100">{{ ($page.props.auth.user.name || '').replace(/\s+siswa$/i, '') }}</span>
                             </h1>
                             <p class="text-sm sm:text-base text-blue-100 leading-relaxed max-w-xl">
                                 Temukan tentor terbaik dari kampus terkemuka yang siap hadir ke lokasi belajarmu, atau pantau status sesi bimbingan aktifmu.

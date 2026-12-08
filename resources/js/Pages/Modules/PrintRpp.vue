@@ -49,7 +49,7 @@ const triggerPrint = () => {
                     <div class="text-xs font-bold uppercase tracking-wider text-[#355982]">
                         Perangkat Ajar &amp; Rencana Pelaksanaan Pembelajaran
                     </div>
-                    <h1 class="text-xl font-extrabold">{{ module.title }}</h1>
+                    <h1 class="text-xl font-semibold">{{ module.title }}</h1>
                     <p class="text-xs text-slate-600">
                         {{ module.subject_name }} • {{ module.grade_level }} • {{ module.duration_label }}
                     </p>

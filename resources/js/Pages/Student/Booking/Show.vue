@@ -867,7 +867,7 @@ watch(
         <div class="hidden print:block p-8 border-b border-slate-300">
             <div class="flex justify-between items-start">
                 <div>
-                    <h1 class="text-2xl font-bold text-[#355982] tracking-tight">TEGOH.ID</h1>
+                    <h1 class="font-sans text-2xl font-bold text-[#355982] tracking-tight">TEGOH.ID</h1>
                     <p class="text-xs text-slate-500">Platform Bimbingan Belajar Tatap Muka Terpercaya</p>
                 </div>
                 <div class="text-right">
@@ -896,7 +896,7 @@ watch(
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-widest text-[#E5DB91]">Kode Pemesanan</span>
-                        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-0.5 tracking-tight">{{ booking.booking_code }}</h1>
+                        <h1 class="font-sans tabular-nums text-2xl sm:text-3xl font-bold text-white mt-0.5 tracking-tight">{{ booking.booking_code }}</h1>
                     </div>
                     <div class="flex items-center gap-3">
                         <span :class="['px-3.5 py-1.5 rounded-lg text-xs font-bold border tracking-wide uppercase', currentStatus.bg, currentStatus.text, currentStatus.border]">
@@ -1184,7 +1184,7 @@ watch(
                             </span>
                             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pembayaran Terverifikasi (Escrow Aktif)</span>
                         </div>
-                        <h2 class="text-xl font-bold text-slate-900 mt-1">Kwitansi Resmi Bimbingan Tatap Muka</h2>
+                        <h2 class="text-xl font-semibold text-slate-900 mt-1">Kwitansi Resmi Bimbingan Tatap Muka</h2>
                         <p class="text-xs text-slate-500 font-mono mt-0.5">No. Faktur: {{ invoiceNumber }}</p>
                     </div>
 

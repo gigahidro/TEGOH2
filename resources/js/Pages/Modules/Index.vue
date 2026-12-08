@@ -21,7 +21,7 @@ defineProps({
                         <span class="text-xs font-bold uppercase tracking-wider text-[#355982]">
                             Ekosistem Pembelajaran Terpadu
                         </span>
-                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+                        <h1 class="text-xl sm:text-2xl font-semibold text-slate-900 mt-0.5">
                             Modul Belajar Interaktif
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-600 mt-1">

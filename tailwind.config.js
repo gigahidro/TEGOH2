@@ -16,8 +16,10 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Poppins', ...defaultTheme.fontFamily.sans],
-                poppins: ['Poppins', ...defaultTheme.fontFamily.sans],
+                sans: ['"Source Sans 3"', ...defaultTheme.fontFamily.sans],
+                serif: ['Lora', ...defaultTheme.fontFamily.serif],
+                heading: ['Lora', ...defaultTheme.fontFamily.serif],
+                poppins: ['"Source Sans 3"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 tegoh: {

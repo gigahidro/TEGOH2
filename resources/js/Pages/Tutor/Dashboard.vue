@@ -95,7 +95,7 @@ const formatRupiah = (val) => {
                         />
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
+                                <h1 class="text-xl sm:text-2xl font-semibold text-slate-900 truncate">
                                     {{ $page.props.auth.user.name }}
                                 </h1>
                                 <span
