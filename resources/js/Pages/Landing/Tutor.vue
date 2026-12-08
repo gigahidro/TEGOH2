@@ -143,20 +143,20 @@ const faqs = [
                     </div>
                 </div>
 
-                <!-- Right Highlight Card (Light Card with TEGOH Navy Header) -->
+                <!-- Right Highlight Card (Clean White Surface) -->
                 <div class="lg:col-span-5">
-                    <div class="bg-white rounded-2xl overflow-hidden shadow-xl shadow-blue-950/10 border border-slate-200">
-                        <div class="bg-[#355982] px-6 py-5 text-white">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Standar Honor Bersih</span>
-                            <div class="text-3xl sm:text-4xl font-bold tabular-nums mt-1">
-                                Rp 50.000 <span class="text-sm font-normal text-blue-200">/ jam</span>
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-900/5 border border-slate-200 space-y-6">
+                        <div class="pb-5 border-b border-slate-100">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Standar Honor Bersih</span>
+                            <div class="text-3xl sm:text-4xl font-bold text-slate-900 tabular-nums mt-1">
+                                Rp 50.000 <span class="text-sm font-normal text-slate-500">/ jam</span>
                             </div>
-                            <p class="text-xs sm:text-sm text-blue-100 mt-1.5 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                                 Masuk langsung ke dompet tentor segera setelah verifikasi 6-digit PIN murid selesai.
                             </p>
                         </div>
 
-                        <div class="p-6 space-y-3.5 text-sm text-slate-700">
+                        <div class="space-y-3.5 text-sm text-slate-700">
                             <div class="flex items-start gap-2.5">
                                 <span class="w-2 h-2 rounded-full bg-[#355982] mt-2 shrink-0"></span>
                                 <span><strong class="text-slate-900">Perlindungan H-24 s.d. H-2:</strong> Kompensasi 50% honor bila murid batal mendadak.</span>

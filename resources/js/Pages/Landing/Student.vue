@@ -191,22 +191,22 @@ const faqs = [
                     </div>
                 </div>
 
-                <!-- Right Search Card -->
+                <!-- Right Search Card (Clean White Surface) -->
                 <div id="search-section" class="lg:col-span-5">
-                    <div class="bg-white rounded-2xl overflow-hidden shadow-xl shadow-blue-950/10 border border-slate-200">
-                        <div class="bg-[#355982] px-6 py-4 text-white flex items-center gap-3">
-                            <span class="w-9 h-9 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
+                    <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-lg shadow-slate-900/5 border border-slate-200 space-y-5">
+                        <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                             </span>
                             <div>
-                                <h2 class="text-lg sm:text-xl font-semibold text-white">Cari Tentor Zonasi</h2>
-                                <p class="text-xs text-blue-100">Pilih mata pelajaran &amp; kecamatan domisili</p>
+                                <h2 class="text-lg sm:text-xl font-semibold text-slate-900">Cari Tentor Zonasi</h2>
+                                <p class="text-xs text-slate-500">Pilih mata pelajaran &amp; kecamatan domisili</p>
                             </div>
                         </div>
 
-                        <form @submit.prevent="handleSearch" class="p-6 space-y-4">
+                        <form @submit.prevent="handleSearch" class="space-y-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mata Pelajaran SMA</label>
                                 <div class="relative">

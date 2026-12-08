@@ -84,39 +84,39 @@ const faqs = [
             </div>
         </header>
 
-        <!-- Hero Band (Deep Navy from portal-auth.pen) -->
-        <section class="bg-gradient-to-br from-[#355982] via-[#2b4a6d] to-[#1e3550] text-white pt-12 pb-24 sm:pt-16 sm:pb-28">
+        <!-- Hero Band (Light & Calm matching murid/tentor) -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-[#eef3f9] via-[#f6f9fc] to-[#F8FAFC] pt-12 pb-12 sm:pt-16 sm:pb-14">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-5">
-                <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-white leading-[1.16]">
+                <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 leading-[1.16]">
                     Platform Bimbingan Belajar Tatap Muka
-                    <span class="text-blue-200 italic font-medium">Teraman &amp; Terverifikasi</span>
+                    <span class="text-[#355982] italic font-medium">Teraman &amp; Terverifikasi</span>
                 </h1>
-                <p class="text-sm sm:text-base lg:text-lg text-blue-100 leading-relaxed">
+                <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed">
                     Menghubungkan murid SMA dengan pengajar berkualitas dari kampus terkemuka melalui sistem Escrow 100% dan validasi kehadiran PIN Zero-Trust.
                 </p>
 
                 <!-- Compact Live Stats -->
                 <div class="pt-3 inline-flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-left">
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">{{ stats.districts_count || 11 }}+</div>
-                        <div class="text-xs text-blue-200">Kecamatan Soloraya</div>
+                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}+</div>
+                        <div class="text-xs text-slate-500">Kecamatan Soloraya</div>
                     </div>
-                    <div class="h-7 w-px bg-white/20 hidden sm:block"></div>
+                    <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">{{ stats.tutors_count }}</div>
-                        <div class="text-xs text-blue-200">Tentor Terverifikasi</div>
+                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">{{ stats.tutors_count }}</div>
+                        <div class="text-xs text-slate-500">Tentor Terverifikasi</div>
                     </div>
-                    <div class="h-7 w-px bg-white/20 hidden sm:block"></div>
+                    <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">100%</div>
-                        <div class="text-xs text-blue-200">Garansi Escrow</div>
+                        <div class="text-xl sm:text-2xl font-bold text-[#355982] tabular-nums">100%</div>
+                        <div class="text-xs text-slate-500">Garansi Escrow</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Overlapping Two Portal Gateway Cards -->
-        <section id="portals" class="-mt-14 sm:-mt-16 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+        <!-- Two Portal Gateway Cards -->
+        <section id="portals" class="pb-16 pt-2 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
                 <!-- Card 1: Portal Murid -->
                 <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#355982] shadow-lg shadow-slate-900/5 transition flex flex-col justify-between">
