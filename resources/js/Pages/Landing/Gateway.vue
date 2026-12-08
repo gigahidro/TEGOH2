@@ -85,11 +85,8 @@ const faqs = [
         </header>
 
         <!-- Hero & Gateway Section -->
-        <section id="portals" class="py-12 sm:py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div class="text-center max-w-3xl mx-auto space-y-4 mb-12">
-                <span class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-[#355982] text-[11px] font-semibold uppercase tracking-wider">
-                    Ekosistem Bimbel Privat Soloraya • TEGOH.ID
-                </span>
+        <section id="portals" class="py-14 sm:py-20 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="text-center max-w-3xl mx-auto space-y-5 mb-14">
                 <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 leading-[1.16]">
                     Platform Bimbingan Belajar Tatap Muka
                     <span class="text-[#355982] italic font-medium">Teraman &amp; Terverifikasi</span>
@@ -128,8 +125,8 @@ const faqs = [
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                 </svg>
                             </div>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                MURID.TEGOH.ID
+                            <span class="text-xs font-medium text-slate-400">
+                                murid.tegoh.id
                             </span>
                         </div>
 
@@ -167,8 +164,8 @@ const faqs = [
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                                 </svg>
                             </div>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-50 text-[#355982] border border-blue-200">
-                                TENTOR.TEGOH.ID
+                            <span class="text-xs font-medium text-slate-400">
+                                tentor.tegoh.id
                             </span>
                         </div>
 
@@ -202,8 +199,7 @@ const faqs = [
         <section id="standar-keamanan" class="py-16 bg-white border-y border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Arsitektur Kepercayaan</span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 mt-1.5">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">
                         Standar Keamanan &amp; Operasional TEGOH
                     </h2>
                 </div>

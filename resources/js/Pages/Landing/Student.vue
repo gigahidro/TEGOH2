@@ -142,9 +142,6 @@ const faqs = [
         <section class="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-                    <span class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-[#355982] text-[11px] font-semibold uppercase tracking-wider">
-                        MURID.TEGOH.ID • Khusus Siswa &amp; Orang Tua
-                    </span>
                     <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-semibold text-slate-900 leading-[1.16]">
                         Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
                         <span class="text-[#355982] italic font-medium">Datang ke Rumahmu</span>
