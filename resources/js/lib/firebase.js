@@ -5,7 +5,10 @@ const resolveAuthDomain = () => {
     if (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN) {
         return import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
     }
-    if (typeof window !== 'undefined' && ['tegoh.id', 'www.tegoh.id'].includes(window.location.hostname)) {
+    if (
+        typeof window !== 'undefined' &&
+        ['tegoh.id', 'www.tegoh.id', 'murid.tegoh.id', 'tentor.tegoh.id'].includes(window.location.hostname)
+    ) {
         return 'tegoh.id';
     }
     return 'tegoh-admin.firebaseapp.com';

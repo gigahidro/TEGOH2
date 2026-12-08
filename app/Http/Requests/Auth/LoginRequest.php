@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\PortalContext;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -60,7 +61,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        $requestedRole = strtoupper((string) $this->input('role', ''));
+        $requestedRole = PortalContext::lockedRole($this) ?? strtoupper((string) $this->input('role', ''));
         if (in_array($requestedRole, ['STUDENT', 'TUTOR'])) {
             if ($user->role !== $requestedRole) {
                 Auth::logout();

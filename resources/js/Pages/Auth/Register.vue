@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PasswordInput from '@/Components/PasswordInput.vue';
@@ -23,6 +23,9 @@ const props = defineProps({
     },
 });
 
+const page = usePage();
+const isPortalLocked = computed(() => Boolean(page.props.portal?.isLocked));
+const portalUrls = computed(() => page.props.portal?.urls || {});
 const activeRole = ref(props.initialRole === 'TUTOR' ? 'TUTOR' : 'STUDENT');
 
 const form = useForm({
@@ -291,17 +294,37 @@ onUnmounted(() => {
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>Kembali ke Pemilihan Role</span>
+                    <span>{{ isPortalLocked ? 'Kembali ke Beranda' : 'Kembali ke Pemilihan Role' }}</span>
                 </Link>
 
                 <div class="flex items-center gap-2">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
                     <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
+                    <span
+                        v-if="isPortalLocked"
+                        class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border"
+                        :class="activeRole === 'TUTOR' ? 'bg-blue-50 text-[#355982] border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                    >
+                        {{ activeRole === 'TUTOR' ? 'Tentor' : 'Murid' }}
+                    </span>
                 </div>
             </div>
 
-            <!-- Role Switcher Tabs -->
-            <div class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-8 shadow-inner">
+            <!-- Cross-portal switch banner when on locked subdomain -->
+            <div v-if="isPortalLocked" class="mb-6 px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+                <span class="text-slate-600 font-medium">
+                    {{ activeRole === 'TUTOR' ? 'Ingin mendaftar sebagai Murid?' : 'Ingin mendaftar sebagai Mitra Tentor?' }}
+                </span>
+                <a
+                    :href="activeRole === 'TUTOR' ? portalUrls.studentRegister : portalUrls.tutorRegister"
+                    class="font-semibold text-[#355982] hover:underline"
+                >
+                    {{ activeRole === 'TUTOR' ? 'Daftar di murid.tegoh.id →' : 'Daftar di tentor.tegoh.id →' }}
+                </a>
+            </div>
+
+            <!-- Role Switcher Tabs (Unified Localhost Mode Only) -->
+            <div v-if="!isPortalLocked" class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-8 shadow-inner">
                 <button
                     type="button"
                     @click="switchRole('STUDENT')"
@@ -788,7 +811,7 @@ onUnmounted(() => {
                     <!-- SUBMIT BUTTON -->
                     <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <Link
-                            :href="route('login', { role: activeRole })"
+                            :href="isPortalLocked ? route('login') : route('login', { role: activeRole })"
                             class="text-sm font-semibold text-slate-600 hover:text-[#355982] underline"
                         >
                             Sudah memiliki akun? Masuk di sini

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Services\FirebaseTokenVerifier;
+use App\Support\PortalContext;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): Response
     {
-        $role = strtoupper($request->query('role', ''));
+        $lockedRole = PortalContext::lockedRole($request);
+        $role = $lockedRole ?? strtoupper($request->query('role', ''));
 
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
@@ -73,7 +75,7 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        $requestedRole = strtoupper((string) $request->input('role', 'STUDENT'));
+        $requestedRole = PortalContext::lockedRole($request) ?? strtoupper((string) $request->input('role', 'STUDENT'));
         if (!in_array($requestedRole, ['STUDENT', 'TUTOR'])) {
             $requestedRole = 'STUDENT';
         }

@@ -7,6 +7,7 @@ use App\Models\CoverageDistrict;
 use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Models\User;
+use App\Support\PortalContext;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class RegisteredUserController extends Controller
      */
     public function create(Request $request): Response
     {
-        $role = strtoupper($request->query('role', 'STUDENT'));
+        $role = PortalContext::lockedRole($request) ?? strtoupper($request->query('role', 'STUDENT'));
         if (!in_array($role, ['STUDENT', 'TUTOR'])) {
             $role = 'STUDENT';
         }
@@ -47,7 +48,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $role = strtoupper($request->input('role', 'STUDENT'));
+        $role = PortalContext::lockedRole($request) ?? strtoupper($request->input('role', 'STUDENT'));
         if (!in_array($role, ['STUDENT', 'TUTOR'])) {
             $role = 'STUDENT';
         }

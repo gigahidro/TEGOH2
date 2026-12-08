@@ -1,0 +1,393 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import SearchableSelect from '@/Components/SearchableSelect.vue';
+import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
+
+const props = defineProps({
+    canLogin: { type: Boolean, default: true },
+    canRegister: { type: Boolean, default: true },
+    districts: { type: Array, default: () => [] },
+    featuredTutors: { type: Array, default: () => [] },
+    stats: {
+        type: Object,
+        default: () => ({ districts_count: 11, tutors_count: 0, completed_sessions: 0 }),
+    },
+});
+
+const page = usePage();
+const portalUrls = computed(() => page.props.portal?.urls || {
+    main: 'https://tegoh.id',
+    student: '/',
+    tutor: 'https://tentor.tegoh.id',
+    studentLogin: '/login',
+    studentRegister: '/register',
+    tutorLogin: 'https://tentor.tegoh.id/login',
+});
+
+const selectedSubject = ref('');
+const selectedDistrictId = ref('');
+
+const popularSubjects = [
+    'Matematika SMA',
+    'Fisika SMA',
+    'Kimia SMA',
+    'Biologi SMA',
+    'Bahasa Inggris',
+    'Persiapan UTBK/SNBT',
+];
+
+const districtOptions = computed(() => [
+    { value: '', label: 'Semua Kecamatan Soloraya' },
+    ...props.districts.map((district) => ({
+        value: district.id,
+        label: `${district.district_name} (${district.city})`,
+    })),
+]);
+
+function handleSearch() {
+    const params = {};
+    if (selectedSubject.value) params.subject = selectedSubject.value;
+    if (selectedDistrictId.value) params.district_id = selectedDistrictId.value;
+    router.get(route('student.search'), params);
+}
+
+const openFaq = ref(null);
+function toggleFaq(index) {
+    openFaq.value = openFaq.value === index ? null : index;
+}
+
+const faqs = [
+    {
+        q: 'Bagaimana keamanan dana saya saat memesan tentor di TEGOH?',
+        a: 'TEGOH menggunakan sistem Rekening Bersama (Escrow Guarantee 100%). Dana pembayaran Anda ditahan aman dan baru dicairkan setelah sesi selesai serta diverifikasi dengan 6-digit PIN dari Anda.',
+    },
+    {
+        q: 'Bagaimana kebijakan pembatalan atau jadwal ulang bagi murid?',
+        a: 'Pembatalan > 24 jam sebelum sesi mengembalikan 100% honor ke dompet murid. Anda juga dapat mengajukan jadwal ulang mandiri hingga H-2 jam sebelum sesi dimulai.',
+    },
+    {
+        q: 'Apa yang terjadi jika tentor tidak hadir (no-show)?',
+        a: 'Murid dapat langsung menekan tombol "Laporkan Kendala" di halaman pesanan. Dana escrow dibekukan seketika dan Admin akan memproses pengembalian dana secara adil.',
+    },
+    {
+        q: 'Siapa saja pengajar yang terdaftar di TEGOH?',
+        a: 'Seluruh tentor telah melewati verifikasi identitas, berkas CV akademik dari kampus terkemuka (seperti UNS, UGM, dll), serta penetapan zonasi ajar.',
+    },
+];
+</script>
+
+<template>
+    <Head title="TEGOH Murid - Cari Guru Privat Tatap Muka SMA Terbaik" />
+
+    <div class="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-[#355982] selection:text-white flex flex-col relative overflow-x-clip">
+        <MaintenanceBanner />
+
+        <!-- Sticky Navigation -->
+        <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <Link href="/" class="flex items-center gap-2.5 shrink-0">
+                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-xs object-contain" />
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
+                            Murid
+                        </span>
+                    </div>
+                </Link>
+
+                <nav class="hidden lg:flex items-center space-x-6 text-sm font-semibold text-slate-600">
+                    <a href="#search-section" class="hover:text-[#355982] transition">Cari Tentor</a>
+                    <a href="#keunggulan" class="hover:text-[#355982] transition">Garansi Refund</a>
+                    <a href="#how-it-works" class="hover:text-[#355982] transition">Cara Kerja</a>
+                    <a v-if="featuredTutors.length > 0" href="#tutors-showcase" class="hover:text-[#355982] transition">Tentor Pilihan</a>
+                    <Link :href="route('bank_soal.index')" class="hover:text-[#355982] transition">Bank Soal</Link>
+                    <a href="#faq" class="hover:text-[#355982] transition">FAQ</a>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <a
+                        :href="portalUrls.tutor"
+                        class="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-500 hover:text-[#355982] transition"
+                    >
+                        Portal Tentor
+                    </a>
+                    <template v-if="$page.props.auth.user">
+                        <Link
+                            :href="route('dashboard')"
+                            class="inline-flex items-center px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+                        >
+                            Dashboard ({{ $page.props.auth.user.name.split(' ')[0] }})
+                        </Link>
+                    </template>
+                    <template v-else>
+                        <Link
+                            :href="route('login')"
+                            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#355982] hover:bg-slate-100 rounded-lg transition"
+                        >
+                            Masuk Murid
+                        </Link>
+                        <Link
+                            :href="route('register')"
+                            class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+                        >
+                            Daftar Murid
+                        </Link>
+                    </template>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero + Search Card -->
+        <section class="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <span class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-[#355982] text-[11px] font-semibold uppercase tracking-wider">
+                        MURID.TEGOH.ID • Khusus Siswa &amp; Orang Tua
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-semibold text-slate-900 leading-[1.16]">
+                        Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
+                        <span class="text-[#355982] italic font-medium">Datang ke Rumahmu</span>
+                    </h1>
+                    <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        Temukan tentor mahasiswa berprestasi &amp; alumni terverifikasi sesuai zonasi rumahmu, bayar aman dengan Escrow 100%, dan belajar nyaman di rumah.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+                        <a
+                            href="#search-section"
+                            class="w-full sm:w-auto px-6 py-3 bg-[#355982] hover:bg-[#264263] text-white text-sm sm:text-base font-semibold rounded-lg shadow-xs transition flex items-center justify-center gap-2"
+                        >
+                            <svg class="w-4 h-4 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span>Cari Tentor Sekarang</span>
+                        </a>
+                        <Link
+                            :href="route('bank_soal.index')"
+                            class="w-full sm:w-auto px-6 py-3 bg-white border border-slate-300 text-slate-700 text-sm sm:text-base font-semibold rounded-lg hover:bg-slate-50 transition text-center"
+                        >
+                            Jelajahi Bank Soal SMA
+                        </Link>
+                    </div>
+                </div>
+
+                <!-- Right Search Card -->
+                <div id="search-section" class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-semibold text-slate-900">Cari Tentor Zonasi</h2>
+                                <p class="text-xs text-slate-500">Pilih mata pelajaran &amp; kecamatan domisili</p>
+                            </div>
+                        </div>
+
+                        <form @submit.prevent="handleSearch" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mata Pelajaran SMA</label>
+                                <input
+                                    v-model="selectedSubject"
+                                    type="text"
+                                    placeholder="Contoh: Matematika, Fisika, Biologi..."
+                                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#355982] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div class="flex flex-wrap gap-1.5">
+                                <button
+                                    v-for="sub in popularSubjects"
+                                    :key="sub"
+                                    type="button"
+                                    @click="selectedSubject = sub"
+                                    class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition"
+                                    :class="selectedSubject === sub ? 'bg-[#355982] text-white border-[#355982]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                >
+                                    {{ sub }}
+                                </button>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kecamatan Domisili (Soloraya)</label>
+                                <SearchableSelect
+                                    v-model="selectedDistrictId"
+                                    :options="districtOptions"
+                                    placeholder="Semua Kecamatan Soloraya"
+                                    search-placeholder="Cari kecamatan atau kota..."
+                                    empty-text="Kecamatan tidak ditemukan"
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="w-full py-3 px-4 rounded-lg bg-[#355982] hover:bg-[#264263] text-white font-semibold text-sm transition shadow-xs"
+                            >
+                                Cari Tentor Sekarang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Keunggulan Murid -->
+        <section id="keunggulan" class="py-16 bg-white border-y border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">
+                        Mengapa Belajar Tatap Muka di TEGOH <span class="italic font-medium text-[#355982]">Jauh Lebih Aman?</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-3">
+                        Perlindungan penuh untuk siswa dan orang tua di setiap sesi belajar di rumah.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Escrow 100%</span>
+                        <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">Sistem Pembayaran Escrow</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Dana tersimpan aman di penampungan TEGOH dan baru dicairkan setelah PIN check-in diberikan murid.</p>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Perlindungan Murid</span>
+                        <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">Sengketa 1-Klik &amp; Refund</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Pembatalan &gt; H-24 jam mengembalikan 100% honor ke dompet, dan lapor no-show tersedia 1-klik.</p>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Kurasi Ketat</span>
+                        <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">Tentor Terverifikasi Kampus</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Seluruh pengajar telah melewati verifikasi CV akademik, universitas asal, dan zonasi ajar.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 Steps -->
+        <section id="how-it-works" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900">4 Langkah Mudah Memulai Belajar</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white rounded-xl p-6 border border-slate-200">
+                    <span class="inline-flex w-8 h-8 rounded-full bg-[#355982] text-white items-center justify-center font-bold text-sm mb-3">1</span>
+                    <h3 class="text-base font-semibold text-slate-900 mb-1.5">Pilih Mapel &amp; Alamat</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Tentukan materi SMA dan tandai titik lokasi rumah Anda pada peta GPS.</p>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-200">
+                    <span class="inline-flex w-8 h-8 rounded-full bg-[#355982] text-white items-center justify-center font-bold text-sm mb-3">2</span>
+                    <h3 class="text-base font-semibold text-slate-900 mb-1.5">Pilih Tentor &amp; Slot</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Tinjau latar belakang akademik tentor dan pilih jadwal luang yang pas.</p>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-200">
+                    <span class="inline-flex w-8 h-8 rounded-full bg-[#355982] text-white items-center justify-center font-bold text-sm mb-3">3</span>
+                    <h3 class="text-base font-semibold text-slate-900 mb-1.5">Bayar via Escrow</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Bayar instan via QRIS, Virtual Account, atau Saldo Dompet TEGOH.</p>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-200">
+                    <span class="inline-flex w-8 h-8 rounded-full bg-emerald-600 text-white items-center justify-center font-bold text-sm mb-3">4</span>
+                    <h3 class="text-base font-semibold text-slate-900 mb-1.5">Sesi Tatap Muka &amp; PIN</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Berikan 6-digit PIN hanya saat sesi selesai dilaksanakan bersama tentor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Tutors -->
+        <section id="tutors-showcase" v-if="featuredTutors.length > 0" class="py-16 bg-white border-t border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-slate-900">Tentor Terverifikasi Siap Mengajar</h2>
+                        <p class="text-sm text-slate-600 mt-1">Mahasiswa &amp; alumni terkurasi di wilayah Soloraya.</p>
+                    </div>
+                    <Link :href="route('student.search')" class="text-sm font-semibold text-[#355982] hover:underline">
+                        Lihat Semua Tentor →
+                    </Link>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div
+                        v-for="tutor in featuredTutors"
+                        :key="tutor.id"
+                        class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200 flex flex-col justify-between"
+                    >
+                        <div>
+                            <div class="flex items-start gap-3.5 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-100 overflow-hidden flex items-center justify-center font-bold text-lg text-[#355982] shrink-0">
+                                    <img v-if="tutor.avatar_url" :src="tutor.avatar_url" :alt="tutor.name" class="w-full h-full object-cover" />
+                                    <span v-else>{{ tutor.name.charAt(0) }}</span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-base font-semibold text-slate-900 truncate">{{ tutor.name }}</h3>
+                                    <p class="text-xs font-semibold text-[#355982] truncate">{{ tutor.major }} • {{ tutor.university }}</p>
+                                    <div class="text-xs font-semibold text-amber-600 tabular-nums mt-0.5">
+                                        ★ {{ tutor.rating_avg.toFixed(1) }} <span class="text-slate-400 font-normal">({{ tutor.total_reviews }} ulasan)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">
+                                {{ tutor.bio || 'Tentor berpengalaman siap membantu bimbingan belajar tatap muka SMA.' }}
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 mb-5">
+                                <span
+                                    v-for="(subject, idx) in (tutor.subjects || []).slice(0, 3)"
+                                    :key="idx"
+                                    class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700"
+                                >
+                                    {{ subject }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-200/80 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Tarif Bimbingan</span>
+                                <span class="text-base font-bold text-slate-900 tabular-nums">
+                                    Rp 60.000 <span class="text-xs font-normal text-slate-500">/ jam</span>
+                                </span>
+                            </div>
+                            <Link :href="route('student.tutor_profile', tutor.id)" class="px-3.5 py-2 rounded-lg bg-[#355982] hover:bg-[#264263] text-white text-xs font-semibold transition">
+                                Lihat Profil
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-2xl sm:text-3xl font-semibold text-slate-900 text-center mb-8">FAQ Portal Murid</h2>
+            <div class="space-y-3">
+                <div v-for="(faq, index) in faqs" :key="index" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                    <button
+                        type="button"
+                        @click="toggleFaq(index)"
+                        class="w-full px-5 py-4 text-left font-semibold text-sm sm:text-base text-slate-900 flex items-center justify-between gap-3 hover:bg-slate-50 transition"
+                    >
+                        <span>{{ faq.q }}</span>
+                        <span class="text-[#355982] font-bold">{{ openFaq === index ? '−' : '+' }}</span>
+                    </button>
+                    <div v-show="openFaq === index" class="px-5 pb-4 pt-2 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+                        {{ faq.a }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-auto bg-slate-900 text-slate-300 py-10 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <span>© 2026 <strong class="text-white">TEGOH Murid</strong> (murid.tegoh.id)</span>
+                <div class="flex items-center gap-5">
+                    <a :href="portalUrls.main" class="hover:text-white transition">Halaman Utama</a>
+                    <a :href="portalUrls.tutor" class="hover:text-white transition">Portal Tentor</a>
+                    <span>support@tegoh.id</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+</template>

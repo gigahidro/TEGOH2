@@ -15,12 +15,56 @@ use App\Models\CoverageDistrict;
 use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Models\Booking;
+use App\Support\PortalContext;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
-Route::get('/', function () {
+Route::get('/', function (Request $request) {
+    $portal = PortalContext::resolve($request);
+
+    if ($portal === PortalContext::GATEWAY) {
+        try {
+            $stats = [
+                'districts_count' => CoverageDistrict::count(),
+                'tutors_count' => TutorProfile::where('verification_status', 'APPROVED')
+                    ->whereHas('user', fn($q) => $q->where('status', 'ACTIVE'))
+                    ->count(),
+                'completed_sessions' => Booking::where('status', 'COMPLETED')->count(),
+            ];
+        } catch (\Throwable $e) {
+            $stats = ['districts_count' => 0, 'tutors_count' => 0, 'completed_sessions' => 0];
+        }
+
+        return Inertia::render('Landing/Gateway', [
+            'canLogin' => Route::has('login'),
+            'canRegister' => Route::has('register'),
+            'stats' => $stats,
+        ]);
+    }
+
+    if ($portal === PortalContext::TUTOR) {
+        try {
+            $stats = [
+                'districts_count' => CoverageDistrict::count(),
+                'tutors_count' => TutorProfile::where('verification_status', 'APPROVED')
+                    ->whereHas('user', fn($q) => $q->where('status', 'ACTIVE'))
+                    ->count(),
+                'completed_sessions' => Booking::where('status', 'COMPLETED')->count(),
+            ];
+        } catch (\Throwable $e) {
+            $stats = ['districts_count' => 0, 'tutors_count' => 0, 'completed_sessions' => 0];
+        }
+
+        return Inertia::render('Landing/Tutor', [
+            'canLogin' => Route::has('login'),
+            'canRegister' => Route::has('register'),
+            'stats' => $stats,
+        ]);
+    }
+
     try {
         $districts = CoverageDistrict::orderBy('city')->orderBy('district_name')->get(['id', 'district_name', 'city']);
         $featuredTutors = TutorProfile::with('user')
@@ -63,7 +107,9 @@ Route::get('/', function () {
         ];
     }
 
-    return Inertia::render('Welcome', [
+    $component = $portal === PortalContext::STUDENT ? 'Landing/Student' : 'Welcome';
+
+    return Inertia::render($component, [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
@@ -247,21 +293,41 @@ Route::get('/dashboard', function () {
 })->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/search', [StudentController::class, 'search'])->name('student.search');
+    // Portal Murid (STUDENT only)
+    Route::middleware('portal.role:STUDENT')->group(function () {
+        Route::get('/search', [StudentController::class, 'search'])->name('student.search');
+        Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->whereUuid('id')->name('student.tutor_profile');
+        Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->whereUuid('id')->name('student.booking.create');
+        Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
 
-    // Tutor Schedule (Availability Slots), Payouts, & Settings (Mapel, Zonasi Ajar, CV)
-    Route::get('/tutor/schedule', [TutorController::class, 'schedule'])->name('tutor.schedule');
-    Route::post('/tutor/schedule', [TutorController::class, 'updateSchedule'])->name('tutor.schedule.update');
-    Route::get('/tutor/payouts', [TutorController::class, 'payouts'])->name('tutor.payouts');
-    Route::post('/tutor/payouts', [TutorController::class, 'requestPayout'])->name('tutor.payouts.request');
-    Route::get('/tutor/settings', [TutorController::class, 'settings'])->name('tutor.settings');
-    Route::post('/tutor/settings', [TutorController::class, 'updateSettings'])->name('tutor.settings.update');
+        Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
+        Route::post('/booking/{id}/snap-token', [BookingController::class, 'getSnapToken'])->name('student.booking.snap_token');
+        Route::post('/booking/{id}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
+        Route::get('/booking/{id}/cancel-preview', [BookingController::class, 'cancelPreview'])->name('booking.cancel_preview');
+        Route::post('/booking/{id}/pay-wallet', [BookingController::class, 'payWithWallet'])->name('student.booking.pay_wallet');
+        Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
+        Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
 
-    // Public Tutor Profile & Booking for Student
-    Route::get('/tutor/{id}', [StudentController::class, 'showTutor'])->whereUuid('id')->name('student.tutor_profile');
-    Route::get('/tutor/{id}/book', [BookingController::class, 'create'])->whereUuid('id')->name('student.booking.create');
+        // Wallet & Deposit / Withdraw Flow (Internal Escrow)
+        Route::get('/wallet', [WalletController::class, 'index'])->name('student.wallet');
+        Route::post('/wallet/top-up', [WalletController::class, 'storeTopUp'])->name('student.wallet.top_up');
+        Route::post('/wallet/withdraw', [WalletController::class, 'storeWithdraw'])->name('student.wallet.withdraw');
+    });
 
-    // Bank Soal & Modul Belajar (Figma Screen)
+    // Portal Tentor (TUTOR only)
+    Route::middleware('portal.role:TUTOR')->group(function () {
+        Route::get('/tutor/schedule', [TutorController::class, 'schedule'])->name('tutor.schedule');
+        Route::post('/tutor/schedule', [TutorController::class, 'updateSchedule'])->name('tutor.schedule.update');
+        Route::get('/tutor/payouts', [TutorController::class, 'payouts'])->name('tutor.payouts');
+        Route::post('/tutor/payouts', [TutorController::class, 'requestPayout'])->name('tutor.payouts.request');
+        Route::get('/tutor/settings', [TutorController::class, 'settings'])->name('tutor.settings');
+        Route::post('/tutor/settings', [TutorController::class, 'updateSettings'])->name('tutor.settings.update');
+
+        Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
+        Route::post('/booking/{id}/tutor-cancel', [BookingController::class, 'tutorCancel'])->name('booking.tutor_cancel');
+    });
+
+    // Bank Soal & Modul Belajar (Bersama: Murid & Tentor)
     Route::get('/bank-soal', [BankSoalController::class, 'index'])->name('bank_soal.index');
     Route::get('/bank-soal/{id}/download', [BankSoalController::class, 'download'])->name('bank_soal.download');
 
@@ -273,25 +339,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/modul/{slug}/progress', [LearningModuleController::class, 'saveProgress'])->name('modules.progress');
     Route::post('/modul/{slug}/quiz', [LearningModuleController::class, 'submitQuiz'])->name('modules.quiz.submit');
 
-    // Jadwal Belajar Siswa (Figma Screen)
-    Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
-
-    // Booking & Escrow Flow
-    Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
+    // Detail Booking & Alur Bersama (Show otomatis membedakan Student/Booking/Show vs Tutor/Booking/Show)
     Route::get('/booking/{id}', [BookingController::class, 'show'])->name('student.booking.show');
     Route::get('/student/booking/{id}', function ($id) {
         return redirect()->route('student.booking.show', $id);
     });
-    Route::post('/booking/{id}/snap-token', [BookingController::class, 'getSnapToken'])->name('student.booking.snap_token');
     Route::post('/booking/{id}/check-status', [BookingController::class, 'checkPaymentStatus'])->name('booking.check_status');
-    Route::post('/booking/{id}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
-    Route::post('/booking/{id}/tutor-cancel', [BookingController::class, 'tutorCancel'])->name('booking.tutor_cancel');
-    Route::get('/booking/{id}/cancel-preview', [BookingController::class, 'cancelPreview'])->name('booking.cancel_preview');
-    Route::post('/booking/{id}/pay-wallet', [BookingController::class, 'payWithWallet'])->name('student.booking.pay_wallet');
-    Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
-    Route::post('/booking/{id}/checkin', [BookingController::class, 'checkin'])->name('booking.checkin');
     Route::post('/booking/{id}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-    Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
     Route::post('/booking/{id}/reschedule/request', [BookingController::class, 'requestReschedule'])->name('booking.reschedule.request');
     Route::post('/booking/{id}/reschedule/approve', [BookingController::class, 'approveReschedule'])->name('booking.reschedule.approve');
     Route::post('/booking/{id}/reschedule/reject', [BookingController::class, 'rejectReschedule'])->name('booking.reschedule.reject');
@@ -309,11 +363,6 @@ Route::middleware('auth')->group(function () {
 
     // Riwayat Belajar & Sesi (History)
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
-
-    // Wallet & Deposit / Withdraw Flow (Internal Escrow)
-    Route::get('/wallet', [WalletController::class, 'index'])->name('student.wallet');
-    Route::post('/wallet/top-up', [WalletController::class, 'storeTopUp'])->name('student.wallet.top_up');
-    Route::post('/wallet/withdraw', [WalletController::class, 'storeWithdraw'])->name('student.wallet.withdraw');
 
     // Chat & User Presence
     Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');

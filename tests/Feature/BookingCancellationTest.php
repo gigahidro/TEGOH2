@@ -242,7 +242,7 @@ class BookingCancellationTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => 
-            $page->component('Student/Booking/Show')
+            $page->component('Tutor/Booking/Show')
                  ->where('booking.checkin_pin', null)
                  ->where('isTutor', true)
         );
@@ -275,7 +275,7 @@ class BookingCancellationTest extends TestCase
 
         $responseTutor->assertOk();
         $responseTutor->assertInertia(fn ($page) => 
-            $page->component('Student/Booking/Show')
+            $page->component('Tutor/Booking/Show')
                  ->where('booking.status', 'CANCELLED')
                  ->where('isTutor', true)
         );

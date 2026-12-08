@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\PortalContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'unread_notifications_count' => $user ? $user->unreadNotifications()->count() : 0,
             'maintenance_notice' => config('app.maintenance_notice'),
+            'portal' => PortalContext::toInertiaProps($request),
             'flash' => [
                 'status' => session('status'),
             ],

@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'base_domain' => env('APP_BASE_DOMAIN', 'tegoh.id'),
+
+    'student_subdomain' => env('APP_STUDENT_SUBDOMAIN', 'murid'),
+
+    'tutor_subdomain' => env('APP_TUTOR_SUBDOMAIN', 'tentor'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

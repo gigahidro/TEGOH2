@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -7,7 +7,7 @@ import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { signInWithGooglePopup } from '@/lib/firebase';
 
 const props = defineProps({
@@ -23,6 +23,9 @@ const props = defineProps({
     },
 });
 
+const page = usePage();
+const isPortalLocked = computed(() => Boolean(page.props.portal?.isLocked));
+const portalUrls = computed(() => page.props.portal?.urls || {});
 const activeRole = ref(props.initialRole === 'TUTOR' ? 'TUTOR' : 'STUDENT');
 
 const form = useForm({
@@ -101,17 +104,37 @@ const loginWithGoogle = async () => {
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>Pemilihan Role</span>
+                    <span>{{ isPortalLocked ? 'Beranda Portal' : 'Pemilihan Role' }}</span>
                 </Link>
 
                 <div class="flex items-center gap-2">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
                     <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
+                    <span
+                        v-if="isPortalLocked"
+                        class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border"
+                        :class="activeRole === 'TUTOR' ? 'bg-blue-50 text-[#355982] border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                    >
+                        {{ activeRole === 'TUTOR' ? 'Tentor' : 'Murid' }}
+                    </span>
                 </div>
             </div>
 
-            <!-- Role Selector Tabs -->
-            <div class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-6 shadow-inner">
+            <!-- Cross-portal switch banner when on locked subdomain -->
+            <div v-if="isPortalLocked" class="mb-5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+                <span class="text-slate-600 font-medium">
+                    {{ activeRole === 'TUTOR' ? 'Anda Murid / Orang Tua?' : 'Anda Mitra Tentor?' }}
+                </span>
+                <a
+                    :href="activeRole === 'TUTOR' ? portalUrls.studentLogin : portalUrls.tutorLogin"
+                    class="font-semibold text-[#355982] hover:underline"
+                >
+                    {{ activeRole === 'TUTOR' ? 'Masuk murid.tegoh.id →' : 'Masuk tentor.tegoh.id →' }}
+                </a>
+            </div>
+
+            <!-- Role Selector Tabs (Unified Localhost Mode Only) -->
+            <div v-if="!isPortalLocked" class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-6 shadow-inner">
                 <button
                     type="button"
                     @click="switchRole('STUDENT')"
@@ -271,7 +294,7 @@ const loginWithGoogle = async () => {
                 <div class="mt-6 pt-6 border-t border-slate-100 text-center text-sm text-slate-600">
                     Belum memiliki akun?
                     <Link
-                        :href="route('register', { role: activeRole })"
+                        :href="isPortalLocked ? route('register') : route('register', { role: activeRole })"
                         class="font-bold text-[#355982] hover:underline ml-1"
                     >
                         {{ activeRole === 'TUTOR' ? 'Daftar sebagai Tentor' : 'Daftar sebagai Murid' }}

@@ -169,7 +169,16 @@ class BookingController extends Controller
             ->select('id', 'scheduled_date', 'start_time', 'end_time', 'status')
             ->get();
 
-        return Inertia::render('Student/Booking/Show', [
+        $tutorEmergencyUsed = $isTutor
+            ? Booking::where('tutor_id', $booking->tutor_id)
+                ->where('cancelled_by', 'TUTOR')
+                ->where('cancelled_at', '>=', now()->subDays(30))
+                ->count()
+            : 0;
+
+        $component = ($isTutor && !$isStudent) ? 'Tutor/Booking/Show' : 'Student/Booking/Show';
+
+        return Inertia::render($component, [
             'booking' => $booking,
             'isTutor' => $isTutor,
             'snapToken' => $snapToken,
@@ -178,6 +187,11 @@ class BookingController extends Controller
             'invoiceNumber' => $invoiceNumber,
             'cancellationPreview' => $cancellationPreview,
             'studentWalletBalance' => $isStudent ? (float) ($user->wallet_balance ?? 0) : 0,
+            'tutorEmergencyQuota' => [
+                'limit' => 1,
+                'used' => $tutorEmergencyUsed,
+                'remaining' => max(0, 1 - $tutorEmergencyUsed),
+            ],
             'midtransClientKey' => config('services.midtrans.client_key'),
             'midtransIsProduction' => $isProduction,
             'activeSlots' => $activeSlots,
