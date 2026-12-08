@@ -22,6 +22,10 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    Route::post('auth/google', [AuthenticatedSessionController::class, 'loginWithGoogle'])
+        ->middleware('throttle:15,1')
+        ->name('login.google');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 

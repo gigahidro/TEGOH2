@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Admin\AdminDistrictController;
 Route::prefix('admin')->group(function () {
     // Public / Auth routes (rate limited to prevent brute force)
     Route::post('/auth/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/auth/google', [AdminAuthController::class, 'loginWithGoogle'])->middleware('throttle:10,1');
 
     // Protected admin routes
     Route::middleware(['auth:sanctum', 'admin.api'])->group(function () {

@@ -4,12 +4,18 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use App\Services\FirebaseTokenVerifier;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -44,6 +50,98 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    /**
+     * Masuk atau daftar otomatis (Murid) menggunakan Firebase Google Auth.
+     */
+    public function loginWithGoogle(Request $request, FirebaseTokenVerifier $verifier): RedirectResponse
+    {
+        $request->validate([
+            'id_token' => ['required', 'string'],
+            'role' => ['nullable', 'string', 'in:STUDENT,TUTOR'],
+        ]);
+
+        try {
+            $claims = $verifier->verify($request->input('id_token'));
+        } catch (Throwable $e) {
+            throw ValidationException::withMessages([
+                'email' => $e->getMessage(),
+            ]);
+        }
+
+        $requestedRole = strtoupper((string) $request->input('role', 'STUDENT'));
+        if (!in_array($requestedRole, ['STUDENT', 'TUTOR'])) {
+            $requestedRole = 'STUDENT';
+        }
+
+        $user = User::where('google_id', $claims['uid'])
+            ->orWhere('email', $claims['email'])
+            ->first();
+
+        if ($user) {
+            if ($user->role === 'ADMIN') {
+                throw ValidationException::withMessages([
+                    'email' => 'Akun Administrator tidak dapat login di portal web ini.',
+                ]);
+            }
+
+            if (in_array($user->status, ['BANNED', 'SUSPENDED'])) {
+                $statusLabel = $user->status === 'BANNED' ? 'diblokir permanen (BANNED)' : 'dinonaktifkan sementara (SUSPENDED)';
+                throw ValidationException::withMessages([
+                    'email' => "Akun Anda telah {$statusLabel}. Silakan hubungi tim Administrator TEGOH.",
+                ]);
+            }
+
+            if ($user->role !== $requestedRole) {
+                $currentRoleLabel = $user->role === 'TUTOR' ? 'Tentor' : 'Murid';
+                $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
+                $suggestedPortal = $user->role === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
+
+                throw ValidationException::withMessages([
+                    'email' => "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan beralih ke tab {$suggestedPortal} untuk masuk.",
+                ]);
+            }
+
+            $updates = [];
+            if (!$user->google_id) {
+                $updates['google_id'] = $claims['uid'];
+            }
+            if (!$user->email_verified_at) {
+                $updates['email_verified_at'] = now();
+            }
+            if (!$user->avatar_url && $claims['picture']) {
+                $updates['avatar_url'] = $claims['picture'];
+            }
+            if (!empty($updates)) {
+                $user->update($updates);
+            }
+        } else {
+            if ($requestedRole === 'TUTOR') {
+                throw ValidationException::withMessages([
+                    'email' => 'Akun Google ini belum terdaftar sebagai Tentor. Silakan lengkapi pendaftaran Tentor (termasuk unggah CV) terlebih dahulu.',
+                ]);
+            }
+
+            $user = User::create([
+                'id' => (string) Str::uuid(),
+                'name' => $claims['name'],
+                'email' => $claims['email'],
+                'google_id' => $claims['uid'],
+                'avatar_url' => $claims['picture'],
+                'password' => null,
+                'role' => 'STUDENT',
+                'status' => 'ACTIVE',
+                'email_verified_at' => now(),
+            ]);
+
+            event(new Registered($user));
+        }
+
+        Auth::login($user, true);
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\FirebaseTokenVerifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Throwable;
 
 class AdminAuthController extends Controller
 {
@@ -32,6 +34,65 @@ class AdminAuthController extends Controller
             ], 403);
         }
 
+        return $this->tokenResponse($user);
+    }
+
+    public function loginWithGoogle(Request $request, FirebaseTokenVerifier $verifier)
+    {
+        $request->validate([
+            'id_token' => 'required|string',
+        ]);
+
+        try {
+            $claims = $verifier->verify($request->input('id_token'));
+        } catch (Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 401);
+        }
+
+        $user = User::where('google_id', $claims['uid'])
+            ->orWhere('email', $claims['email'])
+            ->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun Google ini belum terdaftar sebagai Administrator TEGOH.',
+            ], 403);
+        }
+
+        if ($user->role !== 'ADMIN') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Akun bukan Administrator.',
+            ], 403);
+        }
+
+        if ($user->status !== 'ACTIVE') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun Administrator sedang tidak aktif.',
+            ], 403);
+        }
+
+        $updates = [];
+        if (!$user->google_id) {
+            $updates['google_id'] = $claims['uid'];
+        }
+        if (!$user->avatar_url && $claims['picture']) {
+            $updates['avatar_url'] = $claims['picture'];
+        }
+        if (!empty($updates)) {
+            $user->update($updates);
+        }
+
+        return $this->tokenResponse($user);
+    }
+
+    private function tokenResponse(User $user)
+    {
         $token = $user->createToken('admin-token')->plainTextToken;
 
         return response()->json([
