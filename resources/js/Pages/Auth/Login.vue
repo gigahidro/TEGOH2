@@ -98,10 +98,9 @@ const loginWithGoogle = async () => {
         <Head :title="activeRole === 'TUTOR' ? 'Masuk Portal Tentor' : 'Masuk Akun Murid'" />
         <MaintenanceBanner />
 
-        <div class="flex-1 py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
-        <div class="max-w-md w-full">
-            <!-- Header Brand & Back Link -->
-            <div class="flex items-center justify-between mb-8">
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
                 <Link :href="'/'" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#355982] transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -109,7 +108,7 @@ const loginWithGoogle = async () => {
                     <span>{{ isPortalLocked ? 'Beranda' : 'Pemilihan Role' }}</span>
                 </Link>
 
-                <div class="flex items-center gap-2">
+                <Link :href="'/'" class="flex items-center gap-2 shrink-0">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
                     <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                     <span
@@ -119,8 +118,12 @@ const loginWithGoogle = async () => {
                     >
                         {{ activeRole === 'TUTOR' ? 'Tentor' : 'Murid' }}
                     </span>
-                </div>
+                </Link>
             </div>
+        </header>
+
+        <div class="flex-1 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
+        <div class="max-w-md w-full">
 
             <!-- Cross-portal switch banner when on locked subdomain -->
             <div v-if="isPortalLocked" class="mb-5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
