@@ -283,7 +283,7 @@ onUnmounted(() => {
 
 <template>
     <div class="min-h-screen bg-[#F8FAFC] font-sans selection:bg-[#355982] selection:text-white flex flex-col">
-        <Head :title="activeRole === 'TUTOR' ? 'Pendaftaran Tentor (Expert)' : 'Pendaftaran Murid (Learner)'" />
+        <Head :title="activeRole === 'TUTOR' ? 'Pendaftaran Tentor' : 'Pendaftaran Murid'" />
         <MaintenanceBanner />
 
         <div class="flex-1 py-10 px-4 sm:px-6 lg:px-8">
@@ -403,7 +403,7 @@ onUnmounted(() => {
                                 required
                                 autofocus
                                 autocomplete="name"
-                                :placeholder="activeRole === 'STUDENT' ? 'Contoh: Aditya Pratama' : 'Contoh: Siti Aminah, S.Pd'"
+                                placeholder="Masukkan nama lengkap"
                             />
                             <InputError class="mt-2" :message="activeErrors.name" />
                         </div>
@@ -418,7 +418,7 @@ onUnmounted(() => {
                                     v-model="form.email"
                                     required
                                     autocomplete="username"
-                                    placeholder="nama@email.com"
+                                    placeholder="Masukkan alamat email"
                                 />
                                 <InputError class="mt-2" :message="activeErrors.email" />
                             </div>
@@ -431,7 +431,7 @@ onUnmounted(() => {
                                     class="mt-1 block w-full rounded-xl"
                                     v-model="form.phone"
                                     :required="activeRole === 'TUTOR'"
-                                    placeholder="081234567890"
+                                    placeholder="Masukkan nomor WhatsApp"
                                 />
                                 <InputError class="mt-2" :message="activeErrors.phone" />
                             </div>
@@ -517,7 +517,7 @@ onUnmounted(() => {
                                 required
                                 class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
                             >
-                                <option value="" disabled>-- Pilih Kecamatan Domisili Anda --</option>
+                                <option value="" disabled>Pilih kecamatan domisili</option>
                                 <option v-for="d in districts" :key="d.id" :value="d.id">
                                     {{ d.city }} - {{ d.district_name }}
                                 </option>
@@ -534,7 +534,7 @@ onUnmounted(() => {
                                 required
                                 rows="3"
                                 class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
-                                placeholder="Contoh: Jl. Ir. Sutami No. 36A, RT 02 / RW 04, Kel. Jebres (patokan: pagar hitam dekat minimarket)"
+                                placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, dan patokan"
                             ></textarea>
                             <InputError class="mt-2" :message="activeErrors.address" />
                         </div>
@@ -548,7 +548,7 @@ onUnmounted(() => {
                                     type="text"
                                     class="mt-1 block w-full rounded-xl"
                                     v-model="form.school_name"
-                                    placeholder="Contoh: SMA Negeri 1 Surakarta"
+                                    placeholder="Masukkan nama sekolah"
                                 />
                                 <InputError class="mt-2" :message="activeErrors.school_name" />
                             </div>
@@ -586,7 +586,7 @@ onUnmounted(() => {
                                     class="mt-1 block w-full rounded-xl"
                                     v-model="form.university"
                                     required
-                                    placeholder="Contoh: Universitas Sebelas Maret (UNS)"
+                                    placeholder="Masukkan nama perguruan tinggi"
                                 />
                                 <InputError class="mt-2" :message="activeErrors.university" />
                             </div>
@@ -614,7 +614,7 @@ onUnmounted(() => {
                                 class="mt-1 block w-full rounded-xl"
                                 v-model="form.major"
                                 required
-                                placeholder="Contoh: Pendidikan Fisika / Matematika"
+                                placeholder="Masukkan program studi"
                             />
                             <InputError class="mt-2" :message="activeErrors.major" />
                         </div>
@@ -765,7 +765,7 @@ onUnmounted(() => {
                                 v-model="form.bio"
                                 rows="3"
                                 class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
-                                placeholder="Contoh: Berpengalaman mengajar bimbingan belajar privat SMA selama 2 tahun dengan fokus persiapan olimpiade dan UTBK SNBT..."
+                                placeholder="Tuliskan pengalaman mengajar, keahlian materi, dan pendekatan bimbingan Anda"
                             ></textarea>
                             <InputError class="mt-2" :message="activeErrors.bio" />
                         </div>

@@ -198,7 +198,7 @@ const loginWithGoogle = async () => {
                             required
                             autofocus
                             autocomplete="username"
-                            placeholder="nama@email.com"
+                            placeholder="Masukkan alamat email"
                         />
                         <InputError v-if="form.errors.email && !form.errors.email.includes('beralih ke tab')" class="mt-2" :message="form.errors.email" />
 
@@ -245,7 +245,7 @@ const loginWithGoogle = async () => {
                             v-model="form.password"
                             required
                             autocomplete="current-password"
-                            placeholder="••••••••"
+                            placeholder="Masukkan kata sandi"
                         />
                         <InputError class="mt-2" :message="form.errors.password" />
                     </div>
