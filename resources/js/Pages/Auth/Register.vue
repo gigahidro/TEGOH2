@@ -660,9 +660,6 @@ onUnmounted(() => {
                             <p v-if="cvFileWarning" class="mt-2 text-xs text-blue-700 bg-blue-50 p-2.5 rounded-xl border border-blue-200/60 leading-relaxed">
                                 {{ cvFileWarning }}
                             </p>
-                            <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 flex items-start gap-2">
-                                <span><strong>Catatan Admin:</strong> CV Anda akan ditinjau oleh Admin TEGOH untuk memverifikasi kualifikasi mengajar sebelum status tentor Anda diaktifkan menerima pemesanan murid.</span>
-                            </p>
                             <InputError class="mt-2" :message="activeErrors.cv_file" />
                         </div>
 
@@ -694,12 +691,9 @@ onUnmounted(() => {
 
                         <!-- Pilihan Zonasi Wilayah Ajar -->
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <div>
-                                    <InputLabel value="Pilihan Wilayah Jangkauan Ajar (Zonasi)" />
-                                    <p class="text-xs text-slate-500">Pilih kecamatan yang sanggup Anda datangi untuk sesi tatap muka.</p>
-                                </div>
-                                <div class="flex items-center gap-3">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <InputLabel value="Wilayah Jangkauan Ajar (Zonasi)" />
+                                <div class="flex items-center gap-3 shrink-0">
                                     <span
                                         class="text-xs font-semibold px-2.5 py-1 rounded-lg transition"
                                         :class="form.coverage_district_ids.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
