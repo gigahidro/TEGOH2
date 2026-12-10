@@ -34,11 +34,6 @@ class Dispute extends Model
         return $this->belongsTo(User::class, 'raised_by');
     }
 
-    public function raisedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'raised_by');
-    }
-
     public function admin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'admin_id');

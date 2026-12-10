@@ -303,7 +303,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/bookings', [BookingController::class, 'store'])->name('student.booking.store');
         Route::post('/booking/{id}/snap-token', [BookingController::class, 'getSnapToken'])->name('student.booking.snap_token');
         Route::post('/booking/{id}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
-        Route::get('/booking/{id}/cancel-preview', [BookingController::class, 'cancelPreview'])->name('booking.cancel_preview');
         Route::post('/booking/{id}/pay-wallet', [BookingController::class, 'payWithWallet'])->name('student.booking.pay_wallet');
         Route::post('/booking/{id}/mock-pay', [BookingController::class, 'mockPay'])->name('student.booking.mock_pay');
         Route::post('/booking/{id}/review', [BookingController::class, 'review'])->name('booking.review');
@@ -394,8 +393,8 @@ Route::get('/download/admin-apk', function () {
     ]);
 })->name('admin.download.apk');
 
-// Web Admin Panel dinonaktifkan - Operasional admin dialihkan penuh ke aplikasi Flutter TEGOH Admin Mobile
-Route::any('/admin/{any?}', function () {
-    abort(404, 'Web admin panel dinonaktifkan. Silakan gunakan aplikasi resmi TEGOH Admin Mobile.');
+// Redirect jalur pratinjau admin lama ke /admin/
+Route::any('/admin-preview/{any?}', function () {
+    return redirect('/admin/', 301);
 })->where('any', '.*');
 

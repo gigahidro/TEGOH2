@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'phone', 'avatar_url', 'role', 'status', 'google_id', 'district_id', 'address', 'school_name', 'grade', 'wallet_balance', 'last_seen_at'])]
 #[Hidden(['password', 'remember_token'])]
@@ -63,19 +62,9 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class, 'student_id');
     }
 
-    public function bookings(): HasMany
-    {
-        return $this->hasMany(Booking::class, 'student_id');
-    }
-
     public function chatMessages(): HasMany
     {
         return $this->hasMany(ChatMessage::class, 'sender_id');
-    }
-
-    public function reviews(): HasMany
-    {
-        return $this->hasMany(Review::class, 'student_id');
     }
 
     /**

@@ -117,7 +117,7 @@ class ModuleRppDocxService
             $tcXml = '';
             $isHeader = ($rowIdx === 0 && count($cells) > 1);
             foreach ($cells as $cellText) {
-                $shd = $isHeader ? '<w:shd w:val="clear" w:color="auto" w:fill="E8E2F0"/>' : '';
+                $shd = $isHeader ? '<w:shd w:val="clear" w:color="auto" w:fill="E5E7EB"/>' : '';
                 $p = $this->paragraph((string) $cellText, $isHeader, 22, '000000');
                 $tcXml .= "<w:tc><w:tcPr>{$shd}<w:tcMar><w:top w:w=\"80\" w:type=\"dxa\"/><w:bottom w:w=\"80\" w:type=\"dxa\"/><w:left w:w=\"120\" w:type=\"dxa\"/><w:right w:w=\"120\" w:type=\"dxa\"/></w:tcMar></w:tcPr>{$p}</w:tc>";
             }

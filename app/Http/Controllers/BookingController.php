@@ -12,7 +12,6 @@ use App\Actions\Bookings\RejectRescheduleAction;
 use App\Actions\Reviews\CreateReviewAction;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
-use App\Models\TutorProfile;
 use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -270,18 +269,6 @@ class BookingController extends Controller
         return back()->with('success', $result['message']);
     }
 
-    public function cancelPreview($id, CancelBookingAction $action)
-    {
-        $booking = Booking::findOrFail($id);
-        $user = auth()->user();
-
-        if ($booking->student_id !== $user->id && $user->role !== 'ADMIN') {
-            abort(403, 'Akses tidak sah.');
-        }
-
-        return response()->json($action->previewStudentCancellation($booking));
-    }
-
     public function payWithWallet(Request $request, $id)
     {
         $booking = Booking::with(['transaction', 'student'])->findOrFail($id);
@@ -387,55 +374,6 @@ class BookingController extends Controller
         $action->execute($booking, $request->user(), $validated);
 
         return back()->with('success', 'Terima kasih atas ulasan dan rating Anda!');
-    }
-
-    public function dispute(Request $request, $id)
-    {
-        $validated = $request->validate([
-            'category' => ['required', 'string', 'max:255'],
-            'reason' => ['required', 'string', 'max:2000'],
-        ]);
-
-        $booking = Booking::with(['dispute', 'transaction'])->findOrFail($id);
-        $user = $request->user();
-
-        $isStudent = $booking->student_id === $user->id;
-        $isTutor = $booking->tutor && $booking->tutor->user_id === $user->id;
-        $isAdmin = $user->role === 'ADMIN';
-
-        if (!$isStudent && !$isTutor && !$isAdmin) {
-            abort(403, 'Akses tidak sah.');
-        }
-
-        if ($booking->dispute) {
-            return back()->with('error', 'Sengketa untuk pesanan ini sudah pernah diajukan.');
-        }
-
-        $eligibleStatuses = ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS', 'COMPLETED'];
-        if (!in_array($booking->status, $eligibleStatuses)) {
-            return back()->with('error', 'Status pesanan tidak memenuhi syarat untuk pengajuan sengketa.');
-        }
-
-        DB::transaction(function () use ($booking, $user, $validated) {
-            \App\Models\Dispute::create([
-                'booking_id' => $booking->id,
-                'raised_by' => $user->id,
-                'reason' => "[{$validated['category']}] " . $validated['reason'],
-                'status' => 'OPEN',
-            ]);
-
-            $booking->update([
-                'status' => 'DISPUTED',
-            ]);
-
-            if ($booking->transaction) {
-                $booking->transaction->update([
-                    'escrow_status' => 'HELD',
-                ]);
-            }
-        });
-
-        return back()->with('success', 'Laporan sengketa berhasil diajukan. Dana escrow telah dibekukan sementara hingga ditinjau oleh Admin.');
     }
 
     public function mockPay($id)

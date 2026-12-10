@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Payouts\ProcessPayoutAction;
 use App\Actions\Payouts\RequestPayoutAction;
 use App\Actions\Tutors\UpdateAvailabilitySlotsAction;
 use App\Models\AvailabilitySlot;
-use App\Models\Booking;
 use App\Models\CoverageDistrict;
 use App\Models\Payout;
 use App\Models\Subject;
@@ -336,24 +334,6 @@ class TutorController extends Controller
         $action->execute($tutorProfile, $validated);
 
         return back()->with('success', 'Pengajuan penarikan dana berhasil dikirim dan sedang ditinjau Admin!');
-    }
-
-    public function processPayout(Request $request, $id, ProcessPayoutAction $action)
-    {
-        $user = auth()->user();
-        if ($user->role !== 'ADMIN') {
-            abort(403, 'Hanya Admin yang dapat memproses pengajuan penarikan dana.');
-        }
-
-        $validated = $request->validate([
-            'decision' => ['required', 'in:APPROVE,REJECT'],
-            'rejection_note' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $payout = Payout::with('tutor')->findOrFail($id);
-        $action->execute($payout, $validated['decision'], $validated['rejection_note'] ?? null);
-
-        return back()->with('success', 'Status pengajuan penarikan dana berhasil diperbarui!');
     }
 
     /**

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     balance: {
@@ -9,10 +9,6 @@ const props = defineProps({
         default: 0,
     },
     transactions: {
-        type: Array,
-        default: () => [],
-    },
-    platformAccounts: {
         type: Array,
         default: () => [],
     },

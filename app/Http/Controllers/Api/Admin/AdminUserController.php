@@ -18,6 +18,7 @@ class AdminUserController extends Controller
     public function index(Request $request)
     {
         $query = User::with(['district', 'tutorProfile']);
+        $this->applyVerifiedUserScope($query);
 
         if ($request->filled('role') && $request->role !== 'ALL') {
             $query->where('role', strtoupper($request->role));
@@ -38,11 +39,14 @@ class AdminUserController extends Controller
 
         $users = $query->latest('created_at')->paginate($request->get('per_page', 20));
 
-        // Statistik ringkas pengguna
+        // Statistik ringkas pengguna (hanya menghitung tentor yang sudah disetujui)
+        $verifiedQuery = User::query();
+        $this->applyVerifiedUserScope($verifiedQuery);
+
         $stats = [
-            'total' => User::count(),
+            'total' => (clone $verifiedQuery)->count(),
             'students' => User::where('role', 'STUDENT')->count(),
-            'tutors' => User::where('role', 'TUTOR')->count(),
+            'tutors' => (clone $verifiedQuery)->where('role', 'TUTOR')->count(),
             'admins' => User::where('role', 'ADMIN')->count(),
         ];
 
@@ -51,6 +55,19 @@ class AdminUserController extends Controller
             'stats' => $stats,
             'data' => $users,
         ]);
+    }
+
+    /**
+     * Kecualikan calon tentor yang belum disetujui (PENDING/REJECTED) dari daftar pengguna aktif.
+     */
+    private function applyVerifiedUserScope($query): void
+    {
+        $query->where(function ($q) {
+            $q->where('role', '!=', 'TUTOR')
+              ->orWhereHas('tutorProfile', function ($tp) {
+                  $tp->where('verification_status', 'APPROVED');
+              });
+        });
     }
 
     /**

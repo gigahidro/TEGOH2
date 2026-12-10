@@ -1,25 +1,15 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import NotificationBell from '@/Components/NotificationBell.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 
-const props = defineProps({
-    hideNavigation: {
-        type: Boolean,
-        default: false,
-    },
-});
-
 const page = usePage();
-const showingNavigationDropdown = ref(false);
 
 let pingInterval = null;
 

@@ -349,11 +349,6 @@ class LearningModuleController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         ];
 
-        $staticDocxPath = base_path('docs/MODUL_AJAR_INFORMATIKA_FASE_E.docx');
-        if ($slug === 'informatika-x-ipo-gerbang-logika' && file_exists($staticDocxPath)) {
-            return response()->download($staticDocxPath, $downloadName, $headers);
-        }
-
         $tempPath = $docxService->generateTempFile($module);
         return response()->download($tempPath, $downloadName, $headers)->deleteFileAfterSend(true);
     }

@@ -7,6 +7,7 @@ import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
+import RoleMismatchAlert from '@/Components/RoleMismatchAlert.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { signInWithGooglePopup } from '@/lib/firebase';
 
@@ -71,11 +72,7 @@ const loginWithGoogle = async () => {
         googleForm.role = activeRole.value;
         googleForm.post(route('login.google'), {
             onError: (errors) => {
-                if (errors.email) {
-                    form.setError('email', errors.email);
-                } else {
-                    googleError.value = 'Gagal masuk menggunakan akun Google.';
-                }
+                googleError.value = errors.email || errors.id_token || 'Gagal masuk menggunakan akun Google.';
             },
             onFinish: () => {
                 googleLoading.value = false;
@@ -206,38 +203,15 @@ const loginWithGoogle = async () => {
                         <InputError v-if="form.errors.email && !form.errors.email.includes('beralih ke tab')" class="mt-2" :message="form.errors.email" />
 
                         <!-- Role Mismatch Banner dengan Tombol Pindah Portal Cepat -->
-                        <div
+                        <RoleMismatchAlert
                             v-if="form.errors.email && form.errors.email.includes('beralih ke tab')"
-                            class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5"
-                        >
-                            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                            <div class="flex-1">
-                                <p class="font-medium leading-relaxed">{{ form.errors.email }}</p>
-                                <a
-                                    v-if="isPortalLocked"
-                                    :href="activeRole === 'STUDENT' ? portalUrls.tutorLogin : portalUrls.studentLogin"
-                                    class="mt-2 inline-flex items-center gap-1.5 font-bold text-[#355982] hover:text-[#233d5a] underline"
-                                >
-                                    <span>Beralih ke {{ activeRole === 'STUDENT' ? 'Portal Tentor' : 'Portal Murid' }} sekarang</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                    </svg>
-                                </a>
-                                <button
-                                    v-else
-                                    type="button"
-                                    @click="switchRole(activeRole === 'STUDENT' ? 'TUTOR' : 'STUDENT')"
-                                    class="mt-2 inline-flex items-center gap-1.5 font-bold text-[#355982] hover:text-[#233d5a] underline"
-                                >
-                                    <span>Beralih ke {{ activeRole === 'STUDENT' ? 'Portal Tentor' : 'Portal Murid' }} sekarang</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
+                            class="mt-2.5"
+                            :message="form.errors.email"
+                            :active-role="activeRole"
+                            :is-portal-locked="isPortalLocked"
+                            :portal-urls="portalUrls"
+                            @switch-role="switchRole"
+                        />
                     </div>
 
                     <div>
@@ -286,10 +260,6 @@ const loginWithGoogle = async () => {
                     <div class="flex-1 h-px bg-slate-200"></div>
                 </div>
 
-                <div v-if="googleError" class="mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                    {{ googleError }}
-                </div>
-
                 <button
                     type="button"
                     @click="loginWithGoogle"
@@ -306,6 +276,19 @@ const loginWithGoogle = async () => {
                         {{ googleLoading ? 'Menghubungkan Google...' : (activeRole === 'TUTOR' ? 'Masuk Tentor dengan Google' : 'Lanjutkan dengan Google') }}
                     </span>
                 </button>
+
+                <RoleMismatchAlert
+                    v-if="googleError && googleError.includes('beralih ke tab')"
+                    class="mt-3"
+                    :message="googleError"
+                    :active-role="activeRole"
+                    :is-portal-locked="isPortalLocked"
+                    :portal-urls="portalUrls"
+                    @switch-role="switchRole"
+                />
+                <div v-else-if="googleError" class="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {{ googleError }}
+                </div>
 
                 <div class="mt-6 pt-6 border-t border-slate-100 text-center text-sm text-slate-600">
                     Belum memiliki akun?

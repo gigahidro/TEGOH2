@@ -81,15 +81,4 @@ class NotificationController extends Controller
             'success' => true,
         ]);
     }
-
-    // Aliases for compatibility
-    public function read(Request $request, string $id)
-    {
-        return $this->markAsRead($request, $id);
-    }
-
-    public function readAll(Request $request)
-    {
-        return $this->markAllAsRead($request);
-    }
 }

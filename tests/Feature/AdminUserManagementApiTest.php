@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -32,12 +33,51 @@ class AdminUserManagementApiTest extends TestCase
             'phone' => '081234567890',
         ]);
 
-        $this->tutor = User::factory()->create([
+        $this->tutor = $this->createTutorUser('Tentor Siti', 'siti@tegoh.id', 'APPROVED', '089876543210');
+    }
+
+    private function createTutorUser(string $name, string $email, string $verificationStatus, ?string $phone = null): User
+    {
+        $user = User::factory()->create([
             'role' => 'TUTOR',
-            'name' => 'Tentor Siti',
-            'email' => 'siti@tegoh.id',
-            'phone' => '089876543210',
+            'name' => $name,
+            'email' => $email,
+            'phone' => $phone,
         ]);
+
+        TutorProfile::create([
+            'user_id' => $user->id,
+            'university' => 'Universitas Sebelas Maret',
+            'major' => 'Pendidikan Matematika',
+            'semester' => 6,
+            'student_card_url' => 'cards/tutor.jpg',
+            'subjects' => ['Matematika SMA'],
+            'hourly_rate' => 50000,
+            'verification_status' => $verificationStatus,
+            'wallet_balance' => 0,
+        ]);
+
+        return $user;
+    }
+
+    public function test_unverified_and_rejected_tutors_are_excluded_from_users_and_stats(): void
+    {
+        $this->createTutorUser('Calon Pending', 'pending@tegoh.id', 'PENDING');
+        $this->createTutorUser('Calon Ditolak', 'rejected@tegoh.id', 'REJECTED');
+
+        Sanctum::actingAs($this->admin);
+
+        $usersResponse = $this->getJson('/api/admin/users?role=TUTOR');
+        $usersResponse->assertStatus(200);
+        $usersResponse->assertJsonPath('stats.total', 3);
+        $usersResponse->assertJsonPath('stats.tutors', 1);
+        $usersResponse->assertJsonPath('data.total', 1);
+        $usersResponse->assertJsonPath('data.data.0.email', 'siti@tegoh.id');
+
+        $statsResponse = $this->getJson('/api/admin/dashboard/stats');
+        $statsResponse->assertStatus(200);
+        $statsResponse->assertJsonPath('data.total_tutors', 1);
+        $statsResponse->assertJsonPath('data.pending_tutors', 1);
     }
 
     public function test_admin_can_fetch_users_list_with_stats_and_filter(): void
