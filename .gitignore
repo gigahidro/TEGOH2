@@ -19,6 +19,7 @@
 /public/hot
 /public/storage
 /public/download/*.apk
+/public/admin/
 /public/admin-preview/
 /storage/*.key
 /storage/pail
@@ -32,3 +33,11 @@ Thumbs.db
 tegoh_admin_mobile/.dart_tool/
 tegoh_admin_mobile/build/
 tegoh_admin_mobile/pubspec.lock
+tegoh_admin_mobile/android/app/google-services.json
+
+# Non-code / Knowledge Graph / Reports
+/graphify-out/
+/laporan/
+*.docx
+*.pdf
+*.pptx
