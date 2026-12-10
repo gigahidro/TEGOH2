@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
+import '../core/storage/local_database.dart';
 import '../models/dispute_item.dart';
 
 class DisputeProvider with ChangeNotifier {
@@ -82,6 +83,14 @@ class DisputeProvider with ChangeNotifier {
 
       if (response.statusCode == 200) {
         final index = _disputes.indexWhere((d) => d.id == id);
+        final bookingCode = index != -1 ? _disputes[index].bookingCode : id;
+        await LocalDatabase.instance.insertAuditLog(
+          actionType: decision == 'REFUND' ? 'DISPUTE_REFUND' : 'DISPUTE_RELEASE',
+          targetType: 'dispute',
+          targetId: id,
+          summary: 'Menyelesaikan sengketa $bookingCode ($decision)',
+          note: note,
+        );
         if (index != -1) {
           final newStatus = decision == 'REFUND' ? 'RESOLVED_REFUND' : 'RESOLVED_RELEASE';
           _disputes[index] = _disputes[index].copyWith(

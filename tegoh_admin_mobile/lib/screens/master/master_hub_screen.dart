@@ -26,6 +26,16 @@ class _MasterHubScreenState extends State<MasterHubScreen> with SingleTickerProv
   }
 
   @override
+  void didUpdateWidget(covariant MasterHubScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextIndex = widget.initialTabIndex.clamp(0, 3);
+    if (widget.initialTabIndex != oldWidget.initialTabIndex &&
+        _tabController.index != nextIndex) {
+      _tabController.animateTo(nextIndex);
+    }
+  }
+
+  @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
@@ -33,48 +43,54 @@ class _MasterHubScreenState extends State<MasterHubScreen> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: Container(
-          color: Colors.white,
-          child: TabBar(
-            controller: _tabController,
-            labelColor: const Color(0xFF355982),
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: const Color(0xFF355982),
-            indicatorWeight: 3,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 12),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.people_outline, size: 18),
-                text: 'Pengguna',
-              ),
-              Tab(
-                icon: Icon(Icons.school_outlined, size: 18),
-                text: 'Mapel',
-              ),
-              Tab(
-                icon: Icon(Icons.map_outlined, size: 18),
-                text: 'Wilayah',
-              ),
-              Tab(
-                icon: Icon(Icons.folder_shared_outlined, size: 18),
-                text: 'Bank Soal',
-              ),
-            ],
+    return Container(
+      color: const Color(0xFFF8FAFC),
+      child: Column(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              labelColor: const Color(0xFF355982),
+              unselectedLabelColor: const Color(0xFF64748B),
+              indicatorColor: const Color(0xFF355982),
+              indicatorWeight: 2.5,
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 12),
+              tabs: const [
+                Tab(
+                  icon: Icon(Icons.people_outline, size: 18),
+                  text: 'Pengguna',
+                ),
+                Tab(
+                  icon: Icon(Icons.school_outlined, size: 18),
+                  text: 'Mapel',
+                ),
+                Tab(
+                  icon: Icon(Icons.map_outlined, size: 18),
+                  text: 'Wilayah',
+                ),
+                Tab(
+                  icon: Icon(Icons.folder_shared_outlined, size: 18),
+                  text: 'Bank Soal',
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [
-          UserManagementScreen(),
-          SubjectManagementScreen(),
-          DistrictManagementScreen(),
-          MaterialManagementScreen(),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: const [
+                UserManagementScreen(),
+                SubjectManagementScreen(),
+                DistrictManagementScreen(),
+                MaterialManagementScreen(),
+              ],
+            ),
+          ),
         ],
       ),
     );

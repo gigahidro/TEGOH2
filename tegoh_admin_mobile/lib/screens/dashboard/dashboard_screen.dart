@@ -14,8 +14,8 @@ import '../payouts/payout_approval_screen.dart';
 import '../tutors/tutor_verification_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  final Function(int) onNavigateTab;
-  const DashboardScreen({Key? key, required this.onNavigateTab}) : super(key: key);
+  final void Function(int index, {int masterSubTab}) onNavigateTab;
+  const DashboardScreen({super.key, required this.onNavigateTab});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -74,103 +74,228 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Welcome Header
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1040),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final bool isWide = constraints.maxWidth >= 720;
+                final int gridColumns = isWide ? 4 : 2;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+            // Calm Editorial Header
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF355982), Color(0xFF2563EB)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFBFDBFE)),
+                    ),
+                    child: const Icon(Icons.shield_outlined, color: Color(0xFF355982), size: 22),
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'Pusat Operasional TEGOH',
                           style: TextStyle(
-                            color: Colors.blue.shade100,
+                            color: Color(0xFF64748B),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0.3,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
                           Provider.of<AuthProvider>(context, listen: false).currentUser?.name ?? 'Administrator',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF0F172A),
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          totalActionItems > 0
-                              ? '$totalActionItems tugas operasional membutuhkan perhatian Anda.'
-                              : 'Semua antrean operasional telah selesai dan bersih.',
-                          style: TextStyle(
-                            color: totalActionItems > 0 ? Colors.amber.shade200 : Colors.white70,
-                            fontSize: 12,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: Colors.white.withOpacity(0.15),
-                    child: const Icon(Icons.shield_outlined, color: Colors.white, size: 24),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: totalActionItems > 0 ? const Color(0xFFFFFBEB) : const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: totalActionItems > 0 ? const Color(0xFFFDE68A) : const Color(0xFFA7F3D0),
+                      ),
+                    ),
+                    child: Text(
+                      totalActionItems > 0 ? '$totalActionItems Perlu Aksi' : 'Antrean Bersih',
+                      style: TextStyle(
+                        color: totalActionItems > 0 ? const Color(0xFFB45309) : const Color(0xFF047857),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
 
-            // Stat Cards Grid (2x2)
+            if (dashboardProvider.isFromCache && stats != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.amber.shade300),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.offline_pin_outlined, size: 16, color: Colors.amber.shade900),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        dashboardProvider.lastSyncedAt != null
+                            ? 'Mode Offline: menampilkan cache SQLite (${DateFormat('dd/MM HH:mm').format(dashboardProvider.lastSyncedAt!)})'
+                            : 'Mode Offline: menampilkan data cache lokal SQLite.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.amber.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            // Stat Cards Grid (2-col mobile / 3-col desktop -> 6 balanced cards)
             GridView.count(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
+              crossAxisCount: isWide ? 3 : 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.6,
+              childAspectRatio: isWide ? 1.8 : 1.45,
               children: [
-                _buildStatCard(
-                  title: 'Escrow Ditahan',
-                  value: stats == null ? '-' : currencyFormat.format(stats.escrowHeldAmount),
-                  icon: Icons.lock_clock_outlined,
-                  color: Colors.amber.shade800,
-                ),
                 _buildStatCard(
                   title: 'Pendapatan Bersih',
                   value: stats == null ? '-' : currencyFormat.format(stats.totalRevenue),
-                  icon: Icons.account_balance_wallet_outlined,
-                  color: Colors.green.shade700,
+                  subtitle: 'Fee platform bersih',
+                  icon: Icons.trending_up_outlined,
+                  color: const Color(0xFF047857),
                 ),
                 _buildStatCard(
-                  title: 'Sesi Aktif',
-                  value: stats == null ? '-' : '${stats.activeSessionsCount} Sesi Berjalan',
-                  icon: Icons.event_available_outlined,
-                  color: const Color(0xFF355982),
-                  onTap: () => widget.onNavigateTab(1), // Monitor tab
+                  title: 'Omzet Sesi',
+                  value: stats == null ? '-' : currencyFormat.format(stats.grossRevenue),
+                  subtitle: stats == null ? '-' : '${stats.completedBookings} sesi selesai',
+                  icon: Icons.receipt_long_outlined,
+                  color: const Color(0xFF2563EB),
+                ),
+                _buildStatCard(
+                  title: 'Saldo Tentor',
+                  value: stats == null ? '-' : currencyFormat.format(stats.tutorWalletBalance),
+                  subtitle: 'Belum ditarik tentor',
+                  icon: Icons.payments_outlined,
+                  color: const Color(0xFFC2410C),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PayoutApprovalScreen()),
+                  ).then((_) => _refreshData()),
+                ),
+                _buildStatCard(
+                  title: 'Saldo Murid',
+                  value: stats == null ? '-' : currencyFormat.format(stats.studentWalletBalance),
+                  subtitle: 'Deposit & refund aktif',
+                  icon: Icons.account_balance_wallet_outlined,
+                  color: const Color(0xFF0F766E),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const WalletApprovalScreen()),
+                  ).then((_) => _refreshData()),
+                ),
+                _buildStatCard(
+                  title: 'Sesi Belum Selesai',
+                  value: stats == null ? '-' : '${stats.unfinishedSessionsCount} Sesi',
+                  subtitle: stats == null ? '-' : 'Escrow ${currencyFormat.format(stats.escrowHeldAmount)}',
+                  icon: Icons.schedule_outlined,
+                  color: const Color(0xFFB45309),
+                  onTap: () => widget.onNavigateTab(1),
                 ),
                 _buildStatCard(
                   title: 'Tentor Aktif',
                   value: stats == null ? '-' : '${stats.totalTutors} Tentor',
+                  subtitle: stats == null ? '-' : '${stats.pendingTutors} menunggu review',
                   icon: Icons.school_outlined,
-                  color: Colors.teal.shade700,
-                  onTap: () => widget.onNavigateTab(2), // Master tab
+                  color: const Color(0xFF355982),
+                  onTap: () => widget.onNavigateTab(2, masterSubTab: 0),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+
+            // Cash Reconciliation Bar
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.account_balance_outlined, size: 18, color: Color(0xFF355982)),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total Kas di Rekening TEGOH',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Bersih + Saldo Tentor + Saldo Murid + Escrow',
+                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    stats == null ? '-' : currencyFormat.format(stats.totalPlatformCash),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF355982),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -190,10 +315,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
                         color: totalActionItems > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: totalActionItems > 0 ? Colors.red.shade300 : Colors.green.shade300,
                         ),
@@ -201,8 +326,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Text(
                         totalActionItems > 0 ? '$totalActionItems Pending' : 'Semua Beres',
                         style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: totalActionItems > 0 ? Colors.red.shade700 : Colors.green.shade700,
                         ),
                       ),
@@ -314,6 +439,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   },
                 ),
             ],
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _buildQueueShortcut(
+                  label: 'Deposit Murid',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const WalletApprovalScreen()),
+                  ).then((_) => _refreshData()),
+                ),
+                _buildQueueShortcut(
+                  label: 'Payout Tentor',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PayoutApprovalScreen()),
+                  ).then((_) => _refreshData()),
+                ),
+                _buildQueueShortcut(
+                  label: 'Verifikasi Tentor',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TutorVerificationScreen()),
+                  ).then((_) => _refreshData()),
+                ),
+                _buildQueueShortcut(
+                  label: 'Mediasi Sengketa',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DisputeManagementScreen()),
+                  ).then((_) => _refreshData()),
+                ),
+              ],
+            ),
             const SizedBox(height: 24),
 
             // REVENUE CHART SECTION
@@ -321,7 +481,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Pendapatan Selesai (7 Hari)',
+                  'Pendapatan Bersih (7 Hari)',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -329,8 +489,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 Text(
-                  'Total: ${stats == null ? "-" : currencyFormat.format(stats.totalRevenue)}',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.green.shade700),
+                  'Bersih: ${stats == null ? "-" : currencyFormat.format(stats.totalRevenue)}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF047857)),
                 ),
               ],
             ),
@@ -368,39 +528,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 8),
 
             GridView.count(
-              crossAxisCount: 2,
+              crossAxisCount: gridColumns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 2.2,
+              childAspectRatio: isWide ? 2.6 : 2.2,
               children: [
                 _buildMasterTile(
                   icon: Icons.people_outline,
                   label: 'Pengguna & Tentor',
-                  onTap: () => widget.onNavigateTab(2),
+                  onTap: () => widget.onNavigateTab(2, masterSubTab: 0),
                 ),
                 _buildMasterTile(
                   icon: Icons.school_outlined,
                   label: 'Mata Pelajaran',
-                  onTap: () => widget.onNavigateTab(2),
+                  onTap: () => widget.onNavigateTab(2, masterSubTab: 1),
                 ),
                 _buildMasterTile(
                   icon: Icons.map_outlined,
                   label: 'Zona & Wilayah',
-                  onTap: () => widget.onNavigateTab(2),
+                  onTap: () => widget.onNavigateTab(2, masterSubTab: 2),
                 ),
                 _buildMasterTile(
                   icon: Icons.folder_shared_outlined,
                   label: 'Bank Soal / Modul',
-                  onTap: () => widget.onNavigateTab(2),
+                  onTap: () => widget.onNavigateTab(2, masterSubTab: 3),
                 ),
               ],
             ),
             const SizedBox(height: 16),
           ],
+        );
+              },
+            ),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildQueueShortcut({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFF355982),
+        backgroundColor: Colors.white,
+        side: const BorderSide(color: Color(0xFFE2E8F0)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
     );
   }
 
@@ -562,8 +743,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
             ),
           ),
-          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         ),
         gridData: FlGridData(
           show: true,
@@ -592,6 +773,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildStatCard({
     required String title,
     required String value,
+    String? subtitle,
     required IconData icon,
     required Color color,
     VoidCallback? onTap,
@@ -612,7 +794,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             Row(
               children: [
-                Icon(icon, color: color, size: 18),
+                Icon(icon, color: color, size: 17),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -632,11 +814,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
               value,
               style: TextStyle(
                 color: color,
-                fontSize: 14,
+                fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
               overflow: TextOverflow.ellipsis,
             ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: Color(0xFF94A3B8),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ],
         ),
       ),

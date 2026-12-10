@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
+import '../core/storage/local_database.dart';
 import '../models/wallet_transaction_item.dart';
 
 class WalletProvider with ChangeNotifier {
@@ -66,6 +67,15 @@ class WalletProvider with ChangeNotifier {
       );
 
       if (response.statusCode == 200) {
+        final target = _transactions.where((t) => t.id == id).firstOrNull;
+        await LocalDatabase.instance.insertAuditLog(
+          actionType: 'WALLET_${action.toUpperCase()}',
+          targetType: 'wallet',
+          targetId: id,
+          summary:
+              'Memproses transaksi dompet ${target?.userName ?? id} ($action)',
+          note: rejectionNote,
+        );
         _transactions.removeWhere((t) => t.id == id);
         _isLoading = false;
         notifyListeners();

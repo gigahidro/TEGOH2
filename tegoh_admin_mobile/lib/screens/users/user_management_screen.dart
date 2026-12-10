@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:dio/dio.dart';
 import '../../models/admin_user_item.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/tutor_provider.dart';
@@ -309,115 +308,164 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     final userProvider = Provider.of<UserProvider>(context);
     final users = userProvider.users;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: Column(
-        children: [
-          // Header Stats Card
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: Colors.white,
-            child: Column(
-              children: [
-                // Quick Summary Badges
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildStatItem('Semua', '${userProvider.stats['total'] ?? 0}', Colors.blueGrey),
-                    _buildStatItem('Murid', '${userProvider.stats['students'] ?? 0}', Colors.teal),
-                    _buildStatItem('Tentor', '${userProvider.stats['tutors'] ?? 0}', Colors.indigo),
-                    _buildStatItem('Admin', '${userProvider.stats['admins'] ?? 0}', Colors.purple),
-                  ],
+    return Container(
+      color: const Color(0xFFF8FAFC),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1040),
+          child: Column(
+            children: [
+              // Header Segmented Role Filter + Search + Tambah + Verifikasi
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
                 ),
-                const SizedBox(height: 12),
-                // Search Input
-                TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: 'Cari nama, email, atau no telepon...',
-                    prefixIcon: const Icon(Icons.search, size: 20),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              _loadUsers();
-                            },
-                          )
-                        : null,
-                    isDense: true,
-                    filled: true,
-                    fillColor: const Color(0xFFF1F5F9),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide.none,
+                child: Column(
+                  children: [
+                    // 4 Segmen Rata Lebar Penuh (Ringkasan + Filter Role)
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Row(
+                        children: [
+                          _buildRoleSegment('ALL', 'Semua', '${userProvider.stats['total'] ?? 0}'),
+                          const SizedBox(width: 4),
+                          _buildRoleSegment('STUDENT', 'Murid', '${userProvider.stats['students'] ?? 0}'),
+                          const SizedBox(width: 4),
+                          _buildRoleSegment('TUTOR', 'Tentor', '${userProvider.stats['tutors'] ?? 0}'),
+                          const SizedBox(width: 4),
+                          _buildRoleSegment('ADMIN', 'Admin', '${userProvider.stats['admins'] ?? 0}'),
+                        ],
+                      ),
                     ),
-                  ),
-                  onSubmitted: (_) => _loadUsers(),
-                ),
-                const SizedBox(height: 10),
-                // Filter Role Chips & Button Tambah di Kanan Atas
-                Row(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _buildFilterChip('ALL', 'Semua'),
-                            const SizedBox(width: 6),
-                            _buildFilterChip('STUDENT', 'Murid'),
-                            const SizedBox(width: 6),
-                            _buildFilterChip('TUTOR', 'Tentor'),
-                            const SizedBox(width: 6),
-                            _buildFilterChip('ADMIN', 'Admin'),
-                            const SizedBox(width: 8),
-                            Consumer<TutorProvider>(
-                              builder: (context, tutorProv, _) {
-                                final pendingCount = tutorProv.pendingTutors.length;
-                                return ActionChip(
-                                  avatar: CircleAvatar(
-                                    radius: 7,
-                                    backgroundColor: pendingCount > 0 ? Colors.red : Colors.green,
-                                    child: Text(
-                                      '$pendingCount',
-                                      style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                    const SizedBox(height: 12),
+                    // Search Input + Tombol Tambah sejajar
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _searchController,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: 'Cari nama, email, atau no telepon...',
+                              prefixIcon: const Icon(Icons.search, size: 20),
+                              suffixIcon: _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.clear, size: 18),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() {});
+                                        _loadUsers();
+                                      },
+                                    )
+                                  : null,
+                              isDense: true,
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Color(0xFF355982)),
+                              ),
+                            ),
+                            onSubmitted: (_) => _loadUsers(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: () => _showUserFormDialog(),
+                          icon: const Icon(Icons.person_add_outlined, size: 16),
+                          label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF355982),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // Strip Antrean Verifikasi Tentor (lebar penuh, tidak terpotong)
+                    Consumer<TutorProvider>(
+                      builder: (context, tutorProv, _) {
+                        final pendingCount = tutorProv.pendingTutors.length;
+                        final hasPending = pendingCount > 0;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const TutorVerificationScreen()),
+                            ).then((_) => _loadUsers());
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                            decoration: BoxDecoration(
+                              color: hasPending ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: hasPending ? const Color(0xFFFECACA) : const Color(0xFFBBF7D0),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  hasPending ? Icons.person_search_outlined : Icons.verified_user_outlined,
+                                  size: 16,
+                                  color: hasPending ? Colors.red.shade700 : Colors.green.shade700,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    hasPending
+                                        ? '$pendingCount calon tentor menunggu verifikasi berkas'
+                                        : 'Verifikasi Tentor: seluruh antrean bersih',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: hasPending ? Colors.red.shade800 : Colors.green.shade800,
                                     ),
                                   ),
-                                  label: const Text('Verifikasi Tentor', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                                  backgroundColor: pendingCount > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
-                                  side: BorderSide(color: pendingCount > 0 ? Colors.red.shade200 : Colors.green.shade200),
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (_) => const TutorVerificationScreen()),
-                                    );
-                                  },
-                                );
-                              },
+                                ),
+                                Text(
+                                  hasPending ? 'Review' : 'Lihat',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: hasPending ? Colors.red.shade700 : Colors.green.shade700,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.chevron_right,
+                                  size: 16,
+                                  color: hasPending ? Colors.red.shade700 : Colors.green.shade700,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton.icon(
-                      onPressed: () => _showUserFormDialog(),
-                      icon: const Icon(Icons.person_add, size: 16),
-                      label: const Text('Tambah', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF355982),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              ),
 
           // User List
           Expanded(
@@ -589,37 +637,57 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       ),
           ),
         ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildStatItem(String label, String count, MaterialColor color) {
-    return Column(
-      children: [
-        Text(count, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: color.shade800)),
-        Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-      ],
-    );
-  }
-
-  Widget _buildFilterChip(String role, String label) {
+  Widget _buildRoleSegment(String role, String label, String count) {
     final isSelected = _selectedRole == role;
-    return ChoiceChip(
-      label: Text(label),
-      selected: isSelected,
-      selectedColor: const Color(0xFF355982),
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : const Color(0xFF334155),
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        fontSize: 11,
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () {
+          if (_selectedRole != role) {
+            setState(() => _selectedRole = role);
+            _loadUsers();
+          }
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: isSelected ? Border.all(color: const Color(0xFFCBD5E1)) : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                count,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: isSelected ? const Color(0xFF355982) : const Color(0xFF334155),
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? const Color(0xFF355982) : const Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      backgroundColor: const Color(0xFFF1F5F9),
-      onSelected: (selected) {
-        if (selected) {
-          setState(() => _selectedRole = role);
-          _loadUsers();
-        }
-      },
     );
   }
 }

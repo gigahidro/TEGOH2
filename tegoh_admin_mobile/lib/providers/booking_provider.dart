@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
+import '../core/storage/local_database.dart';
 import '../models/booking_item.dart';
 
 class BookingProvider with ChangeNotifier {
@@ -9,10 +10,14 @@ class BookingProvider with ChangeNotifier {
   List<BookingItem> _allBookings = [];
   String _filterStatus = 'all'; // 'all', 'scheduled', 'in_progress', 'completed', 'cancelled'
   bool _isLoading = false;
+  bool _isFromCache = false;
+  DateTime? _lastSyncedAt;
   String? _error;
 
   String get filterStatus => _filterStatus;
   bool get isLoading => _isLoading;
+  bool get isFromCache => _isFromCache;
+  DateTime? get lastSyncedAt => _lastSyncedAt;
   String? get error => _error;
 
   List<BookingItem> get bookings {
@@ -32,6 +37,15 @@ class BookingProvider with ChangeNotifier {
   Future<void> fetchBookings() async {
     _isLoading = true;
     _error = null;
+
+    if (_allBookings.isEmpty) {
+      final cached = await LocalDatabase.instance.getCachedBookings();
+      if (cached.data.isNotEmpty) {
+        _allBookings = cached.data;
+        _isFromCache = true;
+        _lastSyncedAt = cached.syncedAt;
+      }
+    }
     notifyListeners();
 
     try {
@@ -45,14 +59,29 @@ class BookingProvider with ChangeNotifier {
         _allBookings = list
             .map((e) => BookingItem.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
+        _isFromCache = false;
+        _lastSyncedAt = DateTime.now();
+        await LocalDatabase.instance.saveBookings(_allBookings);
       } else {
-        _error = 'Gagal memuat sesi bimbingan';
+        await _fallbackToCache('Gagal memuat sesi bimbingan');
       }
     } catch (e) {
-      _error = 'Gagal memuat sesi bimbingan: $e';
+      await _fallbackToCache('Gagal memuat sesi bimbingan: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _fallbackToCache(String errorMessage) async {
+    final cached = await LocalDatabase.instance.getCachedBookings();
+    if (cached.data.isNotEmpty) {
+      _allBookings = cached.data;
+      _isFromCache = true;
+      _lastSyncedAt = cached.syncedAt;
+      _error = null;
+    } else {
+      _error = errorMessage;
     }
   }
 }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
+import '../core/storage/local_database.dart';
 import '../models/payout_request.dart';
 
 class PayoutProvider with ChangeNotifier {
@@ -79,6 +80,14 @@ class PayoutProvider with ChangeNotifier {
         data: postData,
       );
       if (response.statusCode == 200) {
+        final target = _payouts.where((p) => p.id == id).firstOrNull;
+        await LocalDatabase.instance.insertAuditLog(
+          actionType: 'PAYOUT_APPROVE',
+          targetType: 'payout',
+          targetId: id,
+          summary: 'Menyetujui pencairan dana ${target?.tutorName ?? id}',
+          note: referenceNumber,
+        );
         _payouts.removeWhere((p) => p.id == id);
         _isLoading = false;
         notifyListeners();
@@ -112,6 +121,15 @@ class PayoutProvider with ChangeNotifier {
         },
       );
       if (response.statusCode == 200) {
+        final target = _payouts.where((p) => p.id == id).firstOrNull;
+        final note = reason ?? 'Nomor rekening atau nama pemilik tidak sesuai';
+        await LocalDatabase.instance.insertAuditLog(
+          actionType: 'PAYOUT_REJECT',
+          targetType: 'payout',
+          targetId: id,
+          summary: 'Menolak pencairan dana ${target?.tutorName ?? id}',
+          note: note,
+        );
         _payouts.removeWhere((p) => p.id == id);
         _isLoading = false;
         notifyListeners();

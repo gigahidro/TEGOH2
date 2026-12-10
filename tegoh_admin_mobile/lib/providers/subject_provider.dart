@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
+import '../core/storage/local_database.dart';
 import '../models/admin_subject_item.dart';
 
 class SubjectProvider with ChangeNotifier {
@@ -9,15 +10,29 @@ class SubjectProvider with ChangeNotifier {
 
   List<AdminSubjectItem> _subjects = [];
   bool _isLoading = false;
+  bool _isFromCache = false;
   String? _error;
 
   List<AdminSubjectItem> get subjects => _subjects;
   bool get isLoading => _isLoading;
+  bool get isFromCache => _isFromCache;
   String? get error => _error;
 
   Future<void> fetchSubjects({String? search, String? status, bool all = true}) async {
     _isLoading = true;
     _error = null;
+
+    final bool isDefaultQuery =
+        (search == null || search.trim().isEmpty) &&
+        (status == null || status == 'ALL');
+
+    if (isDefaultQuery && _subjects.isEmpty) {
+      final cached = await LocalDatabase.instance.getCachedSubjects();
+      if (cached.data.isNotEmpty) {
+        _subjects = cached.data;
+        _isFromCache = true;
+      }
+    }
     notifyListeners();
 
     try {
@@ -37,15 +52,32 @@ class SubjectProvider with ChangeNotifier {
       if (response.statusCode == 200) {
         final listData = extractListFromPaginated(response.data);
         _subjects = listData.map((item) => AdminSubjectItem.fromJson(item)).toList();
+        _isFromCache = false;
+        if (isDefaultQuery) {
+          await LocalDatabase.instance.saveSubjects(_subjects);
+        }
       } else {
-        _error = 'Gagal memuat mata pelajaran';
+        await _fallbackToCache(isDefaultQuery, 'Gagal memuat mata pelajaran');
       }
     } catch (e) {
-      _error = 'Koneksi bermasalah: $e';
+      await _fallbackToCache(isDefaultQuery, 'Koneksi bermasalah: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _fallbackToCache(bool isDefaultQuery, String errorMessage) async {
+    if (isDefaultQuery) {
+      final cached = await LocalDatabase.instance.getCachedSubjects();
+      if (cached.data.isNotEmpty) {
+        _subjects = cached.data;
+        _isFromCache = true;
+        _error = null;
+        return;
+      }
+    }
+    _error = errorMessage;
   }
 
   Future<String?> createSubject({

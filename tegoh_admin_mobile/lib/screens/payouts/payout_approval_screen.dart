@@ -255,9 +255,18 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
     final dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text('Pencairan Dana (Payout) Tentor'),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -481,6 +490,10 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                       ),
           ),
         ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

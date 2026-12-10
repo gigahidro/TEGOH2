@@ -220,10 +220,10 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
+          labelColor: const Color(0xFF355982),
+          unselectedLabelColor: const Color(0xFF64748B),
+          indicatorColor: const Color(0xFF355982),
+          indicatorWeight: 2.5,
           tabs: [
             Tab(text: 'Deposit (${pendingTopUps.length})'),
             Tab(text: 'Tarik Dana (${pendingWithdrawals.length})'),
@@ -231,13 +231,18 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildTransactionList(pendingTopUps, isTopUpTab: true),
-          _buildTransactionList(pendingWithdrawals, isWithdrawTab: true),
-          _buildTransactionList(allTransactions),
-        ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 880),
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildTransactionList(pendingTopUps, isTopUpTab: true),
+              _buildTransactionList(pendingWithdrawals, isWithdrawTab: true),
+              _buildTransactionList(allTransactions),
+            ],
+          ),
+        ),
       ),
     );
   }

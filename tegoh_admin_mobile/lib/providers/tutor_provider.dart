@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_parser.dart';
+import '../core/storage/local_database.dart';
 import '../models/pending_tutor.dart';
 
 class TutorProvider with ChangeNotifier {
@@ -52,6 +53,13 @@ class TutorProvider with ChangeNotifier {
         data: {'action': 'APPROVE'},
       );
       if (response.statusCode == 200) {
+        final target = _pendingTutors.where((t) => t.id == id).firstOrNull;
+        await LocalDatabase.instance.insertAuditLog(
+          actionType: 'TUTOR_APPROVE',
+          targetType: 'tutor',
+          targetId: id,
+          summary: 'Menyetujui verifikasi tentor ${target?.name ?? id}',
+        );
         _pendingTutors.removeWhere((tutor) => tutor.id == id);
         _isLoading = false;
         notifyListeners();
@@ -84,6 +92,15 @@ class TutorProvider with ChangeNotifier {
         },
       );
       if (response.statusCode == 200) {
+        final target = _pendingTutors.where((t) => t.id == id).firstOrNull;
+        final note = reason ?? 'Kualifikasi belum memenuhi standar TEGOH';
+        await LocalDatabase.instance.insertAuditLog(
+          actionType: 'TUTOR_REJECT',
+          targetType: 'tutor',
+          targetId: id,
+          summary: 'Menolak verifikasi tentor ${target?.name ?? id}',
+          note: note,
+        );
         _pendingTutors.removeWhere((tutor) => tutor.id == id);
         _isLoading = false;
         notifyListeners();

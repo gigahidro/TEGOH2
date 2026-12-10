@@ -160,9 +160,18 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
           t.subjects.any((s) => s.toLowerCase().contains(query));
     }).toList();
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text('Verifikasi Calon Tentor'),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Search Bar
@@ -269,7 +278,11 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
                                           radius: 24,
                                           backgroundColor: const Color(0xFF355982),
                                           child: Text(
-                                            tutor.name.substring(0, 2).toUpperCase(),
+                                            tutor.name.trim().isEmpty
+                                                ? 'TT'
+                                                : tutor.name.trim().length >= 2
+                                                    ? tutor.name.trim().substring(0, 2).toUpperCase()
+                                                    : tutor.name.trim().toUpperCase(),
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontWeight: FontWeight.bold,
@@ -399,6 +412,10 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
                       ),
           ),
         ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -4,8 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 class AppTheme {
   // TEGOH Palette
   static const Color primary = Color(0xFF355982);
-  static const Color accent = Color(0xFF00D615);
-  static const Color surface = Color(0xFFF4F7FB);
+  static const Color accent = Color(0xFF10B981);
+  static const Color surface = Color(0xFFF8FAFC);
   static const Color darkCard = Color(0xFF1E293B);
   static const Color background = Color(0xFF0F172A);
   static const Color textDark = Color(0xFF0F172A);
@@ -32,23 +32,30 @@ class AppTheme {
         backgroundColor: Colors.white,
         foregroundColor: textDark,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
+        shape: const Border(
+          bottom: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
         titleTextStyle: GoogleFonts.inter(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
           color: textDark,
         ),
       ),
       cardTheme: CardThemeData(
         color: Colors.white,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFFE2E8F0)),
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
           foregroundColor: Colors.white,
-          elevation: 1,
+          elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13),
         ),

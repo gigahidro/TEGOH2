@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/booking_item.dart';
@@ -328,6 +329,31 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
               ),
             ],
           ),
+          if (bookingProvider.isFromCache && allSessions.isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.amber.shade300),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.offline_pin_outlined, color: Colors.amber.shade900, size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      bookingProvider.lastSyncedAt != null
+                          ? 'Menampilkan data cache SQLite (${DateFormat('dd/MM HH:mm').format(bookingProvider.lastSyncedAt!)})'
+                          : 'Menampilkan data cache lokal SQLite.',
+                      style: TextStyle(color: Colors.amber.shade900, fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (bookingProvider.error != null)
             Container(
               width: double.infinity,
@@ -383,7 +409,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
 
           // Sessions List
           Expanded(
-            child: bookingProvider.isLoading && !_initialLoaded
+            child: bookingProvider.isLoading && !_initialLoaded && allSessions.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : filteredSessions.isEmpty
                     ? Center(

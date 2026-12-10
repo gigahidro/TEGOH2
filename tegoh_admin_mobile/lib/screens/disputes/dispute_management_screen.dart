@@ -155,8 +155,6 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mediasi Sengketa (Escrow Dispute)'),
-        backgroundColor: const Color(0xFF355982),
-        foregroundColor: Colors.white,
       ),
       body: Consumer<DisputeProvider>(
         builder: (context, provider, child) {

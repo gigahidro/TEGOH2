@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/services/firebase_service.dart';
 import '../core/storage/token_storage.dart';
 import '../models/admin_user.dart';
 
@@ -76,33 +77,7 @@ class AuthProvider with ChangeNotifier {
       // Backend shape: { success: true, data: { token, user: {...} } }
       if (response.statusCode == 200 && response.data != null) {
         final payload = (response.data['data'] as Map?) ?? response.data;
-        final rawToken = payload['token'] ?? payload['access_token'];
-
-        if (rawToken == null || rawToken.toString().isEmpty) {
-          _error = 'Token tidak valid dari server.';
-          _isLoading = false;
-          notifyListeners();
-          return false;
-        }
-
-        _token = rawToken.toString();
-        final userJson = payload['user'];
-        _currentUser = userJson != null
-            ? AdminUser.fromJson(Map<String, dynamic>.from(userJson as Map))
-            : AdminUser(
-                id: '',
-                name: 'Admin TEGOH',
-                email: email,
-                role: 'ADMIN',
-              );
-
-        await TokenStorage.saveToken(_token!);
-        await TokenStorage.saveUser(_currentUser!);
-
-        _isAuthenticated = true;
-        _isLoading = false;
-        notifyListeners();
-        return true;
+        return await _completeAuthFromPayload(payload, fallbackEmail: email);
       }
 
       _error = 'Login gagal. Periksa kembali kredensial Anda.';
@@ -110,7 +85,76 @@ class AuthProvider with ChangeNotifier {
       notifyListeners();
       return false;
     } catch (e) {
-      // Dio error 401/403 dari server punya pesan dari Laravel
+      return _handleAuthError(e, 'Terjadi kesalahan koneksi ke server: $e');
+    }
+  }
+
+  Future<bool> loginWithGoogle() async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final idToken = await FirebaseService.instance.signInWithGoogleForIdToken();
+      if (idToken == null || idToken.isEmpty) {
+        _isLoading = false;
+        notifyListeners();
+        return false; // Dibatalkan user
+      }
+
+      final response = await _apiClient.dio.post('/auth/google', data: {
+        'id_token': idToken,
+      });
+
+      if (response.statusCode == 200 && response.data != null) {
+        final payload = (response.data['data'] as Map?) ?? response.data;
+        return await _completeAuthFromPayload(payload, fallbackEmail: '');
+      }
+
+      _error = 'Login Google gagal. Pastikan akun terdaftar sebagai Admin.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      return _handleAuthError(e, 'Gagal login dengan Google: $e');
+    }
+  }
+
+  Future<bool> _completeAuthFromPayload(
+    Map payload, {
+    required String fallbackEmail,
+  }) async {
+    final rawToken = payload['token'] ?? payload['access_token'];
+
+    if (rawToken == null || rawToken.toString().isEmpty) {
+      _error = 'Token tidak valid dari server.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+
+    _token = rawToken.toString();
+    final userJson = payload['user'];
+    _currentUser = userJson != null
+        ? AdminUser.fromJson(Map<String, dynamic>.from(userJson as Map))
+        : AdminUser(
+            id: '',
+            name: 'Admin TEGOH',
+            email: fallbackEmail,
+            role: 'ADMIN',
+          );
+
+    await TokenStorage.saveToken(_token!);
+    await TokenStorage.saveUser(_currentUser!);
+
+    _isAuthenticated = true;
+    _isLoading = false;
+    notifyListeners();
+    return true;
+  }
+
+  bool _handleAuthError(Object e, String fallbackMessage) {
+    try {
       final dioResponse = (e as dynamic).response;
       if (dioResponse?.data != null &&
           dioResponse.data is Map &&
@@ -120,11 +164,11 @@ class AuthProvider with ChangeNotifier {
         notifyListeners();
         return false;
       }
-      _error = 'Terjadi kesalahan koneksi ke server: $e';
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+    } catch (_) {}
+    _error = fallbackMessage;
+    _isLoading = false;
+    notifyListeners();
+    return false;
   }
 
   Future<void> logout() async {
@@ -135,6 +179,7 @@ class AuthProvider with ChangeNotifier {
       await _apiClient.dio.post('/auth/logout');
     } catch (_) {}
 
+    await FirebaseService.instance.signOut();
     await TokenStorage.clearToken();
     _token = null;
     _currentUser = null;

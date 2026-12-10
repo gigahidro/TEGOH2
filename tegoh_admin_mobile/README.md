@@ -27,8 +27,14 @@ Projek ini dikembangkan secara komprehensif untuk memenuhi seluruh Capaian Pembe
 * **Implementasi:** Memanfaatkan state management **Provider** (`ChangeNotifier` & `Consumer`) untuk memisahkan logika bisnis otentikasi (`AuthProvider`) dan status aplikasi dari lapisan UI.
 * **Reaktivitas:** Perubahan status autentikasi (login/logout) secara otomatis memicu pembaruan rute navigasi tanpa *memory leak*, serta pembaruan status antrean setelah verifikasi tentor atau persetujuan pencairan dana.
 
-### 4. Data Persistence & Secure Storage
-* **Implementasi:** Penggunaan pustaka `flutter_secure_storage` untuk mengenkripsi dan menyimpan token akses JWT serta kredensial sesi admin secara aman di dalam penyimpanan perangkat lokal (Keychain di iOS / EncryptedSharedPreferences di Android).
+### 4. Data Persistence, SQLite Local Database & Secure Storage
+* **Secure Storage (`flutter_secure_storage` & `shared_preferences`):** Mengenkripsi dan menyimpan token akses Sanctum/JWT serta profil sesi admin secara aman di Keychain/EncryptedSharedPreferences.
+* **SQLite Local Database (`sqflite` & `path`):** Implementasi database relasional lokal (`tegoh_admin_local.db` pada `lib/core/storage/local_database.dart`) dengan tabel `cached_bookings`, `cached_dashboard_stats`, `cached_subjects`, dan `admin_audit_logs` untuk mendukung *offline-first cache fallback* serta pencatatan riwayat audit keputusan admin (`LocalAuditScreen`).
+
+### 5. Integrasi Firebase (Auth Google, Cloud Firestore, & FCM)
+* **Firebase Authentication + Google Sign-In (`firebase_auth` & `google_sign_in`):** Admin dapat masuk dengan akun Google melalui `FirebaseService.signInWithGoogleForIdToken()`, lalu diverifikasi oleh endpoint Laravel `/api/admin/auth/google` (tetap dibatasi hanya untuk akun dengan `role = ADMIN` dan `status = ACTIVE`).
+* **Cloud Firestore (`cloud_firestore`):** Sinkronisasi cloud otomatis untuk koleksi `admin_audit_logs` setiap kali admin mengambil keputusan verifikasi/mediasi/payout.
+* **Firebase Cloud Messaging (`firebase_messaging`):** Pendaftaran token perangkat dan langganan topik `tegoh_admin_alerts` untuk *push notification* operasional.
 
 ### 5. Error Handling & Mobile Gestures (Pull-to-refresh, Dialogs)
 * **Implementasi:** Dilengkapi dengan gestur sentuh standar seluler seperti **RefreshIndicator** (tarik untuk memperbarui data pada dasbor), dialog konfirmasi penolakan dengan input alasan wajib (*reason input dialog*), konfirmasi referensi transfer bank, serta banner `SnackBar` untuk notifikasi umpan balik instan (*feedback*).

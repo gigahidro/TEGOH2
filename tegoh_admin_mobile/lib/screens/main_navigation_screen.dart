@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/services/firebase_service.dart';
 import '../providers/auth_provider.dart';
 import '../providers/tutor_provider.dart';
 import '../providers/payout_provider.dart';
@@ -9,9 +12,12 @@ import '../providers/material_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/subject_provider.dart';
 import '../providers/district_provider.dart';
+import '../providers/notification_provider.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'bookings/booking_monitor_screen.dart';
 import 'master/master_hub_screen.dart';
+import 'notifications/notification_screen.dart';
+import 'audit/local_audit_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
@@ -22,7 +28,9 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+  int _masterSubTabIndex = 0;
   final List<int> _navigationHistory = [0];
+  StreamSubscription<RemoteMessage>? _fcmSubscription;
 
   final List<String> _titles = [
     'Pusat Tindakan & Metrik',
@@ -30,13 +38,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     'Pusat Data & Katalog',
   ];
 
-  void _onTabTapped(int index) {
-    if (_currentIndex != index) {
-      setState(() {
+  void _onTabTapped(int index, {int masterSubTab = 0}) {
+    setState(() {
+      if (index == 2) {
+        _masterSubTabIndex = masterSubTab.clamp(0, 3);
+      }
+      if (_currentIndex != index) {
         _navigationHistory.add(index);
         _currentIndex = index;
-      });
-    }
+      }
+    });
   }
 
   void _handleBack() {
@@ -65,7 +76,38 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       Provider.of<MaterialProvider>(context, listen: false).fetchMaterials();
       Provider.of<SubjectProvider>(context, listen: false).fetchSubjects();
       Provider.of<DistrictProvider>(context, listen: false).fetchDistricts();
+      Provider.of<NotificationProvider>(context, listen: false)
+          .fetchNotifications();
+
+      _fcmSubscription =
+          FirebaseService.instance.onForegroundMessage.listen((message) {
+        if (!mounted) return;
+        final title = message.notification?.title ??
+            message.data['title']?.toString() ??
+            'Notifikasi TEGOH';
+        final body = message.notification?.body ??
+            message.data['message']?.toString() ??
+            '';
+        Provider.of<NotificationProvider>(context, listen: false)
+            .addForegroundPushNotification(
+          title: title,
+          body: body,
+          eventType: message.data['type']?.toString() ?? 'FCM_PUSH',
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(body.isNotEmpty ? '$title: $body' : title),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      });
     });
+  }
+
+  @override
+  void dispose() {
+    _fcmSubscription?.cancel();
+    super.dispose();
   }
 
   String get _avatarInitials {
@@ -74,9 +116,37 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     if (name.isEmpty) return 'AD';
     final parts = name.split(RegExp(r'\s+'));
     if (parts.length == 1) {
-      return parts[0].substring(0, 2).toUpperCase();
+      final word = parts[0];
+      return word.substring(0, word.length >= 2 ? 2 : 1).toUpperCase();
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  void _showLogoutDialog(AuthProvider authProvider) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Keluar dari Konsol'),
+        content: const Text('Apakah Anda yakin ingin keluar dari TEGOH Admin Console?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+              authProvider.logout();
+            },
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -86,6 +156,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final payoutProvider = Provider.of<PayoutProvider>(context);
     final disputeProvider = Provider.of<DisputeProvider>(context);
     final dashboardProvider = Provider.of<DashboardProvider>(context);
+    final notificationProvider = Provider.of<NotificationProvider>(context);
 
     final pendingTutorCount = tutorProvider.pendingTutors.length;
     final pendingPayoutCount = payoutProvider.payouts.length;
@@ -97,10 +168,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final List<Widget> screens = [
       DashboardScreen(onNavigateTab: _onTabTapped),
       const BookingMonitorScreen(),
-      const MasterHubScreen(),
+      MasterHubScreen(initialTabIndex: _masterSubTabIndex),
     ];
 
     final bool canGoBack = _currentIndex != 0 || _navigationHistory.length > 1;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final bool isWideScreen = screenWidth >= 768;
 
     return PopScope(
       canPop: !canGoBack,
@@ -123,56 +196,170 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
           ),
           actions: [
+            IconButton(
+              tooltip: 'Notifikasi Admin',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const NotificationScreen(),
+                  ),
+                );
+              },
+              icon: notificationProvider.unreadCount > 0
+                  ? Badge(
+                      label: Text('${notificationProvider.unreadCount}'),
+                      backgroundColor: Colors.red.shade700,
+                      child: const Icon(Icons.notifications_outlined),
+                    )
+                  : const Icon(Icons.notifications_outlined),
+            ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Center(
-                child: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Colors.white,
-                  child: Text(
-                    _avatarInitials,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+              padding: const EdgeInsets.only(right: 12.0, left: 4.0),
+              child: PopupMenuButton<String>(
+                tooltip: 'Menu Akun',
+                offset: const Offset(0, 44),
+                onSelected: (value) {
+                  if (value == 'audit') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LocalAuditScreen(),
+                      ),
+                    );
+                  } else if (value == 'logout') {
+                    _showLogoutDialog(authProvider);
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem<String>(
+                    enabled: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          authProvider.currentUser?.name ?? 'Administrator',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        if ((authProvider.currentUser?.email ?? '').isNotEmpty)
+                          Text(
+                            authProvider.currentUser!.email,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem<String>(
+                    value: 'audit',
+                    child: Row(
+                      children: [
+                        Icon(Icons.history_outlined, size: 18, color: Color(0xFF355982)),
+                        SizedBox(width: 10),
+                        Text('Riwayat Aktivitas', style: TextStyle(fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, size: 18, color: Colors.red),
+                        SizedBox(width: 10),
+                        Text('Keluar', style: TextStyle(fontSize: 13, color: Colors.red)),
+                      ],
+                    ),
+                  ),
+                ],
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                  ),
+                  child: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: const Color(0xFFEFF6FF),
+                    child: Text(
+                      _avatarInitials,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'Keluar (Logout)',
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Keluar dari Konsol'),
-                    content: const Text('Apakah Anda yakin ingin keluar dari TEGOH Admin Console?'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Batal'),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-                        onPressed: () {
-                          Navigator.pop(context);
-                          authProvider.logout();
-                        },
-                        child: const Text('Keluar'),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
           ],
         ),
         body: SafeArea(
-          child: screens[_currentIndex],
+          child: isWideScreen
+              ? Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _currentIndex,
+                      onDestinationSelected: (index) => _onTabTapped(index),
+                      extended: screenWidth >= 1024,
+                      backgroundColor: Colors.white,
+                      indicatorColor: const Color(0xFFEFF6FF),
+                      selectedIconTheme: const IconThemeData(color: Color(0xFF355982)),
+                      selectedLabelTextStyle: const TextStyle(
+                        color: Color(0xFF355982),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                      unselectedIconTheme: const IconThemeData(color: Color(0xFF64748B)),
+                      unselectedLabelTextStyle: const TextStyle(
+                        color: Color(0xFF64748B),
+                        fontSize: 13,
+                      ),
+                      destinations: [
+                        NavigationRailDestination(
+                          icon: totalInboxCount > 0
+                              ? Badge(
+                                  label: Text('$totalInboxCount'),
+                                  backgroundColor: Colors.red.shade700,
+                                  child: const Icon(Icons.inbox_outlined),
+                                )
+                              : const Icon(Icons.inbox_outlined),
+                          selectedIcon: totalInboxCount > 0
+                              ? Badge(
+                                  label: Text('$totalInboxCount'),
+                                  backgroundColor: Colors.red.shade700,
+                                  child: const Icon(Icons.inbox),
+                                )
+                              : const Icon(Icons.inbox),
+                          label: const Text('Kotak Tindakan'),
+                        ),
+                        const NavigationRailDestination(
+                          icon: Icon(Icons.event_note_outlined),
+                          selectedIcon: Icon(Icons.event_note),
+                          label: Text('Monitor Sesi'),
+                        ),
+                        const NavigationRailDestination(
+                          icon: Icon(Icons.layers_outlined),
+                          selectedIcon: Icon(Icons.layers),
+                          label: Text('Data & Katalog'),
+                        ),
+                      ],
+                    ),
+                    const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+                    Expanded(child: screens[_currentIndex]),
+                  ],
+                )
+              : screens[_currentIndex],
         ),
-        bottomNavigationBar: Container(
+        bottomNavigationBar: isWideScreen
+            ? null
+            : Container(
           decoration: const BoxDecoration(
             border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
           ),
