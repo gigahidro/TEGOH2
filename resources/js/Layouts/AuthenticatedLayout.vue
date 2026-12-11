@@ -56,7 +56,7 @@ const isImmersiveGamePage = computed(() => {
         <div :class="[
             'font-sans w-full max-w-full overflow-x-clip',
             isImmersiveGamePage
-                ? 'bg-slate-950 text-slate-100 min-h-dvh selection:bg-emerald-500 selection:text-slate-950'
+                ? 'bg-[#EAF6FF] text-slate-800 min-h-dvh selection:bg-amber-300 selection:text-slate-900'
                 : 'bg-[#F8FAFC] text-slate-900 selection:bg-[#355982] selection:text-white',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">

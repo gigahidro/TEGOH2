@@ -1,5 +1,9 @@
 <script setup>
 import { ref, computed, watch, onUnmounted } from 'vue';
+import GateIcon from '@/Components/Modules/GateIcon.vue';
+import LogicMascot from '@/Components/Modules/LogicMascot.vue';
+import ConfettiBurst from '@/Components/Modules/ConfettiBurst.vue';
+import { GATE_STYLES } from '@/Components/Modules/gatePalette';
 
 const props = defineProps({
     initialLevel: {
@@ -35,35 +39,35 @@ const MISSIONS = [
     {
         id: 0,
         code: 'M1',
-        name: 'Brankas',
+        name: 'Brankas Emas',
         objectType: 'vault',
-        goalText: 'Buka brankas: Kartu (A) DAN PIN (B) harus ON.',
+        goalText: 'Buka brankas: Kartu (A) DAN PIN (B) harus ON!',
         slots: [{ id: 'G1', xPct: 48.2, yPct: 50, label: 'G1' }],
         tray: ['AND', 'OR', 'XOR', 'NAND'],
         diagramType: 'single2in',
         inputsCount: 2,
         validate: (slots) => slots.G1 === 'AND',
-        hint: 'Gunakan gerbang perkalian logika (AND).',
+        hint: 'Pakai chip AND supaya kedua syarat harus 1.',
     },
     {
         id: 1,
         code: 'M2',
-        name: 'Lampu',
+        name: 'Lampu Taman',
         objectType: 'lamp',
-        goalText: 'Nyalakan lampu otomatis saat sensor gelap (A = 0).',
+        goalText: 'Nyalakan lampu otomatis saat sensor gelap (A = 0)!',
         slots: [{ id: 'G1', xPct: 48.2, yPct: 50, label: 'G1' }],
         tray: ['NOT', 'AND', 'OR', 'XOR'],
         diagramType: 'single1in',
         inputsCount: 1,
         validate: (slots) => slots.G1 === 'NOT',
-        hint: 'Gunakan pembalik sinyal (NOT).',
+        hint: 'Pakai chip pembalik sinyal (NOT).',
     },
     {
         id: 2,
         code: 'M3',
-        name: 'Alarm',
+        name: 'Menara Alarm',
         objectType: 'alarm',
-        goalText: 'Alarm aktif jika (A ATAU B) ditekan DAN Master (C) ON.',
+        goalText: 'Alarm bunyi jika (A ATAU B) ditekan DAN Master (C) ON!',
         slots: [
             { id: 'G1', xPct: 39.3, yPct: 41.5, label: 'G1' },
             { id: 'G2', xPct: 67.0, yPct: 51.5, label: 'G2' },
@@ -72,20 +76,20 @@ const MISSIONS = [
         diagramType: 'cascade2',
         inputsCount: 3,
         validate: (slots) => slots.G1 === 'OR' && slots.G2 === 'AND',
-        hint: 'G1 = OR untuk tombol A/B, G2 = AND dengan Master C.',
+        hint: 'G1 = OR untuk A/B, lalu G2 = AND dengan Master C.',
     },
     {
         id: 3,
         code: 'M4',
-        name: 'Tangga',
+        name: 'Lampu Tangga',
         objectType: 'stair',
-        goalText: 'Lampu tangga menyala hanya jika Saklar A ≠ Saklar B.',
+        goalText: 'Lampu tangga nyala jika Saklar A ≠ Saklar B!',
         slots: [{ id: 'G1', xPct: 48.2, yPct: 50, label: 'G1' }],
         tray: ['AND', 'OR', 'NAND', 'XOR'],
         diagramType: 'single2in',
         inputsCount: 2,
         validate: (slots) => slots.G1 === 'XOR',
-        hint: 'Gerbang yang aktif saat input berbeda adalah XOR.',
+        hint: 'Chip yang menyala saat input berbeda adalah XOR.',
     },
 ];
 
@@ -97,6 +101,7 @@ const verifyStatus = ref(null); // null | 'testing' | 'success' | 'error'
 const feedbackMessage = ref('');
 const testStepText = ref('');
 const shakeBoard = ref(false);
+const showConfetti = ref(false);
 
 const dragState = ref({
     active: false,
@@ -135,9 +140,21 @@ const liveSignal = computed(() => {
     return { g1Out: y, y };
 });
 
+const kiboMood = computed(() => {
+    if (verifyStatus.value === 'success') return 'happy';
+    if (verifyStatus.value === 'error') return 'oops';
+    return 'idle';
+});
+
+const kiboCoachText = computed(() => {
+    if (feedbackMessage.value) return feedbackMessage.value;
+    if (selectedChip.value) return `Ketuk soket di papan untuk memasang chip ${selectedChip.value}!`;
+    return mission.value.goalText;
+});
+
 const toggleLiveInput = (key) => {
     if (verifyStatus.value === 'testing') return;
-    emit('play-tone', 'click');
+    emit('play-tone', 'switch');
     liveInputs.value = {
         ...liveInputs.value,
         [key]: liveInputs.value[key] === 1 ? 0 : 1,
@@ -153,6 +170,7 @@ const selectLevel = (idx) => {
     feedbackMessage.value = '';
     testStepText.value = '';
     shakeBoard.value = false;
+    showConfetti.value = false;
     liveInputs.value = idx === 1 ? { A: 0, B: 0, C: 1 } : { A: 1, B: 1, C: 1 };
 };
 
@@ -164,10 +182,11 @@ const resetSlots = () => {
     feedbackMessage.value = '';
     testStepText.value = '';
     shakeBoard.value = false;
+    showConfetti.value = false;
 };
 
 const assignGate = (slotId, gate) => {
-    emit('play-tone', 'click');
+    emit('play-tone', 'snap');
     slotValues.value = { ...slotValues.value, [slotId]: gate };
     verifyStatus.value = null;
     feedbackMessage.value = '';
@@ -197,7 +216,7 @@ const findSlotUnderPointer = (clientX, clientY) => {
     const els = document.querySelectorAll('[data-circuit-socket]');
     for (const el of els) {
         const rect = el.getBoundingClientRect();
-        if (clientX >= rect.left - 10 && clientX <= rect.right + 10 && clientY >= rect.top - 10 && clientY <= rect.bottom + 10) {
+        if (clientX >= rect.left - 12 && clientX <= rect.right + 12 && clientY >= rect.top - 12 && clientY <= rect.bottom + 12) {
             return el.getAttribute('data-circuit-socket');
         }
     }
@@ -210,6 +229,7 @@ let didMove = false;
 const onChipPointerDown = (event, gate) => {
     if (event.button && event.button !== 0) return;
     event.preventDefault();
+    emit('play-tone', 'pop');
     startPos = { x: event.clientX, y: event.clientY };
     didMove = false;
 
@@ -252,7 +272,6 @@ const onWindowPointerUp = (event) => {
         assignGate(droppedSlot, gate);
         selectedChip.value = null;
     } else if (!didMove) {
-        emit('play-tone', 'click');
         selectedChip.value = selectedChip.value === gate ? null : gate;
     }
 };
@@ -273,19 +292,29 @@ const triggerShake = () => {
     });
 };
 
+const triggerConfetti = () => {
+    showConfetti.value = false;
+    requestAnimationFrame(() => {
+        showConfetti.value = true;
+        setTimeout(() => {
+            showConfetti.value = false;
+        }, 2300);
+    });
+};
+
 const verifyMission = () => {
     clearTestTimers();
     const allFilled = mission.value.slots.every((s) => Boolean(slotValues.value[s.id]));
     if (!allFilled) {
-        emit('play-tone', 'error');
+        emit('play-tone', 'wrong');
         verifyStatus.value = 'error';
-        feedbackMessage.value = 'Pasang gerbang ke semua soket kosong di papan.';
+        feedbackMessage.value = 'Pasang chip gerbang ke semua soket kosong dulu ya!';
         triggerShake();
         return;
     }
 
     verifyStatus.value = 'testing';
-    feedbackMessage.value = '';
+    feedbackMessage.value = 'Menguji aliran sinyal...';
     const sampleCombos =
         mission.value.inputsCount === 1
             ? [
@@ -306,16 +335,17 @@ const verifyMission = () => {
 
     sampleCombos.forEach((combo, idx) => {
         const t = setTimeout(() => {
+            emit('play-tone', 'tick');
             liveInputs.value = { ...combo };
             testStepText.value = `Uji ${idx + 1}/${sampleCombos.length}`;
-        }, idx * 240);
+        }, idx * 260);
         testTimers.push(t);
     });
 
     const finalTimer = setTimeout(() => {
         testStepText.value = '';
         if (mission.value.validate(slotValues.value)) {
-            emit('play-tone', 'success');
+            emit('play-tone', 'win');
             verifyStatus.value = 'success';
             if (mission.value.id === 1) {
                 liveInputs.value = { A: 0, B: 0, C: 1 };
@@ -324,15 +354,16 @@ const verifyMission = () => {
             } else {
                 liveInputs.value = { A: 1, B: 1, C: 1 };
             }
-            feedbackMessage.value = 'STAGE CLEAR! +100 XP • ★★★';
+            feedbackMessage.value = 'YEAY! STAGE CLEAR! +100 XP & ★★★';
+            triggerConfetti();
             emit('mission-completed', currentLevel.value);
         } else {
-            emit('play-tone', 'error');
+            emit('play-tone', 'wrong');
             verifyStatus.value = 'error';
-            feedbackMessage.value = `Belum tepat! ${mission.value.hint}`;
+            feedbackMessage.value = `Ups, belum tepat! ${mission.value.hint}`;
             triggerShake();
         }
-    }, sampleCombos.length * 240 + 110);
+    }, sampleCombos.length * 260 + 130);
     testTimers.push(finalTimer);
 };
 
@@ -354,27 +385,30 @@ onUnmounted(() => {
 
 <template>
     <div class="space-y-3.5 select-none">
-        <!-- Dark Stage Switcher -->
+        <ConfettiBurst :active="showConfetti" />
+
+        <!-- Cheerful Stage Pill Switcher -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
                 <button
                     v-for="(item, idx) in MISSIONS"
                     :key="item.id"
                     type="button"
                     @click="selectLevel(idx)"
                     :class="[
-                        'px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer flex items-center gap-1.5 min-h-[38px]',
+                        'px-3.5 py-2 rounded-2xl text-xs font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition cursor-pointer flex items-center gap-1.5 min-h-[40px]',
                         currentLevel === idx
-                            ? 'bg-sky-500 text-slate-950 border-sky-400 shadow-sm'
+                            ? 'bg-sky-500 text-white border-sky-700'
                             : completedMissions.includes(idx)
-                                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40'
-                                : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-400'
+                                : 'bg-white text-slate-700 border-sky-200 hover:border-sky-400'
                     ]"
                 >
                     <span>{{ item.code }}</span>
+                    <span class="hidden sm:inline font-bold opacity-90">{{ item.name }}</span>
                     <span
                         v-if="completedMissions.includes(idx)"
-                        :class="['text-[10px]', currentLevel === idx ? 'text-slate-950' : 'text-amber-300']"
+                        :class="['text-[11px]', currentLevel === idx ? 'text-amber-200' : 'text-amber-500']"
                     >★</span>
                 </button>
             </div>
@@ -382,39 +416,54 @@ onUnmounted(() => {
             <button
                 type="button"
                 @click="resetSlots"
-                class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold hover:bg-slate-800 cursor-pointer min-h-[38px]"
+                class="px-3.5 py-2 rounded-2xl border-2 border-slate-300 border-b-4 active:border-b-2 active:translate-y-0.5 bg-white text-slate-700 text-xs font-black hover:bg-slate-50 cursor-pointer min-h-[40px]"
             >
-                Reset
+                Ulangi
             </button>
         </div>
 
-        <!-- Main Game Arena -->
+        <!-- Main Cheerful Toy Workbench -->
         <div :class="[
-            'rounded-2xl bg-slate-900 border border-slate-800 p-3.5 sm:p-5 space-y-3.5 shadow-2xl',
+            'rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-3.5 sm:p-5 space-y-3.5',
             { 'animate-shake': shakeBoard }
         ]">
-            <!-- Short Punchy Mission Prompt -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-[11px] font-black border border-sky-500/30">
-                        STAGE {{ currentLevel + 1 }}
-                    </span>
-                    <p class="text-xs sm:text-sm font-extrabold text-white">{{ mission.goalText }}</p>
+            <!-- Kibo Coach Bubble + Stage Badge -->
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                    <LogicMascot
+                        variant="kibo"
+                        :mood="kiboMood"
+                        :powered="liveSignal.y === 1 || verifyStatus === 'success'"
+                        size-class="w-12 h-12 shrink-0"
+                    />
+                    <div :class="[
+                        'rounded-2xl border-2 px-3.5 py-2 text-xs sm:text-sm font-extrabold flex-1',
+                        verifyStatus === 'success'
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                            : verifyStatus === 'error'
+                                ? 'bg-rose-50 border-rose-400 text-rose-800'
+                                : 'bg-sky-50 border-sky-200 text-slate-800'
+                    ]">
+                        <span class="inline-block px-2 py-0.5 rounded-lg bg-white border border-sky-200 text-sky-700 text-[10px] font-black mr-2">
+                            STAGE {{ currentLevel + 1 }}
+                        </span>
+                        <span>{{ kiboCoachText }}</span>
+                    </div>
                 </div>
-                <span v-if="testStepText" class="text-xs font-black text-amber-300 animate-pulse">
+                <span v-if="testStepText" class="px-3 py-1 rounded-xl bg-amber-100 border border-amber-300 text-xs font-black text-amber-800 animate-pulse">
                     {{ testStepText }}
                 </span>
             </div>
 
-            <!-- Interactive Direct-on-Canvas Circuit Board -->
-            <div class="relative w-full rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <!-- Interactive Bright Blueprint Circuit Canvas -->
+            <div class="relative w-full rounded-2xl bg-[#F0F9FF] border-2 border-sky-200 overflow-hidden">
                 <svg viewBox="0 0 560 220" class="w-full h-auto block" aria-label="Papan Misi Sirkuit">
                     <defs>
-                        <pattern id="missionGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                            <circle cx="2" cy="2" r="1" fill="#1e293b" />
+                        <pattern id="cheerfulMissionGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <circle cx="2" cy="2" r="1.5" fill="#bae6fd" />
                         </pattern>
                     </defs>
-                    <rect width="560" height="220" fill="url(#missionGrid)" />
+                    <rect width="560" height="220" fill="url(#cheerfulMissionGrid)" />
 
                     <!-- Single 1-Input Layout -->
                     <template v-if="mission.diagramType === 'single1in'">
@@ -423,13 +472,13 @@ onUnmounted(() => {
 
                         <g class="cursor-pointer" @click="toggleLiveInput('A')">
                             <rect
-                                x="16" y="82" width="96" height="56" rx="12"
-                                :fill="liveInputs.A === 1 ? '#064e3b' : '#1e293b'"
-                                :stroke="liveInputs.A === 1 ? '#10b981' : '#475569'"
-                                stroke-width="2.5"
+                                x="16" y="82" width="98" height="58" rx="14"
+                                :fill="liveInputs.A === 1 ? '#10b981' : '#ffffff'"
+                                :stroke="liveInputs.A === 1 ? '#047857' : '#94a3b8'"
+                                stroke-width="3.5"
                             />
-                            <text x="64" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">SENSOR A</text>
-                            <text x="64" y="124" text-anchor="middle" font-size="13" font-weight="800" :fill="liveInputs.A === 1 ? '#34d399' : '#e2e8f0'">
+                            <text x="65" y="103" text-anchor="middle" font-size="10" font-weight="800" :fill="liveInputs.A === 1 ? '#ecfdf5' : '#64748b'">SENSOR A</text>
+                            <text x="65" y="125" text-anchor="middle" font-size="12.5" font-weight="900" :fill="liveInputs.A === 1 ? '#ffffff' : '#334155'">
                                 {{ liveInputs.A === 1 ? '1 • TERANG' : '0 • GELAP' }}
                             </text>
                         </g>
@@ -444,19 +493,19 @@ onUnmounted(() => {
                         <path d="M 405 114 L 446 114" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
 
                         <g class="cursor-pointer" @click="toggleLiveInput('A')">
-                            <rect x="14" y="32" width="92" height="44" rx="10" :fill="liveInputs.A === 1 ? '#064e3b' : '#1e293b'" :stroke="liveInputs.A === 1 ? '#10b981' : '#475569'" stroke-width="2.5" />
-                            <text x="60" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">LT 1 (A)</text>
-                            <text x="60" y="67" text-anchor="middle" font-size="13" font-weight="800" :fill="liveInputs.A === 1 ? '#34d399' : '#e2e8f0'">{{ liveInputs.A }}</text>
+                            <rect x="14" y="32" width="92" height="44" rx="12" :fill="liveInputs.A === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.A === 1 ? '#047857' : '#94a3b8'" stroke-width="3" />
+                            <text x="60" y="50" text-anchor="middle" font-size="10" font-weight="800" :fill="liveInputs.A === 1 ? '#ecfdf5' : '#64748b'">LT 1 (A)</text>
+                            <text x="60" y="67" text-anchor="middle" font-size="13" font-weight="900" :fill="liveInputs.A === 1 ? '#ffffff' : '#334155'">{{ liveInputs.A }}</text>
                         </g>
                         <g class="cursor-pointer" @click="toggleLiveInput('B')">
-                            <rect x="14" y="92" width="92" height="44" rx="10" :fill="liveInputs.B === 1 ? '#064e3b' : '#1e293b'" :stroke="liveInputs.B === 1 ? '#10b981' : '#475569'" stroke-width="2.5" />
-                            <text x="60" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">LT 2 (B)</text>
-                            <text x="60" y="127" text-anchor="middle" font-size="13" font-weight="800" :fill="liveInputs.B === 1 ? '#34d399' : '#e2e8f0'">{{ liveInputs.B }}</text>
+                            <rect x="14" y="92" width="92" height="44" rx="12" :fill="liveInputs.B === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.B === 1 ? '#047857' : '#94a3b8'" stroke-width="3" />
+                            <text x="60" y="110" text-anchor="middle" font-size="10" font-weight="800" :fill="liveInputs.B === 1 ? '#ecfdf5' : '#64748b'">LT 2 (B)</text>
+                            <text x="60" y="127" text-anchor="middle" font-size="13" font-weight="900" :fill="liveInputs.B === 1 ? '#ffffff' : '#334155'">{{ liveInputs.B }}</text>
                         </g>
                         <g class="cursor-pointer" @click="toggleLiveInput('C')">
-                            <rect x="14" y="152" width="92" height="44" rx="10" :fill="liveInputs.C === 1 ? '#064e3b' : '#1e293b'" :stroke="liveInputs.C === 1 ? '#10b981' : '#475569'" stroke-width="2.5" />
-                            <text x="60" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">MASTER (C)</text>
-                            <text x="60" y="187" text-anchor="middle" font-size="13" font-weight="800" :fill="liveInputs.C === 1 ? '#34d399' : '#e2e8f0'">{{ liveInputs.C }}</text>
+                            <rect x="14" y="152" width="92" height="44" rx="12" :fill="liveInputs.C === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.C === 1 ? '#047857' : '#94a3b8'" stroke-width="3" />
+                            <text x="60" y="170" text-anchor="middle" font-size="10" font-weight="800" :fill="liveInputs.C === 1 ? '#ecfdf5' : '#64748b'">MASTER (C)</text>
+                            <text x="60" y="187" text-anchor="middle" font-size="13" font-weight="900" :fill="liveInputs.C === 1 ? '#ffffff' : '#334155'">{{ liveInputs.C }}</text>
                         </g>
                     </template>
 
@@ -467,69 +516,69 @@ onUnmounted(() => {
                         <path d="M 310 110 L 430 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
 
                         <g class="cursor-pointer" @click="toggleLiveInput('A')">
-                            <rect x="16" y="42" width="96" height="56" rx="12" :fill="liveInputs.A === 1 ? '#064e3b' : '#1e293b'" :stroke="liveInputs.A === 1 ? '#10b981' : '#475569'" stroke-width="2.5" />
-                            <text x="64" y="63" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">
+                            <rect x="16" y="42" width="98" height="58" rx="14" :fill="liveInputs.A === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.A === 1 ? '#047857' : '#94a3b8'" stroke-width="3.5" />
+                            <text x="65" y="63" text-anchor="middle" font-size="10" font-weight="800" :fill="liveInputs.A === 1 ? '#ecfdf5' : '#64748b'">
                                 {{ mission.id === 0 ? 'KARTU (A)' : 'BAWAH (A)' }}
                             </text>
-                            <text x="64" y="85" text-anchor="middle" font-size="15" font-weight="800" :fill="liveInputs.A === 1 ? '#34d399' : '#e2e8f0'">
+                            <text x="65" y="85" text-anchor="middle" font-size="15" font-weight="900" :fill="liveInputs.A === 1 ? '#ffffff' : '#334155'">
                                 {{ liveInputs.A === 1 ? '1 • ON' : '0 • OFF' }}
                             </text>
                         </g>
                         <g class="cursor-pointer" @click="toggleLiveInput('B')">
-                            <rect x="16" y="122" width="96" height="56" rx="12" :fill="liveInputs.B === 1 ? '#064e3b' : '#1e293b'" :stroke="liveInputs.B === 1 ? '#10b981' : '#475569'" stroke-width="2.5" />
-                            <text x="64" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">
+                            <rect x="16" y="122" width="98" height="58" rx="14" :fill="liveInputs.B === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.B === 1 ? '#047857' : '#94a3b8'" stroke-width="3.5" />
+                            <text x="65" y="143" text-anchor="middle" font-size="10" font-weight="800" :fill="liveInputs.B === 1 ? '#ecfdf5' : '#64748b'">
                                 {{ mission.id === 0 ? 'PIN (B)' : 'ATAS (B)' }}
                             </text>
-                            <text x="64" y="165" text-anchor="middle" font-size="15" font-weight="800" :fill="liveInputs.B === 1 ? '#34d399' : '#e2e8f0'">
+                            <text x="65" y="165" text-anchor="middle" font-size="15" font-weight="900" :fill="liveInputs.B === 1 ? '#ffffff' : '#334155'">
                                 {{ liveInputs.B === 1 ? '1 • ON' : '0 • OFF' }}
                             </text>
                         </g>
                     </template>
 
-                    <!-- Animated Target Objects -->
-                    <!-- 1. Mechanical Sliding Vault Door -->
-                    <g v-if="mission.objectType === 'vault'" transform="translate(432, 50)">
-                        <rect x="0" y="0" width="112" height="118" rx="14" fill="#0f172a" :stroke="liveSignal.y === 1 ? '#10b981' : '#475569'" stroke-width="3" />
-                        <!-- Inner Vault Core (Visible when door slides open!) -->
-                        <circle cx="56" cy="48" r="24" :fill="liveSignal.y === 1 ? '#065f46' : '#1e293b'" />
-                        <path v-if="liveSignal.y === 1" d="M 45 48 L 53 56 L 69 40" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                        <!-- Sliding Steel Door -->
-                        <g :style="{ transform: liveSignal.y === 1 ? 'translateY(-38px) scaleY(0.35)' : 'translateY(0px) scaleY(1)', transformOrigin: '56px 14px', transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)' }">
-                            <rect x="14" y="14" width="84" height="68" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2.5" />
-                            <circle cx="56" cy="48" r="16" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" />
-                            <line x1="46" y1="48" x2="66" y2="48" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
-                            <line x1="56" y1="38" x2="56" y2="58" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+                    <!-- Bright Cartoon Animated Target Objects -->
+                    <!-- 1. Golden Treasure Vault -->
+                    <g v-if="mission.objectType === 'vault'" transform="translate(432, 48)">
+                        <rect x="0" y="0" width="114" height="122" rx="18" fill="#fef3c7" :stroke="liveSignal.y === 1 ? '#10b981' : '#f59e0b'" stroke-width="4" />
+                        <!-- Treasure Gem revealed when unlocked -->
+                        <circle cx="57" cy="48" r="24" :fill="liveSignal.y === 1 ? '#a7f3d0' : '#fde68a'" />
+                        <polygon v-if="liveSignal.y === 1" points="57,30 71,44 57,64 43,44" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" />
+                        <!-- Sliding Golden Vault Door -->
+                        <g :style="{ transform: liveSignal.y === 1 ? 'translateY(-40px) scaleY(0.32)' : 'translateY(0px) scaleY(1)', transformOrigin: '57px 14px', transition: 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)' }">
+                            <rect x="14" y="14" width="86" height="68" rx="12" fill="#fbbf24" stroke="#b45309" stroke-width="3.5" />
+                            <circle cx="57" cy="48" r="16" fill="#fef3c7" stroke="#b45309" stroke-width="3" />
+                            <line x1="47" y1="48" x2="67" y2="48" stroke="#92400e" stroke-width="3" stroke-linecap="round" />
+                            <line x1="57" y1="38" x2="57" y2="58" stroke="#92400e" stroke-width="3" stroke-linecap="round" />
                         </g>
-                        <text x="56" y="102" text-anchor="middle" font-size="11" font-weight="800" :fill="liveSignal.y === 1 ? '#34d399' : '#94a3b8'">
+                        <text x="57" y="106" text-anchor="middle" font-size="11.5" font-weight="900" :fill="liveSignal.y === 1 ? '#047857' : '#92400e'">
                             {{ liveSignal.y === 1 ? 'TERBUKA!' : 'TERKUNCI' }}
                         </text>
                     </g>
 
-                    <!-- 2. Radiant Lamp / Stair Light -->
-                    <g v-else-if="mission.objectType === 'lamp' || mission.objectType === 'stair'" transform="translate(432, 50)">
-                        <polygon v-if="liveSignal.y === 1" points="56,42 10,115 102,115" fill="rgba(250, 204, 21, 0.22)" />
-                        <circle cx="56" cy="48" r="44" :fill="liveSignal.y === 1 ? 'rgba(250, 204, 21, 0.25)' : 'transparent'" />
-                        <rect x="0" y="0" width="112" height="118" rx="14" :fill="liveSignal.y === 1 ? 'rgba(66, 32, 6, 0.65)' : '#0f172a'" :stroke="liveSignal.y === 1 ? '#facc15' : '#475569'" stroke-width="3" />
-                        <circle cx="56" cy="46" r="22" :fill="liveSignal.y === 1 ? '#facc15' : '#1e293b'" :stroke="liveSignal.y === 1 ? '#fef08a' : '#64748b'" stroke-width="2.5" />
-                        <path d="M 48 46 Q 56 36 64 46" fill="none" :stroke="liveSignal.y === 1 ? '#713f12' : '#475569'" stroke-width="2.5" stroke-linecap="round" />
-                        <text x="56" y="102" text-anchor="middle" font-size="11" font-weight="800" :fill="liveSignal.y === 1 ? '#fde047' : '#94a3b8'">
+                    <!-- 2. Cheerful Glowing Lamp / Stair Light -->
+                    <g v-else-if="mission.objectType === 'lamp' || mission.objectType === 'stair'" transform="translate(432, 48)">
+                        <rect x="0" y="0" width="114" height="122" rx="18" :fill="liveSignal.y === 1 ? '#fef9c3' : '#ffffff'" :stroke="liveSignal.y === 1 ? '#eab308' : '#94a3b8'" stroke-width="4" />
+                        <polygon v-if="liveSignal.y === 1" points="57,44 12,102 102,102" fill="rgba(250, 204, 21, 0.38)" />
+                        <circle cx="57" cy="46" r="24" :fill="liveSignal.y === 1 ? '#fde047' : '#e2e8f0'" :stroke="liveSignal.y === 1 ? '#ca8a04' : '#94a3b8'" stroke-width="3.5" />
+                        <path d="M 48 46 Q 57 34 66 46" fill="none" :stroke="liveSignal.y === 1 ? '#a16207' : '#64748b'" stroke-width="3" stroke-linecap="round" />
+                        <rect x="47" y="69" width="20" height="8" rx="3" fill="#64748b" />
+                        <text x="57" y="106" text-anchor="middle" font-size="11.5" font-weight="900" :fill="liveSignal.y === 1 ? '#a16207' : '#64748b'">
                             {{ liveSignal.y === 1 ? 'MENYALA!' : 'PADAM' }}
                         </text>
                     </g>
 
-                    <!-- 3. Pulsing Emergency Alarm -->
-                    <g v-else transform="translate(446, 54)">
-                        <circle v-if="liveSignal.y === 1" cx="48" cy="46" r="42" fill="rgba(244, 63, 94, 0.28)" class="animate-ping" />
-                        <rect x="0" y="0" width="98" height="112" rx="14" :fill="liveSignal.y === 1 ? '#4c0519' : '#0f172a'" :stroke="liveSignal.y === 1 ? '#fb7185' : '#475569'" stroke-width="3" />
-                        <path d="M 32 62 L 32 42 A 16 16 0 0 1 64 42 L 64 62 Z" :fill="liveSignal.y === 1 ? '#f43f5e' : '#1e293b'" :stroke="liveSignal.y === 1 ? '#fda4af' : '#64748b'" stroke-width="2.5" />
-                        <rect x="26" y="62" width="44" height="8" rx="3" fill="#475569" />
-                        <text x="49" y="96" text-anchor="middle" font-size="11" font-weight="800" :fill="liveSignal.y === 1 ? '#fda4af' : '#94a3b8'">
+                    <!-- 3. Bouncy Red Emergency Siren -->
+                    <g v-else transform="translate(446, 52)">
+                        <circle v-if="liveSignal.y === 1" cx="49" cy="46" r="44" fill="rgba(244, 63, 94, 0.25)" class="animate-ping" />
+                        <rect x="0" y="0" width="98" height="114" rx="18" :fill="liveSignal.y === 1 ? '#ffe4e6' : '#ffffff'" :stroke="liveSignal.y === 1 ? '#f43f5e' : '#94a3b8'" stroke-width="4" />
+                        <path d="M 32 64 L 32 42 A 17 17 0 0 1 66 42 L 66 64 Z" :fill="liveSignal.y === 1 ? '#f43f5e' : '#e2e8f0'" :stroke="liveSignal.y === 1 ? '#be123c' : '#94a3b8'" stroke-width="3.5" />
+                        <rect x="25" y="64" width="48" height="9" rx="4" fill="#64748b" />
+                        <text x="49" y="98" text-anchor="middle" font-size="11.5" font-weight="900" :fill="liveSignal.y === 1 ? '#be123c' : '#64748b'">
                             {{ liveSignal.y === 1 ? 'SIRINE ON!' : 'DIAM' }}
                         </text>
                     </g>
                 </svg>
 
-                <!-- Direct-on-Canvas Drop Sockets with Real Gate SVG Icon -->
+                <!-- Interactive Circuit Sockets with Color-Coded Placed Chip -->
                 <div
                     v-for="slot in mission.slots"
                     :key="slot.id"
@@ -537,47 +586,28 @@ onUnmounted(() => {
                     @click="onSocketTap(slot.id)"
                     :style="{ left: `${slot.xPct}%`, top: `${slot.yPct}%` }"
                     :class="[
-                        'absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 min-w-[64px] sm:min-w-[92px] min-h-[46px] sm:min-h-[60px] flex flex-col items-center justify-center text-center cursor-pointer transition shadow-lg',
-                        verifyStatus === 'success'
-                            ? 'border-emerald-400 bg-emerald-950/95 text-emerald-300 border-solid'
-                            : verifyStatus === 'error'
-                                ? 'border-rose-400 bg-rose-950/95 text-rose-200 border-solid'
-                                : dragState.hoverSlotId === slot.id
-                                    ? 'border-emerald-400 bg-[#1e3a5f] text-white scale-110 border-solid'
-                                    : slotValues[slot.id]
-                                        ? 'border-sky-400 bg-[#1e3a5f] text-white border-solid'
-                                        : selectedChip
-                                            ? 'border-amber-300 bg-slate-900/95 text-amber-200 border-dashed animate-pulse'
-                                            : 'border-slate-500 bg-slate-900/90 text-slate-300 border-dashed hover:border-sky-400'
+                        'absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 px-2 py-1 sm:px-3 sm:py-1.5 min-w-[68px] sm:min-w-[94px] min-h-[48px] sm:min-h-[60px] flex flex-col items-center justify-center text-center cursor-pointer transition shadow-md',
+                        slotValues[slot.id]
+                            ? GATE_STYLES[slotValues[slot.id]].chip
+                            : dragState.hoverSlotId === slot.id
+                                ? 'border-emerald-500 bg-emerald-100 text-emerald-800 scale-110 border-solid'
+                                : selectedChip
+                                    ? 'border-amber-500 bg-amber-100 text-amber-900 border-dashed animate-pulse'
+                                    : 'border-sky-400 bg-white/95 text-sky-700 border-dashed hover:border-sky-600'
                     ]"
                 >
                     <template v-if="slotValues[slot.id]">
-                        <svg class="w-6 h-4 sm:w-7 sm:h-5 mb-0.5" viewBox="0 0 40 24" fill="none">
-                            <path v-if="slotValues[slot.id] === 'AND'" d="M8 4h11a8 8 0 010 16H8V4z" stroke="currentColor" stroke-width="2.5" />
-                            <path v-else-if="slotValues[slot.id] === 'OR'" d="M8 4q5 8 0 16 14 0 22-8-8-8-22-8z" stroke="currentColor" stroke-width="2.5" />
-                            <g v-else-if="slotValues[slot.id] === 'NOT'">
-                                <polygon points="8,4 8,20 26,12" stroke="currentColor" stroke-width="2.5" />
-                                <circle cx="30" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
-                            </g>
-                            <g v-else-if="slotValues[slot.id] === 'NAND'">
-                                <path d="M6 4h10a8 8 0 010 16H6V4z" stroke="currentColor" stroke-width="2.5" />
-                                <circle cx="29" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
-                            </g>
-                            <g v-else>
-                                <path d="M5 4q4 8 0 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                                <path d="M10 4q5 8 0 16 13 0 21-8-8-8-21-8z" stroke="currentColor" stroke-width="2.5" />
-                            </g>
-                        </svg>
+                        <GateIcon :gate="slotValues[slot.id]" size-class="w-6 h-4 sm:w-7 sm:h-5 mb-0.5" />
                         <strong class="text-[11px] sm:text-xs font-black tracking-wide">{{ slotValues[slot.id] }}</strong>
                     </template>
                     <template v-else>
-                        <span class="text-[9px] font-bold uppercase opacity-75">{{ slot.label }}</span>
-                        <strong class="text-[10px] sm:text-xs font-extrabold">PASANG</strong>
+                        <span class="text-[9px] font-black uppercase opacity-75">{{ slot.label }}</span>
+                        <strong class="text-[10px] sm:text-xs font-black">PASANG</strong>
                     </template>
                 </div>
             </div>
 
-            <!-- Component Chip Dock (With Real IEEE SVG Icons!) + Verify Button -->
+            <!-- Tactile Toy Chip Tray + Verify Arcade Button -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div class="flex flex-wrap items-center gap-2">
                     <button
@@ -587,28 +617,12 @@ onUnmounted(() => {
                         @pointerdown="onChipPointerDown($event, gate)"
                         :style="{ touchAction: 'none' }"
                         :class="[
-                            'px-3 py-2 rounded-xl border text-xs font-extrabold cursor-grab active:cursor-grabbing transition min-h-[48px] flex items-center gap-2',
-                            selectedChip === gate
-                                ? 'bg-amber-400 text-slate-950 border-amber-300 ring-2 ring-amber-300/40 scale-105'
-                                : 'bg-slate-800 text-white border-slate-700 hover:border-sky-400 hover:bg-slate-700'
+                            'px-3.5 py-2 rounded-2xl border-2 text-xs font-black cursor-grab active:cursor-grabbing transition min-h-[48px] flex items-center gap-2 shadow-xs',
+                            GATE_STYLES[gate].chip,
+                            selectedChip === gate ? 'ring-4 ring-amber-300 scale-105' : ''
                         ]"
                     >
-                        <svg class="w-6 h-4 shrink-0" viewBox="0 0 40 24" fill="none">
-                            <path v-if="gate === 'AND'" d="M8 4h11a8 8 0 010 16H8V4z" stroke="currentColor" stroke-width="2.5" />
-                            <path v-else-if="gate === 'OR'" d="M8 4q5 8 0 16 14 0 22-8-8-8-22-8z" stroke="currentColor" stroke-width="2.5" />
-                            <g v-else-if="gate === 'NOT'">
-                                <polygon points="8,4 8,20 26,12" stroke="currentColor" stroke-width="2.5" />
-                                <circle cx="30" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
-                            </g>
-                            <g v-else-if="gate === 'NAND'">
-                                <path d="M6 4h10a8 8 0 010 16H6V4z" stroke="currentColor" stroke-width="2.5" />
-                                <circle cx="29" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
-                            </g>
-                            <g v-else>
-                                <path d="M5 4q4 8 0 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                                <path d="M10 4q5 8 0 16 13 0 21-8-8-8-21-8z" stroke="currentColor" stroke-width="2.5" />
-                            </g>
-                        </svg>
+                        <GateIcon :gate="gate" size-class="w-6 h-4 shrink-0" />
                         <span>{{ gate }}</span>
                     </button>
                 </div>
@@ -618,32 +632,23 @@ onUnmounted(() => {
                         type="button"
                         :disabled="verifyStatus === 'testing'"
                         @click="verifyMission"
-                        class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer disabled:opacity-60 min-h-[46px]"
+                        class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white border-2 border-emerald-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm font-black transition cursor-pointer disabled:opacity-60 min-h-[48px]"
                     >
-                        {{ verifyStatus === 'testing' ? 'MENGUJI...' : 'UJI MISI ▶' }}
+                        {{ verifyStatus === 'testing' ? 'MENGUJI...' : 'UJI SIRKUIT ▶' }}
                     </button>
                     <button
                         v-if="verifyStatus === 'success'"
                         type="button"
                         @click="nextMission"
-                        class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer min-h-[46px]"
+                        class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm font-black transition cursor-pointer min-h-[48px]"
                     >
-                        {{ currentLevel < MISSIONS.length - 1 ? 'STAGE BERIKUTNYA →' : 'LAWAN BOSS →' }}
+                        {{ currentLevel < MISSIONS.length - 1 ? 'LANJUT STAGE →' : 'LAWAN BOSS →' }}
                     </button>
                 </div>
             </div>
 
-            <!-- Compact Status Strip -->
-            <div v-if="feedbackMessage" :class="[
-                'rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold border flex items-center justify-between gap-2',
-                verifyStatus === 'success'
-                    ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
-                    : 'bg-rose-950/70 border-rose-500/50 text-rose-300'
-            ]">
-                <span>{{ feedbackMessage }}</span>
-            </div>
-            <div v-else class="text-[11px] text-slate-400">
-                Seret chip ke soket (atau ketuk chip lalu ketuk soket). Ketuk saklar A/B untuk uji manual.
+            <div class="text-[11px] font-bold text-slate-500">
+                Tips: Seret chip berwarna ke soket (atau ketuk chip lalu ketuk soket). Ketuk saklar A/B untuk mencoba manual!
             </div>
         </div>
 
@@ -655,13 +660,17 @@ onUnmounted(() => {
                     position: 'fixed',
                     left: `${dragState.x}px`,
                     top: `${dragState.y}px`,
-                    transform: 'translate(-50%, -50%) scale(1.1)',
+                    transform: 'translate(-50%, -50%) scale(1.12)',
                     pointerEvents: 'none',
                     zIndex: 9999,
                 }"
-                class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-sm font-black shadow-2xl border-2 border-white"
+                :class="[
+                    'px-4 py-2 rounded-2xl text-sm font-black shadow-2xl border-2 flex items-center gap-2',
+                    GATE_STYLES[dragState.gate]?.chip || 'bg-amber-400 text-slate-900'
+                ]"
             >
-                {{ dragState.gate }}
+                <GateIcon v-if="dragState.gate" :gate="dragState.gate" size-class="w-6 h-4" />
+                <span>{{ dragState.gate }}</span>
             </div>
         </Teleport>
     </div>
@@ -670,21 +679,21 @@ onUnmounted(() => {
 <style scoped>
 .m-wire {
     fill: none;
-    stroke: #334155;
-    stroke-width: 4.5;
+    stroke: #cbd5e1;
+    stroke-width: 5.5;
     stroke-linecap: round;
     transition: stroke 0.2s ease;
 }
 
 .m-wire.is-high {
     stroke: #10b981;
-    stroke-dasharray: 10 6;
-    animation: mFlow 0.75s linear infinite;
+    stroke-dasharray: 12 7;
+    animation: mFlow 0.7s linear infinite;
 }
 
 @keyframes mFlow {
     from {
-        stroke-dashoffset: 32;
+        stroke-dashoffset: 38;
     }
     to {
         stroke-dashoffset: 0;

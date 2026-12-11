@@ -1,9 +1,11 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import LogicGateLab from '@/Components/Modules/LogicGateLab.vue';
 import LogicGateMissions from '@/Components/Modules/LogicGateMissions.vue';
 import ModuleQuizRunner from '@/Components/Modules/ModuleQuizRunner.vue';
+import LogicMascot from '@/Components/Modules/LogicMascot.vue';
+import { useGameAudio } from '@/composables/useGameAudio';
 import { Head, Link } from '@inertiajs/vue3';
 import axios from 'axios';
 
@@ -35,12 +37,37 @@ const props = defineProps({
     },
 });
 
-// Full-screen game state: 'map' (Peta Misi) | 'lab' | 'missions' | 'quiz'
-const activeScreen = ref('map');
+const activeScreen = ref('map'); // 'map' | 'lab' | 'missions' | 'quiz'
 const missionInitialLevel = ref(0);
 const showRppModal = ref(false);
 const showMonitoringModal = ref(false);
-const soundEnabled = ref(true);
+
+const {
+    musicEnabled,
+    sfxEnabled,
+    audioUnlocked,
+    toggleMusic,
+    toggleSfx,
+    setBgmTrack,
+    playSfx,
+    unlockAudio,
+    attachAutoUnlock,
+} = useGameAudio();
+
+let detachUnlock = null;
+
+onMounted(() => {
+    detachUnlock = attachAutoUnlock();
+    unlockAudio();
+});
+
+onUnmounted(() => {
+    if (detachUnlock) detachUnlock();
+});
+
+watch(activeScreen, (screen) => {
+    setBgmTrack(screen === 'quiz' ? 'boss' : 'adventure');
+});
 
 const localProgress = ref({
     explored_gates: [...(props.progress?.explored_gates || ['AND'])],
@@ -49,59 +76,6 @@ const localProgress = ref({
     is_passed: Boolean(props.progress?.is_passed),
 });
 const localAttempts = ref([...(props.attempts || [])]);
-
-let audioCtx = null;
-const getAudioCtx = () => {
-    if (typeof window === 'undefined') return null;
-    if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-};
-
-const playTone = (type) => {
-    if (!soundEnabled.value) return;
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    if (type === 'click') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(540, now);
-        osc.frequency.exponentialRampToValueAtTime(360, now + 0.05);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        osc.start(now);
-        osc.stop(now + 0.06);
-    } else if (type === 'success') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.08);
-        osc.frequency.setValueAtTime(783.99, now + 0.16);
-        osc.frequency.setValueAtTime(1046.5, now + 0.24);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        osc.start(now);
-        osc.stop(now + 0.36);
-    } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(210, now);
-        osc.frequency.linearRampToValueAtTime(140, now + 0.18);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.start(now);
-        osc.stop(now + 0.2);
-    }
-};
 
 const totalXp = computed(() => {
     const labXp = localProgress.value.explored_gates.length * 20;
@@ -123,34 +97,60 @@ const nextMissionIndex = computed(() => {
     return 0;
 });
 
+const kiboGreeting = computed(() => {
+    const doneCount = localProgress.value.completed_missions.length;
+    if (localProgress.value.is_passed) {
+        return 'Hebat! Semua sirkuit menyala & Prof. Konslet sudah kalah!';
+    }
+    if (doneCount === 4) {
+        return 'Semua misi beres! Saatnya tantang Prof. Konslet di Kastil Boss!';
+    }
+    if (doneCount > 0) {
+        return `Keren! ${doneCount}/4 sirkuit aktif. Ayo lanjut ke Stage ${nextMissionIndex.value + 1}!`;
+    }
+    return 'Hai! Aku Kibo. Ayo rangkai gerbang logika biar semua alat menyala!';
+});
+
 const stageCards = computed(() => [
     {
         id: 0,
         code: 'STAGE 1',
-        title: 'Kunci Brankas',
+        title: 'Brankas Emas',
         tag: 'AND',
+        color: 'emerald',
+        icon: 'vault',
         done: localProgress.value.completed_missions.includes(0),
+        isNext: nextMissionIndex.value === 0 && !localProgress.value.completed_missions.includes(0),
     },
     {
         id: 1,
         code: 'STAGE 2',
-        title: 'Lampu Sensor',
+        title: 'Lampu Taman',
         tag: 'NOT',
+        color: 'orange',
+        icon: 'lamp',
         done: localProgress.value.completed_missions.includes(1),
+        isNext: nextMissionIndex.value === 1 && !localProgress.value.completed_missions.includes(1),
     },
     {
         id: 2,
         code: 'STAGE 3',
-        title: 'Alarm Darurat',
+        title: 'Menara Alarm',
         tag: 'OR + AND',
+        color: 'rose',
+        icon: 'alarm',
         done: localProgress.value.completed_missions.includes(2),
+        isNext: nextMissionIndex.value === 2 && !localProgress.value.completed_missions.includes(2),
     },
     {
         id: 3,
         code: 'STAGE 4',
-        title: 'Saklar Tangga',
+        title: 'Lampu Tangga',
         tag: 'XOR',
+        color: 'amber',
+        icon: 'stair',
         done: localProgress.value.completed_missions.includes(3),
+        isNext: nextMissionIndex.value === 3 && !localProgress.value.completed_missions.includes(3),
     },
 ]);
 
@@ -192,7 +192,8 @@ const handleQuizSubmitted = (payload) => {
 };
 
 const openScreen = (screen, missionIdx = null) => {
-    playTone('click');
+    unlockAudio();
+    playSfx('click');
     if (missionIdx !== null) {
         missionInitialLevel.value = missionIdx;
     }
@@ -207,18 +208,37 @@ const openScreen = (screen, missionIdx = null) => {
     <Head :title="`LogicLab Game - ${module.subject_name}`" />
 
     <AuthenticatedLayout>
-        <div class="min-h-dvh bg-slate-950 text-slate-100 flex flex-col">
-            <!-- SLIM FULL-SCREEN GAME TOP BAR (Replaces Website Navbar!) -->
-            <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="relative min-h-dvh bg-gradient-to-b from-[#DFF2FF] via-[#F2FAFF] to-[#E9F9F0] text-slate-800 flex flex-col overflow-x-clip">
+            <!-- Soft Cartoon Sky Clouds Backdrop -->
+            <div class="pointer-events-none fixed inset-x-0 top-14 z-0 overflow-hidden opacity-75" aria-hidden="true">
+                <svg class="w-full h-36" viewBox="0 0 1200 140" preserveAspectRatio="none" fill="none">
+                    <g class="cloud-slow">
+                        <ellipse cx="140" cy="48" rx="52" ry="22" fill="#ffffff" />
+                        <ellipse cx="170" cy="40" rx="36" ry="22" fill="#ffffff" />
+                        <ellipse cx="115" cy="50" rx="30" ry="18" fill="#ffffff" />
+                    </g>
+                    <g class="cloud-med">
+                        <ellipse cx="640" cy="34" rx="56" ry="20" fill="#ffffff" />
+                        <ellipse cx="672" cy="28" rx="38" ry="20" fill="#ffffff" />
+                    </g>
+                    <g class="cloud-slow">
+                        <ellipse cx="1040" cy="54" rx="48" ry="20" fill="#ffffff" />
+                        <ellipse cx="1065" cy="44" rx="32" ry="18" fill="#ffffff" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- CHEERFUL TOP GAME HUD -->
+            <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-xs">
                 <div class="max-w-5xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-                    <!-- Left: Exit / Back to Map -->
                     <div class="flex items-center gap-2 min-w-0">
                         <Link
                             v-if="activeScreen === 'map'"
                             :href="route('bank_soal.index')"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition shrink-0"
+                            @click="playSfx('click')"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-xs font-extrabold transition shrink-0"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                             <span>Keluar</span>
@@ -227,53 +247,86 @@ const openScreen = (screen, missionIdx = null) => {
                             v-else
                             type="button"
                             @click="openScreen('map')"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition shrink-0 cursor-pointer"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-800 text-xs font-extrabold transition shrink-0 cursor-pointer"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                             <span>Peta</span>
                         </button>
 
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                            <span class="text-sm font-black tracking-wide text-white truncate">LOGICLAB</span>
+                            <span class="hidden sm:flex w-7 h-7 rounded-xl bg-sky-500 text-white items-center justify-center font-black text-xs border-b-2 border-sky-700 shrink-0">
+                                L
+                            </span>
+                            <span class="text-sm sm:text-base font-black tracking-wide text-sky-900 truncate">
+                                LOGICLAB
+                            </span>
                         </div>
                     </div>
 
-                    <!-- Right: Game HUD Stats & Compact Tools -->
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] sm:text-xs font-black">
+                        <span class="px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black">
                             ★ {{ totalStars }}/15
                         </span>
-                        <span class="px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[11px] sm:text-xs font-black">
+                        <span class="px-2.5 py-1 rounded-xl bg-indigo-100 border-2 border-indigo-300 text-indigo-800 text-[11px] sm:text-xs font-black">
                             {{ totalXp }} XP
                         </span>
+
+                        <!-- Music Toggle (with animated bars!) -->
                         <button
                             type="button"
-                            @click="soundEnabled = !soundEnabled"
-                            class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold hover:bg-slate-700 cursor-pointer"
-                            :title="soundEnabled ? 'Matikan Suara' : 'Nyalakan Suara'"
+                            @click="toggleMusic"
+                            :class="[
+                                'px-2.5 py-1.5 rounded-xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer',
+                                musicEnabled
+                                    ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                                    : 'bg-slate-100 border-slate-300 text-slate-500'
+                            ]"
+                            :title="musicEnabled ? 'Matikan Musik' : 'Putar Musik'"
                         >
-                            <svg v-if="soundEnabled" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+                            <span v-if="musicEnabled" class="flex items-end gap-0.5 h-3">
+                                <span class="w-0.5 bg-emerald-600 rounded-full eq-bar-1"></span>
+                                <span class="w-0.5 bg-emerald-600 rounded-full eq-bar-2"></span>
+                                <span class="w-0.5 bg-emerald-600 rounded-full eq-bar-3"></span>
+                            </span>
+                            <svg v-else class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2zm12-3c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z" />
                             </svg>
-                            <svg v-else class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
-                            </svg>
+                            <span class="hidden sm:inline">Musik</span>
                         </button>
+
+                        <!-- SFX Toggle -->
                         <button
                             type="button"
-                            @click="showRppModal = true"
-                            class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold hover:bg-slate-700 cursor-pointer"
+                            @click="toggleSfx"
+                            :class="[
+                                'px-2 py-1.5 rounded-xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-[11px] font-black flex items-center gap-1 transition cursor-pointer',
+                                sfxEnabled
+                                    ? 'bg-sky-100 border-sky-300 text-sky-800'
+                                    : 'bg-slate-100 border-slate-300 text-slate-500'
+                            ]"
+                            :title="sfxEnabled ? 'Matikan Efek Suara' : 'Nyalakan Efek Suara'"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path v-if="sfxEnabled" stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+                                <path v-else stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+                            </svg>
+                            <span class="hidden md:inline">SFX</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="playSfx('click'); showRppModal = true"
+                            class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-[11px] font-extrabold cursor-pointer"
                         >
                             RPP
                         </button>
                         <button
                             v-if="$page.props.auth.user.role === 'TUTOR' || $page.props.auth.user.role === 'ADMIN'"
                             type="button"
-                            @click="showMonitoringModal = true"
-                            class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/25 cursor-pointer"
+                            @click="playSfx('click'); showMonitoringModal = true"
+                            class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-[11px] font-black cursor-pointer"
                         >
                             Siswa
                         </button>
@@ -281,167 +334,225 @@ const openScreen = (screen, missionIdx = null) => {
                 </div>
             </header>
 
-            <!-- GAME STAGE AREA -->
-            <div class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
-                <!-- SCREEN 1: PETA MISI / GAME LOBBY -->
+            <!-- Friendly Sound Unlock Banner if browser blocked initial autoplay -->
+            <div v-if="musicEnabled && !audioUnlocked" class="relative z-20 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3">
+                <button
+                    type="button"
+                    @click="unlockAudio(); playSfx('win')"
+                    class="w-full rounded-2xl bg-amber-300 hover:bg-amber-200 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 px-4 py-2 text-xs font-black text-slate-900 flex items-center justify-center gap-2 cursor-pointer transition shadow-sm"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z" />
+                    </svg>
+                    <span>Ketuk di sini untuk mengaktifkan Musik & Efek Suara Game</span>
+                </button>
+            </div>
+
+            <!-- MAIN GAME STAGE -->
+            <div class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+                <!-- SCREEN 1: PETA PETUALANGAN LOGICLAB -->
                 <div v-if="activeScreen === 'map'" class="space-y-5">
-                    <!-- Hero Arena Card -->
-                    <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-[#16273d] to-slate-900 p-5 sm:p-7">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                            <div class="space-y-2 max-w-xl">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
-                                    Misi Sistem Digital • Kelas X
-                                </span>
-                                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                                    Aktifkan Seluruh Sirkuit!
+                    <!-- Sunny Workshop Welcome Card with Kibo Mascot -->
+                    <div class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6">
+                        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                            <div class="shrink-0 bg-sky-50 rounded-3xl border-2 border-sky-200 p-3">
+                                <LogicMascot
+                                    variant="kibo"
+                                    :mood="localProgress.completed_missions.length === 4 ? 'happy' : 'idle'"
+                                    size-class="w-24 h-24 sm:w-28 sm:h-28"
+                                />
+                            </div>
+
+                            <div class="flex-1 text-center sm:text-left space-y-2.5">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-black uppercase tracking-wide">
+                                    Bengkel Sirkuit • Informatika {{ module.grade_level }}
+                                </div>
+                                <h1 class="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
+                                    {{ kiboGreeting }}
                                 </h1>
-                                <p class="text-xs sm:text-sm text-slate-300">
-                                    Rangkai gerbang logika, nyalakan sistem keamanan, dan kalahkan Boss Sirkuit.
-                                </p>
-                                <div class="flex flex-wrap gap-2.5 pt-2">
+
+                                <!-- Toy Progress Bar -->
+                                <div class="max-w-md mx-auto sm:mx-0">
+                                    <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-500 mb-1">
+                                        <span>Progres Petualangan</span>
+                                        <span class="text-emerald-600">{{ localProgress.completed_missions.length }}/4 Sirkuit</span>
+                                    </div>
+                                    <div class="w-full h-3.5 rounded-full bg-sky-100 border border-sky-200 overflow-hidden p-0.5">
+                                        <div
+                                            class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500"
+                                            :style="{ width: `${Math.max(8, (localProgress.completed_missions.length / 4) * 100)}%` }"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
                                     <button
                                         type="button"
                                         @click="openScreen('missions', nextMissionIndex)"
-                                        class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black tracking-wide transition cursor-pointer shadow-lg shadow-emerald-500/20"
+                                        class="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-black tracking-wide transition cursor-pointer shadow-sm"
                                     >
-                                        {{ localProgress.completed_missions.length < 4 ? `MAIN STAGE ${nextMissionIndex + 1} ▶` : 'ULANGI MISI ▶' }}
+                                        {{ localProgress.completed_missions.length < 4 ? `MAIN STAGE ${nextMissionIndex + 1} ▶` : 'ULANGI STAGE ▶' }}
                                     </button>
                                     <button
                                         type="button"
                                         @click="openScreen('lab')"
-                                        class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer"
+                                        class="px-4 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-xs sm:text-sm font-black transition cursor-pointer"
                                     >
-                                        Lab Uji Bebas ({{ localProgress.explored_gates.length }}/5)
+                                        Lab Uji Coba ({{ localProgress.explored_gates.length }}/5)
                                     </button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <!-- Mini Animated Core Graphic -->
-                            <div class="shrink-0 self-center sm:self-auto">
-                                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-slate-950/90 border border-sky-500/30 flex flex-col items-center justify-center gap-1.5 shadow-xl">
-                                    <svg class="w-14 h-14 text-emerald-400" viewBox="0 0 64 64" fill="none">
-                                        <path d="M6 22h14M6 42h14M44 32h14" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-                                        <path d="M20 14h12a18 18 0 0 1 0 36H20V14z" fill="#064e3b" stroke="#10b981" stroke-width="3.5"/>
-                                        <circle cx="33" cy="32" r="4" fill="#34d399"/>
-                                    </svg>
-                                    <span class="text-[11px] font-extrabold text-slate-300">
-                                        {{ localProgress.completed_missions.length }}/4 MISI
+                    <!-- Winding Adventure Stage Island Path -->
+                    <div class="rounded-3xl bg-white/90 border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-sm sm:text-base font-black text-slate-800">
+                                Peta Misi Petualangan
+                            </h2>
+                            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">
+                                Ketuk stasiun untuk mulai
+                            </span>
+                        </div>
+
+                        <div class="relative">
+                            <!-- Dashed Winding Connector behind cards (Desktop) -->
+                            <svg class="hidden lg:block pointer-events-none absolute inset-x-10 top-1/2 -translate-y-1/2 h-16 w-[calc(100%-5rem)] z-0" viewBox="0 0 800 60" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M20 35 Q150 5 270 35 T520 35 T780 35" stroke="#93C5FD" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round" />
+                            </svg>
+
+                            <div class="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                                <button
+                                    v-for="st in stageCards"
+                                    :key="st.id"
+                                    type="button"
+                                    @click="openScreen('missions', st.id)"
+                                    :class="[
+                                        'relative text-left rounded-2xl border-2 border-b-4 p-3.5 sm:p-4 transition cursor-pointer flex flex-col justify-between gap-3 min-h-[155px] active:translate-y-0.5 active:border-b-2 group',
+                                        st.done
+                                            ? 'bg-emerald-50 border-emerald-400 hover:bg-emerald-100/70'
+                                            : st.isNext
+                                                ? 'bg-amber-50 border-amber-400 ring-4 ring-amber-300/40 hover:bg-amber-100/60'
+                                                : 'bg-white border-sky-200 hover:border-sky-400 hover:bg-sky-50/50'
+                                    ]"
+                                >
+                                    <!-- Bouncing Play Marker on Next Stage -->
+                                    <span
+                                        v-if="st.isNext"
+                                        class="absolute -top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400 border-2 border-amber-600 text-slate-900 text-[10px] font-black animate-bounce shadow-xs"
+                                    >
+                                        MAIN!
                                     </span>
-                                </div>
+
+                                    <div class="flex items-center justify-between gap-1">
+                                        <span :class="[
+                                            'px-2 py-0.5 rounded-lg text-[10px] font-black',
+                                            st.done ? 'bg-emerald-500 text-white' : 'bg-sky-100 text-sky-800'
+                                        ]">
+                                            {{ st.code }}
+                                        </span>
+                                        <span :class="['text-xs font-black tracking-widest', st.done ? 'text-amber-500' : 'text-slate-300']">
+                                            ★★★
+                                        </span>
+                                    </div>
+
+                                    <!-- Cute Illustrated Station Icon -->
+                                    <div class="flex items-center justify-center py-1">
+                                        <!-- Vault Icon -->
+                                        <svg v-if="st.icon === 'vault'" class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                            <rect x="10" y="12" width="44" height="40" rx="8" fill="#FBBF24" stroke="#B45309" stroke-width="3.5" />
+                                            <rect x="16" y="18" width="32" height="28" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5" />
+                                            <circle cx="32" cy="32" r="8" fill="#F59E0B" stroke="#92400E" stroke-width="2.5" />
+                                            <path d="M28 32h8M32 28v8" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" />
+                                        </svg>
+                                        <!-- Lamp Icon -->
+                                        <svg v-else-if="st.icon === 'lamp'" class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                            <circle cx="32" cy="26" r="16" fill="#FDE047" stroke="#CA8A04" stroke-width="3.5" />
+                                            <path d="M26 42h12l-2 10h-8l-2-10z" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
+                                            <path d="M27 26q5-8 10 0" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                                        </svg>
+                                        <!-- Alarm Icon -->
+                                        <svg v-else-if="st.icon === 'alarm'" class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                            <path d="M20 44V28a12 12 0 0124 0v16H20z" fill="#FB7185" stroke="#BE123C" stroke-width="3.5" />
+                                            <rect x="14" y="44" width="36" height="8" rx="4" fill="#64748B" stroke="#334155" stroke-width="2.5" />
+                                            <path d="M12 24l6 4M52 24l-6 4M32 8v6" stroke="#F43F5E" stroke-width="3" stroke-linecap="round" />
+                                        </svg>
+                                        <!-- Stair House Icon -->
+                                        <svg v-else class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                            <path d="M12 48h14V36h14V24h14v24H12z" fill="#38BDF8" stroke="#0369A1" stroke-width="3.5" stroke-linejoin="round" />
+                                            <circle cx="32" cy="14" r="6" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5" />
+                                        </svg>
+                                    </div>
+
+                                    <div>
+                                        <div class="text-sm font-black text-slate-900 group-hover:text-sky-700 transition">
+                                            {{ st.title }}
+                                        </div>
+                                        <div class="text-[11px] font-bold text-slate-500">
+                                            Chip: {{ st.tag }}
+                                        </div>
+                                    </div>
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Stage Campaign Grid -->
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                                Peta Level Misi Sirkuit
-                            </h2>
-                            <span class="text-xs text-slate-400">Ketuk stage untuk bermain</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                            <button
-                                v-for="st in stageCards"
-                                :key="st.id"
-                                type="button"
-                                @click="openScreen('missions', st.id)"
-                                :class="[
-                                    'text-left rounded-2xl border p-4 transition cursor-pointer flex flex-col justify-between gap-3 min-h-[132px] group',
-                                    st.done
-                                        ? 'bg-emerald-950/40 border-emerald-500/40 hover:border-emerald-400'
-                                        : 'bg-slate-900 border-slate-800 hover:border-sky-400'
-                                ]"
-                            >
-                                <div class="flex items-center justify-between gap-2">
-                                    <span :class="[
-                                        'px-2 py-0.5 rounded-md text-[10px] font-black',
-                                        st.done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-sky-300'
-                                    ]">
-                                        {{ st.code }}
-                                    </span>
-                                    <span :class="['text-xs font-black tracking-widest', st.done ? 'text-amber-300' : 'text-slate-700']">
-                                        ★★★
-                                    </span>
-                                </div>
-                                <div>
-                                    <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-sky-300 transition">
-                                        {{ st.title }}
-                                    </div>
-                                    <div class="text-[11px] font-semibold text-slate-400 mt-0.5">
-                                        Gerbang: {{ st.tag }}
-                                    </div>
-                                </div>
-                                <div class="text-[11px] font-bold" :class="st.done ? 'text-emerald-400' : 'text-sky-400'">
-                                    {{ st.done ? 'Selesai • Main Lagi →' : 'Mulai Misi →' }}
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Final Boss Card -->
+                    <!-- Playful Boss Battle Banner -->
                     <button
                         type="button"
                         @click="openScreen('quiz')"
-                        :class="[
-                            'w-full text-left rounded-2xl border p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4',
-                            localProgress.is_passed
-                                ? 'bg-emerald-950/35 border-emerald-500/40 hover:border-emerald-400'
-                                : 'bg-gradient-to-r from-slate-900 to-[#251b38] border-rose-500/30 hover:border-rose-400'
-                        ]"
+                        class="w-full text-left rounded-3xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 border-2 border-rose-700 border-b-4 active:border-b-2 active:translate-y-0.5 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
                     >
                         <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
-                                <svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3 5h5l-4 4 1.5 6L12 14l-5.5 3L8 11 4 7h5l3-5z" />
-                                </svg>
+                            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0 p-1">
+                                <LogicMascot variant="boss" mood="idle" size-class="w-14 h-14" />
                             </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase">
-                                        FINAL BOSS
+                            <div class="text-white">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white text-rose-600 text-[10px] font-black uppercase">
+                                        BOSS BATTLE
                                     </span>
-                                    <span v-if="localProgress.best_score !== null" class="text-xs font-bold text-amber-300">
+                                    <span v-if="localProgress.best_score !== null" class="px-2.5 py-0.5 rounded-full bg-black/20 text-amber-100 text-[11px] font-black">
                                         Skor Terbaik: {{ localProgress.best_score }}
                                     </span>
                                 </div>
-                                <h3 class="text-base sm:text-lg font-black text-white mt-0.5">
-                                    Tantangan Boss Sirkuit (Evaluasi Akhir)
+                                <h3 class="text-base sm:text-lg font-black mt-1">
+                                    Tantang Prof. Konslet di Kastil Boss!
                                 </h3>
-                                <p class="text-xs text-slate-300">
-                                    Uji ketangkasan logikamu untuk mengalahkan Boss dan meraih Rank S!
+                                <p class="text-xs text-rose-50 font-semibold">
+                                    Jawab tantangan logika, kumpulkan combo, dan raih Rank S!
                                 </p>
                             </div>
                         </div>
-                        <span class="px-4 py-2.5 rounded-xl bg-rose-500 text-white text-xs font-black shrink-0 text-center">
-                            {{ localProgress.is_passed ? 'Tantang Lagi →' : 'Lawan Boss →' }}
+                        <span class="px-5 py-3 rounded-2xl bg-white text-rose-600 border-b-4 border-rose-200 text-xs sm:text-sm font-black shrink-0 text-center">
+                            {{ localProgress.is_passed ? 'Tantang Lagi ▶' : 'Lawan Boss ▶' }}
                         </span>
                     </button>
                 </div>
 
-                <!-- SCREEN 2: LAB SIRKUIT (SANDBOX) -->
+                <!-- SCREEN 2: LAB SIRKUIT CERIA -->
                 <div v-else-if="activeScreen === 'lab'">
                     <LogicGateLab
                         :explored-gates="localProgress.explored_gates"
                         @gate-explored="handleGateExplored"
-                        @play-tone="playTone"
+                        @play-tone="playSfx"
                         @start-missions="openScreen('missions', nextMissionIndex)"
                     />
                 </div>
 
-                <!-- SCREEN 3: MISI RANGKAIAN 1-4 -->
+                <!-- SCREEN 3: MISI RANGKAIAN -->
                 <div v-else-if="activeScreen === 'missions'">
                     <LogicGateMissions
                         :initial-level="missionInitialLevel"
                         :completed-missions="localProgress.completed_missions"
                         @mission-completed="handleMissionCompleted"
-                        @play-tone="playTone"
+                        @play-tone="playSfx"
                         @go-quiz="openScreen('quiz')"
                     />
                 </div>
 
-                <!-- SCREEN 4: BOSS BATTLE (KUIS EVALUASI) -->
+                <!-- SCREEN 4: BOSS BATTLE -->
                 <div v-else>
                     <ModuleQuizRunner
                         :module-slug="module.slug"
@@ -449,7 +560,7 @@ const openScreen = (screen, missionIdx = null) => {
                         :questions-by-type="questionsByType"
                         :attempts="localAttempts"
                         @submitted="handleQuizSubmitted"
-                        @play-tone="playTone"
+                        @play-tone="playSfx"
                         @go-lab="openScreen('map')"
                     />
                 </div>
@@ -459,21 +570,21 @@ const openScreen = (screen, missionIdx = null) => {
         <!-- MODAL: PERANGKAT AJAR RPP & DOCX -->
         <div
             v-if="showRppModal"
-            class="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
             @click.self="showRppModal = false"
         >
-            <div class="bg-white text-slate-900 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border border-slate-200">
+            <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border-2 border-sky-200">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#355982]">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-sky-700">
                             Perangkat Ajar ({{ module.grade_level }})
                         </span>
-                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">{{ module.title }}</h2>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 mt-0.5">{{ module.title }}</h2>
                     </div>
                     <button
                         type="button"
                         @click="showRppModal = false"
-                        class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 cursor-pointer"
+                        class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold hover:bg-slate-200 cursor-pointer"
                     >
                         Tutup
                     </button>
@@ -482,26 +593,26 @@ const openScreen = (screen, missionIdx = null) => {
                 <div class="flex flex-wrap gap-2">
                     <Link
                         :href="route('modules.rpp', module.slug)"
-                        class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50"
+                        class="px-4 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold hover:bg-slate-50"
                     >
                         Pratinjau Cetak / PDF
                     </Link>
                     <a
                         :href="route('modules.rpp.docx', module.slug)"
-                        class="px-3.5 py-2 rounded-lg bg-[#355982] text-white text-xs font-bold hover:bg-[#25405f]"
+                        class="px-4 py-2 rounded-xl bg-sky-600 text-white border-b-4 border-sky-800 text-xs font-extrabold hover:bg-sky-500"
                     >
                         Unduh Modul Lengkap (.DOCX)
                     </a>
                 </div>
 
                 <div class="space-y-2 border-t border-slate-100 pt-3">
-                    <h3 class="text-xs font-extrabold uppercase text-slate-700">Tujuan Pembelajaran (ABCD)</h3>
+                    <h3 class="text-xs font-black uppercase text-slate-700">Tujuan Pembelajaran (ABCD)</h3>
                     <div
                         v-for="obj in module.objectives"
                         :key="obj.code"
-                        class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700"
+                        class="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-xs text-slate-700"
                     >
-                        <strong class="text-[#355982]">{{ obj.code }} ({{ obj.level }}):</strong>
+                        <strong class="text-sky-800">{{ obj.code }} ({{ obj.level }}):</strong>
                         {{ obj.condition }}, {{ obj.audience.toLowerCase() }} mampu
                         <strong>{{ obj.behavior.toLowerCase() }}</strong> ({{ obj.degree }}).
                     </div>
@@ -512,28 +623,28 @@ const openScreen = (screen, missionIdx = null) => {
         <!-- MODAL: PANTAUAN SISWA (TUTOR / ADMIN) -->
         <div
             v-if="showMonitoringModal"
-            class="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
             @click.self="showMonitoringModal = false"
         >
-            <div class="bg-white text-slate-900 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border border-slate-200">
+            <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border-2 border-sky-200">
                 <div class="flex items-center justify-between gap-3">
-                    <h2 class="text-base font-extrabold text-slate-900">Pantauan Capaian Siswa</h2>
+                    <h2 class="text-base font-black text-slate-900">Pantauan Capaian Siswa</h2>
                     <button
                         type="button"
                         @click="showMonitoringModal = false"
-                        class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 cursor-pointer"
+                        class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold hover:bg-slate-200 cursor-pointer"
                     >
                         Tutup
                     </button>
                 </div>
 
-                <div v-if="studentSummaries.length === 0" class="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-600">
+                <div v-if="studentSummaries.length === 0" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-600">
                     Belum ada siswa yang mengakses modul ini.
                 </div>
                 <div v-else class="overflow-x-auto">
                     <table class="w-full text-xs text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <tr class="bg-sky-50 text-slate-600 border-b border-sky-200">
                                 <th class="py-2 px-2.5 font-bold">Siswa</th>
                                 <th class="py-2 px-2.5 font-bold text-center">Lab</th>
                                 <th class="py-2 px-2.5 font-bold text-center">Misi</th>
@@ -563,3 +674,46 @@ const openScreen = (screen, missionIdx = null) => {
         </div>
     </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.cloud-slow {
+    animation: driftSlow 34s linear infinite;
+}
+
+.cloud-med {
+    animation: driftSlow 24s linear infinite reverse;
+}
+
+@keyframes driftSlow {
+    0%, 100% {
+        transform: translateX(0px);
+    }
+    50% {
+        transform: translateX(28px);
+    }
+}
+
+.eq-bar-1 {
+    height: 100%;
+    animation: eqDance 0.55s ease-in-out infinite alternate;
+}
+
+.eq-bar-2 {
+    height: 60%;
+    animation: eqDance 0.42s ease-in-out 0.15s infinite alternate;
+}
+
+.eq-bar-3 {
+    height: 85%;
+    animation: eqDance 0.5s ease-in-out 0.25s infinite alternate;
+}
+
+@keyframes eqDance {
+    0% {
+        transform: scaleY(0.35);
+    }
+    100% {
+        transform: scaleY(1);
+    }
+}
+</style>

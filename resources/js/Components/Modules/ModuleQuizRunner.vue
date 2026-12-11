@@ -1,6 +1,10 @@
 <script setup>
 import { ref, computed } from 'vue';
 import axios from 'axios';
+import GateIcon from '@/Components/Modules/GateIcon.vue';
+import LogicMascot from '@/Components/Modules/LogicMascot.vue';
+import ConfettiBurst from '@/Components/Modules/ConfettiBurst.vue';
+import { GATE_STYLES } from '@/Components/Modules/gatePalette';
 
 const props = defineProps({
     moduleSlug: {
@@ -29,6 +33,13 @@ const ASSESSMENT_TABS = [
     { key: 'SUMMATIVE', label: 'Final Boss' },
 ];
 
+const OPTION_BADGES = [
+    'bg-sky-500 text-white border-sky-700',
+    'bg-amber-400 text-slate-900 border-amber-600',
+    'bg-emerald-500 text-white border-emerald-700',
+    'bg-violet-500 text-white border-violet-700',
+];
+
 const activeType = ref('SUMMATIVE');
 const currentIndex = ref(0);
 const answers = ref({});
@@ -36,6 +47,8 @@ const isSubmitting = ref(false);
 const submitError = ref('');
 const resultData = ref(null);
 const showReviewList = ref(false);
+const bossMood = ref('idle'); // 'idle' | 'hit' | 'dizzy'
+const showConfetti = ref(false);
 
 const currentQuestions = computed(() => props.questionsByType?.[activeType.value] || []);
 const currentQuestion = computed(() => currentQuestions.value[currentIndex.value] || null);
@@ -48,7 +61,6 @@ const answeredCount = computed(() =>
     }).length
 );
 
-// Boss HP visually drains as questions are answered!
 const bossHpPercent = computed(() => {
     const total = currentQuestions.value.length || 1;
     const remaining = Math.max(0, total - answeredCount.value);
@@ -72,10 +84,17 @@ const isBinaryShortQuestion = computed(() => {
 const rankBadge = computed(() => {
     if (!resultData.value) return null;
     const pct = Number(resultData.value.attempt?.percentage || 0);
-    if (pct >= 90) return { rank: 'RANK S', title: 'BOSS DIKALAHKAN!', cls: 'bg-emerald-400 text-slate-950' };
-    if (pct >= props.passingScore) return { rank: 'RANK A', title: 'MISI TUNTAS!', cls: 'bg-sky-400 text-slate-950' };
-    return { rank: 'RANK B', title: 'COBA LAGI!', cls: 'bg-amber-400 text-slate-950' };
+    if (pct >= 90) return { rank: 'RANK S', title: 'BOSS KALAH TELAK!', cls: 'bg-emerald-500 text-white border-emerald-700' };
+    if (pct >= props.passingScore) return { rank: 'RANK A', title: 'MISI TUNTAS!', cls: 'bg-sky-500 text-white border-sky-700' };
+    return { rank: 'RANK B', title: 'AYO COBA LAGI!', cls: 'bg-amber-400 text-slate-900 border-amber-600' };
 });
+
+const triggerBossHit = () => {
+    bossMood.value = 'hit';
+    setTimeout(() => {
+        if (bossMood.value === 'hit') bossMood.value = 'idle';
+    }, 450);
+};
 
 const selectAssessmentType = (key) => {
     emit('play-tone', 'click');
@@ -85,10 +104,13 @@ const selectAssessmentType = (key) => {
     resultData.value = null;
     submitError.value = '';
     showReviewList.value = false;
+    bossMood.value = 'idle';
+    showConfetti.value = false;
 };
 
 const selectOption = (qId, optIdx) => {
-    emit('play-tone', 'click');
+    emit('play-tone', 'hit');
+    triggerBossHit();
     answers.value = { ...answers.value, [qId]: optIdx };
 };
 
@@ -97,7 +119,8 @@ const updateShortAnswer = (qId, val) => {
 };
 
 const quickPickShort = (qId, val) => {
-    emit('play-tone', 'click');
+    emit('play-tone', 'hit');
+    triggerBossHit();
     answers.value = { ...answers.value, [qId]: val };
 };
 
@@ -125,11 +148,19 @@ const submitAssessment = async () => {
         });
         resultData.value = response.data;
         showReviewList.value = false;
-        emit('play-tone', response.data?.attempt?.is_passed ? 'success' : 'error');
+        const passed = Boolean(response.data?.attempt?.is_passed);
+        bossMood.value = passed ? 'dizzy' : 'idle';
+        if (passed) {
+            showConfetti.value = true;
+            setTimeout(() => {
+                showConfetti.value = false;
+            }, 2500);
+        }
+        emit('play-tone', passed ? 'win' : 'wrong');
         emit('submitted', response.data);
     } catch (error) {
         submitError.value = error.response?.data?.message || 'Gagal mengirim jawaban. Coba lagi.';
-        emit('play-tone', 'error');
+        emit('play-tone', 'wrong');
     } finally {
         isSubmitting.value = false;
     }
@@ -142,202 +173,197 @@ const restartAssessment = () => {
     resultData.value = null;
     submitError.value = '';
     showReviewList.value = false;
+    bossMood.value = 'idle';
+    showConfetti.value = false;
 };
 </script>
 
 <template>
-    <div class="space-y-3.5">
-        <!-- Dark Boss Mode Selector -->
-        <div class="flex flex-wrap gap-1.5">
+    <div class="space-y-4">
+        <ConfettiBurst :active="showConfetti" />
+
+        <!-- Cheerful Boss Arena Mode Tabs -->
+        <div class="flex flex-wrap gap-2">
             <button
                 v-for="tab in ASSESSMENT_TABS"
                 :key="tab.key"
                 type="button"
                 @click="selectAssessmentType(tab.key)"
                 :class="[
-                    'px-3.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer min-h-[38px]',
+                    'px-4 py-2 rounded-2xl text-xs font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition cursor-pointer min-h-[40px]',
                     activeType === tab.key
-                        ? 'bg-rose-500 text-white border-rose-400'
-                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                        ? 'bg-rose-500 text-white border-rose-700'
+                        : 'bg-white text-slate-700 border-sky-200 hover:border-rose-300'
                 ]"
             >
                 {{ tab.label }}
             </button>
         </div>
 
-        <!-- Victory / Result Console -->
-        <div v-if="resultData" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 text-slate-100 space-y-5">
-            <div class="text-center space-y-2">
+        <!-- Victory / Result Celebration Card -->
+        <div v-if="resultData" class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col items-center text-center space-y-2.5">
+                <LogicMascot
+                    :variant="resultData.attempt.is_passed ? 'kibo' : 'boss'"
+                    :mood="resultData.attempt.is_passed ? 'happy' : 'idle'"
+                    size-class="w-24 h-24"
+                />
                 <span
                     v-if="rankBadge"
-                    :class="['inline-block px-3.5 py-1 rounded-lg text-xs font-black tracking-wider', rankBadge.cls]"
+                    :class="['inline-block px-4 py-1.5 rounded-2xl border-2 text-xs font-black tracking-wider', rankBadge.cls]"
                 >
                     {{ rankBadge.rank }} • {{ rankBadge.title }}
                 </span>
-                <h3 class="text-xl sm:text-2xl font-black text-white">{{ currentTabMeta?.label }}</h3>
-                <p class="text-xs text-slate-400">Ketuntasan: {{ passingScore }} • Skor tersimpan</p>
+                <h3 class="text-xl sm:text-2xl font-black text-slate-900">{{ currentTabMeta?.label }}</h3>
+                <p class="text-xs font-bold text-slate-500">Syarat Lulus: {{ passingScore }} • Progres otomatis tersimpan</p>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5">
-                <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-center">
-                    <div :class="['text-2xl font-black', resultData.attempt.is_passed ? 'text-emerald-400' : 'text-amber-400']">
+            <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3.5 text-center">
+                    <div :class="['text-2xl font-black', resultData.attempt.is_passed ? 'text-emerald-600' : 'text-amber-600']">
                         {{ resultData.attempt.percentage }}
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Skor</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-0.5">Skor Akhir</div>
                 </div>
-                <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-center">
-                    <div class="text-2xl font-black text-white">
+                <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3.5 text-center">
+                    <div class="text-2xl font-black text-slate-800">
                         {{ resultData.attempt.mc_correct }}/{{ resultData.attempt.mc_total }}
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Pilihan Ganda</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-0.5">Pilihan Ganda</div>
                 </div>
-                <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-center">
-                    <div class="text-2xl font-black text-white">
+                <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3.5 text-center">
+                    <div class="text-2xl font-black text-slate-800">
                         {{ resultData.attempt.short_correct }}/{{ resultData.attempt.short_total }}
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Isian</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-0.5">Isian</div>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                     type="button"
-                    @click="showReviewList = !showReviewList"
-                    class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer min-h-[42px]"
+                    @click="emit('play-tone', 'click'); showReviewList = !showReviewList"
+                    class="px-4 py-2.5 rounded-2xl border-2 border-slate-300 border-b-4 active:border-b-2 active:translate-y-0.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-black cursor-pointer min-h-[44px]"
                 >
-                    {{ showReviewList ? 'Tutup Pembahasan' : `Pembahasan (${resultData.review.length})` }}
+                    {{ showReviewList ? 'Tutup Pembahasan' : `Lihat Pembahasan (${resultData.review.length})` }}
                 </button>
                 <button
                     type="button"
                     @click="emit('go-lab')"
-                    class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer min-h-[42px]"
+                    class="px-4 py-2.5 rounded-2xl border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-black cursor-pointer min-h-[44px]"
                 >
                     Kembali ke Peta
                 </button>
                 <button
                     type="button"
                     @click="restartAssessment"
-                    class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer min-h-[42px]"
+                    class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black cursor-pointer min-h-[44px]"
                 >
-                    Tantang Lagi
+                    Main Lagi ▶
                 </button>
             </div>
 
-            <div v-if="showReviewList" class="space-y-2.5 pt-2 border-t border-slate-800">
+            <div v-if="showReviewList" class="space-y-2.5 pt-3 border-t-2 border-sky-100">
                 <div
                     v-for="(item, idx) in resultData.review"
                     :key="item.question_id"
                     :class="[
-                        'rounded-xl border p-3.5 text-xs space-y-1',
-                        item.is_correct ? 'border-emerald-500/40 bg-emerald-950/40' : 'border-rose-500/40 bg-rose-950/40'
+                        'rounded-2xl border-2 p-3.5 text-xs space-y-1',
+                        item.is_correct ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'
                     ]"
                 >
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-400">Ronde {{ idx + 1 }}</span>
-                        <span :class="['font-extrabold', item.is_correct ? 'text-emerald-400' : 'text-rose-400']">
+                        <span class="font-black text-slate-500">Ronde {{ idx + 1 }}</span>
+                        <span :class="['font-black', item.is_correct ? 'text-emerald-700' : 'text-rose-700']">
                             {{ item.is_correct ? 'BENAR' : 'SALAH' }} ({{ item.points_earned }}/{{ item.points_max }})
                         </span>
                     </div>
-                    <p class="font-semibold text-white">{{ item.question_text }}</p>
-                    <p class="text-slate-300">
-                        Jawaban: <strong>{{ item.user_answer_display }}</strong> • Kunci: <strong class="text-emerald-300">{{ item.correct_answer_display }}</strong>
+                    <p class="font-bold text-slate-900">{{ item.question_text }}</p>
+                    <p class="text-slate-700">
+                        Jawaban: <strong>{{ item.user_answer_display }}</strong> • Kunci: <strong class="text-emerald-700">{{ item.correct_answer_display }}</strong>
                     </p>
-                    <p v-if="item.explanation" class="text-slate-400">{{ item.explanation }}</p>
+                    <p v-if="item.explanation" class="text-slate-600">{{ item.explanation }}</p>
                 </div>
             </div>
         </div>
 
-        <!-- Active Boss Battle Arena -->
-        <div v-else-if="currentQuestion" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 space-y-4">
-            <!-- Boss Guardian Header + HP Bar -->
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
-                    <svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="4" y="6" width="16" height="12" rx="3" />
-                        <circle cx="9" cy="12" r="1.5" fill="currentColor" />
-                        <circle cx="15" cy="12" r="1.5" fill="currentColor" />
-                        <path d="M9 3l3 3 3-3" stroke-linecap="round" />
-                    </svg>
+        <!-- Active Playful Boss Arena -->
+        <div v-else-if="currentQuestion" class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
+            <!-- Prof. Konslet Boss Bar -->
+            <div class="rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-200 p-3.5 flex items-center gap-3.5">
+                <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0">
+                    <LogicMascot variant="boss" :mood="bossMood" size-class="w-14 h-14" />
                 </div>
                 <div class="flex-1 min-w-0 space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-black text-rose-300 tracking-wide">CYBER GATE BOSS</span>
-                        <span class="font-extrabold text-slate-300">HP {{ bossHpPercent }}%</span>
+                        <span class="font-black text-rose-700 tracking-wide">PROF. KONSLET</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">HP {{ bossHpPercent }}%</span>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="w-full h-3.5 bg-white border border-rose-200 rounded-full overflow-hidden p-0.5">
                         <div
-                            class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300"
+                            class="h-full rounded-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400 transition-all duration-300"
                             :style="{ width: `${bossHpPercent}%` }"
                         ></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Round HUD -->
+            <!-- Round & Attack Status -->
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-400 text-xs font-extrabold border border-slate-700">
+                    <span class="px-3 py-1 rounded-xl bg-sky-100 border border-sky-300 text-sky-900 text-xs font-black">
                         RONDE {{ currentIndex + 1 }}/{{ currentQuestions.length }}
                     </span>
                     <span :class="[
-                        'px-2.5 py-1 rounded-lg text-[11px] font-bold',
+                        'px-2.5 py-1 rounded-xl text-[11px] font-black border',
                         currentQuestion.question_type === 'MULTIPLE_CHOICE'
-                            ? 'bg-sky-500/20 text-sky-300'
-                            : 'bg-amber-500/20 text-amber-300'
+                            ? 'bg-violet-100 text-violet-800 border-violet-300'
+                            : 'bg-amber-100 text-amber-800 border-amber-300'
                     ]">
                         {{ currentQuestion.question_type === 'MULTIPLE_CHOICE' ? 'Pilihan Ganda' : 'Isian Singkat' }}
                     </span>
                 </div>
-                <span class="text-xs font-bold text-slate-400">
-                    Siap Serang: <strong class="text-white">{{ answeredCount }}/{{ currentQuestions.length }}</strong>
+                <span class="text-xs font-extrabold text-slate-600">
+                    Siap Serang: <strong class="text-emerald-600">{{ answeredCount }}/{{ currentQuestions.length }}</strong>
                 </span>
             </div>
 
-            <!-- Question Card + Mini Gate Symbol -->
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center gap-3.5">
-                <div v-if="detectedGateHint" class="shrink-0 flex items-center gap-2 self-start sm:self-center rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sky-400">
-                    <svg class="w-6 h-4" viewBox="0 0 40 24" fill="none">
-                        <path v-if="detectedGateHint === 'AND'" d="M8 4h11a8 8 0 010 16H8V4z" stroke="currentColor" stroke-width="2.5" />
-                        <path v-else-if="detectedGateHint === 'OR'" d="M8 4q5 8 0 16 14 0 22-8-8-8-22-8z" stroke="currentColor" stroke-width="2.5" />
-                        <g v-else-if="detectedGateHint === 'NOT'">
-                            <polygon points="8,4 8,20 26,12" stroke="currentColor" stroke-width="2.5" />
-                            <circle cx="30" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
-                        </g>
-                        <g v-else-if="detectedGateHint === 'NAND'">
-                            <path d="M6 4h10a8 8 0 010 16H6V4z" stroke="currentColor" stroke-width="2.5" />
-                            <circle cx="29" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
-                        </g>
-                        <g v-else>
-                            <path d="M5 4q4 8 0 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                            <path d="M10 4q5 8 0 16 13 0 21-8-8-8-21-8z" stroke="currentColor" stroke-width="2.5" />
-                        </g>
-                    </svg>
+            <!-- Question Box + Gate Badge -->
+            <div class="rounded-2xl bg-[#F0F9FF] border-2 border-sky-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3.5">
+                <div
+                    v-if="detectedGateHint"
+                    :class="[
+                        'shrink-0 flex items-center gap-2 self-start sm:self-center rounded-xl border-2 px-3 py-2',
+                        GATE_STYLES[detectedGateHint]?.soft || 'bg-white border-sky-300 text-sky-800'
+                    ]"
+                >
+                    <GateIcon :gate="detectedGateHint" size-class="w-6 h-4" />
                     <span class="text-xs font-black tracking-wider">{{ detectedGateHint }}</span>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">
                     {{ currentQuestion.question_text }}
                 </h3>
             </div>
 
-            <!-- Options -->
-            <div v-if="currentQuestion.question_type === 'MULTIPLE_CHOICE'" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Colorful Tactile Options -->
+            <div v-if="currentQuestion.question_type === 'MULTIPLE_CHOICE'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                     v-for="(opt, optIdx) in currentQuestion.options"
                     :key="optIdx"
                     type="button"
                     @click="selectOption(currentQuestion.id, optIdx)"
                     :class="[
-                        'w-full text-left px-3.5 py-3 rounded-xl border text-xs sm:text-sm flex items-center gap-3 transition cursor-pointer min-h-[50px]',
+                        'w-full text-left px-3.5 py-3 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm flex items-center gap-3 transition cursor-pointer min-h-[54px]',
                         Number(answers[currentQuestion.id]) === optIdx
-                            ? 'border-emerald-400 bg-emerald-950/80 text-white font-bold ring-2 ring-emerald-400/30'
-                            : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:border-sky-400 hover:bg-slate-800'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-black ring-4 ring-emerald-200'
+                            : 'border-sky-200 bg-white text-slate-800 hover:border-sky-400 hover:bg-sky-50/40 font-bold'
                     ]"
                 >
                     <span :class="[
-                        'w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0',
+                        'w-8 h-8 rounded-xl border-b-2 text-xs font-black flex items-center justify-center shrink-0',
                         Number(answers[currentQuestion.id]) === optIdx
-                            ? 'bg-emerald-400 text-slate-950'
-                            : 'bg-slate-700 text-slate-300'
+                            ? 'bg-emerald-500 text-white border-emerald-700'
+                            : OPTION_BADGES[optIdx % 4]
                     ]">
                         {{ ['A', 'B', 'C', 'D'][optIdx] || optIdx + 1 }}
                     </span>
@@ -345,19 +371,19 @@ const restartAssessment = () => {
                 </button>
             </div>
 
-            <!-- Short Answer -->
-            <div v-else class="space-y-2.5">
-                <div v-if="isBinaryShortQuestion" class="grid grid-cols-2 gap-2.5">
+            <!-- Short Answer + Binary Arcade Quick-Tap -->
+            <div v-else class="space-y-3">
+                <div v-if="isBinaryShortQuestion" class="grid grid-cols-2 gap-3">
                     <button
                         v-for="bit in ['0', '1']"
                         :key="bit"
                         type="button"
                         @click="quickPickShort(currentQuestion.id, bit)"
                         :class="[
-                            'py-3 rounded-xl border text-base font-black transition cursor-pointer min-h-[50px]',
+                            'py-3 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-base font-black transition cursor-pointer min-h-[52px]',
                             String(answers[currentQuestion.id] ?? '').trim() === bit
-                                ? 'border-emerald-400 bg-emerald-500 text-slate-950'
-                                : 'border-slate-700 bg-slate-800 text-white hover:border-sky-400'
+                                ? 'border-emerald-600 bg-emerald-500 text-white'
+                                : 'border-sky-200 bg-white text-slate-800 hover:border-sky-400'
                         ]"
                     >
                         {{ bit === '0' ? '0 (OFF)' : '1 (ON)' }}
@@ -368,39 +394,41 @@ const restartAssessment = () => {
                     :value="answers[currentQuestion.id] ?? ''"
                     @input="updateShortAnswer(currentQuestion.id, $event.target.value)"
                     placeholder="Ketik jawaban singkat..."
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm font-bold text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400 min-h-[46px]"
+                    class="w-full rounded-2xl border-2 border-sky-200 bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:ring-sky-500 min-h-[48px]"
                 />
             </div>
 
-            <div v-if="submitError" class="rounded-xl bg-rose-950/70 border border-rose-500/50 px-3.5 py-2 text-xs text-rose-300 font-semibold">
+            <div v-if="submitError" class="rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-2.5 text-xs text-rose-700 font-bold">
                 {{ submitError }}
             </div>
 
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+            <!-- Question Number Dots -->
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t-2 border-sky-100">
                 <button
                     v-for="(q, idx) in currentQuestions"
                     :key="q.id"
                     type="button"
-                    @click="currentIndex = idx"
+                    @click="emit('play-tone', 'click'); currentIndex = idx"
                     :class="[
-                        'w-8 h-8 rounded-lg text-xs font-extrabold border cursor-pointer transition',
+                        'w-8 h-8 rounded-xl text-xs font-black border-2 cursor-pointer transition',
                         currentIndex === idx
-                            ? 'bg-sky-500 text-slate-950 border-sky-400'
+                            ? 'bg-sky-500 text-white border-sky-700'
                             : answers[q.id] !== undefined && String(answers[q.id]).trim() !== ''
-                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                                : 'bg-slate-800 text-slate-400 border-slate-700'
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-400'
+                                : 'bg-white text-slate-500 border-slate-200'
                     ]"
                 >
                     {{ idx + 1 }}
                 </button>
             </div>
 
+            <!-- Prev / Next / Attack Footer -->
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button
                     type="button"
                     :disabled="currentIndex === 0"
                     @click="prevQuestion"
-                    class="px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 text-xs font-bold hover:bg-slate-700 disabled:opacity-40 cursor-pointer min-h-[42px]"
+                    class="px-4 py-2.5 rounded-2xl border-2 border-slate-300 border-b-4 active:border-b-2 active:translate-y-0.5 bg-white text-slate-700 text-xs font-black hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[44px]"
                 >
                     ← Mundur
                 </button>
@@ -409,7 +437,7 @@ const restartAssessment = () => {
                         v-if="currentIndex < currentQuestions.length - 1"
                         type="button"
                         @click="nextQuestion"
-                        class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer transition min-h-[42px]"
+                        class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black cursor-pointer transition min-h-[44px]"
                     >
                         Lanjut →
                     </button>
@@ -417,7 +445,7 @@ const restartAssessment = () => {
                         type="button"
                         :disabled="isSubmitting"
                         @click="submitAssessment"
-                        class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black disabled:opacity-50 cursor-pointer transition min-h-[42px]"
+                        class="px-5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 border-2 border-rose-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black disabled:opacity-50 cursor-pointer transition min-h-[44px]"
                     >
                         {{ isSubmitting ? 'Menilai...' : 'SERANG BOSS!' }}
                     </button>
@@ -425,14 +453,14 @@ const restartAssessment = () => {
             </div>
         </div>
 
-        <!-- Dark Score Strip -->
-        <div v-if="attempts.length > 0" class="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 flex items-center justify-between gap-2 flex-wrap text-xs">
-            <span class="font-bold text-slate-300">Rekor Terakhir ({{ attempts[0].assessment_type }}):</span>
+        <!-- Last Attempt Strip -->
+        <div v-if="attempts.length > 0" class="rounded-2xl border-2 border-sky-200 bg-white px-4 py-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+            <span class="font-extrabold text-slate-600">Rekor Terakhir ({{ attempts[0].assessment_type }}):</span>
             <div class="flex items-center gap-2">
-                <span class="font-black text-white">{{ attempts[0].percentage }}</span>
+                <span class="font-black text-slate-900">{{ attempts[0].percentage }}</span>
                 <span :class="[
-                    'px-2 py-0.5 rounded-md font-bold',
-                    attempts[0].is_passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+                    'px-2.5 py-0.5 rounded-full font-black border',
+                    attempts[0].is_passed ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300'
                 ]">
                     {{ attempts[0].is_passed ? 'Tuntas' : 'Belum Tuntas' }}
                 </span>
