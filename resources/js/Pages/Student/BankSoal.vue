@@ -133,118 +133,105 @@ const closePreview = () => {
                     <div
                         v-for="mod in learningModules"
                         :key="mod.id"
-                        class="rounded-xl border border-[#355982]/25 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        class="rounded-xl border border-[#355982]/20 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-[#355982]/40 transition"
                     >
-                        <div class="space-y-1 min-w-0">
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                <span class="px-2 py-0.5 rounded-md bg-[#eef3f8] text-[#355982] font-bold">
-                                    {{ mod.subject_name }}
-                                </span>
-                                <span class="text-slate-500 font-medium">{{ mod.grade_level }}</span>
-                                <span
-                                    v-if="mod.best_score !== null"
-                                    :class="[
-                                        'px-2 py-0.5 rounded-md font-bold',
-                                        mod.is_passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
-                                    ]"
-                                >
-                                    {{ mod.is_passed ? `Tuntas (${mod.best_score})` : `Skor ${mod.best_score}` }}
-                                </span>
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-[#eef3f8] text-[#355982] flex items-center justify-center shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                             </div>
-                            <h3 class="text-sm font-bold text-slate-900">{{ mod.title }}</h3>
-                            <p class="text-xs text-slate-600 line-clamp-2">{{ mod.summary }}</p>
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                    <span class="font-bold text-[#355982]">{{ mod.subject_name }}</span>
+                                    <span class="text-slate-300">•</span>
+                                    <span class="text-slate-500 font-medium">{{ mod.grade_level }}</span>
+                                    <span
+                                        v-if="mod.best_score !== null"
+                                        :class="[
+                                            'px-2 py-0.5 rounded-md font-bold',
+                                            mod.is_passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                                        ]"
+                                    >
+                                        {{ mod.is_passed ? `Tuntas (${mod.best_score})` : `Skor ${mod.best_score}` }}
+                                    </span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 leading-snug">{{ mod.title }}</h3>
+                                <div class="text-[11px] font-medium text-slate-500">
+                                    Lab Sirkuit • 4 Misi • Boss Kuis
+                                </div>
+                            </div>
                         </div>
                         <Link
                             :href="route('modules.show', mod.slug)"
-                            class="px-3.5 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold shrink-0 text-center transition"
+                            class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold shrink-0 text-center transition"
                         >
-                            Buka Modul &amp; Game
+                            Mainkan Game
                         </Link>
                     </div>
                 </div>
 
-                <!-- CONTROLS: CATEGORY TABS & WRAPPING SUBJECT CHIPS -->
-                <div class="space-y-3.5">
-                    <!-- GROUP 1: JENIS -->
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700 block">
-                            Jenis
-                        </label>
-                        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full">
-                            <button
-                                type="button"
-                                @click="filterByCategory('')"
-                                :class="[
-                                    'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center border',
-                                    activeCategory === ''
-                                        ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
-                                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-                                ]"
-                            >
-                                <span>Semua</span>
-                            </button>
-                            <button
-                                type="button"
-                                @click="filterByCategory('MATERI')"
-                                :class="[
-                                    'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
-                                    activeCategory === 'MATERI'
-                                        ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
-                                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-                                ]"
-                            >
-                                <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'MATERI' ? 'bg-emerald-300' : 'bg-emerald-500']"></span>
-                                <span class="truncate">Modul Belajar</span>
-                            </button>
-                            <button
-                                type="button"
-                                @click="filterByCategory('BANK_SOAL')"
-                                :class="[
-                                    'py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition duration-150 flex items-center justify-center text-center gap-1.5 border',
-                                    activeCategory === 'BANK_SOAL'
-                                        ? 'bg-[#355982] text-white border-[#355982] shadow-sm'
-                                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-                                ]"
-                            >
-                                <span :class="['w-1.5 h-1.5 rounded-full shrink-0', activeCategory === 'BANK_SOAL' ? 'bg-blue-300' : 'bg-blue-500']"></span>
-                                <span class="truncate">Latihan Soal</span>
-                            </button>
-                        </div>
+                <!-- UNIFIED PROFESSIONAL FILTER TOOLBAR -->
+                <div class="bg-white rounded-xl border border-slate-200 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+                    <!-- Segmented Tab Control: Jenis -->
+                    <div class="grid grid-cols-3 sm:inline-flex bg-slate-100 p-1 rounded-lg gap-1 w-full sm:w-auto">
+                        <button
+                            type="button"
+                            @click="activeCategory = ''; applyFilters()"
+                            :class="[
+                                'px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition text-center',
+                                activeCategory === ''
+                                    ? 'bg-white text-slate-900 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            ]"
+                        >
+                            Semua
+                        </button>
+                        <button
+                            type="button"
+                            @click="filterByCategory('MATERI')"
+                            :class="[
+                                'px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition text-center truncate',
+                                activeCategory === 'MATERI'
+                                    ? 'bg-white text-[#355982] shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            ]"
+                        >
+                            Modul Belajar
+                        </button>
+                        <button
+                            type="button"
+                            @click="filterByCategory('BANK_SOAL')"
+                            :class="[
+                                'px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition text-center truncate',
+                                activeCategory === 'BANK_SOAL'
+                                    ? 'bg-white text-[#355982] shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            ]"
+                        >
+                            Latihan Soal
+                        </button>
                     </div>
 
-                    <!-- GROUP 2: MATA PELAJARAN -->
-                    <div v-if="availableSubjects.length > 0" class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700 block">
-                            Mata Pelajaran
-                        </label>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button
-                                type="button"
-                                @click="filterBySubject('')"
-                                :class="[
-                                    'px-3 py-1 rounded-lg text-xs font-medium transition border',
-                                    !activeSubject
-                                        ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
-                                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
-                                ]"
-                            >
-                                Semua Mapel
-                            </button>
-                            <button
+                    <!-- Subject Dropdown -->
+                    <div v-if="availableSubjects.length > 0" class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                        <label for="subjectFilter" class="sr-only">Mata Pelajaran</label>
+                        <select
+                            id="subjectFilter"
+                            :value="activeSubject"
+                            @change="activeSubject = $event.target.value; applyFilters()"
+                            class="w-full sm:w-52 rounded-lg border-slate-200 bg-slate-50 hover:bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-700 focus:border-[#355982] focus:ring-[#355982] cursor-pointer transition"
+                        >
+                            <option value="">Semua Mata Pelajaran</option>
+                            <option
                                 v-for="subj in availableSubjects"
                                 :key="subj.subject_name"
-                                type="button"
-                                @click="filterBySubject(subj.subject_name)"
-                                :class="[
-                                    'px-3 py-1 rounded-lg text-xs font-medium transition border',
-                                    activeSubject === subj.subject_name
-                                        ? 'bg-[#355982] text-white border-[#355982] font-semibold shadow-xs'
-                                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#355982]/40 hover:text-[#355982] shadow-2xs'
-                                ]"
+                                :value="subj.subject_name"
                             >
                                 {{ subj.subject_name }}
-                            </button>
-                        </div>
+                            </option>
+                        </select>
                     </div>
                 </div>
 
