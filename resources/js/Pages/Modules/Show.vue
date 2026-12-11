@@ -270,52 +270,54 @@ const openScreen = (screen, missionIdx = null) => {
 
             <!-- CHEERFUL TOP GAME HUD -->
             <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-xs">
-                <div class="max-w-5xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
+                <div class="max-w-5xl mx-auto px-2.5 sm:px-5 h-14 flex items-center justify-between gap-1.5 sm:gap-2">
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         <Link
                             v-if="activeScreen === 'map'"
                             :href="route('bank_soal.index')"
                             @click="playSfx('click')"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-xs font-extrabold transition shrink-0"
+                            class="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-xs font-extrabold transition shrink-0"
+                            title="Keluar ke Daftar Modul"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
-                            <span>Keluar</span>
+                            <span class="hidden sm:inline">Keluar</span>
                         </Link>
                         <button
                             v-else
                             type="button"
                             @click="openScreen('map')"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-800 text-xs font-extrabold transition shrink-0 cursor-pointer"
+                            class="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-800 text-xs font-extrabold transition shrink-0 cursor-pointer"
+                            title="Kembali ke Peta"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
-                            <span>Peta</span>
+                            <span class="hidden sm:inline">Peta</span>
                         </button>
 
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="hidden sm:flex w-7 h-7 rounded-xl bg-sky-500 text-white items-center justify-center font-black text-xs border-b-2 border-sky-700 shrink-0">
+                        <div class="hidden md:flex items-center gap-1.5 shrink-0">
+                            <span class="w-7 h-7 rounded-xl bg-sky-500 text-white flex items-center justify-center font-black text-xs border-b-2 border-sky-700 shrink-0">
                                 L
                             </span>
-                            <span class="text-sm sm:text-base font-gamedisplay font-bold tracking-wide text-sky-900 truncate">
+                            <span class="text-base font-gamedisplay font-bold tracking-wide text-sky-900">
                                 LOGICLAB
                             </span>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black">
+                    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                        <span class="px-2 sm:px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black whitespace-nowrap">
                             ★ {{ totalStars }}/15
                         </span>
                         <button
                             type="button"
                             @click="playSfx('click'); showRankModal = true"
-                            class="px-2.5 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-indigo-800 text-[11px] sm:text-xs font-black cursor-pointer transition"
-                            :title="`Pangkat: ${rankInfo.current.title} (Ketuk untuk detail XP)`"
+                            class="px-2 sm:px-2.5 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-indigo-800 text-[11px] sm:text-xs font-black cursor-pointer transition whitespace-nowrap"
+                            :title="`Pangkat: ${rankInfo.current.title} (${totalXp} XP)`"
                         >
-                            Lv.{{ rankInfo.current.level }} • {{ totalXp }} XP
+                            Lv.{{ rankInfo.current.level }}<span class="hidden sm:inline"> • {{ totalXp }} XP</span>
                         </button>
 
                         <!-- Unified Audio Toggle (Music + SFX) -->
@@ -323,7 +325,7 @@ const openScreen = (screen, missionIdx = null) => {
                             type="button"
                             @click="toggleSound"
                             :class="[
-                                'px-2.5 py-1.5 rounded-xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer',
+                                'px-2 sm:px-2.5 py-1.5 rounded-xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer shrink-0',
                                 soundEnabled
                                     ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                                     : 'bg-slate-100 border-slate-300 text-slate-500'
@@ -338,21 +340,21 @@ const openScreen = (screen, missionIdx = null) => {
                             <svg v-else class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
                             </svg>
-                            <span class="hidden sm:inline">{{ soundEnabled ? 'Suara ON' : 'Suara OFF' }}</span>
+                            <span class="hidden lg:inline">{{ soundEnabled ? 'Suara ON' : 'Suara OFF' }}</span>
                         </button>
 
                         <button
                             type="button"
                             @click="playSfx('click'); showGuideModal = true"
-                            class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-900 text-[11px] font-black cursor-pointer"
+                            class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-900 text-[11px] font-black cursor-pointer whitespace-nowrap"
                             title="Cara Bermain"
                         >
-                            ? Cara Main
+                            ?<span class="hidden sm:inline"> Cara Main</span>
                         </button>
                         <button
                             type="button"
                             @click="playSfx('click'); showRppModal = true"
-                            class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-[11px] font-extrabold cursor-pointer"
+                            class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
                         >
                             RPP
                         </button>
@@ -360,7 +362,7 @@ const openScreen = (screen, missionIdx = null) => {
                             v-if="$page.props.auth.user.role === 'TUTOR' || $page.props.auth.user.role === 'ADMIN'"
                             type="button"
                             @click="playSfx('click'); showMonitoringModal = true"
-                            class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-[11px] font-black cursor-pointer"
+                            class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-[11px] font-black cursor-pointer whitespace-nowrap"
                         >
                             Siswa
                         </button>
