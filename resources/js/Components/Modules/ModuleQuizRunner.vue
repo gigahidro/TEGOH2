@@ -214,7 +214,7 @@ const restartAssessment = () => {
                 >
                     {{ rankBadge.rank }} • {{ rankBadge.title }}
                 </span>
-                <h3 class="text-xl sm:text-2xl font-black text-slate-900">{{ currentTabMeta?.label }}</h3>
+                <h3 class="font-gamedisplay text-xl sm:text-2xl font-bold text-slate-900">{{ currentTabMeta?.label }}</h3>
                 <p class="text-xs font-bold text-slate-500">Syarat Lulus: {{ passingScore }} • Progres otomatis tersimpan</p>
             </div>
 
@@ -296,8 +296,8 @@ const restartAssessment = () => {
                 </div>
                 <div class="flex-1 min-w-0 space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-black text-rose-700 tracking-wide">PROF. KONSLET</span>
-                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">HP {{ bossHpPercent }}%</span>
+                        <span class="font-gamedisplay font-bold text-rose-700 tracking-wide">PROF. KONSLET</span>
+                        <span class="font-gamemono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">HP {{ bossHpPercent }}%</span>
                     </div>
                     <div class="w-full h-3.5 bg-white border border-rose-200 rounded-full overflow-hidden p-0.5">
                         <div
@@ -445,7 +445,7 @@ const restartAssessment = () => {
                         type="button"
                         :disabled="isSubmitting"
                         @click="submitAssessment"
-                        class="px-5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 border-2 border-rose-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black disabled:opacity-50 cursor-pointer transition min-h-[44px]"
+                        class="font-gamedisplay px-5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 border-2 border-rose-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer transition min-h-[44px]"
                     >
                         {{ isSubmitting ? 'Menilai...' : 'SERANG BOSS!' }}
                     </button>

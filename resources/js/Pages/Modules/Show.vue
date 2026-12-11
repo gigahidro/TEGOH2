@@ -282,7 +282,7 @@ const openScreen = (screen, missionIdx = null) => {
                             <span class="hidden sm:flex w-7 h-7 rounded-xl bg-sky-500 text-white items-center justify-center font-black text-xs border-b-2 border-sky-700 shrink-0">
                                 L
                             </span>
-                            <span class="text-sm sm:text-base font-black tracking-wide text-sky-900 truncate">
+                            <span class="text-sm sm:text-base font-gamedisplay font-bold tracking-wide text-sky-900 truncate">
                                 LOGICLAB
                             </span>
                         </div>
@@ -377,7 +377,7 @@ const openScreen = (screen, missionIdx = null) => {
                                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-black uppercase tracking-wide">
                                     Bengkel Sirkuit • Informatika {{ module.grade_level }}
                                 </div>
-                                <h1 class="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
+                                <h1 class="font-gamedisplay text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
                                     {{ kiboGreeting }}
                                 </h1>
 
@@ -399,14 +399,14 @@ const openScreen = (screen, missionIdx = null) => {
                                     <button
                                         type="button"
                                         @click="openScreen('missions', nextMissionIndex)"
-                                        class="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-black tracking-wide transition cursor-pointer shadow-sm"
+                                        class="font-gamedisplay px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-bold tracking-wide transition cursor-pointer shadow-sm"
                                     >
                                         {{ localProgress.completed_missions.length < 4 ? `MAIN STAGE ${nextMissionIndex + 1} ▶` : 'ULANGI STAGE ▶' }}
                                     </button>
                                     <button
                                         type="button"
                                         @click="openScreen('lab')"
-                                        class="px-4 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-xs sm:text-sm font-black transition cursor-pointer"
+                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer"
                                     >
                                         Lab Uji Coba ({{ localProgress.explored_gates.length }}/5)
                                     </button>
@@ -418,7 +418,7 @@ const openScreen = (screen, missionIdx = null) => {
                     <!-- Winding Adventure Stage Island Path -->
                     <div class="rounded-3xl bg-white/90 border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-sm sm:text-base font-black text-slate-800">
+                            <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-800">
                                 Peta Misi Petualangan
                             </h2>
                             <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">
@@ -496,7 +496,7 @@ const openScreen = (screen, missionIdx = null) => {
                                     </div>
 
                                     <div>
-                                        <div class="text-sm font-black text-slate-900 group-hover:text-sky-700 transition">
+                                        <div class="font-gamedisplay text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
                                             {{ st.title }}
                                         </div>
                                         <div class="text-[11px] font-bold text-slate-500">
@@ -527,7 +527,7 @@ const openScreen = (screen, missionIdx = null) => {
                                         Skor Terbaik: {{ localProgress.best_score }}
                                     </span>
                                 </div>
-                                <h3 class="text-base sm:text-lg font-black mt-1">
+                                <h3 class="font-gamedisplay text-base sm:text-lg font-bold mt-1">
                                     Tantang Prof. Konslet di Kastil Boss!
                                 </h3>
                                 <p class="text-xs text-rose-50 font-semibold">

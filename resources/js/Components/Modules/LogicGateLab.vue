@@ -193,14 +193,14 @@ onUnmounted(() => {
                     <div class="flex items-center gap-2.5 min-w-0">
                         <LogicMascot variant="kibo" :mood="outputY === 1 ? 'happy' : 'idle'" :powered="outputY === 1" size-class="w-11 h-11 shrink-0" />
                         <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 px-3 py-1.5 text-xs font-bold text-slate-700">
-                            <span :class="['inline-block px-2 py-0.5 rounded-lg text-[10px] font-black mr-1.5 border', activeStyle.soft]">
+                            <span :class="['font-gamemono inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold mr-1.5 border', activeStyle.soft]">
                                 {{ activeGate }} • {{ currentInfo.formula }}
                             </span>
                             <span>{{ kiboBubble }}</span>
                         </div>
                     </div>
                     <span :class="[
-                        'px-3 py-1.5 rounded-xl text-xs font-black border-2 shrink-0',
+                        'font-gamemono px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 shrink-0',
                         outputY === 1 ? 'bg-emerald-100 text-emerald-800 border-emerald-400' : 'bg-slate-100 text-slate-500 border-slate-300'
                     ]">
                         Output Y = {{ outputY }}
@@ -209,7 +209,7 @@ onUnmounted(() => {
 
                 <!-- Bright Blueprint Circuit Canvas -->
                 <div class="relative rounded-2xl bg-[#F0F9FF] border-2 border-sky-200 p-2 sm:p-4 overflow-hidden">
-                    <svg viewBox="0 0 560 220" class="w-full h-auto block select-none" aria-label="Papan Sirkuit Lab">
+                    <svg viewBox="0 0 560 220" class="w-full h-auto block select-none font-gamedisplay" aria-label="Papan Sirkuit Lab">
                         <defs>
                             <pattern id="cheerfulLabGrid" width="24" height="24" patternUnits="userSpaceOnUse">
                                 <circle cx="2" cy="2" r="1.5" fill="#bae6fd" />
@@ -328,7 +328,7 @@ onUnmounted(() => {
                         <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">LIVE</span>
                     </div>
                     <div class="overflow-hidden rounded-2xl border-2 border-sky-100">
-                        <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                        <table class="font-gamemono w-full text-xs sm:text-sm text-center border-collapse">
                             <thead>
                                 <tr class="bg-sky-50 text-sky-900 border-b-2 border-sky-100">
                                     <th class="py-2 font-black">A</th>

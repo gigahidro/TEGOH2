@@ -457,7 +457,7 @@ onUnmounted(() => {
 
             <!-- Interactive Bright Blueprint Circuit Canvas -->
             <div class="relative w-full rounded-2xl bg-[#F0F9FF] border-2 border-sky-200 overflow-hidden">
-                <svg viewBox="0 0 560 220" class="w-full h-auto block" aria-label="Papan Misi Sirkuit">
+                <svg viewBox="0 0 560 220" class="w-full h-auto block font-gamedisplay" aria-label="Papan Misi Sirkuit">
                     <defs>
                         <pattern id="cheerfulMissionGrid" width="24" height="24" patternUnits="userSpaceOnUse">
                             <circle cx="2" cy="2" r="1.5" fill="#bae6fd" />
@@ -607,7 +607,7 @@ onUnmounted(() => {
                 >
                     <template v-if="slotValues[slot.id]">
                         <GateIcon :gate="slotValues[slot.id]" size-class="w-6 h-4 sm:w-7 sm:h-5 mb-0.5" />
-                        <strong class="text-[11px] sm:text-xs font-black tracking-wide">{{ slotValues[slot.id] }}</strong>
+                        <strong class="font-gamedisplay text-[11px] sm:text-xs font-bold tracking-wide">{{ slotValues[slot.id] }}</strong>
                     </template>
                     <template v-else>
                         <span class="text-[9px] font-black uppercase opacity-75">{{ slot.label }}</span>
@@ -641,7 +641,7 @@ onUnmounted(() => {
                         type="button"
                         :disabled="verifyStatus === 'testing'"
                         @click="verifyMission"
-                        class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white border-2 border-emerald-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm font-black transition cursor-pointer disabled:opacity-60 min-h-[48px]"
+                        class="font-gamedisplay flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white border-2 border-emerald-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-60 min-h-[48px]"
                     >
                         {{ verifyStatus === 'testing' ? 'MENGUJI...' : 'UJI SIRKUIT ▶' }}
                     </button>
@@ -649,7 +649,7 @@ onUnmounted(() => {
                         v-if="verifyStatus === 'success'"
                         type="button"
                         @click="nextMission"
-                        class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm font-black transition cursor-pointer min-h-[48px]"
+                        class="font-gamedisplay flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm font-bold transition cursor-pointer min-h-[48px]"
                     >
                         {{ currentLevel < MISSIONS.length - 1 ? 'LANJUT STAGE →' : 'LAWAN BOSS →' }}
                     </button>

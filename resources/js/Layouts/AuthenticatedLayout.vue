@@ -54,10 +54,10 @@ const isImmersiveGamePage = computed(() => {
 <template>
     <div class="w-full max-w-full overflow-x-clip">
         <div :class="[
-            'font-sans w-full max-w-full overflow-x-clip',
+            'w-full max-w-full overflow-x-clip',
             isImmersiveGamePage
-                ? 'bg-[#EAF6FF] text-slate-800 min-h-dvh selection:bg-amber-300 selection:text-slate-900'
-                : 'bg-[#F8FAFC] text-slate-900 selection:bg-[#355982] selection:text-white',
+                ? 'font-game bg-[#EAF6FF] text-slate-800 min-h-dvh selection:bg-amber-300 selection:text-slate-900'
+                : 'font-sans bg-[#F8FAFC] text-slate-900 selection:bg-[#355982] selection:text-white',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
             <MaintenanceBanner />
