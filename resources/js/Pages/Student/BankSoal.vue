@@ -151,13 +151,13 @@ const closePreview = () => {
                 <div v-if="learningModules.length > 0" class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-[#355982]">
-                            Modul &amp; Game Interaktif
+                            Game
                         </h2>
                         <Link
                             :href="route('modules.index')"
                             class="text-xs font-semibold text-[#355982] hover:underline"
                         >
-                            Lihat Semua Modul
+                            Lihat Semua
                         </Link>
                     </div>
                     <div
