@@ -202,8 +202,12 @@ const closePreview = () => {
                     </div>
                 </div>
 
-                <!-- UNIFIED PROFESSIONAL FILTER TOOLBAR -->
-                <div class="bg-white rounded-xl border border-slate-200 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+                <!-- MODUL & LATIHAN SOAL HEADER + FILTER TOOLBAR -->
+                <div class="space-y-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-[#355982]">
+                        Modul &amp; Latihan Soal
+                    </h2>
+                    <div class="bg-white rounded-xl border border-slate-200 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
                     <!-- Segmented Tab Control: Jenis -->
                     <div class="grid grid-cols-3 sm:inline-flex bg-slate-100 p-1 rounded-lg gap-1 w-full sm:w-auto">
                         <button
@@ -303,6 +307,7 @@ const closePreview = () => {
                             </button>
                         </div>
                     </div>
+                </div>
                 </div>
 
                 <!-- FILTER STATUS (ONLY IF ACTIVE) -->
