@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
@@ -38,6 +38,36 @@ const searchInput = ref(props.searchQuery || '');
 const activeSubject = ref(props.selectedSubject || '');
 const activeCategory = ref(props.selectedCategory || '');
 const previewMaterial = ref(null);
+const subjectMenuOpen = ref(false);
+const subjectDropdownRef = ref(null);
+
+const selectSubject = (subj) => {
+    activeSubject.value = subj;
+    subjectMenuOpen.value = false;
+    applyFilters();
+};
+
+const handleClickOutside = (event) => {
+    if (subjectDropdownRef.value && !subjectDropdownRef.value.contains(event.target)) {
+        subjectMenuOpen.value = false;
+    }
+};
+
+const handleKeydown = (event) => {
+    if (event.key === 'Escape') {
+        subjectMenuOpen.value = false;
+    }
+};
+
+onMounted(() => {
+    document.addEventListener('pointerdown', handleClickOutside);
+    document.addEventListener('keydown', handleKeydown);
+});
+
+onUnmounted(() => {
+    document.removeEventListener('pointerdown', handleClickOutside);
+    document.removeEventListener('keydown', handleKeydown);
+});
 
 const applyFilters = () => {
     router.get(route('bank_soal.index'), {
@@ -214,24 +244,64 @@ const closePreview = () => {
                         </button>
                     </div>
 
-                    <!-- Subject Dropdown -->
-                    <div v-if="availableSubjects.length > 0" class="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                        <label for="subjectFilter" class="sr-only">Mata Pelajaran</label>
-                        <select
+                    <!-- Subject Custom Dropdown (Single Clean Chevron) -->
+                    <div
+                        v-if="availableSubjects.length > 0"
+                        ref="subjectDropdownRef"
+                        class="relative w-full sm:w-56 shrink-0"
+                    >
+                        <button
                             id="subjectFilter"
-                            :value="activeSubject"
-                            @change="activeSubject = $event.target.value; applyFilters()"
-                            class="w-full sm:w-52 rounded-lg border-slate-200 bg-slate-50 hover:bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-700 focus:border-[#355982] focus:ring-[#355982] cursor-pointer transition"
+                            type="button"
+                            @click="subjectMenuOpen = !subjectMenuOpen"
+                            :aria-expanded="subjectMenuOpen"
+                            class="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#355982] focus:ring-1 focus:ring-[#355982] cursor-pointer transition"
                         >
-                            <option value="">Semua Mata Pelajaran</option>
-                            <option
+                            <span class="truncate">{{ activeSubject || 'Semua Mata Pelajaran' }}</span>
+                            <svg
+                                :class="['w-4 h-4 text-slate-500 shrink-0 transition-transform duration-150', subjectMenuOpen ? 'rotate-180' : '']"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <div
+                            v-if="subjectMenuOpen"
+                            class="absolute right-0 mt-1.5 w-full rounded-xl bg-white border border-slate-200 shadow-lg py-1 z-30 max-h-60 overflow-y-auto"
+                        >
+                            <button
+                                type="button"
+                                @click="selectSubject('')"
+                                :class="[
+                                    'w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-slate-50 transition cursor-pointer',
+                                    !activeSubject ? 'font-bold text-[#355982] bg-[#eef3f8]/60' : 'font-medium text-slate-700'
+                                ]"
+                            >
+                                <span>Semua Mata Pelajaran</span>
+                                <svg v-if="!activeSubject" class="w-3.5 h-3.5 text-[#355982] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </button>
+                            <button
                                 v-for="subj in availableSubjects"
                                 :key="subj.subject_name"
-                                :value="subj.subject_name"
+                                type="button"
+                                @click="selectSubject(subj.subject_name)"
+                                :class="[
+                                    'w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-slate-50 transition cursor-pointer',
+                                    activeSubject === subj.subject_name ? 'font-bold text-[#355982] bg-[#eef3f8]/60' : 'font-medium text-slate-700'
+                                ]"
                             >
-                                {{ subj.subject_name }}
-                            </option>
-                        </select>
+                                <span class="truncate">{{ subj.subject_name }}</span>
+                                <svg v-if="activeSubject === subj.subject_name" class="w-3.5 h-3.5 text-[#355982] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
