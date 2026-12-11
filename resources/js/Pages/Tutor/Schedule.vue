@@ -479,8 +479,8 @@ const formatRupiah = (val) => {
                         </div>
                     </div>
 
-                    <!-- Clean Docked Footer Action -->
-                    <div class="sticky bottom-6 z-20 bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 px-5 py-3.5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <!-- Clean Static Footer Action (scrolls naturally with content) -->
+                    <div class="bg-white rounded-xl border border-slate-200 px-5 py-3.5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
                             <span
                                 :class="[
