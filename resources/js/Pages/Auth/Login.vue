@@ -169,7 +169,7 @@ const loginWithGoogle = async () => {
                     :href="activeRole === 'TUTOR' ? portalUrls.studentLogin : portalUrls.tutorLogin"
                     class="font-semibold text-[#355982] hover:underline"
                 >
-                    {{ activeRole === 'TUTOR' ? 'Masuk murid.tegoh.id →' : 'Masuk tentor.tegoh.id →' }}
+                    {{ activeRole === 'TUTOR' ? 'Masuk portal murid →' : 'Masuk portal tentor →' }}
                 </a>
             </div>
 
@@ -214,11 +214,6 @@ const loginWithGoogle = async () => {
                     <h2 class="text-2xl font-semibold text-slate-900">
                         {{ activeRole === 'TUTOR' ? 'Masuk Portal Tentor' : 'Masuk Akun Murid' }}
                     </h2>
-                    <p class="mt-1 text-sm text-slate-600">
-                        {{ activeRole === 'TUTOR'
-                            ? 'Silakan masuk untuk mengelola jadwal mengajar dan melihat permintaan bimbingan.'
-                            : 'Silakan masuk untuk memesan tentor dan mengakses modul bimbingan Anda.' }}
-                    </p>
                 </div>
 
                 <div v-if="status" class="mb-4 text-sm font-medium text-emerald-600 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
