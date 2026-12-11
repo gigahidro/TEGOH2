@@ -61,10 +61,15 @@ const answeredCount = computed(() =>
     }).length
 );
 
-const bossHpPercent = computed(() => {
+const attackChargePercent = computed(() => {
     const total = currentQuestions.value.length || 1;
-    const remaining = Math.max(0, total - answeredCount.value);
-    return Math.round((remaining / total) * 100);
+    return Math.round((answeredCount.value / total) * 100);
+});
+
+const resultBossHpPercent = computed(() => {
+    if (!resultData.value) return 100;
+    const score = Math.round(Number(resultData.value.attempt?.percentage || 0));
+    return Math.max(0, 100 - score);
 });
 
 const detectedGateHint = computed(() => {
@@ -109,8 +114,7 @@ const selectAssessmentType = (key) => {
 };
 
 const selectOption = (qId, optIdx) => {
-    emit('play-tone', 'hit');
-    triggerBossHit();
+    emit('play-tone', 'pop');
     answers.value = { ...answers.value, [qId]: optIdx };
 };
 
@@ -119,8 +123,7 @@ const updateShortAnswer = (qId, val) => {
 };
 
 const quickPickShort = (qId, val) => {
-    emit('play-tone', 'hit');
-    triggerBossHit();
+    emit('play-tone', 'pop');
     answers.value = { ...answers.value, [qId]: val };
 };
 
@@ -149,6 +152,9 @@ const submitAssessment = async () => {
         resultData.value = response.data;
         showReviewList.value = false;
         const passed = Boolean(response.data?.attempt?.is_passed);
+        if (Number(response.data?.attempt?.percentage || 0) > 0) {
+            triggerBossHit();
+        }
         bossMood.value = passed ? 'dizzy' : 'idle';
         if (passed) {
             showConfetti.value = true;
@@ -217,6 +223,20 @@ const restartAssessment = () => {
                 </span>
                 <h3 class="font-gamedisplay text-xl sm:text-2xl font-bold text-slate-900">{{ currentTabMeta?.label }}</h3>
                 <p class="text-xs font-bold text-slate-500">Syarat Lulus: {{ passingScore }} • Progres otomatis tersimpan</p>
+
+                <!-- Real Boss HP Remaining Based on Actual Correct Score -->
+                <div class="w-full max-w-md pt-1 space-y-1">
+                    <div class="flex items-center justify-between text-[11px] font-black">
+                        <span class="text-rose-700">Sisa HP Prof. Konslet</span>
+                        <span class="font-gamemono text-rose-700">{{ resultBossHpPercent }}% (Damage: {{ Math.round(Number(resultData.attempt.percentage || 0)) }}%)</span>
+                    </div>
+                    <div class="w-full h-3 bg-rose-100 border border-rose-200 rounded-full overflow-hidden p-0.5">
+                        <div
+                            class="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-500"
+                            :style="{ width: `${resultBossHpPercent}%` }"
+                        ></div>
+                    </div>
+                </div>
             </div>
 
             <div class="grid grid-cols-3 gap-3">
@@ -290,21 +310,32 @@ const restartAssessment = () => {
 
         <!-- Active Playful Boss Arena -->
         <div v-else-if="currentQuestion" class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
-            <!-- Prof. Konslet Boss Bar -->
+            <!-- Prof. Konslet Boss Bar + Attack Energy Charge -->
             <div class="rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-200 p-3.5 flex items-center gap-3.5">
                 <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0">
                     <LogicMascot variant="boss" :mood="bossMood" size-class="w-14 h-14" />
                 </div>
-                <div class="flex-1 min-w-0 space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-gamedisplay font-bold text-rose-700 tracking-wide">PROF. KONSLET</span>
-                        <span class="font-gamemono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">HP {{ bossHpPercent }}%</span>
+                <div class="flex-1 min-w-0 space-y-2">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-gamedisplay font-bold text-rose-700 tracking-wide">PROF. KONSLET</span>
+                            <span class="font-gamemono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">HP 100%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-white border border-rose-200 rounded-full overflow-hidden p-0.5">
+                            <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-400 w-full"></div>
+                        </div>
                     </div>
-                    <div class="w-full h-3.5 bg-white border border-rose-200 rounded-full overflow-hidden p-0.5">
-                        <div
-                            class="h-full rounded-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400 transition-all duration-300"
-                            :style="{ width: `${bossHpPercent}%` }"
-                        ></div>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-extrabold text-sky-800">Energi Seranganmu (Siap di Soal Akhir)</span>
+                            <span class="font-gamemono font-bold text-sky-800">{{ attackChargePercent }}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-white border border-sky-200 rounded-full overflow-hidden p-0.5">
+                            <div
+                                class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300"
+                                :style="{ width: `${attackChargePercent}%` }"
+                            ></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -443,6 +474,7 @@ const restartAssessment = () => {
                         Lanjut →
                     </button>
                     <button
+                        v-else
                         type="button"
                         :disabled="isSubmitting"
                         @click="submitAssessment"
