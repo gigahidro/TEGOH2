@@ -21,6 +21,7 @@ const SFX_FILES = {
 export function useGameAudio() {
     const musicEnabled = ref(true);
     const sfxEnabled = ref(true);
+    const soundEnabled = ref(true);
     const audioUnlocked = ref(false);
     const currentTrack = ref('adventure');
 
@@ -90,22 +91,17 @@ export function useGameAudio() {
         }
     };
 
-    const toggleMusic = () => {
-        musicEnabled.value = !musicEnabled.value;
+    const toggleSound = () => {
+        const next = !soundEnabled.value;
+        soundEnabled.value = next;
+        musicEnabled.value = next;
+        sfxEnabled.value = next;
         const el = ensureBgmElement();
-        if (musicEnabled.value) {
-            audioUnlocked.value = true;
+        if (next) {
             startBgmIfAllowed();
+            playSfx('pop');
         } else if (el) {
             el.pause();
-        }
-        playSfx('click');
-    };
-
-    const toggleSfx = () => {
-        sfxEnabled.value = !sfxEnabled.value;
-        if (sfxEnabled.value) {
-            playSfx('pop');
         }
     };
 
@@ -193,12 +189,12 @@ export function useGameAudio() {
     });
 
     return {
+        soundEnabled,
         musicEnabled,
         sfxEnabled,
         audioUnlocked,
         currentTrack,
-        toggleMusic,
-        toggleSfx,
+        toggleSound,
         setBgmTrack,
         playSfx,
         unlockAudio,

@@ -41,13 +41,12 @@ const activeScreen = ref('map'); // 'map' | 'lab' | 'missions' | 'quiz'
 const missionInitialLevel = ref(0);
 const showRppModal = ref(false);
 const showMonitoringModal = ref(false);
+const showRankModal = ref(false);
 
 const {
-    musicEnabled,
-    sfxEnabled,
+    soundEnabled,
     audioUnlocked,
-    toggleMusic,
-    toggleSfx,
+    toggleSound,
     setBgmTrack,
     playSfx,
     unlockAudio,
@@ -82,6 +81,30 @@ const totalXp = computed(() => {
     const missionXp = localProgress.value.completed_missions.length * 100;
     const quizXp = Math.round(Number(localProgress.value.best_score || 0) * 2);
     return labXp + missionXp + quizXp;
+});
+
+const XP_LEVELS = [
+    { level: 1, minXp: 0, title: 'Teknisi Pemula', perk: 'Akses Lab & Misi Dasar' },
+    { level: 2, minXp: 100, title: 'Perakit Sirkuit', perk: 'Lencana Perakit Sirkuit' },
+    { level: 3, minXp: 250, title: 'Ahli Logika', perk: 'Siap Menantang Boss Sirkuit' },
+    { level: 4, minXp: 450, title: 'Master Digital', perk: 'Membuka Mahkota Emas Kibo' },
+    { level: 5, minXp: 650, title: 'Legenda LogicLab', perk: 'Gelar Tertinggi Bengkel Sirkuit' },
+];
+
+const rankInfo = computed(() => {
+    const xp = totalXp.value;
+    let current = XP_LEVELS[0];
+    let next = XP_LEVELS[1];
+    for (let i = 0; i < XP_LEVELS.length; i++) {
+        if (xp >= XP_LEVELS[i].minXp) {
+            current = XP_LEVELS[i];
+            next = XP_LEVELS[i + 1] || null;
+        }
+    }
+    const pct = next
+        ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100))
+        : 100;
+    return { current, next, pct };
 });
 
 const totalStars = computed(() => {
@@ -269,50 +292,36 @@ const openScreen = (screen, missionIdx = null) => {
                         <span class="px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black">
                             ★ {{ totalStars }}/15
                         </span>
-                        <span class="px-2.5 py-1 rounded-xl bg-indigo-100 border-2 border-indigo-300 text-indigo-800 text-[11px] sm:text-xs font-black">
-                            {{ totalXp }} XP
-                        </span>
-
-                        <!-- Music Toggle (with animated bars!) -->
                         <button
                             type="button"
-                            @click="toggleMusic"
+                            @click="playSfx('click'); showRankModal = true"
+                            class="px-2.5 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-indigo-800 text-[11px] sm:text-xs font-black cursor-pointer transition"
+                            :title="`Pangkat: ${rankInfo.current.title} (Ketuk untuk detail XP)`"
+                        >
+                            Lv.{{ rankInfo.current.level }} • {{ totalXp }} XP
+                        </button>
+
+                        <!-- Unified Audio Toggle (Music + SFX) -->
+                        <button
+                            type="button"
+                            @click="toggleSound"
                             :class="[
                                 'px-2.5 py-1.5 rounded-xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer',
-                                musicEnabled
+                                soundEnabled
                                     ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                                     : 'bg-slate-100 border-slate-300 text-slate-500'
                             ]"
-                            :title="musicEnabled ? 'Matikan Musik' : 'Putar Musik'"
+                            :title="soundEnabled ? 'Matikan Musik & Efek Suara' : 'Nyalakan Musik & Efek Suara'"
                         >
-                            <span v-if="musicEnabled" class="flex items-end gap-0.5 h-3">
+                            <span v-if="soundEnabled" class="flex items-end gap-0.5 h-3">
                                 <span class="w-0.5 bg-emerald-600 rounded-full eq-bar-1"></span>
                                 <span class="w-0.5 bg-emerald-600 rounded-full eq-bar-2"></span>
                                 <span class="w-0.5 bg-emerald-600 rounded-full eq-bar-3"></span>
                             </span>
                             <svg v-else class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2zm12-3c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
                             </svg>
-                            <span class="hidden sm:inline">Musik</span>
-                        </button>
-
-                        <!-- SFX Toggle -->
-                        <button
-                            type="button"
-                            @click="toggleSfx"
-                            :class="[
-                                'px-2 py-1.5 rounded-xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-[11px] font-black flex items-center gap-1 transition cursor-pointer',
-                                sfxEnabled
-                                    ? 'bg-sky-100 border-sky-300 text-sky-800'
-                                    : 'bg-slate-100 border-slate-300 text-slate-500'
-                            ]"
-                            :title="sfxEnabled ? 'Matikan Efek Suara' : 'Nyalakan Efek Suara'"
-                        >
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path v-if="sfxEnabled" stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
-                                <path v-else stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
-                            </svg>
-                            <span class="hidden md:inline">SFX</span>
+                            <span class="hidden sm:inline">{{ soundEnabled ? 'Suara ON' : 'Suara OFF' }}</span>
                         </button>
 
                         <button
@@ -335,7 +344,7 @@ const openScreen = (screen, missionIdx = null) => {
             </header>
 
             <!-- Friendly Sound Unlock Banner if browser blocked initial autoplay -->
-            <div v-if="musicEnabled && !audioUnlocked" class="relative z-20 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3">
+            <div v-if="soundEnabled && !audioUnlocked" class="relative z-20 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3">
                 <button
                     type="button"
                     @click="unlockAudio(); playSfx('win')"
@@ -359,6 +368,7 @@ const openScreen = (screen, missionIdx = null) => {
                                 <LogicMascot
                                     variant="kibo"
                                     :mood="localProgress.completed_missions.length === 4 ? 'happy' : 'idle'"
+                                    :crowned="totalXp >= 450"
                                     size-class="w-24 h-24 sm:w-28 sm:h-28"
                                 />
                             </div>
@@ -563,6 +573,83 @@ const openScreen = (screen, missionIdx = null) => {
                         @play-tone="playSfx"
                         @go-lab="openScreen('map')"
                     />
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: KARTU PANGKAT & FUNGSI XP -->
+        <div
+            v-if="showRankModal"
+            class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            @click.self="showRankModal = false"
+        >
+            <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border-2 border-indigo-200">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <LogicMascot variant="kibo" :mood="totalXp >= 450 ? 'happy' : 'idle'" :crowned="totalXp >= 450" size-class="w-14 h-14 shrink-0" />
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">
+                                Level {{ rankInfo.current.level }} • {{ totalXp }} XP
+                            </span>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">{{ rankInfo.current.title }}</h2>
+                            <p class="text-xs font-bold text-slate-500">
+                                {{ rankInfo.next ? `${rankInfo.next.minXp - totalXp} XP lagi menuju ${rankInfo.next.title}` : 'Pangkat Tertinggi Tercapai!' }}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        @click="showRankModal = false"
+                        class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold hover:bg-slate-200 cursor-pointer"
+                    >
+                        Tutup
+                    </button>
+                </div>
+
+                <!-- XP Progress Bar -->
+                <div class="w-full h-3.5 rounded-full bg-indigo-100 border border-indigo-200 overflow-hidden p-0.5">
+                    <div
+                        class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-300"
+                        :style="{ width: `${rankInfo.pct}%` }"
+                    ></div>
+                </div>
+
+                <!-- Sources of XP -->
+                <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-xs space-y-1">
+                    <div class="font-black text-sky-900 uppercase text-[11px]">Cara Mengumpulkan XP</div>
+                    <div class="flex justify-between font-bold text-slate-700">
+                        <span>Eksplorasi Lab ({{ localProgress.explored_gates.length }}/5)</span>
+                        <span class="text-indigo-700">+{{ localProgress.explored_gates.length * 20 }} XP</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-slate-700">
+                        <span>Selesaikan Misi ({{ localProgress.completed_missions.length }}/4)</span>
+                        <span class="text-indigo-700">+{{ localProgress.completed_missions.length * 100 }} XP</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-slate-700">
+                        <span>Skor Boss Battle ({{ localProgress.best_score ?? 0 }})</span>
+                        <span class="text-indigo-700">+{{ Math.round(Number(localProgress.best_score || 0) * 2) }} XP</span>
+                    </div>
+                </div>
+
+                <!-- Level Milestones & Unlocks -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-black uppercase text-slate-500">Daftar Pangkat & Hadiah XP</div>
+                    <div
+                        v-for="lv in XP_LEVELS"
+                        :key="lv.level"
+                        :class="[
+                            'rounded-2xl border-2 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs',
+                            totalXp >= lv.minXp ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-500'
+                        ]"
+                    >
+                        <div>
+                            <div class="font-black">Lv.{{ lv.level }} {{ lv.title }} ({{ lv.minXp }} XP)</div>
+                            <div class="text-[11px] font-semibold opacity-85">{{ lv.perk }}</div>
+                        </div>
+                        <span class="font-black text-[11px]">
+                            {{ totalXp >= lv.minXp ? 'TERBUKA' : 'TERKUNCI' }}
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>

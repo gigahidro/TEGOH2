@@ -16,6 +16,10 @@ defineProps({
         type: Boolean,
         default: true,
     },
+    crowned: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
@@ -30,6 +34,15 @@ defineProps({
     >
         <!-- Soft Ground Shadow -->
         <ellipse cx="60" cy="112" rx="30" ry="5" fill="#bae6fd" opacity="0.7" />
+        <!-- Master Golden Crown (Unlocked via XP!) -->
+        <path
+            v-if="crowned"
+            d="M42 26 L45 13 L53 20 L60 10 L67 20 L75 13 L78 26 Z"
+            fill="#facc15"
+            stroke="#ca8a04"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+        />
         <!-- Antenna -->
         <line x1="60" y1="26" x2="60" y2="14" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
         <circle

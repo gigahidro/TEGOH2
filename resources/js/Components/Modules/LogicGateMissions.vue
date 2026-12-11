@@ -465,10 +465,12 @@ onUnmounted(() => {
                     </defs>
                     <rect width="560" height="220" fill="url(#cheerfulMissionGrid)" />
 
-                    <!-- Single 1-Input Layout -->
+                    <!-- Single 1-Input Layout (Full continuous trace into G1 center 270,110) -->
                     <template v-if="mission.diagramType === 'single1in'">
-                        <path d="M 110 110 L 230 110" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
-                        <path d="M 310 110 L 430 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <path d="M 110 110 L 270 110" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
+                        <path d="M 270 110 L 434 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <circle cx="114" cy="110" r="4.5" :fill="liveInputs.A === 1 ? '#10b981' : '#94a3b8'" />
+                        <circle cx="432" cy="110" r="4.5" :fill="liveSignal.y === 1 ? '#10b981' : '#94a3b8'" />
 
                         <g class="cursor-pointer" @click="toggleLiveInput('A')">
                             <rect
@@ -484,13 +486,17 @@ onUnmounted(() => {
                         </g>
                     </template>
 
-                    <!-- Cascade 2-Gate Layout -->
+                    <!-- Cascade 2-Gate Layout (Continuous traces behind G1 at 220,91 & G2 at 375,113) -->
                     <template v-else-if="mission.diagramType === 'cascade2'">
-                        <path d="M 104 54 L 178 54 L 178 86 L 190 86" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
-                        <path d="M 104 114 L 178 114 L 178 98 L 190 98" :class="['m-wire', { 'is-high': liveInputs.B === 1 }]" />
-                        <path d="M 250 92 L 335 92 L 335 106 L 344 106" :class="['m-wire', { 'is-high': liveSignal.g1Out === 1 }]" />
-                        <path d="M 104 174 L 315 174 L 315 122 L 344 122" :class="['m-wire', { 'is-high': liveInputs.C === 1 }]" />
-                        <path d="M 405 114 L 446 114" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <path d="M 104 54 L 160 54 L 160 84 L 220 84" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
+                        <path d="M 104 114 L 160 114 L 160 98 L 220 98" :class="['m-wire', { 'is-high': liveInputs.B === 1 }]" />
+                        <path d="M 220 91 L 315 91 L 315 106 L 375 106" :class="['m-wire', { 'is-high': liveSignal.g1Out === 1 }]" />
+                        <path d="M 104 174 L 315 174 L 315 120 L 375 120" :class="['m-wire', { 'is-high': liveInputs.C === 1 }]" />
+                        <path d="M 375 113 L 448 113" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <circle cx="106" cy="54" r="4" :fill="liveInputs.A === 1 ? '#10b981' : '#94a3b8'" />
+                        <circle cx="106" cy="114" r="4" :fill="liveInputs.B === 1 ? '#10b981' : '#94a3b8'" />
+                        <circle cx="106" cy="174" r="4" :fill="liveInputs.C === 1 ? '#10b981' : '#94a3b8'" />
+                        <circle cx="446" cy="113" r="4" :fill="liveSignal.y === 1 ? '#10b981' : '#94a3b8'" />
 
                         <g class="cursor-pointer" @click="toggleLiveInput('A')">
                             <rect x="14" y="32" width="92" height="44" rx="12" :fill="liveInputs.A === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.A === 1 ? '#047857' : '#94a3b8'" stroke-width="3" />
@@ -509,11 +515,14 @@ onUnmounted(() => {
                         </g>
                     </template>
 
-                    <!-- Single 2-Input Layout -->
+                    <!-- Single 2-Input Layout (Continuous bent PCB traces into G1 center 270,110) -->
                     <template v-else>
-                        <path d="M 110 70 L 230 70" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
-                        <path d="M 110 150 L 230 150" :class="['m-wire', { 'is-high': liveInputs.B === 1 }]" />
-                        <path d="M 310 110 L 430 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <path d="M 112 70 L 188 70 L 188 101 L 270 101" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
+                        <path d="M 112 150 L 188 150 L 188 119 L 270 119" :class="['m-wire', { 'is-high': liveInputs.B === 1 }]" />
+                        <path d="M 270 110 L 434 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <circle cx="114" cy="70" r="4.5" :fill="liveInputs.A === 1 ? '#10b981' : '#94a3b8'" />
+                        <circle cx="114" cy="150" r="4.5" :fill="liveInputs.B === 1 ? '#10b981' : '#94a3b8'" />
+                        <circle cx="432" cy="110" r="4.5" :fill="liveSignal.y === 1 ? '#10b981' : '#94a3b8'" />
 
                         <g class="cursor-pointer" @click="toggleLiveInput('A')">
                             <rect x="16" y="42" width="98" height="58" rx="14" :fill="liveInputs.A === 1 ? '#10b981' : '#ffffff'" :stroke="liveInputs.A === 1 ? '#047857' : '#94a3b8'" stroke-width="3.5" />
@@ -586,7 +595,7 @@ onUnmounted(() => {
                     @click="onSocketTap(slot.id)"
                     :style="{ left: `${slot.xPct}%`, top: `${slot.yPct}%` }"
                     :class="[
-                        'absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 px-2 py-1 sm:px-3 sm:py-1.5 min-w-[68px] sm:min-w-[94px] min-h-[48px] sm:min-h-[60px] flex flex-col items-center justify-center text-center cursor-pointer transition shadow-md',
+                        'absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 px-2 py-1 sm:px-3 sm:py-1.5 min-w-[68px] sm:min-w-[94px] min-h-[48px] sm:min-h-[60px] flex flex-col items-center justify-center text-center cursor-pointer transition shadow-md',
                         slotValues[slot.id]
                             ? GATE_STYLES[slotValues[slot.id]].chip
                             : dragState.hoverSlotId === slot.id
@@ -682,6 +691,7 @@ onUnmounted(() => {
     stroke: #cbd5e1;
     stroke-width: 5.5;
     stroke-linecap: round;
+    stroke-linejoin: round;
     transition: stroke 0.2s ease;
 }
 
