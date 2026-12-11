@@ -36,7 +36,7 @@ const isMainTabPage = computed(() => {
     return !!(
         route().current('dashboard') ||
         route().current('bank_soal.*') ||
-        route().current('modules.*') ||
+        route().current('modules.index') ||
         route().current('tutor.settings') ||
         route().current('chats.index') ||
         route().current('student.schedule') ||
@@ -44,17 +44,25 @@ const isMainTabPage = computed(() => {
         route().current('profile.show')
     );
 });
+
+const isImmersiveGamePage = computed(() => {
+    const _url = page.url;
+    return !!route().current('modules.show');
+});
 </script>
 
 <template>
     <div class="w-full max-w-full overflow-x-clip">
         <div :class="[
-            'bg-[#F8FAFC] font-sans selection:bg-[#355982] selection:text-white w-full max-w-full overflow-x-clip text-slate-900',
+            'font-sans w-full max-w-full overflow-x-clip',
+            isImmersiveGamePage
+                ? 'bg-slate-950 text-slate-100 min-h-dvh selection:bg-emerald-500 selection:text-slate-950'
+                : 'bg-[#F8FAFC] text-slate-900 selection:bg-[#355982] selection:text-white',
             route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
             <MaintenanceBanner />
-            <!-- Desktop Top Navigation Bar (Hidden on mobile for 1-on-1 chat) -->
-            <nav :class="[
+            <!-- Desktop Top Navigation Bar (Hidden on immersive game page & mobile 1-on-1 chat) -->
+            <nav v-if="!isImmersiveGamePage" :class="[
                 'border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs',
                 route().current('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
             ]">
@@ -237,8 +245,8 @@ const isMainTabPage = computed(() => {
                 </div>
             </header>
 
-            <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed flex container for 1-on-1 chat) -->
-            <main :class="route().current('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : (isMainTabPage ? 'pb-28 sm:pb-12' : 'pb-12')">
+            <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed flex container for 1-on-1 chat & immersive game) -->
+            <main :class="route().current('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : (isImmersiveGamePage ? 'pb-4' : (isMainTabPage ? 'pb-28 sm:pb-12' : 'pb-12'))">
                 <slot />
             </main>
 
