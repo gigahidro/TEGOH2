@@ -46,7 +46,7 @@ export function useGameAudio() {
         if (!bgmEl) {
             bgmEl = new Audio(BGM_TRACKS[currentTrack.value]);
             bgmEl.loop = true;
-            bgmEl.volume = 0.28;
+            bgmEl.volume = 0.42;
             bgmEl.preload = 'auto';
         }
         return bgmEl;

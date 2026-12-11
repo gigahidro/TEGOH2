@@ -46,7 +46,6 @@ const showGuideModal = ref(false);
 
 const {
     soundEnabled,
-    audioUnlocked,
     toggleSound,
     setBgmTrack,
     playSfx,
@@ -369,20 +368,6 @@ const openScreen = (screen, missionIdx = null) => {
                     </div>
                 </div>
             </header>
-
-            <!-- Friendly Sound Unlock Banner if browser blocked initial autoplay -->
-            <div v-if="soundEnabled && !audioUnlocked" class="relative z-20 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3">
-                <button
-                    type="button"
-                    @click="unlockAudio(); playSfx('win')"
-                    class="w-full rounded-2xl bg-amber-300 hover:bg-amber-200 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 px-4 py-2 text-xs font-black text-slate-900 flex items-center justify-center gap-2 cursor-pointer transition shadow-sm"
-                >
-                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z" />
-                    </svg>
-                    <span>Ketuk di sini untuk mengaktifkan Musik & Efek Suara Game</span>
-                </button>
-            </div>
 
             <!-- MAIN GAME STAGE -->
             <div class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
