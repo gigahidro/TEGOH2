@@ -398,74 +398,20 @@ const openScreen = (screen, missionIdx = null) => {
                                 />
                             </div>
 
-                            <div class="flex-1 text-center sm:text-left space-y-2.5">
-                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-black uppercase tracking-wide">
-                                    Bengkel Sirkuit • Informatika {{ module.grade_level }}
-                                </div>
-                                <h1 class="font-gamedisplay text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
+                            <div class="flex-1 text-center sm:text-left space-y-3">
+                                <h1 class="font-gamedisplay text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
                                     {{ kiboGreeting }}
                                 </h1>
-
-                                <!-- 1 -> 2 -> 3 Clear Journey Strip -->
-                                <div class="grid grid-cols-3 gap-2 pt-0.5 max-w-xl mx-auto sm:mx-0">
-                                    <button
-                                        type="button"
-                                        @click="openScreen('lab')"
-                                        :class="[
-                                            'rounded-2xl border-2 px-2.5 py-2 text-left transition cursor-pointer',
-                                            localProgress.explored_gates.length >= 2
-                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                                                : 'bg-amber-50 border-amber-400 text-amber-950'
-                                        ]"
-                                    >
-                                        <div class="text-[10px] font-black uppercase opacity-75">1. Lab</div>
-                                        <div class="text-xs font-extrabold truncate">Kenali Gerbang</div>
-                                        <div class="text-[10px] font-bold mt-0.5">{{ localProgress.explored_gates.length }}/5 dicoba</div>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="openScreen('missions', nextMissionIndex)"
-                                        :class="[
-                                            'rounded-2xl border-2 px-2.5 py-2 text-left transition cursor-pointer',
-                                            localProgress.completed_missions.length === 4
-                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                                                : 'bg-sky-50 border-sky-300 text-sky-950'
-                                        ]"
-                                    >
-                                        <div class="text-[10px] font-black uppercase opacity-75">2. Misi</div>
-                                        <div class="text-xs font-extrabold truncate">Rangkai Alat</div>
-                                        <div class="text-[10px] font-bold mt-0.5">{{ localProgress.completed_missions.length }}/4 stage</div>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="openScreen('quiz')"
-                                        :class="[
-                                            'rounded-2xl border-2 px-2.5 py-2 text-left transition cursor-pointer',
-                                            localProgress.is_passed
-                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                                                : 'bg-rose-50 border-rose-300 text-rose-950'
-                                        ]"
-                                    >
-                                        <div class="text-[10px] font-black uppercase opacity-75">3. Boss</div>
-                                        <div class="text-xs font-extrabold truncate">Ujian Akhir</div>
-                                        <div class="text-[10px] font-bold mt-0.5">{{ localProgress.best_score !== null ? `Skor ${localProgress.best_score}` : 'Belum uji' }}</div>
-                                    </button>
-                                </div>
-
-                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+                                <p class="text-xs sm:text-sm font-bold text-slate-500 max-w-lg mx-auto sm:mx-0">
+                                    Coba 5 gerbang di Lab, selesaikan 4 misi alat, lalu hadapi Prof. Konslet di Kastil Boss.
+                                </p>
+                                <div class="pt-1 flex justify-center sm:justify-start">
                                     <button
                                         type="button"
                                         @click="primaryCta.action"
-                                        class="font-gamedisplay px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-bold tracking-wide transition cursor-pointer shadow-sm"
+                                        class="font-gamedisplay px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-sm font-bold tracking-wide transition cursor-pointer shadow-sm"
                                     >
                                         {{ primaryCta.label }}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="playSfx('click'); showGuideModal = true"
-                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-900 text-xs sm:text-sm font-bold transition cursor-pointer"
-                                    >
-                                        Cara Main (?)
                                     </button>
                                 </div>
                             </div>
@@ -479,19 +425,14 @@ const openScreen = (screen, missionIdx = null) => {
                         class="w-full text-left rounded-3xl bg-amber-50 hover:bg-amber-100/70 border-2 border-amber-300 border-b-4 active:border-b-2 active:translate-y-0.5 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                     >
                         <div class="space-y-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black uppercase">
-                                    LANGKAH 1 • LATIHAN BEBAS
-                                </span>
-                                <span class="text-xs font-extrabold text-amber-800">
-                                    {{ localProgress.explored_gates.length }}/5 Gerbang Dicoba
-                                </span>
+                            <div class="text-xs font-extrabold text-amber-700">
+                                Langkah 1 • {{ localProgress.explored_gates.length }}/5 Gerbang Dicoba
                             </div>
                             <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-900">
-                                Lab Uji Coba (Kenali AND, OR, NOT, NAND, XOR)
+                                Lab Uji Coba (AND, OR, NOT, NAND, XOR)
                             </h2>
                             <p class="text-xs font-semibold text-slate-600">
-                                Tempat latihan bebas: klik saklar 0/1 dan lihat langsung kapan lampu menyala sebelum masuk misi!
+                                Latihan bebas: klik saklar 0/1 dan lihat kapan lampu menyala sebelum masuk misi.
                             </p>
                         </div>
                         <span class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center">
@@ -503,14 +444,14 @@ const openScreen = (screen, missionIdx = null) => {
                     <div class="rounded-3xl bg-white/90 border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div>
-                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-black uppercase mb-1">
-                                    LANGKAH 2 • MISI RANGKAIAN ({{ localProgress.completed_missions.length }}/4)
-                                </span>
+                                <div class="text-xs font-extrabold text-sky-700">
+                                    Langkah 2 • {{ localProgress.completed_missions.length }}/4 Selesai
+                                </div>
                                 <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-800">
-                                    Main Stage 1 – 4: Rangkai Alat Nyata
+                                    Misi Rangkaian (Stage 1 – 4)
                                 </h2>
                                 <p class="text-xs font-semibold text-slate-500">
-                                    Pasang chip gerbang yang benar ke soket supaya brankas terbuka, lampu menyala, & alarm berbunyi.
+                                    Pasang chip gerbang yang tepat agar brankas terbuka, lampu menyala, & alarm berbunyi.
                                 </p>
                             </div>
                             <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">
