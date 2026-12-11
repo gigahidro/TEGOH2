@@ -42,6 +42,7 @@ const missionInitialLevel = ref(0);
 const showRppModal = ref(false);
 const showMonitoringModal = ref(false);
 const showRankModal = ref(false);
+const showGuideModal = ref(false);
 
 const {
     soundEnabled,
@@ -126,12 +127,28 @@ const kiboGreeting = computed(() => {
         return 'Hebat! Semua sirkuit menyala & Prof. Konslet sudah kalah!';
     }
     if (doneCount === 4) {
-        return 'Semua misi beres! Saatnya tantang Prof. Konslet di Kastil Boss!';
+        return 'Semua misi beres! Saatnya Langkah 3: lawan Prof. Konslet!';
     }
-    if (doneCount > 0) {
-        return `Keren! ${doneCount}/4 sirkuit aktif. Ayo lanjut ke Stage ${nextMissionIndex.value + 1}!`;
+    if (localProgress.value.explored_gates.length < 2) {
+        return 'Hai! Mulai dari Langkah 1: coba nyalakan gerbang di Lab dulu!';
     }
-    return 'Hai! Aku Kibo. Ayo rangkai gerbang logika biar semua alat menyala!';
+    return `Mantap! Lanjut Langkah 2: selesaikan Stage ${nextMissionIndex.value + 1}!`;
+});
+
+const primaryCta = computed(() => {
+    if (localProgress.value.explored_gates.length < 2) {
+        return { label: 'LANGKAH 1: COBA LAB DULU ▶', action: () => openScreen('lab') };
+    }
+    if (localProgress.value.completed_missions.length < 4) {
+        return {
+            label: `LANGKAH 2: MAIN STAGE ${nextMissionIndex.value + 1} ▶`,
+            action: () => openScreen('missions', nextMissionIndex.value),
+        };
+    }
+    return {
+        label: localProgress.value.is_passed ? 'ULANGI BOSS BATTLE ▶' : 'LANGKAH 3: LAWAN BOSS ▶',
+        action: () => openScreen('quiz'),
+    };
 });
 
 const stageCards = computed(() => [
@@ -326,6 +343,14 @@ const openScreen = (screen, missionIdx = null) => {
 
                         <button
                             type="button"
+                            @click="playSfx('click'); showGuideModal = true"
+                            class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-900 text-[11px] font-black cursor-pointer"
+                            title="Cara Bermain"
+                        >
+                            ? Cara Main
+                        </button>
+                        <button
+                            type="button"
                             @click="playSfx('click'); showRppModal = true"
                             class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-[11px] font-extrabold cursor-pointer"
                         >
@@ -381,48 +406,115 @@ const openScreen = (screen, missionIdx = null) => {
                                     {{ kiboGreeting }}
                                 </h1>
 
-                                <!-- Toy Progress Bar -->
-                                <div class="max-w-md mx-auto sm:mx-0">
-                                    <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-500 mb-1">
-                                        <span>Progres Petualangan</span>
-                                        <span class="text-emerald-600">{{ localProgress.completed_missions.length }}/4 Sirkuit</span>
-                                    </div>
-                                    <div class="w-full h-3.5 rounded-full bg-sky-100 border border-sky-200 overflow-hidden p-0.5">
-                                        <div
-                                            class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500"
-                                            :style="{ width: `${Math.max(8, (localProgress.completed_missions.length / 4) * 100)}%` }"
-                                        ></div>
-                                    </div>
+                                <!-- 1 -> 2 -> 3 Clear Journey Strip -->
+                                <div class="grid grid-cols-3 gap-2 pt-0.5 max-w-xl mx-auto sm:mx-0">
+                                    <button
+                                        type="button"
+                                        @click="openScreen('lab')"
+                                        :class="[
+                                            'rounded-2xl border-2 px-2.5 py-2 text-left transition cursor-pointer',
+                                            localProgress.explored_gates.length >= 2
+                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                                                : 'bg-amber-50 border-amber-400 text-amber-950'
+                                        ]"
+                                    >
+                                        <div class="text-[10px] font-black uppercase opacity-75">1. Lab</div>
+                                        <div class="text-xs font-extrabold truncate">Kenali Gerbang</div>
+                                        <div class="text-[10px] font-bold mt-0.5">{{ localProgress.explored_gates.length }}/5 dicoba</div>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="openScreen('missions', nextMissionIndex)"
+                                        :class="[
+                                            'rounded-2xl border-2 px-2.5 py-2 text-left transition cursor-pointer',
+                                            localProgress.completed_missions.length === 4
+                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                                                : 'bg-sky-50 border-sky-300 text-sky-950'
+                                        ]"
+                                    >
+                                        <div class="text-[10px] font-black uppercase opacity-75">2. Misi</div>
+                                        <div class="text-xs font-extrabold truncate">Rangkai Alat</div>
+                                        <div class="text-[10px] font-bold mt-0.5">{{ localProgress.completed_missions.length }}/4 stage</div>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="openScreen('quiz')"
+                                        :class="[
+                                            'rounded-2xl border-2 px-2.5 py-2 text-left transition cursor-pointer',
+                                            localProgress.is_passed
+                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                                                : 'bg-rose-50 border-rose-300 text-rose-950'
+                                        ]"
+                                    >
+                                        <div class="text-[10px] font-black uppercase opacity-75">3. Boss</div>
+                                        <div class="text-xs font-extrabold truncate">Ujian Akhir</div>
+                                        <div class="text-[10px] font-bold mt-0.5">{{ localProgress.best_score !== null ? `Skor ${localProgress.best_score}` : 'Belum uji' }}</div>
+                                    </button>
                                 </div>
 
                                 <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
                                     <button
                                         type="button"
-                                        @click="openScreen('missions', nextMissionIndex)"
+                                        @click="primaryCta.action"
                                         class="font-gamedisplay px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-bold tracking-wide transition cursor-pointer shadow-sm"
                                     >
-                                        {{ localProgress.completed_missions.length < 4 ? `MAIN STAGE ${nextMissionIndex + 1} ▶` : 'ULANGI STAGE ▶' }}
+                                        {{ primaryCta.label }}
                                     </button>
                                     <button
                                         type="button"
-                                        @click="openScreen('lab')"
-                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 border-2 border-amber-500 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer"
+                                        @click="playSfx('click'); showGuideModal = true"
+                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-900 text-xs sm:text-sm font-bold transition cursor-pointer"
                                     >
-                                        Lab Uji Coba ({{ localProgress.explored_gates.length }}/5)
+                                        Cara Main (?)
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Winding Adventure Stage Island Path -->
-                    <div class="rounded-3xl bg-white/90 border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-800">
-                                Peta Misi Petualangan
+                    <!-- STEP 1: LAB UJI COBA CARD -->
+                    <button
+                        type="button"
+                        @click="openScreen('lab')"
+                        class="w-full text-left rounded-3xl bg-amber-50 hover:bg-amber-100/70 border-2 border-amber-300 border-b-4 active:border-b-2 active:translate-y-0.5 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                    >
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black uppercase">
+                                    LANGKAH 1 • LATIHAN BEBAS
+                                </span>
+                                <span class="text-xs font-extrabold text-amber-800">
+                                    {{ localProgress.explored_gates.length }}/5 Gerbang Dicoba
+                                </span>
+                            </div>
+                            <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-900">
+                                Lab Uji Coba (Kenali AND, OR, NOT, NAND, XOR)
                             </h2>
+                            <p class="text-xs font-semibold text-slate-600">
+                                Tempat latihan bebas: klik saklar 0/1 dan lihat langsung kapan lampu menyala sebelum masuk misi!
+                            </p>
+                        </div>
+                        <span class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center">
+                            Buka Lab ▶
+                        </span>
+                    </button>
+
+                    <!-- STEP 2: MISI SIRKUIT (STAGE 1-4) -->
+                    <div class="rounded-3xl bg-white/90 border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-black uppercase mb-1">
+                                    LANGKAH 2 • MISI RANGKAIAN ({{ localProgress.completed_missions.length }}/4)
+                                </span>
+                                <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-800">
+                                    Main Stage 1 – 4: Rangkai Alat Nyata
+                                </h2>
+                                <p class="text-xs font-semibold text-slate-500">
+                                    Pasang chip gerbang yang benar ke soket supaya brankas terbuka, lampu menyala, & alarm berbunyi.
+                                </p>
+                            </div>
                             <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">
-                                Ketuk stasiun untuk mulai
+                                Ketuk stage untuk mulai
                             </span>
                         </div>
 
@@ -521,7 +613,7 @@ const openScreen = (screen, missionIdx = null) => {
                             <div class="text-white">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="px-2.5 py-0.5 rounded-full bg-white text-rose-600 text-[10px] font-black uppercase">
-                                        BOSS BATTLE
+                                        LANGKAH 3 • UJIAN AKHIR (BOSS BATTLE)
                                     </span>
                                     <span v-if="localProgress.best_score !== null" class="px-2.5 py-0.5 rounded-full bg-black/20 text-amber-100 text-[11px] font-black">
                                         Skor Terbaik: {{ localProgress.best_score }}
@@ -531,7 +623,7 @@ const openScreen = (screen, missionIdx = null) => {
                                     Tantang Prof. Konslet di Kastil Boss!
                                 </h3>
                                 <p class="text-xs text-rose-50 font-semibold">
-                                    Jawab tantangan logika, kumpulkan combo, dan raih Rank S!
+                                    Evaluasi akhir berbentuk duel soal logika untuk mengunci kelulusan modul (Target Skor {{ module.passing_score }}+).
                                 </p>
                             </div>
                         </div>
@@ -574,6 +666,60 @@ const openScreen = (screen, missionIdx = null) => {
                         @go-lab="openScreen('map')"
                     />
                 </div>
+            </div>
+        </div>
+
+        <!-- MODAL: CARA BERMAIN LOGICLAB -->
+        <div
+            v-if="showGuideModal"
+            class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            @click.self="showGuideModal = false"
+        >
+            <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border-2 border-sky-200">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-black uppercase">
+                            Panduan Singkat
+                        </span>
+                        <h2 class="font-gamedisplay text-lg font-bold text-slate-900 mt-1">Alur Main LogicLab (3 Langkah)</h2>
+                    </div>
+                    <button
+                        type="button"
+                        @click="showGuideModal = false"
+                        class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold hover:bg-slate-200 cursor-pointer"
+                    >
+                        Tutup
+                    </button>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5 space-y-1">
+                        <div class="font-gamedisplay text-sm font-bold text-amber-900">1. Lab Uji Coba (Tempat Latihan Bebas)</div>
+                        <p class="text-slate-700 font-semibold">
+                            Pilih 5 jenis gerbang (AND, OR, NOT, NAND, XOR) lalu tekan saklar 0/1. Di sini kamu bisa mencoba bebas tanpa takut salah agar paham cara kerja masing-masing gerbang (+20 XP tiap gerbang).
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3.5 space-y-1">
+                        <div class="font-gamedisplay text-sm font-bold text-sky-900">2. Main Stage 1 – 4 (Misi Rangkaian)</div>
+                        <p class="text-slate-700 font-semibold">
+                            Ini permainan utamanya! Seret atau ketuk chip gerbang yang tepat ke soket papan sirkuit, lalu tekan <strong>UJI SIRKUIT</strong> untuk membuka Brankas, menyalakan Lampu, membunyikan Alarm, dan mengatur Lampu Tangga (+100 XP & ★★★ tiap stage).
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-3.5 space-y-1">
+                        <div class="font-gamedisplay text-sm font-bold text-rose-900">3. Boss Battle (Ujian Akhir)</div>
+                        <p class="text-slate-700 font-semibold">
+                            Setelah siap, masuk ke Kastil Boss melawan Prof. Konslet. Jawab soal pilihan ganda & biner 0/1 untuk menguras HP Boss dan menuntaskan modul (target skor {{ module.passing_score }}+).
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    @click="showGuideModal = false; primaryCta.action()"
+                    class="w-full font-gamedisplay py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-sm font-bold cursor-pointer"
+                >
+                    Siap Main Sekarang! ▶
+                </button>
             </div>
         </div>
 

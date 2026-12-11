@@ -28,9 +28,9 @@ const props = defineProps({
 const emit = defineEmits(['submitted', 'play-tone', 'go-lab']);
 
 const ASSESSMENT_TABS = [
-    { key: 'DIAGNOSTIC', label: 'Pemanasan' },
-    { key: 'FORMATIVE', label: 'Ronde 1' },
-    { key: 'SUMMATIVE', label: 'Final Boss' },
+    { key: 'DIAGNOSTIC', label: 'Pemanasan', hint: 'Cek Awal' },
+    { key: 'FORMATIVE', label: 'Latihan', hint: 'Ronde 1' },
+    { key: 'SUMMATIVE', label: 'Final Boss', hint: 'Nilai Lulus' },
 ];
 
 const OPTION_BADGES = [
@@ -197,6 +197,7 @@ const restartAssessment = () => {
                 ]"
             >
                 {{ tab.label }}
+                <span class="ml-1 opacity-75 font-bold">({{ tab.hint }})</span>
             </button>
         </div>
 
