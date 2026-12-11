@@ -26,6 +26,10 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:15,1')
         ->name('login.google');
 
+    Route::post('auth/firebase-email', [AuthenticatedSessionController::class, 'loginWithFirebaseEmail'])
+        ->middleware('throttle:15,1')
+        ->name('login.firebase_email');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
@@ -50,6 +54,10 @@ Route::middleware('auth')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
+
+    Route::post('verify-email/firebase', [VerifyEmailController::class, 'verifyFirebase'])
+        ->middleware('throttle:10,1')
+        ->name('verification.firebase');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');

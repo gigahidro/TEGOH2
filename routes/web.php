@@ -290,9 +290,9 @@ Route::get('/dashboard', function () {
         'districts' => $districts,
         'availableSubjects' => $availableSubjects,
     ]);
-})->middleware(['auth'])->name('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     // Portal Murid (STUDENT only)
     Route::middleware('portal.role:STUDENT')->group(function () {
         Route::get('/search', [StudentController::class, 'search'])->name('student.search');

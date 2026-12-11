@@ -13,9 +13,9 @@ class FirebaseTokenVerifier
     /**
      * Memverifikasi Firebase ID Token (RS256) terhadap sertifikat publik Google.
      *
-     * @return array{uid: string, email: string, name: string, picture: ?string}
+     * @return array{uid: string, email: string, name: string, picture: ?string, email_verified: bool, provider: string}
      */
-    public function verify(string $idToken): array
+    public function verify(string $idToken, bool $requireEmailVerified = true): array
     {
         $parts = explode('.', $idToken);
         if (count($parts) !== 3) {
@@ -86,13 +86,14 @@ class FirebaseTokenVerifier
         $uid = trim((string) ($payload['sub'] ?? ''));
         $email = strtolower(trim((string) ($payload['email'] ?? '')));
         $emailVerified = (bool) ($payload['email_verified'] ?? false);
+        $provider = trim((string) ($payload['firebase']['sign_in_provider'] ?? ''));
 
         if ($uid === '' || $email === '') {
-            throw new RuntimeException('Data akun Google (UID/Email) tidak lengkap.');
+            throw new RuntimeException('Data akun Firebase (UID/Email) tidak lengkap.');
         }
 
-        if (!$emailVerified) {
-            throw new RuntimeException('Email akun Google belum terverifikasi.');
+        if ($requireEmailVerified && !$emailVerified) {
+            throw new RuntimeException('Email akun belum terverifikasi. Silakan cek kotak masuk atau folder spam email Anda.');
         }
 
         return [
@@ -100,6 +101,8 @@ class FirebaseTokenVerifier
             'email' => $email,
             'name' => trim((string) ($payload['name'] ?? explode('@', $email)[0])),
             'picture' => !empty($payload['picture']) ? (string) $payload['picture'] : null,
+            'email_verified' => $emailVerified,
+            'provider' => $provider,
         ];
     }
 

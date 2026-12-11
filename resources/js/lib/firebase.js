@@ -1,5 +1,15 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    updateProfile,
+    deleteUser,
+} from 'firebase/auth';
 
 const resolveAuthDomain = () => {
     if (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN) {
@@ -26,6 +36,101 @@ const firebaseConfig = {
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+export async function registerWithEmailVerification({ email, password, name }) {
+    auth.languageCode = 'id';
+    try {
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        if (name) {
+            await updateProfile(credential.user, { displayName: name }).catch(() => {});
+        }
+        await sendEmailVerification(credential.user);
+        const idToken = await credential.user.getIdToken(true);
+        return {
+            idToken,
+            emailVerified: Boolean(credential.user.emailVerified),
+            createdNew: true,
+            user: credential.user,
+        };
+    } catch (error) {
+        if (error?.code === 'auth/email-already-in-use') {
+            try {
+                const credential = await signInWithEmailAndPassword(auth, email, password);
+                if (!credential.user.emailVerified) {
+                    await sendEmailVerification(credential.user);
+                }
+                const idToken = await credential.user.getIdToken(true);
+                return {
+                    idToken,
+                    emailVerified: Boolean(credential.user.emailVerified),
+                    createdNew: false,
+                    user: credential.user,
+                };
+            } catch {
+                const conflictError = new Error('Email ini sudah terdaftar. Silakan masuk melalui halaman Login atau reset kata sandi.');
+                conflictError.code = 'auth/email-already-in-use';
+                throw conflictError;
+            }
+        }
+        throw error;
+    }
+}
+
+export async function cleanupUncommittedFirebaseUser(firebaseAuthResult) {
+    if (firebaseAuthResult?.createdNew && firebaseAuthResult?.user) {
+        try {
+            await deleteUser(firebaseAuthResult.user);
+        } catch {
+            // Abaikan kegagalan cleanup jika user sudah tidak aktif di sesi client.
+        }
+    }
+}
+
+export async function signInWithFirebaseEmail({ email, password }) {
+    auth.languageCode = 'id';
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const idToken = await credential.user.getIdToken(true);
+    return {
+        idToken,
+        emailVerified: Boolean(credential.user.emailVerified),
+    };
+}
+
+export async function resendCurrentFirebaseVerification() {
+    auth.languageCode = 'id';
+    if (!auth.currentUser) {
+        throw new Error('Sesi akun tidak ditemukan di browser ini. Silakan keluar lalu masuk kembali dengan email dan kata sandi Anda.');
+    }
+    await auth.currentUser.reload();
+    if (auth.currentUser.emailVerified) {
+        return {
+            alreadyVerified: true,
+            idToken: await auth.currentUser.getIdToken(true),
+        };
+    }
+    await sendEmailVerification(auth.currentUser);
+    return { alreadyVerified: false, idToken: null };
+}
+
+export async function reloadAndGetVerifiedToken() {
+    if (!auth.currentUser) {
+        return { hasUser: false, emailVerified: false, idToken: null };
+    }
+    await auth.currentUser.reload();
+    if (auth.currentUser.emailVerified) {
+        return {
+            hasUser: true,
+            emailVerified: true,
+            idToken: await auth.currentUser.getIdToken(true),
+        };
+    }
+    return { hasUser: true, emailVerified: false, idToken: null };
+}
+
+export async function sendFirebasePasswordReset(email) {
+    auth.languageCode = 'id';
+    await sendPasswordResetEmail(auth, email);
+}
 
 export async function signInWithGooglePopup() {
     const provider = new GoogleAuthProvider();

@@ -1,6 +1,10 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3';
+import {
+    registerWithEmailVerification,
+    cleanupUncommittedFirebaseUser,
+} from '@/lib/firebase';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PasswordInput from '@/Components/PasswordInput.vue';
@@ -50,6 +54,7 @@ const form = useForm({
     cv_file: null,
     subjects: ['Matematika SMA'],
     coverage_district_ids: [],
+    firebase_id_token: '',
 });
 
 const switchRole = (role) => {
@@ -175,7 +180,13 @@ const scrollToFirstError = () => {
     });
 };
 
-const submit = () => {
+const firebaseSubmitting = ref(false);
+
+const submit = async () => {
+    if (firebaseSubmitting.value || form.processing) {
+        return;
+    }
+
     clientErrors.value = {};
     globalErrorMessage.value = '';
 
@@ -227,12 +238,40 @@ const submit = () => {
         return;
     }
 
+    firebaseSubmitting.value = true;
+    let firebaseAuthResult = null;
+    try {
+        firebaseAuthResult = await registerWithEmailVerification({
+            email: form.email.trim(),
+            password: form.password,
+            name: form.name.trim(),
+        });
+        form.firebase_id_token = firebaseAuthResult.idToken || '';
+    } catch (error) {
+        firebaseSubmitting.value = false;
+        const code = error?.code || '';
+        if (code === 'auth/email-already-in-use') {
+            clientErrors.value.email = error.message || 'Email sudah terdaftar. Silakan masuk melalui halaman Login.';
+        } else if (code === 'auth/invalid-email') {
+            clientErrors.value.email = 'Format alamat email tidak valid.';
+        } else if (code === 'auth/weak-password') {
+            clientErrors.value.password = 'Kata sandi terlalu lemah. Gunakan minimal 8 karakter.';
+        } else {
+            globalErrorMessage.value = error?.message || 'Gagal memproses pendaftaran email. Silakan coba lagi.';
+        }
+        scrollToFirstError();
+        return;
+    }
+
     form.post(route('register'), {
         preserveScroll: true,
-        onError: () => {
+        onError: async () => {
+            await cleanupUncommittedFirebaseUser(firebaseAuthResult);
+            form.firebase_id_token = '';
             scrollToFirstError();
         },
         onFinish: () => {
+            firebaseSubmitting.value = false;
             if (!form.wasSuccessful && Object.keys(form.errors).length === 0 && !globalErrorMessage.value) {
                 globalErrorMessage.value = 'Pengiriman belum berhasil atau koneksi internet terputus saat mengunggah berkas. Pastikan koneksi internet stabil lalu coba kirim kembali.';
                 scrollToFirstError();

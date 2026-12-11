@@ -54,6 +54,17 @@ class RegisteredUserController extends Controller
         }
 
         if ($role === 'TUTOR') {
+            $firebaseClaims = null;
+            $firebaseToken = trim((string) $request->input('firebase_id_token', ''));
+            if ($firebaseToken !== '') {
+                try {
+                    $firebaseClaims = app(\App\Services\FirebaseTokenVerifier::class)->verify($firebaseToken, false);
+                } catch (\Throwable $e) {
+                    return back()->withErrors([
+                        'email' => 'Sesi verifikasi Firebase tidak valid. Silakan coba lagi.',
+                    ])->withInput();
+                }
+            }
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
@@ -118,7 +129,8 @@ class RegisteredUserController extends Controller
                 'password' => Hash::make($validated['password']),
                 'role' => 'TUTOR',
                 'status' => 'ACTIVE',
-                'email_verified_at' => now(),
+                'google_id' => ($firebaseClaims && ($firebaseClaims['provider'] ?? '') === 'google.com') ? $firebaseClaims['uid'] : null,
+                'email_verified_at' => ($firebaseClaims && ($firebaseClaims['email_verified'] ?? false) && strtolower($firebaseClaims['email']) === strtolower($validated['email'])) ? now() : null,
             ]);
 
             $tutorProfile = TutorProfile::create([
@@ -171,6 +183,18 @@ class RegisteredUserController extends Controller
                 'address.required' => 'Alamat lengkap bimbingan wajib diisi.',
             ]);
 
+            $firebaseClaims = null;
+            $firebaseToken = trim((string) $request->input('firebase_id_token', ''));
+            if ($firebaseToken !== '') {
+                try {
+                    $firebaseClaims = app(\App\Services\FirebaseTokenVerifier::class)->verify($firebaseToken, false);
+                } catch (\Throwable $e) {
+                    return back()->withErrors([
+                        'email' => 'Sesi verifikasi Firebase tidak valid. Silakan coba lagi.',
+                    ])->withInput();
+                }
+            }
+
             $user = User::create([
                 'id' => (string) Str::uuid(),
                 'name' => $validated['name'],
@@ -179,7 +203,8 @@ class RegisteredUserController extends Controller
                 'password' => Hash::make($validated['password']),
                 'role' => 'STUDENT',
                 'status' => 'ACTIVE',
-                'email_verified_at' => now(),
+                'google_id' => ($firebaseClaims && ($firebaseClaims['provider'] ?? '') === 'google.com') ? $firebaseClaims['uid'] : null,
+                'email_verified_at' => ($firebaseClaims && ($firebaseClaims['email_verified'] ?? false) && strtolower($firebaseClaims['email']) === strtolower($validated['email'])) ? now() : null,
                 'district_id' => $validated['district_id'],
                 'address' => $validated['address'],
                 'school_name' => $validated['school_name'] ?? null,
@@ -190,6 +215,10 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+
+        if (!$user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
 
         return redirect(route('dashboard', absolute: false));
     }

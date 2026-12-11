@@ -54,6 +54,74 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if (!$request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    /**
+     * Handle Firebase Email/Password authentication and sync email verification status.
+     */
+    public function loginWithFirebaseEmail(Request $request, FirebaseTokenVerifier $verifier): RedirectResponse
+    {
+        $validated = $request->validate([
+            'id_token' => ['required', 'string'],
+            'role' => ['nullable', 'string', 'in:STUDENT,TUTOR'],
+            'remember' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $claims = $verifier->verify($validated['id_token'], false);
+        } catch (\Throwable $e) {
+            return back()->withErrors([
+                'email' => 'Sesi autentikasi Firebase tidak valid. Silakan coba lagi.',
+            ])->onlyInput('email');
+        }
+
+        $user = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower($claims['email'])])->first();
+
+        if (!$user) {
+            return back()->withErrors([
+                'email' => 'Email atau kata sandi tidak ditemukan di TEGOH. Silakan periksa kembali atau daftar.',
+            ])->onlyInput('email');
+        }
+
+        if ($user->role === 'ADMIN') {
+            return back()->withErrors([
+                'email' => 'Akun Admin tidak dapat masuk melalui portal Murid/Tentor.',
+            ])->onlyInput('email');
+        }
+
+        $requestedRole = $validated['role'] ?? null;
+        if ($requestedRole && $user->role !== $requestedRole) {
+            $currentRoleLabel = $user->role === 'TUTOR' ? 'Tentor' : 'Murid';
+            $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
+            $suggestedPortal = $user->role === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
+
+            return back()->withErrors([
+                'email' => "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan beralih ke tab {$suggestedPortal} untuk masuk.",
+            ])->onlyInput('email');
+        }
+
+        if ($user->status !== 'ACTIVE') {
+            return back()->withErrors([
+                'email' => 'Akun Anda sedang ditangguhkan atau tidak aktif. Hubungi admin.',
+            ])->onlyInput('email');
+        }
+
+        if (($claims['email_verified'] ?? false) && !$user->hasVerifiedEmail()) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        Auth::login($user, (bool) ($validated['remember'] ?? false));
+        $request->session()->regenerate();
+
+        if (!$user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
@@ -119,7 +187,7 @@ class AuthenticatedSessionController extends Controller
                 $updates['avatar_url'] = $claims['picture'];
             }
             if (!empty($updates)) {
-                $user->update($updates);
+                $user->forceFill($updates)->save();
             }
         } else {
             if ($requestedRole === 'TUTOR') {
@@ -145,6 +213,10 @@ class AuthenticatedSessionController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+
+        if (!$request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

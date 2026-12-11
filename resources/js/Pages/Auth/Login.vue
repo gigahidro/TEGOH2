@@ -9,7 +9,7 @@ import TextInput from '@/Components/TextInput.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import RoleMismatchAlert from '@/Components/RoleMismatchAlert.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { signInWithGooglePopup } from '@/lib/firebase';
+import { signInWithGooglePopup, signInWithFirebaseEmail } from '@/lib/firebase';
 
 const props = defineProps({
     canResetPassword: {
@@ -44,6 +44,12 @@ const googleForm = useForm({
     role: activeRole.value,
 });
 
+const firebaseEmailForm = useForm({
+    id_token: '',
+    role: activeRole.value,
+    remember: false,
+});
+
 const switchRole = (role) => {
     activeRole.value = role;
     form.role = role;
@@ -53,12 +59,44 @@ const switchRole = (role) => {
     }
 };
 
-const submit = () => {
+const submit = async () => {
     googleError.value = '';
-    form.role = activeRole.value;
-    form.post(route('login'), {
-        onFinish: () => form.reset('password'),
-    });
+    form.clearErrors();
+
+    const email = (form.email || '').trim();
+    const password = form.password || '';
+    if (!email || !password) {
+        form.role = activeRole.value;
+        form.post(route('login'), {
+            onFinish: () => form.reset('password'),
+        });
+        return;
+    }
+
+    try {
+        const { idToken } = await signInWithFirebaseEmail({ email, password });
+        firebaseEmailForm.id_token = idToken;
+        firebaseEmailForm.role = activeRole.value;
+        firebaseEmailForm.remember = Boolean(form.remember);
+        firebaseEmailForm.post(route('login.firebase_email'), {
+            onError: (errors) => {
+                if (errors.email) {
+                    form.setError('email', errors.email);
+                }
+            },
+            onFinish: () => form.reset('password'),
+        });
+    } catch (error) {
+        const code = error?.code || '';
+        if (code === 'auth/too-many-requests') {
+            form.setError('email', 'Terlalu banyak percobaan login. Silakan tunggu beberapa saat lalu coba lagi.');
+            return;
+        }
+        form.role = activeRole.value;
+        form.post(route('login'), {
+            onFinish: () => form.reset('password'),
+        });
+    }
 };
 
 const loginWithGoogle = async () => {
