@@ -73,7 +73,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       controller: nameController,
                       decoration: const InputDecoration(
                         labelText: 'Nama Lengkap *',
-                        hintText: 'Contoh: Ahmad Sanjaya',
+                        hintText: 'Nama lengkap',
                         isDense: true,
                       ),
                     ),
@@ -83,7 +83,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Alamat Email *',
-                        hintText: 'email@contoh.com',
+                        hintText: 'nama@email.com',
                         isDense: true,
                       ),
                     ),
@@ -143,7 +143,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: gradeController,
-                        decoration: const InputDecoration(labelText: 'Jenjang / Kelas', hintText: 'Contoh: Kelas 10 SMA', isDense: true),
+                        decoration: const InputDecoration(labelText: 'Jenjang / Kelas', hintText: 'Jenjang atau kelas', isDense: true),
                       ),
                     ],
                     if (role == 'TUTOR') ...[

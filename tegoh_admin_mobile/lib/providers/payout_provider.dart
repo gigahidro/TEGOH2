@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../core/storage/local_database.dart';
 import '../models/payout_request.dart';
@@ -38,7 +39,7 @@ class PayoutProvider with ChangeNotifier {
         _error = 'Gagal memuat permintaan payout';
       }
     } catch (e) {
-      _error = 'Gagal memuat permintaan payout: $e';
+      _error = formatProviderError(e, 'Gagal memuat permintaan payout.');
     } finally {
       _isLoading = false;
       notifyListeners();

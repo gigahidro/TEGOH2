@@ -209,7 +209,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                       controller: titleController,
                       decoration: const InputDecoration(
                         labelText: 'Judul Modul / Paket Soal *',
-                        hintText: 'Contoh: Latihan Soal SNBT 2026 - TPS',
+                        hintText: 'Judul materi atau modul',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -758,6 +758,34 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
               ],
             ),
           ),
+
+          if (materialProvider.isOffline)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.amber.shade300),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.offline_pin_outlined, color: Colors.amber.shade900, size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Anda sedang offline',
+                      style: TextStyle(
+                        color: Colors.amber.shade900,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           if (materialProvider.error != null)
             Container(

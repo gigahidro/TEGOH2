@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../core/services/firebase_service.dart';
 import '../../models/admin_notification_item.dart';
 import '../../providers/notification_provider.dart';
+import '../../widgets/top_notification_banner.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -19,6 +21,24 @@ class _NotificationScreenState extends State<NotificationScreen> {
       Provider.of<NotificationProvider>(context, listen: false)
           .fetchNotifications();
     });
+  }
+
+  Future<void> _triggerPreviewNotification() async {
+    const title = 'Booking Baru Masuk';
+    const body = '1 permintaan bimbingan menunggu tinjauan.';
+    Provider.of<NotificationProvider>(context, listen: false)
+        .addForegroundPushNotification(
+      title: title,
+      body: body,
+      eventType: 'BOOKING',
+    );
+    final shownByOs = await FirebaseService.instance.showHeadsUpNotification(
+      title: title,
+      body: body,
+    );
+    if (!shownByOs && mounted) {
+      TopNotificationBanner.show(context, title: title, body: body);
+    }
   }
 
   IconData _eventIcon(String eventType) {
@@ -53,6 +73,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Pratinjau Notifikasi',
+            onPressed: _triggerPreviewNotification,
+            icon: const Icon(Icons.notification_add_outlined),
+          ),
           if (provider.unreadCount > 0)
             TextButton(
               onPressed: () => provider.markAllAsRead(),

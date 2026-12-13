@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../core/storage/local_database.dart';
 import '../models/wallet_transaction_item.dart';
@@ -45,7 +46,7 @@ class WalletProvider with ChangeNotifier {
         _error = 'Gagal memuat daftar transaksi dompet';
       }
     } catch (e) {
-      _error = 'Gagal memuat transaksi dompet: $e';
+      _error = formatProviderError(e, 'Gagal memuat transaksi dompet.');
     } finally {
       _isLoading = false;
       notifyListeners();

@@ -95,9 +95,9 @@ class _DisputeManagementScreenState extends State<DisputeManagementScreen> {
               maxLines: 3,
               decoration: InputDecoration(
                 labelText: 'Catatan Keputusan Mediasi (Wajib)',
-                hintText: isRefund 
-                    ? 'Contoh: Sengketa terbukti tentor terlambat hadir. Dana direfund penuh ke murid.'
-                    : 'Contoh: Sengketa tidak valid, murid telah menerima materi sesuai durasi. Dana dirilis ke tentor.',
+                hintText: isRefund
+                    ? 'Tulis alasan pengembalian dana...'
+                    : 'Tulis alasan pelepasan dana...',
                 border: const OutlineInputBorder(),
               ),
             ),

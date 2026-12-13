@@ -54,7 +54,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                     controller: nameController,
                     decoration: const InputDecoration(
                       labelText: 'Nama Mata Pelajaran *',
-                      hintText: 'Misal: Kimia Organik SMA',
+                      hintText: 'Nama mata pelajaran',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -64,7 +64,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                     controller: categoryController,
                     decoration: const InputDecoration(
                       labelText: 'Kategori / Jenjang',
-                      hintText: 'Misal: SMA, UTBK, UMUM',
+                      hintText: 'Kategori jenjang',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),

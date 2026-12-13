@@ -170,9 +170,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        dashboardProvider.lastSyncedAt != null
-                            ? 'Mode Offline: menampilkan cache SQLite (${DateFormat('dd/MM HH:mm').format(dashboardProvider.lastSyncedAt!)})'
-                            : 'Mode Offline: menampilkan data cache lokal SQLite.',
+                        'Anda sedang offline',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

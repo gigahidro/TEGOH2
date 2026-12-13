@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../models/admin_district_item.dart';
 
@@ -40,7 +41,11 @@ class DistrictProvider with ChangeNotifier {
         _error = 'Gagal memuat zona wilayah';
       }
     } catch (e) {
-      _error = 'Koneksi bermasalah: $e';
+      if (isOfflineException(e) && _districts.isNotEmpty) {
+        _error = 'Anda sedang offline';
+      } else {
+        _error = formatProviderError(e, 'Gagal memuat zona wilayah.');
+      }
     } finally {
       _isLoading = false;
       notifyListeners();

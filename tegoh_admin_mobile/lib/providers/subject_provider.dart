@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../core/storage/local_database.dart';
 import '../models/admin_subject_item.dart';
@@ -60,7 +61,10 @@ class SubjectProvider with ChangeNotifier {
         await _fallbackToCache(isDefaultQuery, 'Gagal memuat mata pelajaran');
       }
     } catch (e) {
-      await _fallbackToCache(isDefaultQuery, 'Koneksi bermasalah: $e');
+      await _fallbackToCache(
+        isDefaultQuery,
+        formatProviderError(e, 'Gagal memuat mata pelajaran.'),
+      );
     } finally {
       _isLoading = false;
       notifyListeners();

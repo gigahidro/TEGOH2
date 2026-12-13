@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../models/admin_user_item.dart';
 
@@ -58,7 +59,7 @@ class UserProvider with ChangeNotifier {
         _error = 'Gagal memuat daftar pengguna';
       }
     } catch (e) {
-      _error = 'Gagal memuat pengguna: $e';
+      _error = formatProviderError(e, 'Gagal memuat pengguna.');
     } finally {
       _isLoading = false;
       notifyListeners();

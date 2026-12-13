@@ -159,7 +159,7 @@ class _WalletApprovalScreenState extends State<WalletApprovalScreen>
               maxLines: 2,
               decoration: const InputDecoration(
                 labelText: 'Alasan Penolakan',
-                hintText: 'Contoh: Struk tidak terbaca / dana belum masuk',
+                hintText: 'Tulis alasan penolakan...',
                 border: OutlineInputBorder(),
               ),
             ),

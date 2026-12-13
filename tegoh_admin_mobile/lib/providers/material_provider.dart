@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../models/material_item.dart';
 
@@ -11,10 +11,12 @@ class MaterialProvider with ChangeNotifier {
 
   List<MaterialItem> _materials = [];
   bool _isLoading = false;
+  bool _isOffline = false;
   String? _error;
 
   List<MaterialItem> get materials => _materials;
   bool get isLoading => _isLoading;
+  bool get isOffline => _isOffline;
   String? get error => _error;
 
   Future<void> fetchMaterials({String? category, String? subject, String? query}) async {
@@ -44,11 +46,17 @@ class MaterialProvider with ChangeNotifier {
         _materials = list
             .map((e) => MaterialItem.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
+        _isOffline = false;
       } else {
         _error = 'Gagal memuat daftar modul & bank soal';
       }
     } catch (e) {
-      _error = 'Gagal memuat daftar materi: $e';
+      if (isOfflineException(e)) {
+        _isOffline = true;
+        _error = _materials.isEmpty ? 'Anda sedang offline' : null;
+      } else {
+        _error = formatProviderError(e, 'Gagal memuat daftar materi.');
+      }
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -120,7 +128,8 @@ class MaterialProvider with ChangeNotifier {
       notifyListeners();
       return false;
     } catch (e) {
-      _error = _extractServerMessage(e) ?? 'Gagal mengunggah materi: $e';
+      _error = _extractServerMessage(e) ??
+          formatProviderError(e, 'Gagal mengunggah materi.');
       _isLoading = false;
       notifyListeners();
       return false;
@@ -146,7 +155,8 @@ class MaterialProvider with ChangeNotifier {
       notifyListeners();
       return false;
     } catch (e) {
-      _error = _extractServerMessage(e) ?? 'Gagal menghapus materi: $e';
+      _error = _extractServerMessage(e) ??
+          formatProviderError(e, 'Gagal menghapus materi.');
       _isLoading = false;
       notifyListeners();
       return false;

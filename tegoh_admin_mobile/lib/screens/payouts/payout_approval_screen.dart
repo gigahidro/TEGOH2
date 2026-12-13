@@ -59,7 +59,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                       controller: refController,
                       decoration: const InputDecoration(
                         labelText: 'Nomor Referensi / ID Transaksi Bank',
-                        hintText: 'Contoh: TRF-20261114-8891',
+                        hintText: 'Nomor referensi transfer',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -210,7 +210,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
               controller: reasonController,
               maxLines: 2,
               decoration: const InputDecoration(
-                hintText: 'Contoh: Nomor rekening tidak sesuai dengan nama KTP',
+                hintText: 'Tulis alasan penolakan...',
                 border: OutlineInputBorder(),
               ),
             ),

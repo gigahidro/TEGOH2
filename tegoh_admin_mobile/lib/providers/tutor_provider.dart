@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../core/storage/local_database.dart';
 import '../models/pending_tutor.dart';
@@ -34,7 +35,7 @@ class TutorProvider with ChangeNotifier {
         _error = 'Gagal memuat calon tentor';
       }
     } catch (e) {
-      _error = 'Gagal memuat calon tentor: $e';
+      _error = formatProviderError(e, 'Gagal memuat calon tentor.');
     } finally {
       _isLoading = false;
       notifyListeners();

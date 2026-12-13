@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_error.dart';
 import '../core/network/api_parser.dart';
 import '../core/storage/local_database.dart';
 import '../models/dispute_item.dart';
@@ -58,7 +59,7 @@ class DisputeProvider with ChangeNotifier {
         _error = 'Gagal memuat daftar sengketa';
       }
     } catch (e) {
-      _error = 'Gagal memuat daftar sengketa: $e';
+      _error = formatProviderError(e, 'Gagal memuat daftar sengketa.');
     } finally {
       _isLoading = false;
       notifyListeners();

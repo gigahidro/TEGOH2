@@ -13,6 +13,7 @@ import '../providers/dashboard_provider.dart';
 import '../providers/subject_provider.dart';
 import '../providers/district_provider.dart';
 import '../providers/notification_provider.dart';
+import '../widgets/top_notification_banner.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'bookings/booking_monitor_screen.dart';
 import 'master/master_hub_screen.dart';
@@ -31,6 +32,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _masterSubTabIndex = 0;
   final List<int> _navigationHistory = [0];
   StreamSubscription<RemoteMessage>? _fcmSubscription;
+  Timer? _notificationPollTimer;
 
   final List<String> _titles = [
     'Pusat Tindakan & Metrik',
@@ -84,28 +86,83 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         if (!mounted) return;
         final title = message.notification?.title ??
             message.data['title']?.toString() ??
-            'Notifikasi TEGOH';
+            'TEGOH Admin';
         final body = message.notification?.body ??
+            message.data['body']?.toString() ??
             message.data['message']?.toString() ??
             '';
-        Provider.of<NotificationProvider>(context, listen: false)
-            .addForegroundPushNotification(
+        final notificationId = message.data['notification_id']?.toString();
+        final provider =
+            Provider.of<NotificationProvider>(context, listen: false);
+        provider.addForegroundPushNotification(
           title: title,
           body: body,
           eventType: message.data['type']?.toString() ?? 'FCM_PUSH',
+          notificationId: notificationId,
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(body.isNotEmpty ? '$title: $body' : title),
-            behavior: SnackBarBehavior.floating,
-          ),
+        _presentIncomingBanner(
+          title: title,
+          body: body,
+          dedupKey: notificationId ?? '$title|$body',
         );
       });
+
+      _notificationPollTimer = Timer.periodic(
+        const Duration(seconds: 25),
+        (_) => _pollServerNotifications(),
+      );
     });
+  }
+
+  Future<void> _pollServerNotifications() async {
+    if (!mounted) return;
+    final provider = Provider.of<NotificationProvider>(context, listen: false);
+    // Ketika FCM push aktif di Android, push real-time sudah ditangani FCM;
+    // polling hanya menyinkronkan badge & daftar secara diam-diam agar tidak ganda.
+    final shouldPollBanner = !FirebaseService.instance.isPushActive;
+    final freshUnread =
+        await provider.fetchNotifications(notifyNew: shouldPollBanner);
+    if (!mounted || !shouldPollBanner || freshUnread.isEmpty) return;
+
+    final latest = freshUnread.first;
+    await _presentIncomingBanner(
+      title: latest.title,
+      body: latest.message,
+      dedupKey: latest.id,
+    );
+  }
+
+  Future<void> _presentIncomingBanner({
+    required String title,
+    required String body,
+    String? dedupKey,
+  }) async {
+    final shownByOs = await FirebaseService.instance.showHeadsUpNotification(
+      title: title,
+      body: body,
+      dedupKey: dedupKey,
+    );
+    if (!shownByOs && mounted) {
+      TopNotificationBanner.show(
+        context,
+        title: title,
+        body: body,
+        onTap: () {
+          if (!mounted) return;
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const NotificationScreen(),
+            ),
+          );
+        },
+      );
+    }
   }
 
   @override
   void dispose() {
+    _notificationPollTimer?.cancel();
     _fcmSubscription?.cancel();
     super.dispose();
   }

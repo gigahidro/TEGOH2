@@ -55,7 +55,7 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     controller: nameController,
                     decoration: const InputDecoration(
                       labelText: 'Nama Kecamatan / Wilayah *',
-                      hintText: 'Misal: Mojoroto, Pesantren, Pare',
+                      hintText: 'Nama kecamatan',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -65,7 +65,7 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     controller: cityController,
                     decoration: const InputDecoration(
                       labelText: 'Kota / Kabupaten *',
-                      hintText: 'Misal: Kota Kediri, Kab. Kediri',
+                      hintText: 'Nama kota atau kabupaten',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -75,7 +75,7 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     controller: provinceController,
                     decoration: const InputDecoration(
                       labelText: 'Provinsi',
-                      hintText: 'Misal: Jawa Timur',
+                      hintText: 'Nama provinsi',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),

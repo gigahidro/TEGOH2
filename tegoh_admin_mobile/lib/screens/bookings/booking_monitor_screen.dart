@@ -345,9 +345,7 @@ class _BookingMonitorScreenState extends State<BookingMonitorScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      bookingProvider.lastSyncedAt != null
-                          ? 'Menampilkan data cache SQLite (${DateFormat('dd/MM HH:mm').format(bookingProvider.lastSyncedAt!)})'
-                          : 'Menampilkan data cache lokal SQLite.',
+                      'Anda sedang offline',
                       style: TextStyle(color: Colors.amber.shade900, fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ),

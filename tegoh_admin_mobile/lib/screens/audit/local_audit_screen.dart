@@ -46,7 +46,7 @@ class _LocalAuditScreenState extends State<LocalAuditScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Log Aktivitas Lokal'),
         content: const Text(
-          'Semua riwayat keputusan admin yang tersimpan di SQLite lokal akan dihapus.',
+          'Semua riwayat aktivitas lokal yang tersimpan akan dihapus.',
         ),
         actions: [
           TextButton(
@@ -80,7 +80,7 @@ class _LocalAuditScreenState extends State<LocalAuditScreen> {
         .clearOfflineCaches();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cache offline SQLite berhasil dibersihkan.')),
+        const SnackBar(content: Text('Cache offline berhasil dibersihkan.')),
       );
     }
   }

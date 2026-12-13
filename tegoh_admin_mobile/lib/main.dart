@@ -1,3 +1,5 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -25,6 +27,9 @@ void main() async {
     await initializeDateFormatting('id_ID', null);
   } catch (_) {}
   await FirebaseService.instance.initialize();
+  if (!kIsWeb && FirebaseService.instance.isInitialized) {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  }
   runApp(const TegohAdminApp());
 }
 

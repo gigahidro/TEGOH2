@@ -3,14 +3,25 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../models/admin_audit_log.dart';
+
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
+}
 
 /// Layanan terpusat untuk Firebase (Auth Google, Cloud Firestore, dan FCM).
 class FirebaseService {
   FirebaseService._();
 
   static final FirebaseService instance = FirebaseService._();
+
+  static const MethodChannel _notifyChannel =
+      MethodChannel('id.tegoh.admin/notifications');
 
   static const FirebaseOptions _webFirebaseOptions = FirebaseOptions(
     apiKey: 'AIzaSyC5qX9wGANURJYB4Lc-Fs2WuNQvaQ_7uY8',
@@ -27,6 +38,7 @@ class FirebaseService {
   DateTime? _lastCloudSyncAt;
 
   bool get isInitialized => _initialized;
+  bool get isPushActive => !kIsWeb && _initialized && _fcmToken != null;
   String? get fcmToken => _fcmToken;
   DateTime? get lastCloudSyncAt => _lastCloudSyncAt;
 
@@ -59,6 +71,11 @@ class FirebaseService {
         badge: true,
         sound: true,
       );
+      await messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
       _fcmToken = await messaging.getToken();
       messaging.onTokenRefresh.listen((token) {
@@ -68,6 +85,35 @@ class FirebaseService {
       await messaging.subscribeToTopic('tegoh_admin_alerts');
     } catch (e) {
       debugPrint('FCM setup dilewati: $e');
+    }
+  }
+
+  /// Menampilkan popup banner heads-up & lockscreen notification native di Android.
+  Future<bool> showHeadsUpNotification({
+    required String title,
+    required String body,
+    int? id,
+    String? dedupKey,
+  }) async {
+    if (kIsWeb) return false;
+
+    try {
+      final resolvedId = id ??
+          (dedupKey != null && dedupKey.isNotEmpty
+              ? (dedupKey.hashCode & 0x7FFFFFFF)
+              : (DateTime.now().millisecondsSinceEpoch % 100000));
+      final result = await _notifyChannel.invokeMethod<bool>(
+        'showHeadsUp',
+        <String, dynamic>{
+          'id': resolvedId,
+          'title': title.trim().isNotEmpty ? title.trim() : 'TEGOH Admin',
+          'body': body.trim(),
+        },
+      );
+      return result ?? false;
+    } catch (e) {
+      debugPrint('Gagal menampilkan heads-up notification: $e');
+      return false;
     }
   }
 
@@ -91,7 +137,7 @@ class FirebaseService {
     final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
     final googleUser = await googleSignIn.signIn();
     if (googleUser == null) {
-      return null; // User membatalkan dialog pemilihan akun Google
+      return null;
     }
 
     final googleAuth = await googleUser.authentication;

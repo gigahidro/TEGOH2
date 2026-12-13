@@ -112,7 +112,7 @@ class _TutorVerificationScreenState extends State<TutorVerificationScreen> {
               controller: reasonController,
               maxLines: 3,
               decoration: const InputDecoration(
-                hintText: 'Contoh: Transkrip nilai kurang dari standar IPK 3.50',
+                hintText: 'Tulis alasan penolakan...',
                 border: OutlineInputBorder(),
               ),
             ),
