@@ -2,12 +2,15 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
     getAuth,
     GoogleAuthProvider,
+    EmailAuthProvider,
     signInWithPopup,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     sendEmailVerification,
     sendPasswordResetEmail,
     updateProfile,
+    updatePassword,
+    linkWithCredential,
     deleteUser,
 } from 'firebase/auth';
 
@@ -141,4 +144,31 @@ export async function signInWithGooglePopup() {
         idToken,
         user: result.user,
     };
+}
+
+export async function syncFirebasePassword(newPassword, expectedEmail = '') {
+    const currentUser = auth.currentUser;
+    if (!currentUser || !currentUser.email || !newPassword) {
+        return false;
+    }
+    if (expectedEmail && currentUser.email.toLowerCase() !== expectedEmail.toLowerCase()) {
+        return false;
+    }
+
+    const hasPasswordProvider = currentUser.providerData?.some(
+        (provider) => provider?.providerId === 'password'
+    );
+
+    try {
+        if (hasPasswordProvider) {
+            await updatePassword(currentUser, newPassword);
+        } else {
+            const credential = EmailAuthProvider.credential(currentUser.email, newPassword);
+            await linkWithCredential(currentUser, credential);
+        }
+        return true;
+    } catch {
+        // Abaikan kegagalan sinkronisasi client (mis. auth/requires-recent-login); login fallback Laravel tetap berfungsi.
+        return false;
+    }
 }

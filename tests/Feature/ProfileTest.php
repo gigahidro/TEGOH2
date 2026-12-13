@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -95,5 +96,66 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_profile_edit_shares_has_password_and_google_link_flags(): void
+    {
+        $googleUser = User::factory()->create([
+            'password' => null,
+            'google_id' => 'google-uid-456',
+        ]);
+
+        $this->actingAs($googleUser)
+            ->get('/profile/edit')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Profile/Edit')
+                ->where('hasPassword', false)
+                ->where('isGoogleLinked', true)
+            );
+
+        $regularUser = User::factory()->create([
+            'google_id' => null,
+        ]);
+
+        $this->actingAs($regularUser)
+            ->get('/profile/edit')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Profile/Edit')
+                ->where('hasPassword', true)
+                ->where('isGoogleLinked', false)
+            );
+    }
+
+    public function test_google_user_without_password_can_delete_account_with_confirm_email(): void
+    {
+        $googleUser = User::factory()->create([
+            'email' => 'murid.google@example.com',
+            'password' => null,
+            'google_id' => 'google-uid-789',
+        ]);
+
+        // Email tidak cocok -> ditolak
+        $this->actingAs($googleUser)
+            ->from('/profile/edit')
+            ->delete('/profile', [
+                'confirm_email' => 'salah@example.com',
+            ])
+            ->assertSessionHasErrors('confirm_email')
+            ->assertRedirect('/profile/edit');
+
+        $this->assertNotNull($googleUser->fresh());
+
+        // Email cocok -> berhasil dihapus
+        $this->actingAs($googleUser)
+            ->delete('/profile', [
+                'confirm_email' => 'murid.google@example.com',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertGuest();
+        $this->assertNull($googleUser->fresh());
     }
 }

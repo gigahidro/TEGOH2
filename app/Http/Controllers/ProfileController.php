@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -123,6 +124,8 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
             'districts' => $districts,
+            'hasPassword' => !is_null($request->user()->password),
+            'isGoogleLinked' => !is_null($request->user()->google_id),
         ]);
     }
 
@@ -176,11 +179,26 @@ class ProfileController extends Controller
         Request $request,
         DeleteAvatarAction $deleteAvatar
     ): RedirectResponse {
-        $request->validate([
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
+
+        if (!is_null($user->password)) {
+            $request->validate([
+                'password' => ['required', 'current_password'],
+            ]);
+        } else {
+            $request->validate([
+                'confirm_email' => ['required', 'email'],
+            ], [
+                'confirm_email.required' => 'Masukkan alamat email akun Anda untuk mengonfirmasi penghapusan.',
+                'confirm_email.email' => 'Format alamat email tidak valid.',
+            ]);
+
+            if (strcasecmp(trim((string) $request->input('confirm_email')), (string) $user->email) !== 0) {
+                throw ValidationException::withMessages([
+                    'confirm_email' => 'Alamat email konfirmasi tidak cocok dengan email akun Anda.',
+                ]);
+            }
+        }
 
         // Hapus file avatar sebelum record user dihapus
         $deleteAvatar->execute($user);

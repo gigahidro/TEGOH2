@@ -17,6 +17,14 @@ defineProps({
         type: Array,
         default: () => [],
     },
+    hasPassword: {
+        type: Boolean,
+        default: true,
+    },
+    isGoogleLinked: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
@@ -73,12 +81,15 @@ defineProps({
 
                 <!-- ── Update Password ── -->
                 <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200 rounded-2xl">
-                    <UpdatePasswordForm />
+                    <UpdatePasswordForm
+                        :has-password="hasPassword"
+                        :is-google-linked="isGoogleLinked"
+                    />
                 </div>
 
                 <!-- ── Delete Account ── -->
                 <div class="bg-white p-6 sm:p-8 shadow-sm border border-slate-200 rounded-2xl">
-                    <DeleteUserForm />
+                    <DeleteUserForm :has-password="hasPassword" />
                 </div>
 
             </div>
