@@ -469,6 +469,12 @@ onUnmounted(() => {
                     <template v-if="mission.diagramType === 'single1in'">
                         <path d="M 110 110 L 270 110" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
                         <path d="M 270 110 L 434 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <circle v-if="liveInputs.A === 1" r="5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.9s" repeatCount="indefinite" path="M 110 110 L 270 110" />
+                        </circle>
+                        <circle v-if="liveSignal.y === 1" r="5.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.9s" repeatCount="indefinite" path="M 270 110 L 434 110" />
+                        </circle>
                         <circle cx="114" cy="110" r="4.5" :fill="liveInputs.A === 1 ? '#10b981' : '#94a3b8'" />
                         <circle cx="432" cy="110" r="4.5" :fill="liveSignal.y === 1 ? '#10b981' : '#94a3b8'" />
 
@@ -493,6 +499,21 @@ onUnmounted(() => {
                         <path d="M 220 91 L 315 91 L 315 106 L 375 106" :class="['m-wire', { 'is-high': liveSignal.g1Out === 1 }]" />
                         <path d="M 104 174 L 315 174 L 315 120 L 375 120" :class="['m-wire', { 'is-high': liveInputs.C === 1 }]" />
                         <path d="M 375 113 L 448 113" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <circle v-if="liveInputs.A === 1" r="4.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.9s" repeatCount="indefinite" path="M 104 54 L 160 54 L 160 84 L 220 84" />
+                        </circle>
+                        <circle v-if="liveInputs.B === 1" r="4.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.9s" begin="0.15s" repeatCount="indefinite" path="M 104 114 L 160 114 L 160 98 L 220 98" />
+                        </circle>
+                        <circle v-if="liveSignal.g1Out === 1" r="4.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.85s" repeatCount="indefinite" path="M 220 91 L 315 91 L 315 106 L 375 106" />
+                        </circle>
+                        <circle v-if="liveInputs.C === 1" r="4.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="1.1s" repeatCount="indefinite" path="M 104 174 L 315 174 L 315 120 L 375 120" />
+                        </circle>
+                        <circle v-if="liveSignal.y === 1" r="5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.7s" repeatCount="indefinite" path="M 375 113 L 448 113" />
+                        </circle>
                         <circle cx="106" cy="54" r="4" :fill="liveInputs.A === 1 ? '#10b981' : '#94a3b8'" />
                         <circle cx="106" cy="114" r="4" :fill="liveInputs.B === 1 ? '#10b981' : '#94a3b8'" />
                         <circle cx="106" cy="174" r="4" :fill="liveInputs.C === 1 ? '#10b981' : '#94a3b8'" />
@@ -520,6 +541,15 @@ onUnmounted(() => {
                         <path d="M 112 70 L 188 70 L 188 101 L 270 101" :class="['m-wire', { 'is-high': liveInputs.A === 1 }]" />
                         <path d="M 112 150 L 188 150 L 188 119 L 270 119" :class="['m-wire', { 'is-high': liveInputs.B === 1 }]" />
                         <path d="M 270 110 L 434 110" :class="['m-wire', { 'is-high': liveSignal.y === 1 }]" />
+                        <circle v-if="liveInputs.A === 1" r="5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.95s" repeatCount="indefinite" path="M 112 70 L 188 70 L 188 101 L 270 101" />
+                        </circle>
+                        <circle v-if="liveInputs.B === 1" r="5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.95s" begin="0.2s" repeatCount="indefinite" path="M 112 150 L 188 150 L 188 119 L 270 119" />
+                        </circle>
+                        <circle v-if="liveSignal.y === 1" r="5.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.85s" repeatCount="indefinite" path="M 270 110 L 434 110" />
+                        </circle>
                         <circle cx="114" cy="70" r="4.5" :fill="liveInputs.A === 1 ? '#10b981' : '#94a3b8'" />
                         <circle cx="114" cy="150" r="4.5" :fill="liveInputs.B === 1 ? '#10b981' : '#94a3b8'" />
                         <circle cx="432" cy="110" r="4.5" :fill="liveSignal.y === 1 ? '#10b981' : '#94a3b8'" />
@@ -550,7 +580,7 @@ onUnmounted(() => {
                         <rect x="0" y="0" width="114" height="122" rx="18" fill="#fef3c7" :stroke="liveSignal.y === 1 ? '#10b981' : '#f59e0b'" stroke-width="4" />
                         <!-- Treasure Gem revealed when unlocked -->
                         <circle cx="57" cy="48" r="24" :fill="liveSignal.y === 1 ? '#a7f3d0' : '#fde68a'" />
-                        <polygon v-if="liveSignal.y === 1" points="57,30 71,44 57,64 43,44" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" />
+                        <polygon v-if="liveSignal.y === 1" points="57,30 71,44 57,64 43,44" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" class="gem-float" />
                         <!-- Sliding Golden Vault Door -->
                         <g :style="{ transform: liveSignal.y === 1 ? 'translateY(-40px) scaleY(0.32)' : 'translateY(0px) scaleY(1)', transformOrigin: '57px 14px', transition: 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)' }">
                             <rect x="14" y="14" width="86" height="68" rx="12" fill="#fbbf24" stroke="#b45309" stroke-width="3.5" />
@@ -566,7 +596,7 @@ onUnmounted(() => {
                     <!-- 2. Cheerful Glowing Lamp / Stair Light -->
                     <g v-else-if="mission.objectType === 'lamp' || mission.objectType === 'stair'" transform="translate(432, 48)">
                         <rect x="0" y="0" width="114" height="122" rx="18" :fill="liveSignal.y === 1 ? '#fef9c3' : '#ffffff'" :stroke="liveSignal.y === 1 ? '#eab308' : '#94a3b8'" stroke-width="4" />
-                        <polygon v-if="liveSignal.y === 1" points="57,44 12,102 102,102" fill="rgba(250, 204, 21, 0.38)" />
+                        <polygon v-if="liveSignal.y === 1" points="57,44 12,102 102,102" fill="rgba(250, 204, 21, 0.38)" class="beam-pulse" />
                         <circle cx="57" cy="46" r="24" :fill="liveSignal.y === 1 ? '#fde047' : '#e2e8f0'" :stroke="liveSignal.y === 1 ? '#ca8a04' : '#94a3b8'" stroke-width="3.5" />
                         <path d="M 48 46 Q 57 34 66 46" fill="none" :stroke="liveSignal.y === 1 ? '#a16207' : '#64748b'" stroke-width="3" stroke-linecap="round" />
                         <rect x="47" y="69" width="20" height="8" rx="3" fill="#64748b" />
@@ -579,7 +609,9 @@ onUnmounted(() => {
                     <g v-else transform="translate(446, 52)">
                         <circle v-if="liveSignal.y === 1" cx="49" cy="46" r="44" fill="rgba(244, 63, 94, 0.25)" class="animate-ping" />
                         <rect x="0" y="0" width="98" height="114" rx="18" :fill="liveSignal.y === 1 ? '#ffe4e6' : '#ffffff'" :stroke="liveSignal.y === 1 ? '#f43f5e' : '#94a3b8'" stroke-width="4" />
-                        <path d="M 32 64 L 32 42 A 17 17 0 0 1 66 42 L 66 64 Z" :fill="liveSignal.y === 1 ? '#f43f5e' : '#e2e8f0'" :stroke="liveSignal.y === 1 ? '#be123c' : '#94a3b8'" stroke-width="3.5" />
+                        <g :class="{ 'siren-rock': liveSignal.y === 1 }">
+                            <path d="M 32 64 L 32 42 A 17 17 0 0 1 66 42 L 66 64 Z" :fill="liveSignal.y === 1 ? '#f43f5e' : '#e2e8f0'" :stroke="liveSignal.y === 1 ? '#be123c' : '#94a3b8'" stroke-width="3.5" />
+                        </g>
                         <rect x="25" y="64" width="48" height="9" rx="4" fill="#64748b" />
                         <text x="49" y="98" text-anchor="middle" font-size="11.5" font-weight="900" :fill="liveSignal.y === 1 ? '#be123c' : '#64748b'">
                             {{ liveSignal.y === 1 ? 'SIRINE ON!' : 'DIAM' }}
@@ -606,8 +638,10 @@ onUnmounted(() => {
                     ]"
                 >
                     <template v-if="slotValues[slot.id]">
-                        <GateIcon :gate="slotValues[slot.id]" size-class="w-6 h-4 sm:w-7 sm:h-5 mb-0.5" />
-                        <strong class="font-gamedisplay text-[11px] sm:text-xs font-bold tracking-wide">{{ slotValues[slot.id] }}</strong>
+                        <div :key="slotValues[slot.id]" class="chip-snap flex flex-col items-center">
+                            <GateIcon :gate="slotValues[slot.id]" size-class="w-6 h-4 sm:w-7 sm:h-5 mb-0.5" />
+                            <strong class="font-gamedisplay text-[11px] sm:text-xs font-bold tracking-wide">{{ slotValues[slot.id] }}</strong>
+                        </div>
                     </template>
                     <template v-else>
                         <span class="text-[9px] font-black uppercase opacity-75">{{ slot.label }}</span>
@@ -720,5 +754,74 @@ onUnmounted(() => {
     40% { transform: translateX(7px); }
     60% { transform: translateX(-5px); }
     80% { transform: translateX(5px); }
+}
+
+.chip-snap {
+    animation: chipSnap 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes chipSnap {
+    0% {
+        transform: scale(0.55);
+        opacity: 0.4;
+    }
+    70% {
+        transform: scale(1.14);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.gem-float {
+    transform-origin: 57px 47px;
+    animation: gemFloat 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes gemFloat {
+    0% {
+        transform: translateY(2px) scale(0.96);
+    }
+    100% {
+        transform: translateY(-3px) scale(1.06);
+    }
+}
+
+.beam-pulse {
+    animation: beamPulse 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes beamPulse {
+    0% {
+        opacity: 0.25;
+    }
+    100% {
+        opacity: 0.55;
+    }
+}
+
+.siren-rock {
+    transform-origin: 49px 64px;
+    animation: sirenRock 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes sirenRock {
+    0% {
+        transform: rotate(-5deg);
+    }
+    100% {
+        transform: rotate(5deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .m-wire.is-high,
+    .chip-snap,
+    .gem-float,
+    .beam-pulse,
+    .siren-rock {
+        animation: none;
+    }
 }
 </style>

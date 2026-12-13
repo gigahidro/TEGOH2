@@ -217,10 +217,20 @@ onUnmounted(() => {
                         </defs>
                         <rect width="560" height="220" fill="url(#cheerfulLabGrid)" rx="12" />
 
-                        <!-- Wires -->
+                        <!-- Wires + Moving Glowing Signal Orbs -->
                         <path :d="currentInfo.inputs === 1 ? 'M 122 110 L 235 110' : 'M 122 70 L 235 70'" :class="['toy-wire', { 'is-high': inputA === 1 }]" />
                         <path v-if="currentInfo.inputs === 2" d="M 122 150 L 235 150" :class="['toy-wire', { 'is-high': inputB === 1 }]" />
                         <path d="M 334 110 L 434 110" :class="['toy-wire', { 'is-high': outputY === 1 }]" />
+
+                        <circle v-if="inputA === 1" r="5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.9s" repeatCount="indefinite" :path="currentInfo.inputs === 1 ? 'M 122 110 L 235 110' : 'M 122 70 L 235 70'" />
+                        </circle>
+                        <circle v-if="currentInfo.inputs === 2 && inputB === 1" r="5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.9s" begin="0.2s" repeatCount="indefinite" path="M 122 150 L 235 150" />
+                        </circle>
+                        <circle v-if="outputY === 1" r="5.5" fill="#fde047" stroke="#047857" stroke-width="2">
+                            <animateMotion dur="0.8s" repeatCount="indefinite" path="M 334 110 L 434 110" />
+                        </circle>
 
                         <!-- Tactile Switch A -->
                         <g class="cursor-pointer" :transform="currentInfo.inputs === 1 ? 'translate(0, 40)' : 'translate(0, 0)'" @click="toggleInput('A')">
@@ -263,8 +273,8 @@ onUnmounted(() => {
 
                         <!-- Cheerful Glowing Cartoon Bulb Output -->
                         <g transform="translate(432, 42)">
-                            <circle v-if="outputY === 1" cx="56" cy="56" r="50" fill="rgba(250, 204, 21, 0.35)" />
-                            <g v-if="outputY === 1" stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+                            <circle v-if="outputY === 1" cx="56" cy="56" r="50" fill="rgba(250, 204, 21, 0.35)" class="bulb-halo" />
+                            <g v-if="outputY === 1" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" class="bulb-rays">
                                 <line x1="56" y1="6" x2="56" y2="16" />
                                 <line x1="18" y1="22" x2="26" y2="30" />
                                 <line x1="94" y1="22" x2="86" y2="30" />
@@ -390,6 +400,44 @@ onUnmounted(() => {
     }
     to {
         stroke-dashoffset: 0;
+    }
+}
+
+.bulb-halo {
+    transform-origin: 56px 56px;
+    animation: bulbPulse 1.6s ease-in-out infinite;
+}
+
+.bulb-rays {
+    transform-origin: 56px 56px;
+    animation: raysPulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes bulbPulse {
+    0%, 100% {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+@keyframes raysPulse {
+    0% {
+        transform: scale(0.94);
+    }
+    100% {
+        transform: scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toy-wire.is-high,
+    .bulb-halo,
+    .bulb-rays {
+        animation: none;
     }
 }
 </style>

@@ -49,6 +49,8 @@ const resultData = ref(null);
 const showReviewList = ref(false);
 const bossMood = ref('idle'); // 'idle' | 'hit' | 'dizzy'
 const showConfetti = ref(false);
+const energyBurst = ref(false);
+const slideDir = ref('next');
 
 const currentQuestions = computed(() => props.questionsByType?.[activeType.value] || []);
 const currentQuestion = computed(() => currentQuestions.value[currentIndex.value] || null);
@@ -113,8 +115,19 @@ const selectAssessmentType = (key) => {
     showConfetti.value = false;
 };
 
+const triggerEnergyBurst = () => {
+    energyBurst.value = false;
+    requestAnimationFrame(() => {
+        energyBurst.value = true;
+        setTimeout(() => {
+            energyBurst.value = false;
+        }, 650);
+    });
+};
+
 const selectOption = (qId, optIdx) => {
     emit('play-tone', 'pop');
+    triggerEnergyBurst();
     answers.value = { ...answers.value, [qId]: optIdx };
 };
 
@@ -124,12 +137,14 @@ const updateShortAnswer = (qId, val) => {
 
 const quickPickShort = (qId, val) => {
     emit('play-tone', 'pop');
+    triggerEnergyBurst();
     answers.value = { ...answers.value, [qId]: val };
 };
 
 const prevQuestion = () => {
     if (currentIndex.value > 0) {
         emit('play-tone', 'click');
+        slideDir.value = 'prev';
         currentIndex.value -= 1;
     }
 };
@@ -137,6 +152,7 @@ const prevQuestion = () => {
 const nextQuestion = () => {
     if (currentIndex.value < currentQuestions.value.length - 1) {
         emit('play-tone', 'click');
+        slideDir.value = 'next';
         currentIndex.value += 1;
     }
 };
@@ -208,7 +224,7 @@ const restartAssessment = () => {
         </div>
 
         <!-- Victory / Result Celebration Card -->
-        <div v-if="resultData" class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-5 sm:p-6 space-y-5">
+        <div v-if="resultData" class="result-pop rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-5 sm:p-6 space-y-5">
             <div class="flex flex-col items-center text-center space-y-2.5">
                 <LogicMascot
                     :variant="resultData.attempt.is_passed ? 'kibo' : 'boss'"
@@ -325,10 +341,15 @@ const restartAssessment = () => {
                             <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-400 w-full"></div>
                         </div>
                     </div>
-                    <div class="space-y-1">
+                    <div class="relative space-y-1">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-extrabold text-sky-800">Energi Seranganmu (Siap di Soal Akhir)</span>
-                            <span class="font-gamemono font-bold text-sky-800">{{ attackChargePercent }}%</span>
+                            <div class="flex items-center gap-1.5">
+                                <span v-if="energyBurst" class="energy-float text-[10px] font-black text-emerald-700 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-full">
+                                    +ENERGI!
+                                </span>
+                                <span class="font-gamemono font-bold text-sky-800">{{ attackChargePercent }}%</span>
+                            </div>
                         </div>
                         <div class="w-full h-2.5 bg-white border border-sky-200 rounded-full overflow-hidden p-0.5">
                             <div
@@ -340,95 +361,99 @@ const restartAssessment = () => {
                 </div>
             </div>
 
-            <!-- Round & Attack Status -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-xl bg-sky-100 border border-sky-300 text-sky-900 text-xs font-black">
-                        RONDE {{ currentIndex + 1 }}/{{ currentQuestions.length }}
-                    </span>
-                    <span :class="[
-                        'px-2.5 py-1 rounded-xl text-[11px] font-black border',
-                        currentQuestion.question_type === 'MULTIPLE_CHOICE'
-                            ? 'bg-violet-100 text-violet-800 border-violet-300'
-                            : 'bg-amber-100 text-amber-800 border-amber-300'
-                    ]">
-                        {{ currentQuestion.question_type === 'MULTIPLE_CHOICE' ? 'Pilihan Ganda' : 'Isian Singkat' }}
-                    </span>
-                </div>
-                <span class="text-xs font-extrabold text-slate-600">
-                    Siap Serang: <strong class="text-emerald-600">{{ answeredCount }}/{{ currentQuestions.length }}</strong>
-                </span>
-            </div>
+            <Transition :name="slideDir === 'next' ? 'q-next' : 'q-prev'" mode="out-in">
+                <div :key="currentQuestion.id" class="space-y-4">
+                    <!-- Round & Attack Status -->
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl bg-sky-100 border border-sky-300 text-sky-900 text-xs font-black">
+                                RONDE {{ currentIndex + 1 }}/{{ currentQuestions.length }}
+                            </span>
+                            <span :class="[
+                                'px-2.5 py-1 rounded-xl text-[11px] font-black border',
+                                currentQuestion.question_type === 'MULTIPLE_CHOICE'
+                                    ? 'bg-violet-100 text-violet-800 border-violet-300'
+                                    : 'bg-amber-100 text-amber-800 border-amber-300'
+                            ]">
+                                {{ currentQuestion.question_type === 'MULTIPLE_CHOICE' ? 'Pilihan Ganda' : 'Isian Singkat' }}
+                            </span>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-600">
+                            Siap Serang: <strong class="text-emerald-600">{{ answeredCount }}/{{ currentQuestions.length }}</strong>
+                        </span>
+                    </div>
 
-            <!-- Question Box + Gate Badge -->
-            <div class="rounded-2xl bg-[#F0F9FF] border-2 border-sky-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3.5">
-                <div
-                    v-if="detectedGateHint"
-                    :class="[
-                        'shrink-0 flex items-center gap-2 self-start sm:self-center rounded-xl border-2 px-3 py-2',
-                        GATE_STYLES[detectedGateHint]?.soft || 'bg-white border-sky-300 text-sky-800'
-                    ]"
-                >
-                    <GateIcon :gate="detectedGateHint" size-class="w-6 h-4" />
-                    <span class="text-xs font-black tracking-wider">{{ detectedGateHint }}</span>
-                </div>
-                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">
-                    {{ currentQuestion.question_text }}
-                </h3>
-            </div>
+                    <!-- Question Box + Gate Badge -->
+                    <div class="rounded-2xl bg-[#F0F9FF] border-2 border-sky-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3.5">
+                        <div
+                            v-if="detectedGateHint"
+                            :class="[
+                                'shrink-0 flex items-center gap-2 self-start sm:self-center rounded-xl border-2 px-3 py-2',
+                                GATE_STYLES[detectedGateHint]?.soft || 'bg-white border-sky-300 text-sky-800'
+                            ]"
+                        >
+                            <GateIcon :gate="detectedGateHint" size-class="w-6 h-4" />
+                            <span class="text-xs font-black tracking-wider">{{ detectedGateHint }}</span>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">
+                            {{ currentQuestion.question_text }}
+                        </h3>
+                    </div>
 
-            <!-- Colorful Tactile Options -->
-            <div v-if="currentQuestion.question_type === 'MULTIPLE_CHOICE'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                    v-for="(opt, optIdx) in currentQuestion.options"
-                    :key="optIdx"
-                    type="button"
-                    @click="selectOption(currentQuestion.id, optIdx)"
-                    :class="[
-                        'w-full text-left px-3.5 py-3 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm flex items-center gap-3 transition cursor-pointer min-h-[54px]',
-                        Number(answers[currentQuestion.id]) === optIdx
-                            ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-black ring-4 ring-emerald-200'
-                            : 'border-sky-200 bg-white text-slate-800 hover:border-sky-400 hover:bg-sky-50/40 font-bold'
-                    ]"
-                >
-                    <span :class="[
-                        'w-8 h-8 rounded-xl border-b-2 text-xs font-black flex items-center justify-center shrink-0',
-                        Number(answers[currentQuestion.id]) === optIdx
-                            ? 'bg-emerald-500 text-white border-emerald-700'
-                            : OPTION_BADGES[optIdx % 4]
-                    ]">
-                        {{ ['A', 'B', 'C', 'D'][optIdx] || optIdx + 1 }}
-                    </span>
-                    <span>{{ opt }}</span>
-                </button>
-            </div>
+                    <!-- Colorful Tactile Options -->
+                    <div v-if="currentQuestion.question_type === 'MULTIPLE_CHOICE'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button
+                            v-for="(opt, optIdx) in currentQuestion.options"
+                            :key="optIdx"
+                            type="button"
+                            @click="selectOption(currentQuestion.id, optIdx)"
+                            :class="[
+                                'w-full text-left px-3.5 py-3 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs sm:text-sm flex items-center gap-3 transition cursor-pointer min-h-[54px]',
+                                Number(answers[currentQuestion.id]) === optIdx
+                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-black ring-4 ring-emerald-200'
+                                    : 'border-sky-200 bg-white text-slate-800 hover:border-sky-400 hover:bg-sky-50/40 font-bold'
+                            ]"
+                        >
+                            <span :class="[
+                                'w-8 h-8 rounded-xl border-b-2 text-xs font-black flex items-center justify-center shrink-0',
+                                Number(answers[currentQuestion.id]) === optIdx
+                                    ? 'bg-emerald-500 text-white border-emerald-700'
+                                    : OPTION_BADGES[optIdx % 4]
+                            ]">
+                                {{ ['A', 'B', 'C', 'D'][optIdx] || optIdx + 1 }}
+                            </span>
+                            <span>{{ opt }}</span>
+                        </button>
+                    </div>
 
-            <!-- Short Answer + Binary Arcade Quick-Tap -->
-            <div v-else class="space-y-3">
-                <div v-if="isBinaryShortQuestion" class="grid grid-cols-2 gap-3">
-                    <button
-                        v-for="bit in ['0', '1']"
-                        :key="bit"
-                        type="button"
-                        @click="quickPickShort(currentQuestion.id, bit)"
-                        :class="[
-                            'py-3 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-base font-black transition cursor-pointer min-h-[52px]',
-                            String(answers[currentQuestion.id] ?? '').trim() === bit
-                                ? 'border-emerald-600 bg-emerald-500 text-white'
-                                : 'border-sky-200 bg-white text-slate-800 hover:border-sky-400'
-                        ]"
-                    >
-                        {{ bit === '0' ? '0 (OFF)' : '1 (ON)' }}
-                    </button>
+                    <!-- Short Answer + Binary Arcade Quick-Tap -->
+                    <div v-else class="space-y-3">
+                        <div v-if="isBinaryShortQuestion" class="grid grid-cols-2 gap-3">
+                            <button
+                                v-for="bit in ['0', '1']"
+                                :key="bit"
+                                type="button"
+                                @click="quickPickShort(currentQuestion.id, bit)"
+                                :class="[
+                                    'py-3 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 text-base font-black transition cursor-pointer min-h-[52px]',
+                                    String(answers[currentQuestion.id] ?? '').trim() === bit
+                                        ? 'border-emerald-600 bg-emerald-500 text-white'
+                                        : 'border-sky-200 bg-white text-slate-800 hover:border-sky-400'
+                                ]"
+                            >
+                                {{ bit === '0' ? '0 (OFF)' : '1 (ON)' }}
+                            </button>
+                        </div>
+                        <input
+                            type="text"
+                            :value="answers[currentQuestion.id] ?? ''"
+                            @input="updateShortAnswer(currentQuestion.id, $event.target.value)"
+                            placeholder="Ketik jawaban singkat..."
+                            class="w-full rounded-2xl border-2 border-sky-200 bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:ring-sky-500 min-h-[48px]"
+                        />
+                    </div>
                 </div>
-                <input
-                    type="text"
-                    :value="answers[currentQuestion.id] ?? ''"
-                    @input="updateShortAnswer(currentQuestion.id, $event.target.value)"
-                    placeholder="Ketik jawaban singkat..."
-                    class="w-full rounded-2xl border-2 border-sky-200 bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:ring-sky-500 min-h-[48px]"
-                />
-            </div>
+            </Transition>
 
             <div v-if="submitError" class="rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-2.5 text-xs text-rose-700 font-bold">
                 {{ submitError }}
@@ -501,3 +526,78 @@ const restartAssessment = () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.q-next-enter-active,
+.q-next-leave-active,
+.q-prev-enter-active,
+.q-prev-leave-active {
+    transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.q-next-enter-from {
+    opacity: 0;
+    transform: translateX(18px);
+}
+
+.q-next-leave-to {
+    opacity: 0;
+    transform: translateX(-18px);
+}
+
+.q-prev-enter-from {
+    opacity: 0;
+    transform: translateX(-18px);
+}
+
+.q-prev-leave-to {
+    opacity: 0;
+    transform: translateX(18px);
+}
+
+.energy-float {
+    animation: energyPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes energyPop {
+    0% {
+        opacity: 0;
+        transform: translateY(4px) scale(0.8);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.95);
+    }
+}
+
+.result-pop {
+    animation: resultPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes resultPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .q-next-enter-active,
+    .q-next-leave-active,
+    .q-prev-enter-active,
+    .q-prev-leave-active,
+    .energy-float,
+    .result-pop {
+        animation: none;
+        transition: opacity 0.1s linear;
+    }
+}
+</style>

@@ -371,8 +371,9 @@ const openScreen = (screen, missionIdx = null) => {
 
             <!-- MAIN GAME STAGE -->
             <div class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+                <Transition name="game-screen" mode="out-in">
                 <!-- SCREEN 1: PETA PETUALANGAN LOGICLAB -->
-                <div v-if="activeScreen === 'map'" class="space-y-5">
+                <div v-if="activeScreen === 'map'" key="map" class="space-y-5">
                     <!-- Sunny Workshop Welcome Card with Kibo Mascot -->
                     <div class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6">
                         <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
@@ -459,7 +460,7 @@ const openScreen = (screen, missionIdx = null) => {
                                     type="button"
                                     @click="openScreen('missions', st.id)"
                                     :class="[
-                                        'relative text-left rounded-2xl border-2 border-b-4 p-3.5 sm:p-4 transition cursor-pointer flex flex-col justify-between gap-3 min-h-[155px] active:translate-y-0.5 active:border-b-2 group',
+                                        'relative text-left rounded-2xl border-2 border-b-4 p-3.5 sm:p-4 transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between gap-3 min-h-[155px] active:translate-y-0.5 active:border-b-2 group',
                                         st.done
                                             ? 'bg-emerald-50 border-emerald-400 hover:bg-emerald-100/70'
                                             : st.isNext
@@ -488,7 +489,7 @@ const openScreen = (screen, missionIdx = null) => {
                                     </div>
 
                                     <!-- Cute Illustrated Station Icon -->
-                                    <div class="flex items-center justify-center py-1">
+                                    <div class="flex items-center justify-center py-1 group-hover:scale-110 transition-transform duration-200">
                                         <!-- Vault Icon -->
                                         <svg v-if="st.icon === 'vault'" class="w-12 h-12" viewBox="0 0 64 64" fill="none">
                                             <rect x="10" y="12" width="44" height="40" rx="8" fill="#FBBF24" stroke="#B45309" stroke-width="3.5" />
@@ -562,7 +563,7 @@ const openScreen = (screen, missionIdx = null) => {
                 </div>
 
                 <!-- SCREEN 2: LAB SIRKUIT CERIA -->
-                <div v-else-if="activeScreen === 'lab'">
+                <div v-else-if="activeScreen === 'lab'" key="lab">
                     <LogicGateLab
                         :explored-gates="localProgress.explored_gates"
                         @gate-explored="handleGateExplored"
@@ -572,7 +573,7 @@ const openScreen = (screen, missionIdx = null) => {
                 </div>
 
                 <!-- SCREEN 3: MISI RANGKAIAN -->
-                <div v-else-if="activeScreen === 'missions'">
+                <div v-else-if="activeScreen === 'missions'" key="missions">
                     <LogicGateMissions
                         :initial-level="missionInitialLevel"
                         :completed-missions="localProgress.completed_missions"
@@ -583,7 +584,7 @@ const openScreen = (screen, missionIdx = null) => {
                 </div>
 
                 <!-- SCREEN 4: BOSS BATTLE -->
-                <div v-else>
+                <div v-else key="quiz">
                     <ModuleQuizRunner
                         :module-slug="module.slug"
                         :passing-score="module.passing_score"
@@ -594,6 +595,7 @@ const openScreen = (screen, missionIdx = null) => {
                         @go-lab="openScreen('map')"
                     />
                 </div>
+                </Transition>
             </div>
         </div>
 
@@ -875,6 +877,42 @@ const openScreen = (screen, missionIdx = null) => {
     }
     100% {
         transform: scaleY(1);
+    }
+}
+
+.game-screen-enter-active {
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-screen-leave-active {
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.game-screen-enter-from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+}
+
+.game-screen-leave-to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cloud-slow,
+    .cloud-med,
+    .eq-bar-1,
+    .eq-bar-2,
+    .eq-bar-3 {
+        animation: none;
+    }
+    .game-screen-enter-active,
+    .game-screen-leave-active {
+        transition: opacity 0.1s linear;
+    }
+    .game-screen-enter-from,
+    .game-screen-leave-to {
+        transform: none;
     }
 }
 </style>
