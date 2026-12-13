@@ -22,6 +22,8 @@
 /public/admin/
 /public/admin-preview/
 /storage/*.key
+/storage/app/*firebase*.json
+*firebase-adminsdk*.json
 /storage/pail
 /vendor
 _ide_helper.php

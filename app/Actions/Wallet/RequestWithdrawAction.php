@@ -38,7 +38,7 @@ class RequestWithdrawAction
             ]);
         }
 
-        return DB::transaction(function () use ($user, $amount, $data) {
+        $transaction = DB::transaction(function () use ($user, $amount, $data) {
             // Potong saldo segera untuk menghindari double-spend
             $user->decrement('wallet_balance', $amount);
 
@@ -54,5 +54,14 @@ class RequestWithdrawAction
                 'description' => 'Tarik Saldo ke ' . $data['bank_name'] . ' ' . $data['bank_account_number'] . ' a.n ' . $data['bank_account_name'],
             ]);
         });
+
+        app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+            eventType: 'WALLET_WITHDRAW',
+            title: 'Permintaan Tarik Saldo',
+            message: "{$user->name} mengajukan tarik saldo Rp " . number_format($amount, 0, ',', '.'),
+            extraData: ['transaction_id' => $transaction->id],
+        );
+
+        return $transaction;
     }
 }

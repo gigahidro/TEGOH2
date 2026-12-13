@@ -160,6 +160,13 @@ class RegisteredUserController extends Controller
                     'updated_at' => now(),
                 ]);
             }
+
+            app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+                eventType: 'TUTOR_REGISTERED',
+                title: 'Pendaftar Tentor Baru',
+                message: "{$user->name} ({$validated['university']}) menunggu verifikasi berkas.",
+                extraData: ['tutor_id' => $tutorProfile->id],
+            );
         } else {
             // Role STUDENT
             $validated = $request->validate([

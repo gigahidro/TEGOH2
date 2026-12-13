@@ -63,6 +63,14 @@ class RaiseDisputeAction
                 $admin->notify(new \App\Notifications\DisputeNotification($booking));
             }
 
+            app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+                eventType: 'DISPUTE_RAISED',
+                title: 'Laporan Sengketa Baru',
+                message: "Sengketa diajukan untuk sesi {$booking->booking_code}.",
+                extraData: ['booking_id' => $booking->id],
+                persistDatabase: false,
+            );
+
             return $dispute;
         });
     }

@@ -181,6 +181,13 @@ class MidtransService
         if ($tutorUser) {
             $tutorUser->notify(new \App\Notifications\BookingPaidNotification($booking));
         }
+
+        app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+            eventType: 'BOOKING_PAID',
+            title: 'Pembayaran Midtrans Masuk',
+            message: "Pesanan {$booking->booking_code} telah lunas dan masuk escrow.",
+            extraData: ['booking_id' => $booking->id],
+        );
     }
 
     /**

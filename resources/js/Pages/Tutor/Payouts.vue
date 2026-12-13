@@ -214,7 +214,7 @@ const statusBadge = (status) => {
                                 <input
                                     type="text"
                                     v-model="form.bank_account_number"
-                                    placeholder="Contoh: 1234567890"
+                                    placeholder="Masukkan nomor rekening"
                                     class="w-full text-xs sm:text-sm font-mono font-medium rounded-lg border-slate-300 focus:border-[#355982] focus:ring-1 focus:ring-[#355982] bg-white py-2.5 transition-colors"
                                     required
                                 />

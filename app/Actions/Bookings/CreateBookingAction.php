@@ -83,7 +83,7 @@ class CreateBookingAction
             $bookingCode = 'TGH-' . strtoupper(Str::random(8));
             $checkinPin = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
-            return DB::transaction(function () use (
+            $booking = DB::transaction(function () use (
                 $data,
                 $student,
                 $tutor,
@@ -131,6 +131,15 @@ class CreateBookingAction
 
                 return $booking;
             });
+
+            app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+                eventType: 'BOOKING_CREATED',
+                title: 'Booking Sesi Baru',
+                message: "{$student->name} memesan {$booking->subject_name} ({$booking->booking_code}).",
+                extraData: ['booking_id' => $booking->id],
+            );
+
+            return $booking;
         } finally {
             $lock->release();
         }

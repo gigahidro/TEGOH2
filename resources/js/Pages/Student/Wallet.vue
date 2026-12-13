@@ -434,7 +434,7 @@ onMounted(() => {
                         <input
                             type="number"
                             v-model="topUpForm.amount"
-                            placeholder="Contoh: 150000"
+                            placeholder="Masukkan nominal (min. 10.000)"
                             min="10000"
                             step="1000"
                             required
@@ -521,7 +521,7 @@ onMounted(() => {
                             <input
                                 type="text"
                                 v-model="topUpForm.bank_name"
-                                placeholder="Contoh: BCA Mobile, GoPay, DANA"
+                                placeholder="Nama bank atau e-wallet pengirim"
                                 class="w-full text-xs font-medium border border-slate-200 rounded-lg p-2.5 focus:border-[#355982] focus:ring-1 focus:ring-[#355982]"
                             />
                         </div>

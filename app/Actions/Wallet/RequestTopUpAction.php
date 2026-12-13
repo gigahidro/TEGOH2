@@ -57,7 +57,7 @@ class RequestTopUpAction
             default => $data['payment_method'] ?? 'Transfer Manual',
         };
 
-        return WalletTransaction::create([
+        $transaction = WalletTransaction::create([
             'user_id' => $user->id,
             'type' => 'TOP_UP',
             'amount' => $amount,
@@ -69,5 +69,14 @@ class RequestTopUpAction
             'bank_account_name' => $data['bank_account_name'] ?? null,
             'description' => 'Top Up Saldo via ' . $paymentMethodLabel,
         ]);
+
+        app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+            eventType: 'WALLET_TOPUP',
+            title: 'Permintaan Deposit Baru',
+            message: "{$user->name} mengajukan top up Rp " . number_format($amount, 0, ',', '.'),
+            extraData: ['transaction_id' => $transaction->id],
+        );
+
+        return $transaction;
     }
 }

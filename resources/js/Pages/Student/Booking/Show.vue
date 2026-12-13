@@ -2201,7 +2201,7 @@ watch(
                         <textarea
                             v-model="rescheduleForm.reason"
                             rows="3"
-                            placeholder="Tuliskan alasan pengajuan jadwal ulang (minimal 5 karakter, misal: ada ujian kampus mendadak, keperluan keluarga mendesak)..."
+                            placeholder="Tuliskan alasan pengajuan jadwal ulang (minimal 5 karakter)..."
                             class="w-full text-xs rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-slate-50/50 p-3 leading-relaxed"
                             required
                         ></textarea>

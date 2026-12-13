@@ -128,7 +128,7 @@ const form = useForm({
                         v-model="form.address"
                         rows="3"
                         class="mt-1 block w-full rounded-xl border-slate-300 focus:border-[#355982] focus:ring-[#355982] text-sm"
-                        placeholder="Contoh: Jl. Slamet Riyadi No. 123..."
+                        placeholder="Masukkan alamat lengkap"
                     ></textarea>
                     <InputError class="mt-2" :message="form.errors.address" />
                 </div>
@@ -141,7 +141,7 @@ const form = useForm({
                             type="text"
                             class="mt-1 block w-full rounded-xl"
                             v-model="form.school_name"
-                            placeholder="Contoh: SMA Negeri 1 Surakarta"
+                            placeholder="Nama sekolah asal"
                         />
                         <InputError class="mt-2" :message="form.errors.school_name" />
                     </div>

@@ -630,7 +630,7 @@ const submit = () => {
                                     <textarea
                                         v-model="form.learning_address"
                                         rows="2"
-                                        placeholder="Contoh: Jl. Slamet Riyadi No. 120, RT 02 / RW 04"
+                                        placeholder="Masukkan alamat lengkap bimbingan"
                                         class="w-full text-sm rounded-lg border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium placeholder:text-slate-400"
                                         required
                                     ></textarea>
@@ -676,7 +676,7 @@ const submit = () => {
                                     <input
                                         type="text"
                                         v-model="form.address_notes"
-                                        placeholder="Contoh: Pagar hitam, samping masjid, seberang minimarket"
+                                        placeholder="Patokan rumah atau catatan lokasi"
                                         class="w-full text-sm rounded-lg border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium placeholder:text-slate-400"
                                     />
                                     <p v-if="form.errors.address_notes" class="text-red-500 text-xs mt-1">{{ form.errors.address_notes }}</p>

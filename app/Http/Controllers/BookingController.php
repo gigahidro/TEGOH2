@@ -316,6 +316,13 @@ class BookingController extends Controller
             ]);
         });
 
+        app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+            eventType: 'BOOKING_PAID',
+            title: 'Pembayaran Sesi Diterima',
+            message: "{$user->name} menyelesaikan pembayaran {$booking->booking_code}.",
+            extraData: ['booking_id' => $booking->id],
+        );
+
         return redirect()->route('student.booking.show', $booking->id)
             ->with('success', 'Pembayaran bimbingan berhasil diselesaikan menggunakan Saldo Dompet TEGOH! Dana Anda kini aman di Escrow.');
     }

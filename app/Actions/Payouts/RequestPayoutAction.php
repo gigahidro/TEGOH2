@@ -36,7 +36,7 @@ class RequestPayoutAction
             ]);
         }
 
-        return Payout::create([
+        $payout = Payout::create([
             'tutor_id' => $tutorProfile->id,
             'amount' => $amount,
             'bank_name' => $data['bank_name'],
@@ -45,5 +45,15 @@ class RequestPayoutAction
             'status' => 'PENDING',
             'requested_at' => now(),
         ]);
+
+        $tutorName = $tutorProfile->user?->name ?? 'Tentor';
+        app(\App\Services\FcmNotificationService::class)->notifyAdmins(
+            eventType: 'PAYOUT_REQUESTED',
+            title: 'Pengajuan Payout Tentor',
+            message: "{$tutorName} mengajukan pencairan Rp " . number_format($amount, 0, ',', '.'),
+            extraData: ['payout_id' => $payout->id],
+        );
+
+        return $payout;
     }
 }

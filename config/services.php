@@ -45,6 +45,8 @@ return [
 
     'firebase' => [
         'project_id' => env('FIREBASE_PROJECT_ID', 'tegoh-admin'),
+        'credentials_path' => env('FIREBASE_CREDENTIALS_PATH', storage_path('app/firebase-credentials.json')),
+        'admin_topic' => env('FIREBASE_ADMIN_TOPIC', 'tegoh_admin_alerts'),
     ],
 
 ];
