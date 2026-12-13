@@ -67,23 +67,23 @@ const isImmersiveGamePage = computed(() => {
                 route().current('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
             ]">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="flex h-16 justify-between items-center w-full min-w-0">
-                        <div class="flex items-center min-w-0">
+                    <div class="flex h-16 justify-between items-center gap-3 w-full min-w-0">
+                        <div class="flex items-center flex-1 min-w-0">
                             <!-- Logo Brand -->
                             <div class="flex shrink-0 items-center">
                                 <Link :href="route('dashboard')" class="flex items-center gap-2.5 shrink-0">
                                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 md:w-9 md:h-9 rounded-xl shadow-xs object-contain shrink-0" />
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <span class="font-extrabold text-lg md:text-xl tracking-wider text-[#355982]">TEGOH</span>
-                                        <span class="hidden lg:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#355982] border border-blue-200/60 uppercase">
+                                        <span class="hidden xl:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#355982] border border-blue-200/60 uppercase">
                                             {{ $page.props.auth.user.role === 'TUTOR' ? 'Tentor' : 'Siswa' }}
                                         </span>
                                     </div>
                                 </Link>
                             </div>
 
-                            <!-- Desktop Navigation Links (Responsive, no wrapping, clean spacing) -->
-                            <div class="hidden md:flex space-x-2 lg:space-x-6 sm:-my-px ms-4 md:ms-8 lg:ms-10 flex-nowrap shrink-0 items-center">
+                            <!-- Desktop Navigation Links (Responsive, contained within flex-1 min-w-0 so it never overlaps right controls) -->
+                            <div class="hidden md:flex items-center gap-2 lg:gap-4 xl:gap-6 sm:-my-px ms-4 lg:ms-8 flex-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                                 <NavLink
                                     :href="route('dashboard')"
                                     :active="route().current('dashboard')"
@@ -174,7 +174,7 @@ const isImmersiveGamePage = computed(() => {
                                                     :name="$page.props.auth.user.name"
                                                     size="xs"
                                                 />
-                                                <span class="max-w-[120px] truncate">{{ $page.props.auth.user.name }}</span>
+                                                <span class="hidden lg:inline max-w-[110px] xl:max-w-[140px] truncate">{{ $page.props.auth.user.name }}</span>
 
                                                 <svg
                                                     class="-me-0.5 ms-1 h-3.5 w-3.5 text-slate-400"

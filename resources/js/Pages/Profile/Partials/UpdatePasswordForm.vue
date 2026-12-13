@@ -62,23 +62,9 @@ const updatePassword = () => {
 <template>
     <section>
         <header>
-            <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-bold text-slate-900">
-                    {{ hasPassword ? 'Ubah Kata Sandi' : 'Buat Kata Sandi Akun' }}
-                </h2>
-                <span
-                    v-if="isGoogleLinked && !hasPassword"
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"
-                >
-                    Akun Google &bull; Belum ada kata sandi
-                </span>
-                <span
-                    v-else-if="isGoogleLinked && hasPassword"
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
-                >
-                    Terhubung dengan Google
-                </span>
-            </div>
+            <h2 class="text-lg font-bold text-slate-900">
+                {{ hasPassword ? 'Ubah Kata Sandi' : 'Buat Kata Sandi Akun' }}
+            </h2>
 
             <p class="mt-1 text-sm text-slate-600">
                 <template v-if="hasPassword">

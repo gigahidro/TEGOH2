@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import LogicMascot from '@/Components/Modules/LogicMascot.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -165,12 +166,15 @@ const closePreview = () => {
                         :key="mod.id"
                         class="rounded-xl border border-[#355982]/20 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-[#355982]/40 transition"
                     >
-                        <div class="flex items-start gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-[#eef3f8] text-[#355982] flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border border-sky-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                                <LogicMascot
+                                    variant="kibo"
+                                    :mood="mod.is_passed ? 'happy' : 'idle'"
+                                    size-class="w-12 h-12 sm:w-14 sm:h-14"
+                                    :powered="true"
+                                    :crowned="Boolean(mod.is_passed)"
+                                />
                             </div>
                             <div class="space-y-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
