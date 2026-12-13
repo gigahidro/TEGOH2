@@ -21,8 +21,8 @@ export default {
                 serif: ['Lora', ...defaultTheme.fontFamily.serif],
                 heading: ['Lora', ...defaultTheme.fontFamily.serif],
                 poppins: ['"Source Sans 3"', ...defaultTheme.fontFamily.sans],
-                game: ['Nunito', ...defaultTheme.fontFamily.sans],
-                gamedisplay: ['Fredoka', 'Nunito', ...defaultTheme.fontFamily.sans],
+                game: ['Roboto', ...defaultTheme.fontFamily.sans],
+                gamedisplay: ['Poppins', 'Roboto', ...defaultTheme.fontFamily.sans],
                 gamemono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
             },
             colors: {
