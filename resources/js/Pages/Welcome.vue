@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
+import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
 
 const props = defineProps({
     canLogin: {
@@ -149,119 +150,127 @@ const faqs = [
         </header>
 
         <!-- HERO SECTION -->
-        <section class="relative z-10 pt-12 pb-20 md:pt-20 md:pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <!-- Left Column: Copywriting & Value Prop -->
-                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                    <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-semibold text-slate-900 tracking-[-0.015em] leading-[1.18] sm:leading-[1.15]">
-                        Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
-                        <span class="text-[#355982] italic font-medium">
-                            Datang ke Rumahmu
-                        </span>
-                    </h1>
+        <section class="relative overflow-hidden bg-[#F8FAFC]">
+            <HeroPhotoBackground
+                variant="split"
+                image-src="/images/hero/tutoring-1.jpg"
+                image-alt="Sesi bimbingan belajar tatap muka TEGOH di rumah"
+            />
 
-                    <!-- Callout to Role Action -->
-                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
-                        <a
-                            href="#search-section"
-                            class="w-full sm:w-auto px-7 py-3.5 bg-[#355982] text-white text-base font-bold rounded-xl shadow-lg shadow-blue-900/25 hover:bg-[#264263] active:scale-[0.99] transition duration-200 text-center flex items-center justify-center gap-2"
-                        >
-                            <svg class="w-5 h-5 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            <span>Mulai Cari Tentor</span>
-                        </a>
-                        <a
-                            href="#roles"
-                            class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 text-slate-700 text-base font-bold rounded-xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs flex items-center justify-center gap-2"
-                        >
-                            <span>Gabung Jadi Tentor</span>
-                        </a>
-                    </div>
-                </div>
+            <div class="relative z-10 pt-12 pb-20 md:pt-20 md:pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <!-- Left Column: Copywriting & Value Prop -->
+                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                        <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-semibold text-slate-900 tracking-[-0.015em] leading-[1.18] sm:leading-[1.15]">
+                            Bimbingan Tatap Muka SMA Terbaik, <br class="hidden sm:inline" />
+                            <span class="text-[#355982] italic font-medium">
+                                Datang ke Rumahmu
+                            </span>
+                        </h1>
 
-                <!-- Right Column: Interactive Search & Booking Form (Zero Mockup!) -->
-                <div id="search-section" class="lg:col-span-5">
-                    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-8 shadow-xl shadow-blue-950/10 border border-slate-200 relative">
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="flex items-center gap-3">
-                                <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
-                                </span>
-                                <div>
-                                    <h2 class="text-xl sm:text-2xl font-semibold text-slate-900">
-                                        Cari Tentor Zonasi
-                                    </h2>
-                                </div>
-                            </div>
+                        <!-- Callout to Role Action -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+                            <a
+                                href="#search-section"
+                                class="w-full sm:w-auto px-7 py-3.5 bg-[#355982] text-white text-base font-bold rounded-xl shadow-lg shadow-blue-900/25 hover:bg-[#264263] active:scale-[0.99] transition duration-200 text-center flex items-center justify-center gap-2"
+                            >
+                                <svg class="w-5 h-5 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <span>Mulai Cari Tentor</span>
+                            </a>
+                            <a
+                                href="#roles"
+                                class="w-full sm:w-auto px-6 py-3.5 bg-white/95 backdrop-blur-xs border border-slate-300 text-slate-700 text-base font-bold rounded-xl hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition duration-200 text-center shadow-xs flex items-center justify-center gap-2"
+                            >
+                                <span>Gabung Jadi Tentor</span>
+                            </a>
                         </div>
+                    </div>
 
-                        <form @submit.prevent="handleSearch" class="space-y-4">
-                            <!-- Mata Pelajaran Input -->
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                    Mata Pelajaran SMA
-                                </label>
-                                <div class="relative">
-                                    <input
-                                        v-model="selectedSubject"
-                                        type="text"
-                                        placeholder="Contoh: Matematika, Fisika, Biologi..."
-                                        class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#355982] focus:border-transparent transition"
-                                    />
-                                    <span class="absolute left-3.5 top-3.5 text-slate-400">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    <!-- Right Column: Interactive Search & Booking Form (Zero Mockup!) -->
+                    <div id="search-section" class="lg:col-span-5">
+                        <div class="bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-8 shadow-xl shadow-blue-950/10 border border-slate-200 relative">
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center font-bold text-base shadow-xs">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                     </span>
+                                    <div>
+                                        <h2 class="text-xl sm:text-2xl font-semibold text-slate-900">
+                                            Cari Tentor Zonasi
+                                        </h2>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Quick Subject Tags -->
-                            <div class="flex flex-wrap gap-1.5 pt-1">
+                            <form @submit.prevent="handleSearch" class="space-y-4">
+                                <!-- Mata Pelajaran Input -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                        Mata Pelajaran SMA
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            v-model="selectedSubject"
+                                            type="text"
+                                            placeholder="Cari mata pelajaran atau jenjang..."
+                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#355982] focus:border-transparent transition"
+                                        />
+                                        <span class="absolute left-3.5 top-3.5 text-slate-400">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Subject Tags -->
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    <button
+                                        v-for="sub in popularSubjects"
+                                        :key="sub"
+                                        type="button"
+                                        @click="selectSubjectTag(sub)"
+                                        class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition"
+                                        :class="selectedSubject === sub ? 'bg-[#355982] text-white border-[#355982]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                    >
+                                        {{ sub }}
+                                    </button>
+                                </div>
+
+                                <!-- Kecamatan / Zonasi Select -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                        Kecamatan Domisili (Soloraya)
+                                    </label>
+                                    <SearchableSelect
+                                        v-model="selectedDistrictId"
+                                        :options="districtOptions"
+                                        placeholder="Semua Kecamatan Soloraya"
+                                        search-placeholder="Cari kecamatan atau kota..."
+                                        empty-text="Kecamatan tidak ditemukan"
+                                    >
+                                        <template #icon>
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
+                                        </template>
+                                    </SearchableSelect>
+                                </div>
+
+                                <!-- Submit Button -->
                                 <button
-                                    v-for="sub in popularSubjects"
-                                    :key="sub"
-                                    type="button"
-                                    @click="selectSubjectTag(sub)"
-                                    class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition"
-                                    :class="selectedSubject === sub ? 'bg-[#355982] text-white border-[#355982]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                    type="submit"
+                                    class="w-full py-4 px-6 rounded-xl bg-[#355982] hover:bg-[#264263] text-white font-bold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
                                 >
-                                    {{ sub }}
+                                    <span>Cari Tentor Sekarang</span>
                                 </button>
-                            </div>
-
-                            <!-- Kecamatan / Zonasi Select -->
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                    Kecamatan Domisili (Soloraya)
-                                </label>
-                                <SearchableSelect
-                                    v-model="selectedDistrictId"
-                                    :options="districtOptions"
-                                    placeholder="Semua Kecamatan Soloraya"
-                                    search-placeholder="Cari kecamatan atau kota..."
-                                    empty-text="Kecamatan tidak ditemukan"
-                                >
-                                    <template #icon>
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        </svg>
-                                    </template>
-                                </SearchableSelect>
-                            </div>
-
-                            <!-- Submit Button -->
-                            <button
-                                type="submit"
-                                class="w-full py-4 px-6 rounded-xl bg-[#355982] hover:bg-[#264263] text-white font-bold text-sm shadow-lg shadow-blue-950/20 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2"
-                            >
-                                <span>Cari Tentor Sekarang</span>
-                            </button>
-                        </form>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

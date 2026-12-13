@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
+import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
 
 defineProps({
     canLogin: { type: Boolean, default: true },
@@ -99,7 +100,12 @@ const faqs = [
         </header>
 
         <!-- Hero Section (Light TEGOH Navy Theme matching Student Portal) -->
-        <section class="relative overflow-hidden bg-gradient-to-b from-[#eef3f9] via-[#f6f9fc] to-[#F8FAFC] py-12 md:py-16">
+        <section class="relative overflow-hidden bg-[#F8FAFC] py-12 md:py-16">
+            <HeroPhotoBackground
+                variant="split"
+                image-src="/images/hero/tutoring-5.jpg"
+                image-alt="Mitra pengajar mahasiswa dan alumni terbaik Soloraya"
+            />
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
@@ -145,7 +151,7 @@ const faqs = [
 
                 <!-- Right Highlight Card (Clean White Surface) -->
                 <div class="lg:col-span-5">
-                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-900/5 border border-slate-200 space-y-6">
+                    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-900/5 border border-slate-200 space-y-6">
                         <div class="pb-5 border-b border-slate-100">
                             <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Standar Honor Bersih</span>
                             <div class="text-3xl sm:text-4xl font-bold text-slate-900 tabular-nums mt-1">

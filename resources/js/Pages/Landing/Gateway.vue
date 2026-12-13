@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
+import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
 
 const props = defineProps({
     stats: {
@@ -85,8 +86,13 @@ const faqs = [
         </header>
 
         <!-- Hero Band (Light & Calm matching murid/tentor) -->
-        <section class="relative overflow-hidden bg-gradient-to-b from-[#eef3f9] via-[#f6f9fc] to-[#F8FAFC] pt-12 pb-12 sm:pt-16 sm:pb-14">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-5">
+        <section class="relative overflow-hidden bg-[#F8FAFC] pt-12 pb-12 sm:pt-16 sm:pb-14">
+            <HeroPhotoBackground
+                variant="centered"
+                image-src="/images/hero/tutoring-6.jpg"
+                image-alt="Suasana meja belajar dan buku materi bimbingan TEGOH"
+            />
+            <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
                 <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 leading-[1.16]">
                     Platform Bimbingan Belajar Tatap Muka
                     <span class="text-[#355982] italic font-medium">Teraman &amp; Terverifikasi</span>

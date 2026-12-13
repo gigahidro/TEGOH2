@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
+import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
 
 const props = defineProps({
     canLogin: { type: Boolean, default: true },
@@ -139,7 +140,12 @@ const faqs = [
         </header>
 
         <!-- Hero + Search Card (Elevated Atmospheric Academic Band) -->
-        <section class="relative overflow-hidden bg-gradient-to-b from-[#eef3f9] via-[#f6f9fc] to-[#F8FAFC] py-12 md:py-16">
+        <section class="relative overflow-hidden bg-[#F8FAFC] py-12 md:py-16">
+            <HeroPhotoBackground
+                variant="split"
+                image-src="/images/hero/tutoring-2.jpg"
+                image-alt="Diskusi bimbingan tatap muka siswa SMA bersama tentor TEGOH"
+            />
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
@@ -193,7 +199,7 @@ const faqs = [
 
                 <!-- Right Search Card (Clean White Surface) -->
                 <div id="search-section" class="lg:col-span-5">
-                    <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-lg shadow-slate-900/5 border border-slate-200 space-y-5">
+                    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 sm:p-7 shadow-lg shadow-slate-900/5 border border-slate-200 space-y-5">
                         <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                             <span class="w-10 h-10 rounded-xl bg-blue-50 text-[#355982] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -213,7 +219,7 @@ const faqs = [
                                     <input
                                         v-model="selectedSubject"
                                         type="text"
-                                        placeholder="Contoh: Matematika, Fisika, Biologi..."
+                                        placeholder="Cari mata pelajaran atau jenjang..."
                                         class="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#355982] focus:border-transparent"
                                     />
                                     <span class="absolute left-3 top-3 text-slate-400 pointer-events-none">
