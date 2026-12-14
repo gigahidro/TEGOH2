@@ -49,4 +49,9 @@ return [
         'admin_topic' => env('FIREBASE_ADMIN_TOPIC', 'tegoh_admin_alerts'),
     ],
 
+    'learning_lab' => [
+        'url' => rtrim((string) env('LEARNING_LAB_URL', 'https://lab.tegoh.id'), '/'),
+        'sso_secret' => env('LEARNING_LAB_SSO_SECRET'),
+    ],
+
 ];

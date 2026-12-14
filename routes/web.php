@@ -331,6 +331,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/bank-soal/{id}/download', [BankSoalController::class, 'download'])->name('bank_soal.download');
 
     // Modul Pembelajaran Interaktif Terpadu (PP + TP + DMI)
+    Route::get('/learning-lab/launch', [LearningModuleController::class, 'launchExternalLab'])->name('learning_lab.launch');
     Route::get('/modul', [LearningModuleController::class, 'index'])->name('modules.index');
     Route::get('/modul/{slug}', [LearningModuleController::class, 'show'])->name('modules.show');
     Route::get('/modul/{slug}/rpp', [LearningModuleController::class, 'printRpp'])->name('modules.rpp');

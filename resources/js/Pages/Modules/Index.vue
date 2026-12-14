@@ -28,12 +28,20 @@ defineProps({
                             Perangkat ajar terstruktur lengkap dengan simulasi interaktif, misi rangkaian, dan evaluasi otomatis.
                         </p>
                     </div>
-                    <Link
-                        :href="route('bank_soal.index')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition self-start"
-                    >
-                        <span>Kembali ke Materi &amp; Bank Soal</span>
-                    </Link>
+                    <div class="flex flex-wrap items-center gap-2 self-start">
+                        <a
+                            :href="route('learning_lab.launch')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#355982] text-white text-xs font-bold hover:bg-[#25405f] transition"
+                        >
+                            <span>Buka TEGOH Learning Lab (lab.tegoh.id)</span>
+                        </a>
+                        <Link
+                            :href="route('bank_soal.index')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
+                        >
+                            <span>Kembali ke Materi &amp; Bank Soal</span>
+                        </Link>
+                    </div>
                 </div>
 
                 <div v-if="modules.length === 0" class="rounded-2xl border border-slate-200 bg-white p-8 text-center">

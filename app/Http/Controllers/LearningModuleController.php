@@ -352,4 +352,34 @@ class LearningModuleController extends Controller
         $tempPath = $docxService->generateTempFile($module);
         return response()->download($tempPath, $downloadName, $headers)->deleteFileAfterSend(true);
     }
+
+    /**
+     * Arahkan user TEGOH yang sudah login ke layanan terpisah TEGOH Learning Lab (lab.tegoh.id)
+     * menggunakan token SSO bertanda tangan HMAC-SHA256 berumur singkat.
+     */
+    public function launchExternalLab(Request $request)
+    {
+        $user = $request->user();
+        $baseUrl = (string) config('services.learning_lab.url', 'https://lab.tegoh.id');
+        $secret = (string) config('services.learning_lab.sso_secret', '');
+
+        if ($secret === '') {
+            return redirect()->away($baseUrl);
+        }
+
+        $payload = [
+            'user_id' => (string) $user->id,
+            'name' => (string) $user->name,
+            'role' => (string) $user->role,
+            'grade' => (string) ($user->grade ?: 'X SMA'),
+            'exp' => time() + 60,
+        ];
+
+        $b64Url = static fn (string $raw): string => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+        $encodedPayload = $b64Url(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $signature = $b64Url(hash_hmac('sha256', $encodedPayload, $secret, true));
+        $token = "{$encodedPayload}.{$signature}";
+
+        return redirect()->away("{$baseUrl}/sso?token=" . urlencode($token));
+    }
 }

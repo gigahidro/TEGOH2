@@ -195,4 +195,40 @@ class LearningModuleTest extends TestCase
         $this->assertNotFalse($docXml);
         $this->assertStringContainsString('IDENTITAS MODUL', (string) $docXml);
     }
+
+    public function test_learning_lab_sso_launcher_redirects_authenticated_user_with_signed_token(): void
+    {
+        $this->get('/learning-lab/launch')->assertRedirect('/login');
+
+        config([
+            'services.learning_lab.url' => 'https://lab.tegoh.id',
+            'services.learning_lab.sso_secret' => 'test-shared-secret',
+        ]);
+
+        $student = User::factory()->create([
+            'role' => 'STUDENT',
+            'status' => 'ACTIVE',
+            'name' => 'Siswa SSO Uji',
+        ]);
+
+        $response = $this->actingAs($student)->get('/learning-lab/launch');
+        $response->assertRedirect();
+
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringStartsWith('https://lab.tegoh.id/sso?token=', $location);
+
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $parts = explode('.', (string) ($query['token'] ?? ''));
+        $this->assertCount(2, $parts);
+
+        $b64Url = static fn (string $raw): string => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+        $expectedSig = $b64Url(hash_hmac('sha256', $parts[0], 'test-shared-secret', true));
+        $this->assertSame($expectedSig, $parts[1]);
+
+        $pad = str_repeat('=', (4 - strlen($parts[0]) % 4) % 4);
+        $decoded = json_decode(base64_decode(strtr($parts[0], '-_', '+/') . $pad), true);
+        $this->assertSame((string) $student->id, $decoded['user_id']);
+        $this->assertSame('Siswa SSO Uji', $decoded['name']);
+        $this->assertSame('STUDENT', $decoded['role']);
+    }
 }
