@@ -154,12 +154,12 @@ const closePreview = () => {
                         <h2 class="text-xs font-bold uppercase tracking-wider text-[#355982]">
                             Game
                         </h2>
-                        <Link
-                            :href="route('modules.index')"
+                        <a
+                            :href="route('learning_lab.launch')"
                             class="text-xs font-semibold text-[#355982] hover:underline"
                         >
                             Lihat Semua
-                        </Link>
+                        </a>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div
@@ -198,12 +198,29 @@ const closePreview = () => {
                                     </div>
                                 </div>
                             </div>
-                            <a
-                                :href="route('modules.show', mod.slug)"
-                                class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold shrink-0 text-center transition"
-                            >
-                                Mainkan di Lab
-                            </a>
+                            <div class="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+                                <a
+                                    :href="route('modules.show', mod.slug)"
+                                    class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold text-center transition"
+                                >
+                                    Mainkan di Lab
+                                </a>
+                                <div class="flex items-center justify-end gap-2 text-[11px] font-semibold text-slate-600">
+                                    <Link
+                                        :href="route('modules.rpp', mod.slug)"
+                                        class="hover:text-[#355982] transition"
+                                    >
+                                        Pratinjau RPP
+                                    </Link>
+                                    <span class="text-slate-300">•</span>
+                                    <a
+                                        :href="route('modules.rpp.docx', mod.slug)"
+                                        class="hover:text-[#355982] transition"
+                                    >
+                                        Unduh RPP
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

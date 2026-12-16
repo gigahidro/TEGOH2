@@ -21,17 +21,17 @@ const triggerPrint = () => {
             <!-- Action Bar (Hidden when printing) -->
             <div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 print:hidden">
                 <Link
-                    :href="route('modules.index')"
+                    :href="route('bank_soal.index')"
                     class="text-xs font-semibold text-slate-700 hover:text-[#355982]"
                 >
-                    Kembali ke Daftar Modul
+                    Kembali ke Materi
                 </Link>
                 <div class="flex items-center gap-2">
                     <a
                         :href="route('modules.rpp.docx', module.slug)"
                         class="px-3.5 py-2 rounded-lg border border-[#355982]/30 bg-[#eef3f8] text-[#355982] text-xs font-bold hover:bg-[#e1eaf4]"
                     >
-                        Unduh DOCX
+                        Unduh RPP
                     </a>
                     <button
                         type="button"

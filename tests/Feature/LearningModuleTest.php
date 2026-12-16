@@ -49,13 +49,11 @@ class LearningModuleTest extends TestCase
                 ->where('learningModules.0.slug', $module->slug)
             );
 
-        $this->actingAs($student)
-            ->get('/modul')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Modules/Index')
-                ->has('modules', 1)
-            );
+        $indexRes = $this->actingAs($student)->get('/modul');
+        $indexRes->assertRedirect();
+        $indexLocation = (string) $indexRes->headers->get('Location');
+        $this->assertStringStartsWith('https://lab.tegoh.id/sso?token=', $indexLocation);
+        $this->assertStringNotContainsString('&next=', $indexLocation);
 
         $redirectRes = $this->actingAs($student)->get("/modul/{$module->slug}");
         $redirectRes->assertRedirect();

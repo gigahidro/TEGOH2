@@ -12,43 +12,11 @@ use Inertia\Inertia;
 class LearningModuleController extends Controller
 {
     /**
-     * Daftar seluruh modul pembelajaran interaktif yang dipublikasikan.
+     * Arahkan user ke katalog pusat game terpadu (lab.tegoh.id) via SSO.
      */
     public function index(Request $request)
     {
-        $user = $request->user();
-        $modules = LearningModule::where('is_published', true)
-            ->withCount('questions')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function (LearningModule $module) use ($user) {
-                $progress = ModuleUserProgress::where('learning_module_id', $module->id)
-                    ->where('user_id', $user->id)
-                    ->first();
-
-                return [
-                    'id' => $module->id,
-                    'slug' => $module->slug,
-                    'title' => $module->title,
-                    'subject_name' => $module->subject_name,
-                    'grade_level' => $module->grade_level,
-                    'learning_model' => $module->learning_model,
-                    'duration_label' => $module->duration_label,
-                    'summary' => $module->summary,
-                    'passing_score' => $module->passing_score,
-                    'questions_count' => $module->questions_count,
-                    'progress' => $progress ? [
-                        'explored_gates' => $progress->explored_gates ?? [],
-                        'completed_missions' => $progress->completed_missions ?? [],
-                        'best_score' => $progress->best_score,
-                        'is_passed' => (bool) $progress->is_passed,
-                    ] : null,
-                ];
-            });
-
-        return Inertia::render('Modules/Index', [
-            'modules' => $modules,
-        ]);
+        return $this->redirectToExternalLab($request);
     }
 
     /**
