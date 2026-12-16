@@ -4,6 +4,8 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     user: Object,
     tutorProfile: Object,
@@ -95,8 +97,7 @@ const openLegalModal = (type) => {
 <template>
     <Head title="Profil Pengguna" />
 
-    <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24">
+    <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <!-- Toast Notice -->
             <transition
                 enter-active-class="transition ease-out duration-300 transform"
@@ -595,5 +596,4 @@ const openLegalModal = (type) => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

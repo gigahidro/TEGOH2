@@ -4,6 +4,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import LogicMascot from '@/Components/Modules/LogicMascot.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     learningModules: {
         type: Array,
@@ -114,8 +116,7 @@ const closePreview = () => {
 <template>
     <Head title="Materi Belajar - TEGOH" />
 
-    <AuthenticatedLayout>
-        <div class="py-4 sm:py-6 bg-[#F8FAFC] min-h-screen">
+    <div class="py-4 sm:py-6 bg-[#F8FAFC] min-h-screen">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
 
                 <!-- TOP BAR: TITLE & SEARCH -->
@@ -510,5 +511,4 @@ const closePreview = () => {
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

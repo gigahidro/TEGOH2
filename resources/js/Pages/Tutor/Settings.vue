@@ -5,6 +5,8 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     profile: Object,
     selectedDistrictIds: Array,
@@ -87,16 +89,16 @@ const goBack = () => {
 </script>
 
 <template>
-    <AuthenticatedLayout>
-        <Head title="Pengaturan Mengajar & Zonasi Ajar - TEGOH" />
+    <Head title="Pengaturan Mengajar & Zonasi Ajar" />
 
-        <template #header>
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="flex items-center gap-3">
+    <div class="min-h-screen bg-[#F8FAFC] pb-24">
+        <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-6 border-b border-slate-200">
+                <div class="flex items-start gap-3">
                     <button
                         type="button"
                         @click="goBack"
-                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        class="mt-0.5 p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
                         title="Kembali ke Halaman Sebelumnya"
                         aria-label="Kembali ke Halaman Sebelumnya"
                     >
@@ -105,10 +107,10 @@ const goBack = () => {
                         </svg>
                     </button>
                     <div>
-                        <h2 class="text-xl font-semibold leading-tight text-slate-800">
+                        <h1 class="text-2xl font-semibold text-slate-900">
                             Pengaturan Mengajar &amp; Zonasi Ajar
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
+                        </h1>
+                        <p class="text-sm text-slate-500 mt-1">
                             Kelola mata pelajaran, zonasi kecamatan bimbingan tatap muka, tarif, dan berkas CV Anda
                         </p>
                     </div>
@@ -132,10 +134,6 @@ const goBack = () => {
                     </span>
                 </div>
             </div>
-        </template>
-
-        <div class="min-h-screen bg-[#F8FAFC] pb-24">
-            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Feedback -->
                 <div
@@ -373,5 +371,4 @@ const goBack = () => {
                 </form>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

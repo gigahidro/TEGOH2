@@ -5,6 +5,8 @@ import LocationPicker from '@/Components/LocationPicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     tutor: Object,
     tutorSubjects: {
@@ -309,7 +311,7 @@ const submit = () => {
 <template>
     <Head :title="`Reservasi Sesi - ${tutor.tutor_name || tutor.name}`" />
 
-    <AuthenticatedLayout>
+    <div>
         <!-- Header Banner: TEGOH Navy Styling (#355982) -->
         <div class="bg-[#355982] pt-8 pb-20 text-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -762,5 +764,5 @@ const submit = () => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
+    </div>
 </template>

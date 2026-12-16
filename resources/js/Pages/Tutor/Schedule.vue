@@ -4,6 +4,8 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     profile: Object,
     initialSlots: {
@@ -176,8 +178,7 @@ const formatRupiah = (val) => {
 <template>
     <Head title="Jadwal Mengajar & Ketersediaan" />
 
-    <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24">
+    <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <div class="max-w-7xl mx-auto px-4 pt-8 sm:px-6 lg:px-8">
                 
                 <!-- Page Header: Editorial & Restrained -->
@@ -693,5 +694,4 @@ const formatRupiah = (val) => {
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

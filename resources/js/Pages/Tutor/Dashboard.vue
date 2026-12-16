@@ -3,6 +3,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     profile: {
         type: Object,
@@ -46,8 +48,7 @@ const formatRupiah = (val) => {
 <template>
     <Head title="Dashboard Tentor - TEGOH" />
 
-    <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24 w-full max-w-full overflow-x-hidden">
+    <div class="min-h-screen bg-[#F8FAFC] pb-24 w-full max-w-full overflow-x-hidden">
             <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Peninjauan Berkas CV (Hanya Muncul Jika PENDING) -->
@@ -386,5 +387,4 @@ const formatRupiah = (val) => {
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

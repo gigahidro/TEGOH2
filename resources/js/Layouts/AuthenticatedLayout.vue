@@ -30,25 +30,25 @@ onUnmounted(() => {
     document.removeEventListener('visibilitychange', sendHeartbeat);
 });
 
+const isRoute = (pattern) => {
+    void page.url;
+    return Boolean(route().current(pattern));
+};
+
 const isMainTabPage = computed(() => {
-    // page.url ensures reactivity on Inertia route navigation
-    const _url = page.url;
-    return !!(
-        route().current('dashboard') ||
-        route().current('bank_soal.*') ||
-        route().current('modules.index') ||
-        route().current('tutor.settings') ||
-        route().current('chats.index') ||
-        route().current('student.schedule') ||
-        route().current('tutor.schedule') ||
-        route().current('profile.show')
+    return (
+        isRoute('dashboard') ||
+        isRoute('bank_soal.*') ||
+        isRoute('modules.index') ||
+        isRoute('tutor.settings') ||
+        isRoute('chats.index') ||
+        isRoute('student.schedule') ||
+        isRoute('tutor.schedule') ||
+        isRoute('profile.show')
     );
 });
 
-const isImmersiveGamePage = computed(() => {
-    const _url = page.url;
-    return !!route().current('modules.show');
-});
+const isImmersiveGamePage = computed(() => isRoute('modules.show'));
 </script>
 
 <template>
@@ -58,13 +58,13 @@ const isImmersiveGamePage = computed(() => {
             isImmersiveGamePage
                 ? 'font-game bg-[#EAF6FF] text-slate-800 min-h-dvh selection:bg-amber-300 selection:text-slate-900'
                 : 'font-sans bg-[#F8FAFC] text-slate-900 selection:bg-[#355982] selection:text-white',
-            route().current('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
+            isRoute('chat.show') ? 'h-dvh overflow-hidden flex flex-col overscroll-none' : 'min-h-screen'
         ]">
             <MaintenanceBanner />
             <!-- Desktop Top Navigation Bar (Hidden on immersive game page & mobile 1-on-1 chat) -->
             <nav v-if="!isImmersiveGamePage" :class="[
                 'border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs',
-                route().current('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
+                isRoute('chat.show') ? 'hidden md:block sticky top-0 z-40' : 'sticky top-0 z-40'
             ]">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between items-center gap-3 w-full min-w-0">
@@ -86,7 +86,7 @@ const isImmersiveGamePage = computed(() => {
                             <div class="hidden md:flex items-center gap-2 lg:gap-4 xl:gap-6 sm:-my-px ms-4 lg:ms-8 flex-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                                 <NavLink
                                     :href="route('dashboard')"
-                                    :active="route().current('dashboard')"
+                                    :active="isRoute('dashboard')"
                                 >
                                     Beranda
                                 </NavLink>
@@ -95,31 +95,31 @@ const isImmersiveGamePage = computed(() => {
                                 <template v-if="$page.props.auth.user.role === 'STUDENT'">
                                     <NavLink
                                         :href="route('bank_soal.index')"
-                                        :active="route().current('bank_soal.*') || route().current('modules.*')"
+                                        :active="isRoute('bank_soal.*') || isRoute('modules.*')"
                                     >
                                         Materi
                                     </NavLink>
                                     <NavLink
                                         :href="route('student.schedule')"
-                                        :active="route().current('student.schedule')"
+                                        :active="isRoute('student.schedule')"
                                     >
                                         Jadwal Belajar
                                     </NavLink>
                                     <NavLink
                                         :href="route('student.search')"
-                                        :active="route().current('student.search')"
+                                        :active="isRoute('student.search')"
                                     >
                                         Cari Tentor
                                     </NavLink>
                                     <NavLink
                                         :href="route('student.wallet')"
-                                        :active="route().current('student.wallet')"
+                                        :active="isRoute('student.wallet')"
                                     >
                                         Dompet
                                     </NavLink>
                                     <NavLink
                                         :href="route('chats.index')"
-                                        :active="route().current('chats.*') || route().current('chat.*')"
+                                        :active="isRoute('chats.*') || isRoute('chat.*')"
                                     >
                                         Pesan
                                     </NavLink>
@@ -129,25 +129,25 @@ const isImmersiveGamePage = computed(() => {
                                 <template v-if="$page.props.auth.user.role === 'TUTOR'">
                                     <NavLink
                                         :href="route('bank_soal.index')"
-                                        :active="route().current('bank_soal.*') || route().current('modules.*')"
+                                        :active="isRoute('bank_soal.*') || isRoute('modules.*')"
                                     >
                                         Materi
                                     </NavLink>
                                     <NavLink
                                         :href="route('tutor.schedule')"
-                                        :active="route().current('tutor.schedule')"
+                                        :active="isRoute('tutor.schedule')"
                                     >
                                         Jadwal Mengajar
                                     </NavLink>
                                     <NavLink
                                         :href="route('tutor.payouts')"
-                                        :active="route().current('tutor.payouts')"
+                                        :active="isRoute('tutor.payouts')"
                                     >
                                         Dompet &amp; Payout
                                     </NavLink>
                                     <NavLink
                                         :href="route('chats.index')"
-                                        :active="route().current('chats.*') || route().current('chat.*')"
+                                        :active="isRoute('chats.*') || isRoute('chat.*')"
                                     >
                                         Pesan
                                     </NavLink>
@@ -241,7 +241,7 @@ const isImmersiveGamePage = computed(() => {
             </header>
 
             <!-- Page Main Content Area (padding bottom on mobile for floating bar, or full fixed flex container for 1-on-1 chat & immersive game) -->
-            <main :class="route().current('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : (isImmersiveGamePage ? 'pb-4' : (isMainTabPage ? 'pb-28 sm:pb-12' : 'pb-12'))">
+            <main :class="isRoute('chat.show') ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : (isImmersiveGamePage ? 'pb-4' : (isMainTabPage ? 'pb-28 sm:pb-12' : 'pb-12'))">
                 <slot />
             </main>
 
@@ -257,7 +257,7 @@ const isImmersiveGamePage = computed(() => {
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            route().current('dashboard')
+                            isRoute('dashboard')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
@@ -275,7 +275,7 @@ const isImmersiveGamePage = computed(() => {
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            (route().current('bank_soal.*') || route().current('modules.*'))
+                            (isRoute('bank_soal.*') || isRoute('modules.*'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
@@ -293,7 +293,7 @@ const isImmersiveGamePage = computed(() => {
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            route().current('chats.index')
+                            isRoute('chats.index')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
@@ -311,7 +311,7 @@ const isImmersiveGamePage = computed(() => {
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            (route().current('student.schedule') || route().current('tutor.schedule'))
+                            (isRoute('student.schedule') || isRoute('tutor.schedule'))
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"
@@ -329,7 +329,7 @@ const isImmersiveGamePage = computed(() => {
                         replace
                         :class="[
                             'flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition duration-150 active:scale-95 w-full min-w-0 overflow-hidden select-none',
-                            route().current('profile.show')
+                            isRoute('profile.show')
                                 ? 'bg-[#355982] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                         ]"

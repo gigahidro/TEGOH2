@@ -3,6 +3,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     weekDays: {
         type: Array,
@@ -58,8 +60,7 @@ const goToWeek = (targetDate) => {
 <template>
     <Head title="Jadwal Belajar Siswa - TEGOH" />
 
-    <AuthenticatedLayout>
-        <div class="py-6 sm:py-8 pb-28 sm:pb-12 bg-[#F8FAFC] min-h-screen">
+    <div class="py-6 sm:py-8 pb-28 sm:pb-12 bg-[#F8FAFC] min-h-screen">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- TOP BAR (HEADER) -->
@@ -325,5 +326,4 @@ const goToWeek = (targetDate) => {
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

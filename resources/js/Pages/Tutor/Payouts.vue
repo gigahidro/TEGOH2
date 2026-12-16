@@ -3,6 +3,8 @@ import { ref, watch, onUnmounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     profile: Object,
     payouts: Array,
@@ -91,8 +93,7 @@ const statusBadge = (status) => {
 <template>
     <Head title="Dompet & Penarikan Dana" />
 
-    <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24">
+    <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6">
                 <!-- Page Header -->
                 <div class="flex items-start gap-3 pb-6 border-b border-slate-200">
@@ -431,5 +432,4 @@ const statusBadge = (status) => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

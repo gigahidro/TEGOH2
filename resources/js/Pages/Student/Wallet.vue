@@ -3,6 +3,8 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     balance: {
         type: Number,
@@ -166,8 +168,7 @@ onMounted(() => {
 <template>
     <Head title="Dompet & Saldo Belajar" />
 
-    <AuthenticatedLayout>
-        <div class="pt-6 sm:pt-8 pb-24 bg-[#F8FAFC] min-h-screen">
+    <div class="pt-6 sm:pt-8 pb-24 bg-[#F8FAFC] min-h-screen">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
                 <!-- Page Header -->
                 <div class="flex items-start gap-3 pb-6 border-b border-slate-200">
@@ -708,5 +709,4 @@ onMounted(() => {
                 </form>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

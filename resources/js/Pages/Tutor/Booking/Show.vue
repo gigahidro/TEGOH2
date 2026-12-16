@@ -4,6 +4,8 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import Modal from '@/Components/Modal.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
+
+defineOptions({ layout: AuthenticatedLayout });
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -347,7 +349,7 @@ const submitReschedule = () => {
 <template>
     <Head :title="`Detail Sesi #${booking.booking_code}`" />
 
-    <AuthenticatedLayout>
+    <div>
         <!-- Top Banner -->
         <div class="bg-[#355982] pt-8 pb-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -717,5 +719,5 @@ const submitReschedule = () => {
                 </form>
             </div>
         </Modal>
-    </AuthenticatedLayout>
+    </div>
 </template>

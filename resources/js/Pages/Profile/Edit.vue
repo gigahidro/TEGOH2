@@ -6,6 +6,8 @@ import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 defineProps({
     mustVerifyEmail: {
         type: Boolean,
@@ -31,22 +33,22 @@ defineProps({
 <template>
     <Head title="Profil & Pengaturan Akun" />
 
-    <AuthenticatedLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
+    <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-200">
                 <div class="flex items-center gap-3">
                     <Link
                         :href="route('profile.show')"
-                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        class="p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
                         title="Kembali ke Profil"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
                     </Link>
-                    <h2 class="text-xl font-semibold leading-tight text-slate-800">
+                    <h1 class="text-2xl font-semibold text-slate-900">
                         Edit Data &amp; Pengaturan Akun
-                    </h2>
+                    </h1>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -59,10 +61,6 @@ defineProps({
                     </Link>
                 </div>
             </div>
-        </template>
-
-        <div class="py-10 bg-[#F8FAFC] min-h-screen">
-            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
                 <!-- ── Avatar Uploader ── -->
                 <div class="bg-white p-6 shadow-sm border border-slate-200 rounded-2xl flex flex-col items-center">
@@ -94,5 +92,4 @@ defineProps({
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

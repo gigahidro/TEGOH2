@@ -2,6 +2,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 defineProps({
     modules: {
         type: Array,
@@ -13,8 +15,7 @@ defineProps({
 <template>
     <Head title="Modul Pembelajaran Interaktif - TEGOH" />
 
-    <AuthenticatedLayout>
-        <div class="py-6 bg-[#F8FAFC] min-h-screen">
+    <div class="py-6 bg-[#F8FAFC] min-h-screen">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -112,5 +113,4 @@ defineProps({
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

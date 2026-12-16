@@ -4,6 +4,8 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import Modal from '@/Components/Modal.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+
+defineOptions({ layout: AuthenticatedLayout });
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -862,7 +864,7 @@ watch(
 <template>
     <Head :title="`Detail Pesanan - ${booking.booking_code}`" />
 
-    <AuthenticatedLayout>
+    <div>
         <!-- Print Header Only (Visible on Print) -->
         <div class="hidden print:block p-8 border-b border-slate-300">
             <div class="flex justify-between items-start">
@@ -2237,7 +2239,7 @@ watch(
                 </form>
             </div>
         </Modal>
-    </AuthenticatedLayout>
+    </div>
 </template>
 
 <style>

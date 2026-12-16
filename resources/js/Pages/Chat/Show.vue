@@ -4,6 +4,9 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import axios from 'axios';
+import { ensureEcho } from '@/echo';
+
+defineOptions({ layout: AuthenticatedLayout });
 
 const props = defineProps({
     bookingId: String,
@@ -418,7 +421,9 @@ const shareAddress = () => {
     sendMessage(text);
 };
 
-onMounted(() => {
+let isDestroyed = false;
+
+onMounted(async () => {
     scrollToBottom();
     window.addEventListener('paste', handlePaste);
     window.addEventListener('keydown', handleKeydownGlobal);
@@ -426,8 +431,9 @@ onMounted(() => {
     // Cek status online lawan bicara secara berkala (setiap 30 detik)
     partnerStatusInterval = setInterval(refreshPartnerStatus, 30000);
 
-    if (window.Echo) {
-        window.Echo.private(`chat.${props.bookingId}`)
+    const echo = await ensureEcho();
+    if (!isDestroyed && echo) {
+        echo.private(`chat.${props.bookingId}`)
             .listen('MessageSent', (e) => {
                 if (e.chatMessage && e.chatMessage.sender_id !== props.currentUserId) {
                     // Check if already in list
@@ -442,6 +448,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    isDestroyed = true;
     window.removeEventListener('paste', handlePaste);
     window.removeEventListener('keydown', handleKeydownGlobal);
     if (partnerStatusInterval) {
@@ -459,8 +466,7 @@ onUnmounted(() => {
 <template>
     <Head :title="`Obrolan - ${partnerName}`" />
 
-    <AuthenticatedLayout>
-        <div class="h-full w-full bg-[#F8FAFC] flex flex-col overflow-hidden sm:p-4">
+    <div class="h-full w-full bg-[#F8FAFC] flex flex-col overflow-hidden sm:p-4">
             <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col min-h-0 bg-white sm:rounded-2xl shadow-sm border-x sm:border border-slate-200 overflow-hidden">
                 <!-- Top Navigation Bar (Fixed Top) -->
                 <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 z-10">
@@ -908,5 +914,4 @@ onUnmounted(() => {
                 </div>
             </transition>
         </Teleport>
-    </AuthenticatedLayout>
 </template>

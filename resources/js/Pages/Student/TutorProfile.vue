@@ -4,6 +4,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     tutor: Object,
     availabilitySlots: {
@@ -104,7 +106,7 @@ const getTutorStartTimeForDay = (day) => {
 <template>
     <Head :title="`Profil Tentor ${tutor.name} - TEGOH`" />
 
-    <AuthenticatedLayout>
+    <div>
         <!-- Top Navy Banner -->
         <div class="bg-[#355982] pt-8 pb-16 text-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -459,5 +461,5 @@ const getTutorStartTimeForDay = (day) => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
+    </div>
 </template>

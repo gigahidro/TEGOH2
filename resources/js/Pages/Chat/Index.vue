@@ -4,6 +4,8 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     chats: {
         type: Array,
@@ -49,8 +51,7 @@ const totalUnread = computed(() => {
 <template>
     <Head title="Pesan &amp; Obrolan Bimbingan" />
 
-    <AuthenticatedLayout>
-        <div class="min-h-screen bg-[#F8FAFC] pb-24">
+    <div class="min-h-screen bg-[#F8FAFC] pb-24">
             <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
                 <!-- Top Header -->
                 <div class="flex items-center justify-between mb-4">
@@ -321,5 +322,4 @@ const totalUnread = computed(() => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

@@ -4,6 +4,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     upcomingBookings: {
         type: Array,
@@ -62,8 +64,7 @@ const getStatusBadge = (status) => {
 <template>
     <Head title="Beranda Murid - TEGOH" />
 
-    <AuthenticatedLayout>
-        <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
+    <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
                 <!-- 1. HERO SECTION: GREETING & INTEGRATED WALLET WIDGET -->
@@ -566,5 +567,4 @@ const getStatusBadge = (status) => {
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

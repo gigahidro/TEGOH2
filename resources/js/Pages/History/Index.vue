@@ -4,6 +4,8 @@ import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
+defineOptions({ layout: AuthenticatedLayout });
+
 const props = defineProps({
     bookings: {
         type: Array,
@@ -68,15 +70,15 @@ const formatRupiah = (val) => {
 </script>
 
 <template>
-    <Head :title="isTutor ? 'Riwayat Sesi Mengajar - TEGOH' : 'Riwayat Belajar - TEGOH'" />
+    <Head :title="isTutor ? 'Riwayat Sesi Mengajar' : 'Riwayat Belajar'" />
 
-    <AuthenticatedLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
+    <div class="min-h-screen bg-[#F8FAFC] pb-16">
+        <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8">
+            <div class="flex items-start justify-between gap-3 pb-6 border-b border-slate-200 mb-6">
+                <div class="flex items-start gap-3">
                     <Link
                         :href="route('profile.show')"
-                        class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        class="mt-0.5 p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
                         title="Kembali ke Profil"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -84,10 +86,10 @@ const formatRupiah = (val) => {
                         </svg>
                     </Link>
                     <div>
-                        <h2 class="text-xl font-semibold leading-tight text-slate-800">
+                        <h1 class="text-2xl font-semibold text-slate-900">
                             {{ isTutor ? 'Riwayat Sesi Mengajar' : 'Riwayat Belajar' }}
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
+                        </h1>
+                        <p class="text-sm text-slate-500 mt-1">
                             {{ isTutor ? 'Daftar sesi bimbingan yang telah selesai atau dibatalkan beserta honor Anda' : 'Daftar sesi bimbingan belajar tatap muka yang telah selesai atau dibatalkan' }}
                         </p>
                     </div>
@@ -96,7 +98,7 @@ const formatRupiah = (val) => {
                 <!-- Quick Navigation to Active Schedule -->
                 <Link
                     :href="isTutor ? route('tutor.schedule') : route('student.schedule')"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition shrink-0"
                     title="Lihat Jadwal Aktif Mendatang"
                 >
                     <svg class="w-4 h-4 text-[#355982]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -105,10 +107,6 @@ const formatRupiah = (val) => {
                     <span class="hidden sm:inline">Jadwal Aktif</span>
                 </Link>
             </div>
-        </template>
-
-        <div class="min-h-screen bg-[#F8FAFC] pb-16">
-            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
 
                 <!-- Tabs Filter Row (Exclude Upcoming/Aktif, only historical states) -->
                 <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-5 scrollbar-thin">
@@ -319,5 +317,4 @@ const formatRupiah = (val) => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>
