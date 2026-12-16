@@ -62,7 +62,7 @@ defineProps({
         </template>
 
         <div class="py-10 bg-[#F8FAFC] min-h-screen">
-            <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
                 <!-- ── Avatar Uploader ── -->
                 <div class="bg-white p-6 shadow-sm border border-slate-200 rounded-2xl flex flex-col items-center">

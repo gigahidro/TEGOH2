@@ -114,14 +114,15 @@ const openLegalModal = (type) => {
                 </div>
             </transition>
 
-            <div class="max-w-2xl mx-auto px-4 pt-6 sm:px-6">
+            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
                 <!-- Top Bar Navigation -->
-                <div class="mb-4">
-                    <h1 class="text-xl font-semibold text-slate-900">Profil Pengguna</h1>
+                <div class="mb-5">
+                    <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">Profil Pengguna</h1>
                 </div>
 
-                <!-- Main Profile Identity Card (Figma Style) -->
-                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center relative overflow-hidden mb-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Main Profile Identity Card (Left Column on Desktop) -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center relative overflow-hidden">
                     <!-- Ambient Glow -->
                     <div class="absolute -top-12 -right-12 w-32 h-32 bg-blue-100/60 rounded-full blur-2xl pointer-events-none"></div>
 
@@ -208,10 +209,12 @@ const openLegalModal = (type) => {
                             </div>
                         </div>
                     </div>
-                </div>
+                    </div>
 
-                <!-- Group 1: Navigation Menu Cards (Figma Style) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100 overflow-hidden mb-5">
+                    <!-- Right Column on Desktop: Menu, Support & Logout -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <!-- Group 1: Navigation Menu Cards (Figma Style) -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100 overflow-hidden">
                     <!-- Item Dompet & Saldo -->
                     <Link
                         :href="user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet', { from: 'profile' })"
@@ -339,7 +342,7 @@ const openLegalModal = (type) => {
                 </div>
 
                 <!-- Group 2: Support & Bantuan (Figma Style) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <button
                         type="button"
                         @click="showHelpModal = true"
@@ -361,7 +364,7 @@ const openLegalModal = (type) => {
                 </div>
 
                 <!-- Group 3: Destructive Action (Logout) -->
-                <div class="mb-8">
+                <div>
                     <button
                         type="button"
                         @click="showLogoutModal = true"
@@ -373,9 +376,11 @@ const openLegalModal = (type) => {
                         <span>Keluar dari Akun</span>
                     </button>
                 </div>
+                    </div>
+                </div>
 
                 <!-- Footer Legal Links (Figma Style) -->
-                <div class="text-center pt-2 pb-6 space-y-2">
+                <div class="text-center pt-6 pb-6 space-y-2">
                     <div class="flex items-center justify-center gap-4 text-xs font-medium text-slate-400">
                         <button type="button" @click="openLegalModal('privacy')" class="hover:text-slate-700 hover:underline">
                             Privacy Policy

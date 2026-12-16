@@ -108,7 +108,7 @@ const formatRupiah = (val) => {
         </template>
 
         <div class="min-h-screen bg-[#F8FAFC] pb-16">
-            <div class="max-w-3xl mx-auto px-4 pt-6 sm:px-6">
+            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
 
                 <!-- Tabs Filter Row (Exclude Upcoming/Aktif, only historical states) -->
                 <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-5 scrollbar-thin">
@@ -197,7 +197,7 @@ const formatRupiah = (val) => {
                         </div>
 
                         <!-- Session Cards under this date -->
-                        <div class="space-y-2.5">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                             <div
                                 v-for="item in group.items"
                                 :key="item.id"

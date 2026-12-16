@@ -107,7 +107,7 @@ const getTutorStartTimeForDay = (day) => {
     <AuthenticatedLayout>
         <!-- Top Navy Banner -->
         <div class="bg-[#355982] pt-8 pb-16 text-white">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <Link
                     :href="route('student.search')"
                     class="p-2 -ml-2 rounded-full hover:bg-white/15 text-white/90 hover:text-white transition shrink-0 inline-flex items-center justify-center"
@@ -121,7 +121,7 @@ const getTutorStartTimeForDay = (day) => {
         </div>
 
         <!-- Main Profile Container Overlapping Header -->
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 pb-16">
             <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
                 <!-- Top Header: Avatar & Main Identifiers -->
                 <div class="p-6 sm:p-8 border-b border-slate-200/80 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">

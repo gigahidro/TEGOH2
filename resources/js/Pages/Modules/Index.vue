@@ -15,7 +15,7 @@ defineProps({
 
     <AuthenticatedLayout>
         <div class="py-6 bg-[#F8FAFC] min-h-screen">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-[#355982]">

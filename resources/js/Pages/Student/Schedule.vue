@@ -60,7 +60,7 @@ const goToWeek = (targetDate) => {
 
     <AuthenticatedLayout>
         <div class="py-6 sm:py-8 pb-28 sm:pb-12 bg-[#F8FAFC] min-h-screen">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- TOP BAR (HEADER) -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">

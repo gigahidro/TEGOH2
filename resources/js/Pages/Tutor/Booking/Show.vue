@@ -350,7 +350,7 @@ const submitReschedule = () => {
     <AuthenticatedLayout>
         <!-- Top Banner -->
         <div class="bg-[#355982] pt-8 pb-20">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="mb-4">
                     <Link
                         :href="route('tutor.schedule')"
@@ -384,7 +384,7 @@ const submitReschedule = () => {
             </div>
         </div>
 
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6">
             <!-- Reschedule Incoming / Pending Banner -->
             <div v-if="isRescheduleReceiver" class="bg-amber-50 border border-amber-300 rounded-2xl p-6 shadow-xs space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

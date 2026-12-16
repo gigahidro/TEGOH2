@@ -51,7 +51,7 @@ const totalUnread = computed(() => {
 
     <AuthenticatedLayout>
         <div class="min-h-screen bg-[#F8FAFC] pb-24">
-            <div class="max-w-3xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
                 <!-- Top Header -->
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2">
@@ -199,7 +199,7 @@ const totalUnread = computed(() => {
                 </div>
 
                 <!-- Chat List Items (Figma ATM) -->
-                <div v-else class="space-y-2.5">
+                <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                     <Link
                         v-for="chat in filteredChats"
                         :key="chat.booking_id"

@@ -116,7 +116,7 @@ const closePreview = () => {
 
     <AuthenticatedLayout>
         <div class="py-4 sm:py-6 bg-[#F8FAFC] min-h-screen">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-4 sm:space-y-5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
 
                 <!-- TOP BAR: TITLE & SEARCH -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
@@ -161,48 +161,50 @@ const closePreview = () => {
                             Lihat Semua
                         </Link>
                     </div>
-                    <div
-                        v-for="mod in learningModules"
-                        :key="mod.id"
-                        class="rounded-xl border border-[#355982]/20 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-[#355982]/40 transition"
-                    >
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border border-sky-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
-                                <LogicMascot
-                                    variant="kibo"
-                                    :mood="mod.is_passed ? 'happy' : 'idle'"
-                                    size-class="w-12 h-12 sm:w-14 sm:h-14"
-                                    :powered="true"
-                                    :crowned="Boolean(mod.is_passed)"
-                                />
-                            </div>
-                            <div class="space-y-1 min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                    <span class="font-bold text-[#355982]">{{ mod.subject_name }}</span>
-                                    <span class="text-slate-300">•</span>
-                                    <span class="text-slate-500 font-medium">{{ mod.grade_level }}</span>
-                                    <span
-                                        v-if="mod.best_score !== null"
-                                        :class="[
-                                            'px-2 py-0.5 rounded-md font-bold',
-                                            mod.is_passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
-                                        ]"
-                                    >
-                                        {{ mod.is_passed ? `Tuntas (${mod.best_score})` : `Skor ${mod.best_score}` }}
-                                    </span>
-                                </div>
-                                <h3 class="text-sm font-bold text-slate-900 leading-snug">{{ mod.title }}</h3>
-                                <div class="text-[11px] font-medium text-slate-500">
-                                    Lab Sirkuit • 4 Misi • Boss Kuis
-                                </div>
-                            </div>
-                        </div>
-                        <Link
-                            :href="route('modules.show', mod.slug)"
-                            class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold shrink-0 text-center transition"
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div
+                            v-for="mod in learningModules"
+                            :key="mod.id"
+                            class="rounded-xl border border-[#355982]/20 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-[#355982]/40 transition"
                         >
-                            Mainkan Game
-                        </Link>
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border border-sky-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                                    <LogicMascot
+                                        variant="kibo"
+                                        :mood="mod.is_passed ? 'happy' : 'idle'"
+                                        size-class="w-12 h-12 sm:w-14 sm:h-14"
+                                        :powered="true"
+                                        :crowned="Boolean(mod.is_passed)"
+                                    />
+                                </div>
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                        <span class="font-bold text-[#355982]">{{ mod.subject_name }}</span>
+                                        <span class="text-slate-300">•</span>
+                                        <span class="text-slate-500 font-medium">{{ mod.grade_level }}</span>
+                                        <span
+                                            v-if="mod.best_score !== null"
+                                            :class="[
+                                                'px-2 py-0.5 rounded-md font-bold',
+                                                mod.is_passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                                            ]"
+                                        >
+                                            {{ mod.is_passed ? `Tuntas (${mod.best_score})` : `Skor ${mod.best_score}` }}
+                                        </span>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 leading-snug">{{ mod.title }}</h3>
+                                    <div class="text-[11px] font-medium text-slate-500">
+                                        Lab Sirkuit • 4 Misi • Boss Kuis
+                                    </div>
+                                </div>
+                            </div>
+                            <Link
+                                :href="route('modules.show', mod.slug)"
+                                class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold shrink-0 text-center transition"
+                            >
+                                Mainkan Game
+                            </Link>
+                        </div>
                     </div>
                 </div>
 
@@ -352,69 +354,70 @@ const closePreview = () => {
                     </div>
 
                     <!-- CARD ITEMS -->
-                    <div
-                        v-else
-                        v-for="item in materials"
-                        :key="item.id"
-                        @click="openPreview(item)"
-                        class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/80 hover:border-slate-300 hover:shadow-xs transition flex items-center justify-between gap-3 cursor-pointer group"
-                    >
-                        <!-- Left: Icon & Info -->
-                        <div class="flex items-center gap-3 min-w-0">
-                            <!-- Type Icon -->
-                            <div
-                                :class="[
-                                    'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border',
-                                    item.category === 'MATERI'
-                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
-                                        : 'bg-slate-50 text-[#355982] border-slate-200'
-                                ]"
-                            >
-                                <svg v-if="item.category === 'MATERI'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                </svg>
-                                <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
-                            </div>
-
-                            <!-- Details -->
-                            <div class="min-w-0 space-y-0.5">
-                                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                                    <span class="font-semibold text-slate-700">{{ item.subject_name }}</span>
-                                    <span>•</span>
-                                    <span
-                                        :class="item.category === 'MATERI' ? 'text-emerald-700 font-semibold' : 'text-slate-600'"
-                                    >
-                                        {{ item.category === 'MATERI' ? 'Modul' : 'Soal' }}
-                                    </span>
-                                    <span v-if="item.file_size_kb && item.file_size_kb > 0" class="hidden sm:inline">
-                                        • {{ item.file_size_kb > 1024 ? Math.round(item.file_size_kb / 1024 * 10) / 10 + ' MB' : item.file_size_kb + ' KB' }}
-                                    </span>
+                    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div
+                            v-for="item in materials"
+                            :key="item.id"
+                            @click="openPreview(item)"
+                            class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/80 hover:border-slate-300 hover:shadow-xs transition flex items-center justify-between gap-3 cursor-pointer group"
+                        >
+                            <!-- Left: Icon & Info -->
+                            <div class="flex items-center gap-3 min-w-0">
+                                <!-- Type Icon -->
+                                <div
+                                    :class="[
+                                        'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border',
+                                        item.category === 'MATERI'
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
+                                            : 'bg-slate-50 text-[#355982] border-slate-200'
+                                    ]"
+                                >
+                                    <svg v-if="item.category === 'MATERI'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                    <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
                                 </div>
 
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#355982] transition truncate">
-                                    {{ item.title }}
-                                </h3>
+                                <!-- Details -->
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
+                                        <span class="font-semibold text-slate-700">{{ item.subject_name }}</span>
+                                        <span>•</span>
+                                        <span
+                                            :class="item.category === 'MATERI' ? 'text-emerald-700 font-semibold' : 'text-slate-600'"
+                                        >
+                                            {{ item.category === 'MATERI' ? 'Modul' : 'Soal' }}
+                                        </span>
+                                        <span v-if="item.file_size_kb && item.file_size_kb > 0" class="hidden sm:inline">
+                                            • {{ item.file_size_kb > 1024 ? Math.round(item.file_size_kb / 1024 * 10) / 10 + ' MB' : item.file_size_kb + ' KB' }}
+                                        </span>
+                                    </div>
 
-                                <p v-if="item.description" class="text-xs text-slate-500 truncate">
-                                    {{ item.description }}
-                                </p>
+                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#355982] transition truncate">
+                                        {{ item.title }}
+                                    </h3>
+
+                                    <p v-if="item.description" class="text-xs text-slate-500 truncate">
+                                        {{ item.description }}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Right: Action Button -->
-                        <div class="shrink-0" @click.stop>
-                            <a
-                                :href="item.download_url"
-                                target="_blank"
-                                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#355982] text-slate-700 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 border border-slate-200 group-hover:border-[#355982]"
-                            >
-                                <span>Buka</span>
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                </svg>
-                            </a>
+                            <!-- Right: Action Button -->
+                            <div class="shrink-0" @click.stop>
+                                <a
+                                    :href="item.download_url"
+                                    target="_blank"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#355982] text-slate-700 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 border border-slate-200 group-hover:border-[#355982]"
+                                >
+                                    <span>Buka</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                    </svg>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

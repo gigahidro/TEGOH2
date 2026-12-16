@@ -115,7 +115,7 @@ const statusBadge = (status) => {
         </template>
 
         <div class="min-h-screen bg-[#F8FAFC] pb-24">
-            <div class="max-w-4xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
+            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- Alert Feedback -->
                 <div

@@ -881,7 +881,7 @@ watch(
 
         <!-- Banner Atas (Hidden on Print) -->
         <div class="bg-[#355982] pt-8 pb-20 print:hidden">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="mb-4">
                     <Link
                         :href="isTutor ? route('tutor.schedule') : route('dashboard')"
@@ -910,7 +910,7 @@ watch(
             </div>
         </div>
 
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6 print:m-0 print:p-6 print:max-w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-6 print:m-0 print:p-6 print:max-w-full">
             <!-- ======================================================== -->
             <!-- SECTION: STATUS / KARTU PENGAJUAN JADWAL ULANG          -->
             <!-- ======================================================== -->

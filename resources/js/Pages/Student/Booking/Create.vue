@@ -312,7 +312,7 @@ const submit = () => {
     <AuthenticatedLayout>
         <!-- Header Banner: TEGOH Navy Styling (#355982) -->
         <div class="bg-[#355982] pt-8 pb-20 text-white">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="mb-4">
                     <Link
                         :href="route('student.tutor_profile', tutor.id)"
@@ -349,7 +349,7 @@ const submit = () => {
             </div>
         </div>
 
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <!-- Main Form Column (2 Cols) -->
                 <div class="lg:col-span-2 space-y-6">

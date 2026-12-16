@@ -178,7 +178,7 @@ const formatRupiah = (val) => {
 
     <AuthenticatedLayout>
         <div class="min-h-screen bg-[#F8FAFC] pb-24">
-            <div class="max-w-6xl mx-auto px-4 pt-8 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 pt-8 sm:px-6 lg:px-8">
                 
                 <!-- Page Header: Editorial & Restrained -->
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
