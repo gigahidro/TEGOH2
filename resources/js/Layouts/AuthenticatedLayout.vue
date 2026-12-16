@@ -6,12 +6,15 @@ import NavLink from '@/Components/NavLink.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import NotificationBell from '@/Components/NotificationBell.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage, router } from '@inertiajs/vue3';
 import axios from 'axios';
 
 const page = usePage();
 
 let pingInterval = null;
+let warmTimer = null;
+let removeNavigateListener = null;
+let lastWarmAt = 0;
 
 const sendHeartbeat = () => {
     if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
@@ -19,14 +22,66 @@ const sendHeartbeat = () => {
     }
 };
 
+const isTouchDevice = () =>
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(hover: none)').matches || window.matchMedia?.('(max-width: 767px)').matches);
+
+const warmMobileTabs = () => {
+    if (!isTouchDevice() || !page.props.auth?.user) return;
+    const now = Date.now();
+    if (now - lastWarmAt < 45000) return;
+    lastWarmAt = now;
+
+    if (warmTimer) clearTimeout(warmTimer);
+
+    const isTutor = page.props.auth.user.role === 'TUTOR';
+    const currentPath = window.location.pathname;
+    const candidates = [
+        route('dashboard'),
+        route('bank_soal.index'),
+        route('chats.index'),
+        isTutor ? route('tutor.schedule') : route('student.schedule'),
+        route('profile.show'),
+    ].filter((url) => {
+        try {
+            return new URL(url, window.location.origin).pathname !== currentPath;
+        } catch {
+            return false;
+        }
+    });
+
+    let idx = 0;
+    const nextPrefetch = () => {
+        if (idx >= candidates.length) return;
+        const targetUrl = candidates[idx++];
+        router.prefetch(
+            targetUrl,
+            {
+                replace: true,
+                onPrefetched: nextPrefetch,
+                onError: nextPrefetch,
+            },
+            { cacheFor: '60s' },
+        );
+    };
+
+    warmTimer = setTimeout(nextPrefetch, 150);
+};
+
 onMounted(() => {
     // Heartbeat setiap 90 detik saat pengguna aktif melihat tab/halaman
     pingInterval = setInterval(sendHeartbeat, 90000);
     document.addEventListener('visibilitychange', sendHeartbeat);
+    warmMobileTabs();
+    removeNavigateListener = router.on('navigate', () => {
+        warmMobileTabs();
+    });
 });
 
 onUnmounted(() => {
     if (pingInterval) clearInterval(pingInterval);
+    if (warmTimer) clearTimeout(warmTimer);
+    if (removeNavigateListener) removeNavigateListener();
     document.removeEventListener('visibilitychange', sendHeartbeat);
 });
 
