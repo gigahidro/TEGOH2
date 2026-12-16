@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\BlockActionsDuringMaintenanceNotice::class,
             \App\Http\Middleware\RejectAdminFromWebMiddleware::class,
             \App\Http\Middleware\EnsurePortalContext::class,
+            \App\Http\Middleware\ApplySeoHeaders::class,
             \App\Http\Middleware\UpdateUserLastActivity::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,

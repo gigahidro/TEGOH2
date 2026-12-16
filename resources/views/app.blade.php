@@ -15,33 +15,73 @@
         <link rel="manifest" href="/site.webmanifest">
         <meta name="theme-color" content="#355982">
 
+        @php
+            $reqHost = strtolower(request()->getHost());
+            $baseDomain = strtolower((string) config('app.base_domain', 'tegoh.id'));
+            $studentHost = strtolower((string) config('app.student_subdomain', 'murid')) . '.' . $baseDomain;
+            $tutorHost = strtolower((string) config('app.tutor_subdomain', 'tentor')) . '.' . $baseDomain;
+
+            $canonicalHost = match (true) {
+                $reqHost === $studentHost || str_starts_with($reqHost, 'murid.') => $studentHost,
+                $reqHost === $tutorHost || str_starts_with($reqHost, 'tentor.') => $tutorHost,
+                default => $baseDomain,
+            };
+
+            $reqPath = request()->getPathInfo();
+            $canonicalPath = ($reqPath === '' || $reqPath === '/') ? '/' : rtrim($reqPath, '/');
+            $canonicalUrl = 'https://' . $canonicalHost . $canonicalPath;
+
+            $isIndexable = request()->isMethod('GET')
+                && request()->is('/')
+                && in_array($reqHost, [$baseDomain, $studentHost, $tutorHost], true);
+
+            $seoTitle = match ($canonicalHost) {
+                $studentHost => 'TEGOH Murid - Cari Guru Privat Tatap Muka SMA Terbaik',
+                $tutorHost => 'TEGOH Tentor - Portal Mitra Pengajar Tatap Muka',
+                default => 'TEGOH - Bimbingan Tatap Muka SMA Terbaik di Rumahmu',
+            };
+
+            $seoDesc = match ($canonicalHost) {
+                $studentHost => 'Portal Murid TEGOH untuk mencari guru privat tatap muka SMA terpercaya di Soloraya dengan sistem jadwal dan escrow aman.',
+                $tutorHost => 'Portal Mitra Tentor TEGOH untuk mengelola jadwal mengajar, profil pengajar, dan penarikan dana secara transparan.',
+                default => 'Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya. Temukan guru privat terpercaya datang langsung ke rumahmu.',
+            };
+        @endphp
+
+        <meta name="robots" content="{{ $isIndexable ? 'index, follow' : 'noindex, nofollow' }}">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+
         <!-- SEO & Social Search Preview (OpenGraph / Twitter) -->
-        <meta name="description" content="Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya. Temukan guru privat terpercaya datang langsung ke rumahmu.">
+        <meta name="description" content="{{ $seoDesc }}">
         <meta property="og:type" content="website">
-        <meta property="og:url" content="https://tegoh.id/">
-        <meta property="og:title" content="TEGOH - Bimbingan Tatap Muka SMA Terbaik di Rumahmu">
-        <meta property="og:description" content="Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya. Temukan guru privat terpercaya datang langsung ke rumahmu.">
+        <meta property="og:url" content="{{ $canonicalUrl }}">
+        <meta property="og:title" content="{{ $seoTitle }}">
+        <meta property="og:description" content="{{ $seoDesc }}">
         <meta property="og:image" content="https://tegoh.id/images/og-preview.png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="TEGOH - Bimbingan Tatap Muka SMA Terbaik di Rumahmu">
-        <meta name="twitter:description" content="Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya.">
+        <meta name="twitter:title" content="{{ $seoTitle }}">
+        <meta name="twitter:description" content="{{ $seoDesc }}">
         <meta name="twitter:image" content="https://tegoh.id/images/og-preview.png">
 
         <!-- Google Search Structured Data (Logo & Organization) -->
-        @verbatim
         <script type="application/ld+json">
         {
-            "@context": "https://schema.org",
-            "@type": "EducationalOrganization",
+            "@@context": "https://schema.org",
+            "@@type": "EducationalOrganization",
             "name": "TEGOH",
-            "url": "https://tegoh.id",
+            "url": "https://{{ $canonicalHost }}/",
             "logo": "https://tegoh.id/images/logo-color.png",
-            "description": "Platform Bimbel Tatap Muka SMA Bergaransi Escrow Pertama di Soloraya"
+            "description": @json($seoDesc),
+            "sameAs": [
+                "https://tegoh.id/",
+                "https://murid.tegoh.id/",
+                "https://tentor.tegoh.id/",
+                "https://lab.tegoh.id/"
+            ]
         }
         </script>
-        @endverbatim
 
         <!-- Fonts: TEGOH Standard (Lora & Source Sans 3) + LogicLab Game Fonts (Fredoka, Nunito, JetBrains Mono) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

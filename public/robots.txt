@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /api/
+Disallow: /learning-lab/
+
+Sitemap: https://tegoh.id/sitemap.xml
