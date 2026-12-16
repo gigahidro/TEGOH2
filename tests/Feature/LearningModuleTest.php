@@ -30,8 +30,13 @@ class LearningModuleTest extends TestCase
         $this->get('/modul/informatika-x-ipo-gerbang-logika')->assertRedirect('/login');
     }
 
-    public function test_student_can_view_modules_index_bank_soal_and_show_without_answer_keys(): void
+    public function test_student_can_view_modules_index_bank_soal_and_module_redirects_to_learning_lab(): void
     {
+        config([
+            'services.learning_lab.url' => 'https://lab.tegoh.id',
+            'services.learning_lab.sso_secret' => 'test-shared-secret',
+        ]);
+
         $student = User::factory()->create(['role' => 'STUDENT', 'status' => 'ACTIVE']);
         $module = LearningModule::where('slug', 'informatika-x-ipo-gerbang-logika')->firstOrFail();
 
@@ -52,16 +57,30 @@ class LearningModuleTest extends TestCase
                 ->has('modules', 1)
             );
 
+        $redirectRes = $this->actingAs($student)->get("/modul/{$module->slug}");
+        $redirectRes->assertRedirect();
+
+        $location = (string) $redirectRes->headers->get('Location');
+        $this->assertStringStartsWith('https://lab.tegoh.id/sso?token=', $location);
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $this->assertSame('/#/informatika-x-ipo-gerbang-logika', $query['next'] ?? null);
+
+        $inertiaVersion = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request()) ?? '';
+        $inertiaRes = $this->actingAs($student)
+            ->withHeaders([
+                'X-Inertia' => 'true',
+                'X-Inertia-Version' => $inertiaVersion,
+            ])
+            ->get("/modul/{$module->slug}");
+        $inertiaRes->assertStatus(409);
+        $this->assertStringStartsWith(
+            'https://lab.tegoh.id/sso?token=',
+            (string) $inertiaRes->headers->get('X-Inertia-Location')
+        );
+
         $this->actingAs($student)
-            ->get("/modul/{$module->slug}")
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Modules/Show')
-                ->where('module.slug', $module->slug)
-                ->has('questionsByType.SUMMATIVE', 12)
-                ->missing('questionsByType.SUMMATIVE.0.accepted_answers')
-                ->missing('questionsByType.SUMMATIVE.0.display_answer')
-            );
+            ->get('/modul/slug-tidak-ada')
+            ->assertNotFound();
     }
 
     public function test_student_can_persist_lab_and_mission_progress(): void
@@ -129,35 +148,22 @@ class LearningModuleTest extends TestCase
         ]);
     }
 
-    public function test_tutor_sees_student_monitoring_summary_and_can_view_printable_rpp(): void
+    public function test_tutor_can_view_printable_rpp_and_module_redirects_to_learning_lab(): void
     {
-        $student = User::factory()->create([
-            'role' => 'STUDENT',
-            'status' => 'ACTIVE',
-            'name' => 'Siswa Uji Informatika',
+        config([
+            'services.learning_lab.url' => 'https://lab.tegoh.id',
+            'services.learning_lab.sso_secret' => 'test-shared-secret',
         ]);
+
         $tutor = User::factory()->create(['role' => 'TUTOR', 'status' => 'ACTIVE']);
         $module = LearningModule::where('slug', 'informatika-x-ipo-gerbang-logika')->firstOrFail();
 
-        ModuleUserProgress::create([
-            'learning_module_id' => $module->id,
-            'user_id' => $student->id,
-            'explored_gates' => ['AND', 'OR'],
-            'completed_missions' => [0],
-            'best_score' => 85,
-            'is_passed' => true,
-            'last_accessed_at' => now(),
-        ]);
-
-        $this->actingAs($tutor)
-            ->get("/modul/{$module->slug}")
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Modules/Show')
-                ->has('studentSummaries', 1)
-                ->where('studentSummaries.0.student_name', 'Siswa Uji Informatika')
-                ->where('studentSummaries.0.best_score', 85)
-            );
+        $redirectRes = $this->actingAs($tutor)->get("/modul/{$module->slug}");
+        $redirectRes->assertRedirect();
+        $this->assertStringStartsWith(
+            'https://lab.tegoh.id/sso?token=',
+            (string) $redirectRes->headers->get('Location')
+        );
 
         $this->actingAs($tutor)
             ->get("/modul/{$module->slug}/rpp")

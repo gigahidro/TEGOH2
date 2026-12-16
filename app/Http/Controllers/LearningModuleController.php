@@ -52,83 +52,15 @@ class LearningModuleController extends Controller
     }
 
     /**
-     * Tampilkan modul pembelajaran terpadu (4 Tab: RPP, Lab Simulasi, Misi Drag & Drop, Kuis Evaluasi).
+     * Arahkan user ke pusat game interaktif terpadu (lab.tegoh.id) via SSO untuk modul terkait.
      */
     public function show(Request $request, string $slug)
     {
-        $user = $request->user();
         $module = LearningModule::where('slug', $slug)
             ->where('is_published', true)
             ->firstOrFail();
 
-        $progress = ModuleUserProgress::firstOrCreate(
-            [
-                'learning_module_id' => $module->id,
-                'user_id' => $user->id,
-            ],
-            [
-                'explored_gates' => ['AND'],
-                'completed_missions' => [],
-                'is_passed' => false,
-                'last_accessed_at' => now(),
-            ]
-        );
-        $progress->update(['last_accessed_at' => now()]);
-
-        // Kirim soal tanpa membocorkan kunci jawaban ke client sebelum submit
-        $questionsByType = $module->questions()
-            ->get()
-            ->groupBy('assessment_type')
-            ->map(fn ($group) => $group->map(fn ($q) => [
-                'id' => $q->id,
-                'assessment_type' => $q->assessment_type,
-                'question_type' => $q->question_type,
-                'tp_code' => $q->tp_code,
-                'question_text' => $q->question_text,
-                'options' => $q->options,
-                'points' => $q->points,
-                'sort_order' => $q->sort_order,
-            ])->values());
-
-        $userAttempts = ModuleAttempt::where('learning_module_id', $module->id)
-            ->where('user_id', $user->id)
-            ->orderByDesc('created_at')
-            ->limit(10)
-            ->get();
-
-        // Untuk Tentor/Admin: ringkasan capaian siswa (Dasbor Pemantauan TP)
-        $studentSummaries = [];
-        if (in_array($user->role, ['TUTOR', 'ADMIN'], true)) {
-            $studentSummaries = ModuleUserProgress::with('user:id,name,school_name,grade')
-                ->where('learning_module_id', $module->id)
-                ->whereHas('user', fn ($q) => $q->where('role', 'STUDENT'))
-                ->orderByDesc('updated_at')
-                ->limit(20)
-                ->get()
-                ->map(fn ($p) => [
-                    'student_name' => $p->user->name ?? 'Siswa',
-                    'school_name' => $p->user->school_name,
-                    'grade' => $p->user->grade,
-                    'gates_count' => count($p->explored_gates ?? []),
-                    'missions_count' => count($p->completed_missions ?? []),
-                    'best_score' => $p->best_score,
-                    'is_passed' => (bool) $p->is_passed,
-                    'last_accessed_at' => optional($p->last_accessed_at)->format('d M Y H:i'),
-                ]);
-        }
-
-        return Inertia::render('Modules/Show', [
-            'module' => $module,
-            'progress' => [
-                'explored_gates' => $progress->explored_gates ?? ['AND'],
-                'completed_missions' => $progress->completed_missions ?? [],
-                'best_score' => $progress->best_score,
-                'is_passed' => (bool) $progress->is_passed,
-            ],
-            'questionsByType' => $questionsByType,
-            'attempts' => $userAttempts,
-            'studentSummaries' => $studentSummaries,
-        ]);
+        return $this->redirectToExternalLab($request, $module->slug);
     }
 
     /**
@@ -359,12 +291,32 @@ class LearningModuleController extends Controller
      */
     public function launchExternalLab(Request $request)
     {
+        $slug = trim((string) $request->query('slug', ''));
+
+        return $this->redirectToExternalLab($request, $slug !== '' ? $slug : null);
+    }
+
+    private function redirectToExternalLab(Request $request, ?string $slug = null)
+    {
+        $targetUrl = $this->buildExternalLabUrl($request, $slug);
+
+        if ($request->header('X-Inertia')) {
+            return Inertia::location($targetUrl);
+        }
+
+        return redirect()->away($targetUrl);
+    }
+
+    private function buildExternalLabUrl(Request $request, ?string $slug = null): string
+    {
         $user = $request->user();
         $baseUrl = (string) config('services.learning_lab.url', 'https://lab.tegoh.id');
         $secret = (string) config('services.learning_lab.sso_secret', '');
+        $cleanSlug = $slug !== null ? trim($slug) : '';
+        $nextPath = $cleanSlug !== '' ? '/#/' . rawurlencode($cleanSlug) : '';
 
         if ($secret === '') {
-            return redirect()->away($baseUrl);
+            return $baseUrl . $nextPath;
         }
 
         $payload = [
@@ -380,6 +332,11 @@ class LearningModuleController extends Controller
         $signature = $b64Url(hash_hmac('sha256', $encodedPayload, $secret, true));
         $token = "{$encodedPayload}.{$signature}";
 
-        return redirect()->away("{$baseUrl}/sso?token=" . urlencode($token));
+        $query = 'token=' . urlencode($token);
+        if ($nextPath !== '') {
+            $query .= '&next=' . urlencode($nextPath);
+        }
+
+        return "{$baseUrl}/sso?{$query}";
     }
 }

@@ -100,12 +100,12 @@ defineProps({
                                 >
                                     Unduh DOCX
                                 </a>
-                                <Link
+                                <a
                                     :href="route('modules.show', mod.slug)"
                                     class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold transition"
                                 >
-                                    Buka Modul &amp; Game
-                                </Link>
+                                    Mainkan di Lab
+                                </a>
                             </div>
                         </div>
                     </div>

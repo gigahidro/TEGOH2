@@ -21,10 +21,10 @@ const triggerPrint = () => {
             <!-- Action Bar (Hidden when printing) -->
             <div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 print:hidden">
                 <Link
-                    :href="route('modules.show', module.slug)"
+                    :href="route('modules.index')"
                     class="text-xs font-semibold text-slate-700 hover:text-[#355982]"
                 >
-                    Kembali ke Modul Interaktif
+                    Kembali ke Daftar Modul
                 </Link>
                 <div class="flex items-center gap-2">
                     <a
