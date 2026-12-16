@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 
 defineOptions({ layout: AuthenticatedLayout });
@@ -15,6 +15,13 @@ const props = defineProps({
 });
 
 // Modal States
+const goBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit(route('dashboard'));
+    }
+};
 const showLogoutModal = ref(false);
 const showNotificationModal = ref(false);
 const showHelpModal = ref(false);
@@ -117,7 +124,18 @@ const openLegalModal = (type) => {
 
             <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8">
                 <!-- Top Bar Navigation -->
-                <div class="mb-5">
+                <div class="mb-5 flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="goBack"
+                        class="hidden md:inline-flex p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0 items-center justify-center cursor-pointer focus:outline-hidden"
+                        title="Kembali"
+                        aria-label="Kembali"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
                     <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">Profil Pengguna</h1>
                 </div>
 
