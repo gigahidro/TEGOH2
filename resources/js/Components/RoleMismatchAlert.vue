@@ -8,17 +8,11 @@ defineProps({
         type: String,
         required: true,
     },
-    isPortalLocked: {
-        type: Boolean,
-        default: false,
-    },
     portalUrls: {
         type: Object,
         default: () => ({}),
     },
 });
-
-const emit = defineEmits(['switch-role']);
 </script>
 
 <template>
@@ -29,7 +23,6 @@ const emit = defineEmits(['switch-role']);
         <div class="flex-1">
             <p class="font-medium leading-relaxed">{{ message }}</p>
             <a
-                v-if="isPortalLocked"
                 :href="activeRole === 'STUDENT' ? portalUrls.tutorLogin : portalUrls.studentLogin"
                 class="mt-2 inline-flex items-center gap-1.5 font-bold text-[#355982] hover:text-[#233d5a] underline"
             >
@@ -38,17 +31,6 @@ const emit = defineEmits(['switch-role']);
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
             </a>
-            <button
-                v-else
-                type="button"
-                @click="emit('switch-role', activeRole === 'STUDENT' ? 'TUTOR' : 'STUDENT')"
-                class="mt-2 inline-flex items-center gap-1.5 font-bold text-[#355982] hover:text-[#233d5a] underline"
-            >
-                <span>Beralih ke {{ activeRole === 'STUDENT' ? 'Portal Tentor' : 'Portal Murid' }} sekarang</span>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-            </button>
         </div>
     </div>
 </template>

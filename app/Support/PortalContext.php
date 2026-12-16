@@ -122,6 +122,15 @@ class PortalContext
         return strtoupper((string) $role) === 'TUTOR' ? self::TUTOR : self::STUDENT;
     }
 
+    public static function roleMismatchMessage(string $userRole, string $requestedRole): string
+    {
+        $currentRoleLabel = $userRole === 'TUTOR' ? 'Tentor' : 'Murid';
+        $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
+        $suggestedPortal = $userRole === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
+
+        return "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan masuk melalui {$suggestedPortal}.";
+    }
+
     public static function toInertiaProps(?Request $request = null): array
     {
         $request ??= request();

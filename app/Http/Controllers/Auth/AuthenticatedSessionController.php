@@ -94,14 +94,10 @@ class AuthenticatedSessionController extends Controller
             ])->onlyInput('email');
         }
 
-        $requestedRole = $validated['role'] ?? null;
-        if ($requestedRole && $user->role !== $requestedRole) {
-            $currentRoleLabel = $user->role === 'TUTOR' ? 'Tentor' : 'Murid';
-            $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
-            $suggestedPortal = $user->role === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
-
+        $requestedRole = PortalContext::lockedRole($request) ?? strtoupper((string) ($validated['role'] ?? ''));
+        if (in_array($requestedRole, ['STUDENT', 'TUTOR'], true) && $user->role !== $requestedRole) {
             return back()->withErrors([
-                'email' => "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan beralih ke tab {$suggestedPortal} untuk masuk.",
+                'email' => PortalContext::roleMismatchMessage($user->role, $requestedRole),
             ])->onlyInput('email');
         }
 
@@ -167,12 +163,8 @@ class AuthenticatedSessionController extends Controller
             }
 
             if ($user->role !== $requestedRole) {
-                $currentRoleLabel = $user->role === 'TUTOR' ? 'Tentor' : 'Murid';
-                $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
-                $suggestedPortal = $user->role === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
-
                 throw ValidationException::withMessages([
-                    'email' => "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan beralih ke tab {$suggestedPortal} untuk masuk.",
+                    'email' => PortalContext::roleMismatchMessage($user->role, $requestedRole),
                 ]);
             }
 

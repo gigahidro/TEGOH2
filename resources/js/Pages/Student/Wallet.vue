@@ -164,34 +164,32 @@ onMounted(() => {
 </script>
 
 <template>
-    <Head title="Dompet & Saldo Belajar - TEGOH" />
+    <Head title="Dompet & Saldo Belajar" />
 
     <AuthenticatedLayout>
-        <template #header>
-            <div class="flex items-center gap-3">
-                <button
-                    type="button"
-                    @click="goBack"
-                    class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
-                    title="Kembali"
-                >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
-                <div>
-                    <h2 class="text-xl font-semibold leading-tight text-slate-800">
-                        Dompet &amp; Saldo Belajar
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Kelola deposit dana bimbingan dan penarikan saldo
-                    </p>
-                </div>
-            </div>
-        </template>
-
-        <div class="py-6 sm:py-8 bg-[#F8FAFC] min-h-screen">
+        <div class="pt-6 sm:pt-8 pb-24 bg-[#F8FAFC] min-h-screen">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+                <!-- Page Header -->
+                <div class="flex items-start gap-3 pb-6 border-b border-slate-200">
+                    <button
+                        type="button"
+                        @click="goBack"
+                        class="md:hidden mt-0.5 p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
+                        title="Kembali"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="text-2xl font-semibold text-slate-900">
+                            Dompet &amp; Saldo Belajar
+                        </h1>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Kelola deposit dana bimbingan dan penarikan saldo
+                        </p>
+                    </div>
+                </div>
 
                 <!-- SALDO HERO CARD -->
                 <div class="bg-gradient-to-br from-[#355982] to-[#233f61] text-white rounded-2xl p-6 sm:p-8 shadow-sm border border-blue-900/20 relative overflow-hidden">

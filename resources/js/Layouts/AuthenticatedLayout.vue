@@ -196,11 +196,6 @@ const isImmersiveGamePage = computed(() => {
                                         <DropdownLink :href="route('profile.show')">
                                             Profil Saya
                                         </DropdownLink>
-                                        <DropdownLink
-                                            :href="$page.props.auth.user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet')"
-                                        >
-                                            Dompet &amp; Saldo
-                                        </DropdownLink>
                                         <DropdownLink :href="route('history.index')">
                                             Riwayat Sesi
                                         </DropdownLink>

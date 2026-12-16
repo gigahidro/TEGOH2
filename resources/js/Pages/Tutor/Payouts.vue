@@ -89,33 +89,31 @@ const statusBadge = (status) => {
 </script>
 
 <template>
-    <Head title="Dompet & Penarikan Dana - TEGOH" />
+    <Head title="Dompet & Penarikan Dana" />
 
     <AuthenticatedLayout>
-        <template #header>
-            <div class="flex items-center gap-3">
-                <Link
-                    :href="route('profile.show')"
-                    class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 transition shrink-0 inline-flex items-center justify-center cursor-pointer focus:outline-hidden"
-                    title="Kembali ke Profil"
-                >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </Link>
-                <div>
-                    <h2 class="text-xl font-semibold leading-tight text-slate-800">
-                        Dompet &amp; Penarikan Dana
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Kelola saldo dompet bimbingan Anda dan ajukan pencairan ke rekening bank lokal
-                    </p>
-                </div>
-            </div>
-        </template>
-
         <div class="min-h-screen bg-[#F8FAFC] pb-24">
-            <div class="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
+            <div class="max-w-7xl mx-auto px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6">
+                <!-- Page Header -->
+                <div class="flex items-start gap-3 pb-6 border-b border-slate-200">
+                    <Link
+                        :href="route('profile.show')"
+                        class="md:hidden mt-0.5 p-2 -ml-2 rounded-full hover:bg-slate-200/60 text-slate-600 transition shrink-0 inline-flex items-center justify-center focus:outline-hidden"
+                        title="Kembali ke Profil"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </Link>
+                    <div>
+                        <h1 class="text-2xl font-semibold text-slate-900">
+                            Dompet &amp; Penarikan Dana
+                        </h1>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Kelola saldo dompet bimbingan Anda dan ajukan pencairan ke rekening bank lokal
+                        </p>
+                    </div>
+                </div>
 
                 <!-- Alert Feedback -->
                 <div
@@ -138,10 +136,6 @@ const statusBadge = (status) => {
                             </span>
                             <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1 tracking-tight">
                                 Rp {{ parseInt(profile?.wallet_balance || 0).toLocaleString('id-ID') }}
-                            </div>
-                            <div class="flex items-center gap-2 mt-2.5 text-xs text-slate-500">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                                <span>Dana otomatis bertambah setiap kali sesi bimbingan diselesaikan oleh Anda dan murid.</span>
                             </div>
                             <div class="mt-3 flex items-center gap-2">
                                 <Link

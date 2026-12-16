@@ -65,12 +65,9 @@ class LoginRequest extends FormRequest
         if (in_array($requestedRole, ['STUDENT', 'TUTOR'])) {
             if ($user->role !== $requestedRole) {
                 Auth::logout();
-                $currentRoleLabel = $user->role === 'TUTOR' ? 'Tentor' : 'Murid';
-                $targetRoleLabel = $requestedRole === 'TUTOR' ? 'Tentor' : 'Murid';
-                $suggestedPortal = $user->role === 'TUTOR' ? 'Portal Tentor' : 'Portal Murid';
 
                 throw ValidationException::withMessages([
-                    'email' => "Akun ini terdaftar sebagai {$currentRoleLabel}, bukan {$targetRoleLabel}. Silakan beralih ke tab {$suggestedPortal} untuk masuk.",
+                    'email' => PortalContext::roleMismatchMessage($user->role, $requestedRole),
                 ]);
             }
         }

@@ -245,4 +245,31 @@ class FirebaseEmailAuthTest extends TestCase
         $this->assertGuest();
         $response->assertSessionHasErrors('email');
     }
+
+    public function test_locked_subdomain_enforces_portal_role_for_firebase_email_login(): void
+    {
+        $tutor = User::factory()->create([
+            'email' => 'tutor-locked@example.com',
+            'role' => 'TUTOR',
+            'status' => 'ACTIVE',
+        ]);
+
+        $this->fakeVerifier([
+            'uid' => 'firebase-uid-tutor-locked',
+            'email' => 'tutor-locked@example.com',
+            'name' => $tutor->name,
+            'picture' => null,
+            'email_verified' => true,
+            'provider' => 'password',
+        ]);
+
+        $response = $this->withHeaders(['Host' => 'murid.tegoh.id'])
+            ->post('https://murid.tegoh.id/auth/firebase-email', [
+                'id_token' => 'tutor-token',
+                'role' => 'TUTOR',
+            ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors('email');
+    }
 }

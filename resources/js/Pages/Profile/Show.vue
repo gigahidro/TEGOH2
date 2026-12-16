@@ -215,9 +215,10 @@ const openLegalModal = (type) => {
                     <div class="lg:col-span-7 space-y-5">
                         <!-- Group 1: Navigation Menu Cards (Figma Style) -->
                         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100 overflow-hidden">
-                    <!-- Item Dompet & Saldo -->
+                    <!-- Item Dompet & Saldo (Murid) -->
                     <Link
-                        :href="user.role === 'TUTOR' ? route('tutor.payouts') : route('student.wallet', { from: 'profile' })"
+                        v-if="user.role !== 'TUTOR'"
+                        :href="route('student.wallet', { from: 'profile' })"
                         class="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50/80 transition group text-left"
                     >
                         <div class="flex items-center gap-3.5">
@@ -228,7 +229,7 @@ const openLegalModal = (type) => {
                             </div>
                             <div>
                                 <span class="font-bold text-slate-900 text-sm block group-hover:text-emerald-700 transition">Dompet &amp; Saldo</span>
-                                <span class="text-xs text-slate-400">Saldo: Rp {{ Number(user.wallet_balance || (tutorProfile?.wallet_balance) || 0).toLocaleString('id-ID') }}</span>
+                                <span class="text-xs text-slate-400">Saldo: Rp {{ Number(user.wallet_balance || 0).toLocaleString('id-ID') }}</span>
                             </div>
                         </div>
                         <span class="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition duration-200 font-bold text-lg">›</span>

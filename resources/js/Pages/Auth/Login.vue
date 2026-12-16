@@ -50,15 +50,6 @@ const firebaseEmailForm = useForm({
     remember: false,
 });
 
-const switchRole = (role) => {
-    activeRole.value = role;
-    form.role = role;
-    googleError.value = '';
-    if (form.errors.email) {
-        form.clearErrors('email');
-    }
-};
-
 const submit = async () => {
     googleError.value = '';
     form.clearErrors();
@@ -140,14 +131,13 @@ const loginWithGoogle = async () => {
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>{{ isPortalLocked ? 'Beranda' : 'Pemilihan Role' }}</span>
+                    <span>Beranda</span>
                 </Link>
 
                 <Link :href="'/'" class="flex items-center gap-2 shrink-0">
                     <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-8 h-8 rounded-lg shadow-xs object-contain" />
                     <span class="font-sans font-extrabold text-xl tracking-wider text-[#355982]">TEGOH</span>
                     <span
-                        v-if="isPortalLocked"
                         class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border"
                         :class="activeRole === 'TUTOR' ? 'bg-blue-50 text-[#355982] border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
                     >
@@ -160,8 +150,8 @@ const loginWithGoogle = async () => {
         <div class="flex-1 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
         <div class="max-w-md w-full">
 
-            <!-- Cross-portal switch banner when on locked subdomain -->
-            <div v-if="isPortalLocked" class="mb-5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+            <!-- Cross-portal switch banner -->
+            <div class="mb-5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
                 <span class="text-slate-600 font-medium">
                     {{ activeRole === 'TUTOR' ? 'Anda Murid / Orang Tua?' : 'Anda Mitra Tentor?' }}
                 </span>
@@ -171,41 +161,6 @@ const loginWithGoogle = async () => {
                 >
                     {{ activeRole === 'TUTOR' ? 'Masuk portal murid →' : 'Masuk portal tentor →' }}
                 </a>
-            </div>
-
-            <!-- Role Selector Tabs (Unified Localhost Mode Only) -->
-            <div v-if="!isPortalLocked" class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-2 mb-6 shadow-inner">
-                <button
-                    type="button"
-                    @click="switchRole('STUDENT')"
-                    :class="[
-                        'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5',
-                        activeRole === 'STUDENT'
-                            ? 'bg-white text-[#355982] shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
-                    ]"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                    Portal Murid
-                </button>
-                <button
-                    type="button"
-                    @click="switchRole('TUTOR')"
-                    :class="[
-                        'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1.5',
-                        activeRole === 'TUTOR'
-                            ? 'bg-white text-[#355982] shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
-                    ]"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                    </svg>
-                    Portal Tentor
-                </button>
             </div>
 
             <!-- Card Container -->
@@ -233,17 +188,15 @@ const loginWithGoogle = async () => {
                             autocomplete="username"
                             placeholder="Masukkan alamat email"
                         />
-                        <InputError v-if="form.errors.email && !form.errors.email.includes('beralih ke tab')" class="mt-2" :message="form.errors.email" />
+                        <InputError v-if="form.errors.email && !form.errors.email.includes('Silakan masuk melalui Portal')" class="mt-2" :message="form.errors.email" />
 
                         <!-- Role Mismatch Banner dengan Tombol Pindah Portal Cepat -->
                         <RoleMismatchAlert
-                            v-if="form.errors.email && form.errors.email.includes('beralih ke tab')"
+                            v-if="form.errors.email && form.errors.email.includes('Silakan masuk melalui Portal')"
                             class="mt-2.5"
                             :message="form.errors.email"
                             :active-role="activeRole"
-                            :is-portal-locked="isPortalLocked"
                             :portal-urls="portalUrls"
-                            @switch-role="switchRole"
                         />
                     </div>
 
@@ -311,13 +264,11 @@ const loginWithGoogle = async () => {
                 </button>
 
                 <RoleMismatchAlert
-                    v-if="googleError && googleError.includes('beralih ke tab')"
+                    v-if="googleError && googleError.includes('Silakan masuk melalui Portal')"
                     class="mt-3"
                     :message="googleError"
                     :active-role="activeRole"
-                    :is-portal-locked="isPortalLocked"
                     :portal-urls="portalUrls"
-                    @switch-role="switchRole"
                 />
                 <div v-else-if="googleError" class="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
                     {{ googleError }}
