@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Throwable;
 
 class AuthenticatedSessionController extends Controller
@@ -216,13 +217,28 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): HttpResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        $labUrl = rtrim((string) config('services.learning_lab.url', ''), '/');
+        $labSecret = (string) config('services.learning_lab.sso_secret', '');
+        $syncInTests = (bool) config('services.learning_lab.sync_logout_in_tests', false);
+
+        if ($labUrl !== '' && $labSecret !== '' && (!app()->environment('testing') || $syncInTests)) {
+            $returnUrl = $request->getSchemeAndHttpHost() . '/';
+            $targetUrl = $labUrl . '/logout?next=' . urlencode($returnUrl);
+
+            if ($request->header('X-Inertia')) {
+                return Inertia::location($targetUrl);
+            }
+
+            return redirect()->away($targetUrl);
+        }
 
         return redirect('/');
     }

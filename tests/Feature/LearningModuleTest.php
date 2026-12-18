@@ -235,4 +235,23 @@ class LearningModuleTest extends TestCase
         $this->assertSame('Siswa SSO Uji', $decoded['name']);
         $this->assertSame('STUDENT', $decoded['role']);
     }
+
+    public function test_logout_syncs_learning_lab_session_when_configured(): void
+    {
+        config([
+            'services.learning_lab.url' => 'https://lab.tegoh.id',
+            'services.learning_lab.sso_secret' => 'test-shared-secret',
+            'services.learning_lab.sync_logout_in_tests' => true,
+        ]);
+
+        $student = User::factory()->create([
+            'role' => 'STUDENT',
+            'status' => 'ACTIVE',
+        ]);
+
+        $response = $this->actingAs($student)->post('/logout');
+
+        $this->assertGuest();
+        $response->assertRedirectContains('https://lab.tegoh.id/logout?next=');
+    }
 }
