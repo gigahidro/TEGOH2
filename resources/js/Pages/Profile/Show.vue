@@ -1,6 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
+import LegalModal from '@/Components/LegalModal.vue';
+import { getTegohWhatsappUrl } from '@/constants/contact';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 
@@ -26,8 +28,8 @@ const showLogoutModal = ref(false);
 const showNotificationModal = ref(false);
 const showHelpModal = ref(false);
 const showLegalModal = ref(false);
-const legalModalTitle = ref('');
-const legalModalContent = ref('');
+const legalModalType = ref('privacy');
+const helpWhatsappUrl = getTegohWhatsappUrl('Halo Admin TEGOH, saya membutuhkan bantuan terkait layanan bimbingan belajar');
 
 // Notification Preferences (Persisted to localStorage)
 const notificationSettings = ref({
@@ -72,31 +74,9 @@ const handleLogout = () => {
     logoutForm.post(route('logout'));
 };
 
-// Legal modal content helper
+// Legal modal helper
 const openLegalModal = (type) => {
-    if (type === 'privacy') {
-        legalModalTitle.value = 'Kebijakan Privasi TEGOH';
-        legalModalContent.value = `
-            <p class="mb-3">Privasi Anda adalah prioritas utama TEGOH (tegoh.id). Kami berkomitmen untuk melindungi data pribadi seluruh murid, wali murid, dan tentor.</p>
-            <h4 class="font-bold text-slate-800 mb-1">1. Pengumpulan Data</h4>
-            <p class="mb-3 text-slate-600">Kami hanya mengumpulkan data yang diperlukan untuk verifikasi identitas, akurasi pencarian bimbingan berdasarkan zonasi, nomor kontak darurat, dan pemrosesan transaksi.</p>
-            <h4 class="font-bold text-slate-800 mb-1">2. Perlindungan Alamat & Zonasi</h4>
-            <p class="mb-3 text-slate-600">Alamat lengkap rumah murid hanya dibagikan kepada tentor yang telah terkonfirmasi pesanannya dan lolos verifikasi akun.</p>
-            <h4 class="font-bold text-slate-800 mb-1">3. Keamanan Rekening & Transaksi</h4>
-            <p class="text-slate-600">Dana transaksi bimbingan disimpan secara aman di rekening penampung (Escrow) hingga sesi selesai disetujui kedua belah pihak.</p>
-        `;
-    } else {
-        legalModalTitle.value = 'Ketentuan Layanan TEGOH';
-        legalModalContent.value = `
-            <p class="mb-3">Dengan menggunakan platform TEGOH, Anda menyetujui seluruh ketentuan layanan berikut:</p>
-            <h4 class="font-bold text-slate-800 mb-1">1. Integritas Sesi Belajar</h4>
-            <p class="mb-3 text-slate-600">Bimbingan tatap muka wajib dilakukan secara profesional, aman, dan tepat waktu sesuai jadwal yang telah disepakati.</p>
-            <h4 class="font-bold text-slate-800 mb-1">2. Sistem Check-In & Konfirmasi</h4>
-            <p class="mb-3 text-slate-600">Tentor wajib melakukan check-in saat tiba di lokasi, dan murid mengonfirmasi penyelesaian sesi untuk merilis pembayaran dari Escrow.</p>
-            <h4 class="font-bold text-slate-800 mb-1">3. Kebijakan Pembatalan</h4>
-            <p class="text-slate-600">Pembatalan sesi wajib dilakukan minimal 3 jam sebelum jadwal mulai agar tidak dikenakan pinalti biaya kompensasi transportasi.</p>
-        `;
-    }
+    legalModalType.value = type;
     showLegalModal.value = true;
 };
 </script>
@@ -574,7 +554,7 @@ const openLegalModal = (type) => {
 
                 <div class="pt-4 mt-3 border-t border-slate-100 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <a
-                        href="https://wa.me/6281234567890?text=Halo%20Admin%20TEGOH,%20saya%20membutuhkan%20bantuan%20terkait%20layanan%20bimbingan%20belajar"
+                        :href="helpWhatsappUrl"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 shadow-xs transition"
@@ -596,22 +576,9 @@ const openLegalModal = (type) => {
         </div>
 
         <!-- ── MODAL: LEGAL (PRIVACY / TERMS) ── -->
-        <div v-if="showLegalModal" @click.self="showLegalModal = false" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 shrink-0">
-                    <h3 class="text-base font-bold text-slate-900">{{ legalModalTitle }}</h3>
-                    <button @click="showLegalModal = false" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
-                </div>
-                <div class="overflow-y-auto space-y-3 pr-1 flex-1 text-left text-xs leading-relaxed text-slate-700" v-html="legalModalContent"></div>
-                <div class="pt-4 mt-3 border-t border-slate-100 shrink-0 text-right">
-                    <button
-                        type="button"
-                        @click="showLegalModal = false"
-                        class="px-5 py-2.5 rounded-lg bg-[#355982] text-white text-xs font-semibold hover:bg-[#264263] shadow-xs"
-                    >
-                        Mengerti &amp; Tutup
-                    </button>
-                </div>
-            </div>
-        </div>
+        <LegalModal
+            :show="showLegalModal"
+            :type="legalModalType"
+            @close="showLegalModal = false"
+        />
 </template>

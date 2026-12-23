@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
+import PublicFooter from '@/Components/PublicFooter.vue';
 
 const props = defineProps({
     stats: {
@@ -283,20 +284,6 @@ const faqs = [
             </div>
         </section>
 
-        <!-- Footer -->
-        <footer class="mt-auto bg-slate-900 text-slate-300 py-10 border-t border-slate-800">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-                <div class="flex items-center gap-2.5">
-                    <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-7 h-7 rounded-lg object-contain" />
-                    <span class="font-bold text-white tracking-wider">TEGOH</span>
-                    <span>— Bimbingan Tatap Muka SMA Soloraya</span>
-                </div>
-                <div class="flex items-center gap-5">
-                    <a :href="portalUrls.student" class="hover:text-white transition">Portal Murid</a>
-                    <a :href="portalUrls.tutor" class="hover:text-white transition">Portal Tentor</a>
-                    <span>support@tegoh.id</span>
-                </div>
-            </div>
-        </footer>
+        <PublicFooter variant="gateway" />
     </div>
 </template>

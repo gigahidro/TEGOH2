@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
+import PublicFooter from '@/Components/PublicFooter.vue';
 
 const props = defineProps({
     canLogin: {
@@ -640,51 +641,6 @@ const faqs = [
             </div>
         </section>
 
-        <!-- FOOTER -->
-        <footer class="mt-auto bg-slate-900 text-slate-300 py-12 border-t border-slate-800 relative z-10">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-                    <!-- Col 1: Brand -->
-                    <div class="md:col-span-2 space-y-4">
-                        <div class="flex items-center gap-3">
-                            <img src="/images/logo-color.png" alt="TEGOH Logo" class="w-10 h-10 rounded-xl shadow-md object-contain" />
-                            <span class="font-sans font-extrabold text-xl text-white tracking-wider">TEGOH</span>
-                        </div>
-                        <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
-                            Platform bimbingan belajar tatap muka SMA di rumah pertama dengan jaminan escrow 100% dan pencarian tentor berbasis zonasi GPS di Soloraya.
-                        </p>
-                        <p class="text-xs text-slate-500">
-                            Domain resmi: <a href="https://tegoh.id" class="text-blue-400 hover:underline">tegoh.id</a>
-                        </p>
-                    </div>
-
-                    <!-- Col 2: Navigasi -->
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Navigasi Cepat</h4>
-                        <ul class="space-y-2 text-sm text-slate-400">
-                            <li><a href="#search-section" class="hover:text-white transition">Cari Tentor</a></li>
-                            <li><a href="#how-it-works" class="hover:text-white transition">Cara Kerja</a></li>
-                            <li><a href="#keunggulan" class="hover:text-white transition">Garansi Escrow</a></li>
-                            <li><Link :href="route('bank_soal.index')" class="hover:text-white transition">Bank Soal SMA</Link></li>
-                        </ul>
-                    </div>
-
-                    <!-- Col 3: Legal & Dukungan -->
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Bantuan & Kontak</h4>
-                        <ul class="space-y-2 text-sm text-slate-400">
-                            <li><a href="#faq" class="hover:text-white transition">FAQ & Bantuan</a></li>
-                            <li><span class="text-slate-500">Surakarta, Jawa Tengah</span></li>
-                            <li><span class="text-slate-500">support@tegoh.id</span></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-                    <p>© 2026 <strong>TEGOH</strong> (tegoh.id) — Hak Cipta Dilindungi.</p>
-                    <p class="mt-2 sm:mt-0">Dibuat dengan integritas untuk kemajuan pendidikan anak bangsa.</p>
-                </div>
-            </div>
-        </footer>
+        <PublicFooter variant="unified" />
     </div>
 </template>

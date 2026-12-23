@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import MaintenanceBanner from '@/Components/MaintenanceBanner.vue';
 import HeroPhotoBackground from '@/Components/HeroPhotoBackground.vue';
+import PublicFooter from '@/Components/PublicFooter.vue';
 
 defineProps({
     canLogin: { type: Boolean, default: true },
@@ -255,16 +256,6 @@ const faqs = [
             </div>
         </section>
 
-        <!-- Footer -->
-        <footer class="mt-auto bg-slate-900 text-slate-300 py-10 border-t border-slate-800">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-                <span>© 2026 <strong class="text-white">TEGOH Tentor</strong> (tentor.tegoh.id)</span>
-                <div class="flex items-center gap-5">
-                    <a :href="portalUrls.main" class="hover:text-white transition">Halaman Utama</a>
-                    <a :href="portalUrls.student" class="hover:text-white transition">Portal Murid</a>
-                    <span>support@tegoh.id</span>
-                </div>
-            </div>
-        </footer>
+        <PublicFooter variant="tutor" />
     </div>
 </template>
