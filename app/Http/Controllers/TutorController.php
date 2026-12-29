@@ -392,8 +392,8 @@ class TutorController extends Controller
         ];
 
         if ($request->hasFile('cv_file')) {
-            $disk = config('filesystems.default', 'public');
-            $cvPath = $request->file('cv_file')->store('tutor_cvs', $disk);
+            // Harus di disk publik karena tautan CV selalu mengarah ke /storage
+            $cvPath = $request->file('cv_file')->store('tutor_cvs', 'public');
             $dataToUpdate['cv_url'] = $cvPath;
             $dataToUpdate['verification_status'] = 'PENDING'; // Butuh verifikasi ulang jika upload CV baru
         }
