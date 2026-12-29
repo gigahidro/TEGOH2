@@ -2,7 +2,7 @@ export const TEGOH_CONTACT = {
     phoneRaw: '088228861575',
     phoneDisplay: '0882-2886-1575',
     whatsappNumber: '6288228861575',
-    email: 'support@tegoh.id',
+    email: 'tegohedu@gmail.com',
     instagramHandle: '@tegoh.id',
     instagramUrl: 'https://www.instagram.com/tegoh.id/',
     websiteDomain: 'tegoh.id',
