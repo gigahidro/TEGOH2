@@ -354,7 +354,7 @@ class TutorController extends Controller
             ->orderBy('district_name')
             ->get(['id', 'city', 'district_name']);
 
-        $tutorProfile->cv_full_url = $tutorProfile->cv_url ? asset('storage/' . $tutorProfile->cv_url) : null;
+        $tutorProfile->append('cv_full_url');
 
         return Inertia::render('Tutor/Settings', [
             'profile' => $tutorProfile,
@@ -392,8 +392,7 @@ class TutorController extends Controller
         ];
 
         if ($request->hasFile('cv_file')) {
-            // Harus di disk publik karena tautan CV selalu mengarah ke /storage
-            $cvPath = $request->file('cv_file')->store('tutor_cvs', 'public');
+            $cvPath = $request->file('cv_file')->store('tutor_cvs', 'local');
             $dataToUpdate['cv_url'] = $cvPath;
             $dataToUpdate['verification_status'] = 'PENDING'; // Butuh verifikasi ulang jika upload CV baru
         }

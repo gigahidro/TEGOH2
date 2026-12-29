@@ -118,8 +118,8 @@ class RegisteredUserController extends Controller
                 'coverage_district_ids.required' => 'Pilih minimal satu zona/kecamatan jangkauan ajar.',
             ]);
 
-            // Simpan file CV
-            $cvPath = $request->file('cv_file')->store('tutor_cvs', 'public');
+            // Simpan file CV di disk privat
+            $cvPath = $request->file('cv_file')->store('tutor_cvs', 'local');
 
             $user = User::create([
                 'id' => (string) Str::uuid(),

@@ -5,6 +5,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\TutorController;
+use App\Http\Controllers\TutorCvController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BankSoalController;
 use App\Http\Controllers\LearningModuleController;
@@ -21,6 +22,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+
+// CV tentor: hanya lewat tautan bertanda tangan yang diberikan ke admin dan pemilik profil
+Route::get('/dokumen/cv/{tutorProfile}', TutorCvController::class)->middleware('signed')->name('tutor.cv');
 
 Route::get('/', function (Request $request) {
     $portal = PortalContext::resolve($request);
@@ -135,7 +139,7 @@ Route::get('/dashboard', function () {
         $coveredDistricts = [];
 
         if ($tutorProfile) {
-            $tutorProfile->cv_full_url = $tutorProfile->cv_url ? asset('storage/' . $tutorProfile->cv_url) : null;
+            unset($tutorProfile->cv_url, $tutorProfile->student_card_url);
             $tutorProfile->subjects_list = is_string($tutorProfile->subjects) ? json_decode($tutorProfile->subjects, true) : ($tutorProfile->subjects ?? []);
 
             $today = now()->toDateString();

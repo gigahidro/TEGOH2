@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\URL;
 
 class TutorProfile extends Model
 {
     use HasUuids;
 
-    protected $appends = ['cv_full_url'];
+    /** Dokumen pribadi: hanya dikirim secara eksplisit ke admin dan pemilik profil. */
+    protected $hidden = ['cv_url', 'student_card_url'];
 
     protected $fillable = [
         'user_id', 'university', 'major', 'semester', 'student_card_url', 'cv_url', 'bio',
@@ -20,6 +22,7 @@ class TutorProfile extends Model
         'rating_avg', 'total_reviews', 'wallet_balance'
     ];
 
+    /** Tautan CV bertanda tangan yang berlaku satu jam. */
     public function getCvFullUrlAttribute(): ?string
     {
         if (!$this->cv_url) {
@@ -30,7 +33,7 @@ class TutorProfile extends Model
             return $this->cv_url;
         }
 
-        return asset('storage/' . ltrim($this->cv_url, '/'));
+        return URL::temporarySignedRoute('tutor.cv', now()->addHour(), ['tutorProfile' => $this->id]);
     }
 
     protected $casts = [
