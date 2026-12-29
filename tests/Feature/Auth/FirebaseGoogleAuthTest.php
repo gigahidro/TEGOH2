@@ -14,7 +14,7 @@ class FirebaseGoogleAuthTest extends TestCase
     private function mockVerifier(array $claims): void
     {
         $this->mock(FirebaseTokenVerifier::class, function ($mock) use ($claims) {
-            $mock->shouldReceive('verify')->once()->andReturn($claims);
+            $mock->shouldReceive('verify', 'verifyGoogleSignIn')->andReturn($claims);
         });
     }
 

@@ -142,6 +142,8 @@ export async function signInWithGooglePopup() {
     const idToken = await result.user.getIdToken();
     return {
         idToken,
+        // Token asli Google, bukti kepemilikan email jika Firebase menandainya belum terverifikasi
+        googleIdToken: GoogleAuthProvider.credentialFromResult(result)?.idToken || '',
         user: result.user,
     };
 }

@@ -41,6 +41,7 @@ const googleError = ref('');
 
 const googleForm = useForm({
     id_token: '',
+    google_id_token: '',
     role: activeRole.value,
 });
 
@@ -96,8 +97,9 @@ const loginWithGoogle = async () => {
     googleLoading.value = true;
 
     try {
-        const { idToken } = await signInWithGooglePopup();
+        const { idToken, googleIdToken } = await signInWithGooglePopup();
         googleForm.id_token = idToken;
+        googleForm.google_id_token = googleIdToken;
         googleForm.role = activeRole.value;
         googleForm.post(route('login.google'), {
             onError: (errors) => {

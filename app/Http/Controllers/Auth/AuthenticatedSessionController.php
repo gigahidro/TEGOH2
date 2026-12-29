@@ -129,11 +129,12 @@ class AuthenticatedSessionController extends Controller
     {
         $request->validate([
             'id_token' => ['required', 'string'],
+            'google_id_token' => ['nullable', 'string'],
             'role' => ['nullable', 'string', 'in:STUDENT,TUTOR'],
         ]);
 
         try {
-            $claims = $verifier->verify($request->input('id_token'));
+            $claims = $verifier->verifyGoogleSignIn($request->input('id_token'), $request->input('google_id_token'));
         } catch (Throwable $e) {
             throw ValidationException::withMessages([
                 'email' => $e->getMessage(),
