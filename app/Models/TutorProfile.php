@@ -33,7 +33,8 @@ class TutorProfile extends Model
             return $this->cv_url;
         }
 
-        return URL::temporarySignedRoute('tutor.cv', now()->addHour(), ['tutorProfile' => $this->id]);
+        // Tanda tangan relatif agar tetap sah saat dialihkan antarportal (tegoh.id ke murid.tegoh.id)
+        return url(URL::temporarySignedRoute('tutor.cv', now()->addHour(), ['tutorProfile' => $this->id], absolute: false));
     }
 
     protected $casts = [

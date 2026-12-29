@@ -76,6 +76,22 @@ class TutorCvUploadTest extends TestCase
         $this->get($link)->assertForbidden();
     }
 
+    public function test_cv_link_survives_portal_redirect(): void
+    {
+        $tutor = $this->tutor();
+        Storage::disk('local')->put('tutor_cvs/lama.pdf', '%PDF-1.4');
+        $query = parse_url($tutor->cv_full_url, PHP_URL_PATH) . '?' . parse_url($tutor->cv_full_url, PHP_URL_QUERY);
+
+        $response = $this->get('https://tegoh.id' . $query);
+        if ($response->isRedirect()) {
+            $this->assertSame('https://murid.tegoh.id' . $query, $response->headers->get('Location'));
+        }
+
+        foreach (['murid', 'tentor'] as $portal) {
+            $this->get("https://{$portal}.tegoh.id" . $query)->assertOk();
+        }
+    }
+
     public function test_old_public_cv_still_opens_and_missing_cv_returns_404(): void
     {
         $tutor = $this->tutor();

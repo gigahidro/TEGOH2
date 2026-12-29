@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 // CV tentor: hanya lewat tautan bertanda tangan yang diberikan ke admin dan pemilik profil
-Route::get('/dokumen/cv/{tutorProfile}', TutorCvController::class)->middleware('signed')->name('tutor.cv');
+Route::get('/dokumen/cv/{tutorProfile}', TutorCvController::class)->middleware('signed:relative')->name('tutor.cv');
 
 Route::get('/', function (Request $request) {
     $portal = PortalContext::resolve($request);
