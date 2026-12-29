@@ -107,6 +107,9 @@ class AdminUserController extends Controller
             'wallet_balance' => 0,
         ]);
 
+        // Akun dibuat langsung oleh admin, jadi tidak perlu menunggu verifikasi email
+        $user->markEmailAsVerified();
+
         if ($user->role === 'TUTOR') {
             TutorProfile::create([
                 'user_id' => $user->id,
