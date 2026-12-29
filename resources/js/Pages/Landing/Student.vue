@@ -62,11 +62,11 @@ function toggleFaq(index) {
 const faqs = [
     {
         q: 'Bagaimana keamanan dana saya saat memesan tentor di TEGOH?',
-        a: 'TEGOH menggunakan sistem Rekening Bersama (Escrow Guarantee 100%). Dana pembayaran Anda ditahan aman dan baru dicairkan setelah sesi selesai serta diverifikasi dengan 6-digit PIN dari Anda.',
+        a: 'TEGOH menggunakan sistem Rekening Bersama (Escrow Guarantee 100%). Dana Anda ditahan dan baru dicairkan setelah sesi selesai, tentor memasukkan 6 digit PIN dari Anda, dan Anda mengonfirmasi. Jika Anda tidak mengonfirmasi atau melaporkan kendala, dana cair otomatis 24 jam setelah sesi berakhir.',
     },
     {
         q: 'Bagaimana kebijakan pembatalan atau jadwal ulang bagi murid?',
-        a: 'Pembatalan > 24 jam sebelum sesi mengembalikan 100% honor ke dompet murid. Anda juga dapat mengajukan jadwal ulang mandiri hingga H-2 jam sebelum sesi dimulai.',
+        a: 'Pembatalan minimal 24 jam sebelum sesi mengembalikan honor tentor (Rp 50.000/jam) secara penuh ke dompet Anda, dan pada H-24 s.d. H-2 jam kembali 50%. Biaya layanan Rp 10.000/jam tidak dikembalikan. Anda juga dapat mengajukan jadwal ulang mandiri hingga H-2 jam sebelum sesi dimulai.',
     },
     {
         q: 'Apa yang terjadi jika tentor tidak hadir (no-show)?',
@@ -77,6 +77,18 @@ const faqs = [
         a: 'Seluruh tentor telah melewati verifikasi identitas, berkas CV akademik dari kampus terkemuka (seperti UNS, UGM, dll), serta penetapan zonasi ajar.',
     },
 ];
+
+// Rapikan isian bebas dari tentor hanya untuk tampilan, data profil tidak diubah
+const tidyName = (value) => {
+    const text = (value || '').trim();
+    if (/^uns$/i.test(text)) return 'Universitas Sebelas Maret';
+    return text === text.toLowerCase() ? text.replace(/(^|\s)\S/g, (char) => char.toUpperCase()) : text;
+};
+
+const tutorBio = (tutor) => {
+    const bio = (tutor.bio || '').trim();
+    return /[a-z]{3}/i.test(bio) ? bio : 'Siap mendampingi belajar tatap muka di rumahmu.';
+};
 </script>
 
 <template>
@@ -192,7 +204,7 @@ const faqs = [
                             <div class="text-xs text-slate-500">Garansi Escrow</div>
                         </div>
                         <div>
-                            <div class="text-base sm:text-xl font-bold text-[#355982] tabular-nums">{{ stats.districts_count || 11 }}+</div>
+                            <div class="text-base sm:text-xl font-bold text-[#355982] tabular-nums">{{ stats.districts_count || 11 }}</div>
                             <div class="text-xs text-slate-500">Kecamatan Soloraya</div>
                         </div>
                     </div>
@@ -291,12 +303,12 @@ const faqs = [
                     <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Escrow 100%</span>
                         <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">Sistem Pembayaran Escrow</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Dana tersimpan aman di penampungan TEGOH dan baru dicairkan setelah PIN check-in diberikan murid.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">Dana tersimpan aman di penampungan TEGOH dan baru dicairkan setelah sesi selesai dan terverifikasi dengan PIN.</p>
                     </div>
                     <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Perlindungan Murid</span>
                         <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">Sengketa 1-Klik &amp; Refund</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Pembatalan &gt; H-24 jam mengembalikan 100% honor ke dompet, dan lapor no-show tersedia 1-klik.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">Batal minimal 24 jam sebelum sesi, honor tentor Rp 50.000/jam kembali ke dompet. Lapor no-show tersedia 1-klik.</p>
                     </div>
                     <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Kurasi Ketat</span>
@@ -326,12 +338,12 @@ const faqs = [
                 <div class="bg-white rounded-xl p-6 border border-slate-200">
                     <span class="inline-flex w-8 h-8 rounded-full bg-[#355982] text-white items-center justify-center font-bold text-sm mb-3">3</span>
                     <h3 class="text-base font-semibold text-slate-900 mb-1.5">Bayar via Escrow</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Bayar instan via QRIS, Virtual Account, atau Saldo Dompet TEGOH.</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">Isi Saldo Dompet lewat QRIS, tunggu verifikasi admin, lalu bayar sesi dengan saldo.</p>
                 </div>
                 <div class="bg-white rounded-xl p-6 border border-slate-200">
                     <span class="inline-flex w-8 h-8 rounded-full bg-emerald-600 text-white items-center justify-center font-bold text-sm mb-3">4</span>
                     <h3 class="text-base font-semibold text-slate-900 mb-1.5">Sesi Tatap Muka &amp; PIN</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Berikan 6-digit PIN hanya saat sesi selesai dilaksanakan bersama tentor.</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">Berikan 6 digit PIN hanya setelah sesi selesai, lalu konfirmasi di halaman pesanan.</p>
                 </div>
             </div>
         </section>
@@ -363,14 +375,15 @@ const faqs = [
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <h3 class="text-base font-semibold text-slate-900 truncate">{{ tutor.name }}</h3>
-                                    <p class="text-xs font-semibold text-[#355982] truncate">{{ tutor.major }} • {{ tutor.university }}</p>
-                                    <div class="text-xs font-semibold text-amber-600 tabular-nums mt-0.5">
+                                    <p class="text-xs font-semibold text-[#355982] truncate">{{ tidyName(tutor.major) }} • {{ tidyName(tutor.university) }}</p>
+                                    <div v-if="tutor.total_reviews > 0" class="text-xs font-semibold text-amber-600 tabular-nums mt-0.5">
                                         ★ {{ tutor.rating_avg.toFixed(1) }} <span class="text-slate-400 font-normal">({{ tutor.total_reviews }} ulasan)</span>
                                     </div>
+                                    <div v-else class="text-xs font-semibold text-emerald-700 mt-0.5">Tentor baru</div>
                                 </div>
                             </div>
                             <p class="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">
-                                {{ tutor.bio || 'Tentor berpengalaman siap membantu bimbingan belajar tatap muka SMA.' }}
+                                {{ tutorBio(tutor) }}
                             </p>
                             <div class="flex flex-wrap gap-1.5 mb-5">
                                 <span

@@ -39,11 +39,11 @@ const faqs = [
     },
     {
         q: 'Bagaimana keamanan pembayaran di TEGOH bekerja?',
-        a: 'Dana pembayaran murid ditampung aman di rekening escrow TEGOH. Honor baru dicairkan ke dompet tentor setelah tentor tiba di lokasi dan memasukkan 6 digit PIN check-in dari murid.',
+        a: 'Dana pembayaran murid ditampung aman di rekening escrow TEGOH. Honor masuk ke dompet tentor setelah sesi selesai, yaitu saat tentor memasukkan 6 digit PIN dari murid dan murid ikut mengonfirmasi. Tanpa konfirmasi dan tanpa sengketa, dana cair otomatis setelah 24 jam.',
     },
     {
         q: 'Bagaimana kebijakan pembatalan sesi tatap muka?',
-        a: 'Pembatalan oleh murid lebih dari H-24 jam mengembalikan 100% honor ke dompet murid. Pembatalan H-24 s.d. H-2 jam memberikan kompensasi 50% honor bagi tentor. Pembatalan darurat oleh tentor mengembalikan 100% biaya murid secara instan.',
+        a: 'Jika murid membatalkan minimal 24 jam sebelum sesi, honor tentor (Rp 50.000/jam) kembali penuh ke dompet murid. Pada H-24 s.d. H-2 jam, honor dibagi 50% untuk murid dan 50% untuk tentor. Biaya layanan Rp 10.000/jam tidak dikembalikan. Jika tentor yang membatalkan, 100% pembayaran kembali ke dompet murid.',
     },
 ];
 </script>
@@ -99,13 +99,13 @@ const faqs = [
                     <span class="text-[#355982] italic font-medium">Teraman &amp; Terverifikasi</span>
                 </h1>
                 <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed">
-                    Menghubungkan murid SMA dengan pengajar berkualitas dari kampus terkemuka melalui sistem Escrow 100% dan validasi kehadiran PIN Zero-Trust.
+                    Menghubungkan murid SMA dengan pengajar berkualitas dari kampus terkemuka melalui sistem Escrow 100% dan verifikasi sesi dengan PIN.
                 </p>
 
                 <!-- Compact Live Stats -->
                 <div class="pt-3 inline-flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-left">
                     <div>
-                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}+</div>
+                        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}</div>
                         <div class="text-xs text-slate-500">Kecamatan Soloraya</div>
                     </div>
                     <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
@@ -143,7 +143,7 @@ const faqs = [
                             Saya Murid / Orang Tua
                         </h2>
                         <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                            Cari tentor privat terverifikasi sesuai zonasi kecamatan Anda, pesan jadwal fleksibel, akses bank soal SMA/UTBK, dan nikmati perlindungan refund penuh.
+                            Cari tentor privat terverifikasi sesuai zonasi kecamatan Anda, pesan jadwal fleksibel, akses bank soal SMA/UTBK, dan nikmati perlindungan dana escrow.
                         </p>
                     </div>
 
@@ -223,10 +223,10 @@ const faqs = [
                     </div>
 
                     <div class="bg-[#F8FAFC] rounded-xl p-6 border border-slate-200">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Zero-Trust PIN</span>
-                        <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">Validasi Kehadiran PIN</h3>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#355982]">Verifikasi PIN</span>
+                        <h3 class="text-base font-semibold text-slate-900 mt-1 mb-2">PIN Hanya Dipegang Murid</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
-                            Kode PIN check-in hanya dipegang murid dan diinput tentor saat tiba di lokasi bimbingan.
+                            Murid memberikan 6 digit PIN setelah sesi selesai, lalu tentor memasukkannya sebagai bukti sesi terlaksana.
                         </p>
                     </div>
 
@@ -252,12 +252,12 @@ const faqs = [
                 <div class="bg-white rounded-xl p-6 border border-slate-200">
                     <span class="inline-flex w-8 h-8 rounded-full bg-[#355982] text-white items-center justify-center text-sm font-bold mb-3">2</span>
                     <h3 class="text-base font-semibold text-slate-900 mb-1.5">Reservasi &amp; Dana Escrow</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Tentukan jadwal dan titik lokasi GPS rumah belajar, lalu bayar aman via QRIS, VA, atau Saldo Dompet.</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">Tentukan jadwal dan titik lokasi GPS rumah belajar, lalu bayar dengan Saldo Dompet yang diisi lewat QRIS.</p>
                 </div>
                 <div class="bg-white rounded-xl p-6 border border-slate-200">
                     <span class="inline-flex w-8 h-8 rounded-full bg-emerald-600 text-white items-center justify-center text-sm font-bold mb-3">3</span>
                     <h3 class="text-base font-semibold text-slate-900 mb-1.5">Belajar &amp; Verifikasi PIN</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Tentor hadir di rumah murid, melakukan verifikasi 6-digit PIN, dan honor cair otomatis ke dompet tentor.</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">Setelah sesi selesai, tentor memasukkan 6 digit PIN dan murid mengonfirmasi. Honor lalu masuk ke dompet tentor.</p>
                 </div>
             </div>
         </section>

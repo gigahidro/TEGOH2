@@ -67,7 +67,7 @@ const navLinks = computed(() => {
 
 const brandTagline = computed(() => {
     const taglines = {
-        gateway: 'Ekosistem bimbingan belajar tatap muka SMA di Soloraya dengan sistem Escrow 100% dan validasi kehadiran PIN Zero-Trust.',
+        gateway: 'Ekosistem bimbingan belajar tatap muka SMA di Soloraya dengan sistem Escrow 100% dan verifikasi sesi dengan PIN.',
         student: 'Platform pencarian guru privat tatap muka SMA ke rumah dengan jaminan keamanan dana Escrow 100% dan verifikasi PIN.',
         tutor: 'Portal mitra pengajar tatap muka SMA di Soloraya dengan sistem honor transparan, zonasi fleksibel, dan pencairan aman.',
         unified: 'Platform bimbingan belajar tatap muka SMA di rumah pertama dengan jaminan escrow 100% dan pencarian tentor berbasis zonasi GPS di Soloraya.',

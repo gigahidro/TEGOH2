@@ -29,7 +29,7 @@ const toggleFaq = (idx) => {
 const faqs = [
     {
         q: 'Berapa honor bersih yang diterima tentor per jam mengajar?',
-        a: 'Standar honor bersih tentor TEGOH adalah Rp 50.000/jam. Dana masuk otomatis ke dompet tentor segera setelah Anda menginput 6-digit PIN verifikasi dari murid di akhir sesi.',
+        a: 'Standar honor bersih tentor TEGOH adalah Rp 50.000/jam. Dana masuk ke dompet tentor setelah Anda memasukkan 6 digit PIN dari murid di akhir sesi dan murid mengonfirmasi. Jika murid tidak mengonfirmasi dan tidak ada sengketa, dana cair otomatis 24 jam setelah sesi berakhir.',
     },
     {
         q: 'Bagaimana perlindungan jika murid membatalkan sesi mendadak?',
@@ -144,7 +144,7 @@ const faqs = [
                             <div class="text-xs text-slate-500">Proteksi batal H-24..H-2</div>
                         </div>
                         <div>
-                            <div class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}+</div>
+                            <div class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">{{ stats.districts_count || 11 }}</div>
                             <div class="text-xs text-slate-500">Zonasi Soloraya</div>
                         </div>
                     </div>
@@ -159,7 +159,7 @@ const faqs = [
                                 Rp 50.000 <span class="text-sm font-normal text-slate-500">/ jam</span>
                             </div>
                             <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                                Masuk langsung ke dompet tentor segera setelah verifikasi 6-digit PIN murid selesai.
+                                Masuk ke dompet tentor setelah PIN dimasukkan dan murid mengonfirmasi, atau otomatis 24 jam setelah sesi.
                             </p>
                         </div>
 
@@ -231,7 +231,7 @@ const faqs = [
                 <div class="bg-white rounded-xl p-6 border border-slate-200">
                     <span class="inline-flex w-8 h-8 rounded-full bg-emerald-600 text-white items-center justify-center font-bold text-sm mb-3">4</span>
                     <h3 class="text-base font-semibold text-slate-900 mb-1.5">Mengajar &amp; Cairkan</h3>
-                    <p class="text-sm text-slate-600">Input PIN dari murid setelah sesi tatap muka dan tarik honor kapan saja.</p>
+                    <p class="text-sm text-slate-600">Masukkan PIN dari murid setelah sesi selesai, lalu ajukan pencairan honor yang sudah masuk.</p>
                 </div>
             </div>
         </section>

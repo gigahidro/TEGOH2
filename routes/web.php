@@ -73,7 +73,7 @@ Route::get('/', function (Request $request) {
                 $q->where('status', 'ACTIVE');
             })
             ->orderByDesc('rating_avg')
-            ->take(4)
+            ->take(3)
             ->get()
             ->map(function ($tutor) {
                 return [

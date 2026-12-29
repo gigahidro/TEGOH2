@@ -26,3 +26,8 @@
 * {
     -webkit-tap-highlight-color: transparent;
 }
+
+/* Judul bagian tidak tertutup navbar sticky saat tautan #anchor diklik */
+html {
+    scroll-padding-top: 4rem;
+}

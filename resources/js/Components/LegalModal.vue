@@ -45,11 +45,11 @@ const LEGAL_DOCUMENTS = {
             },
             {
                 heading: '2. Sistem Check-In & Konfirmasi PIN',
-                body: 'Tentor wajib melakukan check-in saat tiba di lokasi dan memasukkan 6-digit PIN dari murid untuk memverifikasi kehadiran serta merilis pembayaran dari Escrow.',
+                body: 'Tentor wajib melakukan check-in saat tiba di lokasi dan memasukkan 6 digit PIN dari murid setelah sesi selesai. Dana escrow dirilis setelah murid ikut mengonfirmasi, atau otomatis 24 jam setelah sesi berakhir jika tidak ada sengketa.',
             },
             {
                 heading: '3. Kebijakan Pembatalan',
-                body: 'Pembatalan oleh murid lebih dari 24 jam sebelum sesi mengembalikan 100% honor ke dompet murid. Pembatalan H-24 s.d. H-2 jam memberikan kompensasi 50% honor bagi tentor.',
+                body: 'Pembatalan oleh murid minimal 24 jam sebelum sesi mengembalikan honor tentor secara penuh ke dompet murid. Pada H-24 s.d. H-2 jam, honor dibagi 50% untuk murid dan 50% untuk tentor. Biaya layanan Rp 10.000/jam tidak dikembalikan. Jika tentor yang membatalkan, 100% pembayaran kembali ke dompet murid.',
             },
         ],
     },

@@ -370,7 +370,7 @@ const faqs = [
                         Bayar via Escrow Aman
                     </h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Lakukan pembayaran instan via QRIS / Virtual Account. Dana tertampung aman di escrow TEGOH.
+                        Isi Saldo Dompet lewat QRIS, lalu bayar sesi dengan saldo. Dana tertampung aman di escrow TEGOH.
                     </p>
                 </div>
 
@@ -446,7 +446,7 @@ const faqs = [
 
                             <!-- Bio snippet -->
                             <p class="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">
-                                {{ tutor.bio || 'Tentor berpengalaman siap membantu pembelajaran tatap muka SMA dan persiapan ujian masuk perguruan tinggi.' }}
+                                {{ tutor.bio || 'Siap membantu pembelajaran tatap muka SMA dan persiapan ujian masuk perguruan tinggi.' }}
                             </p>
 
                             <!-- Subjects Tags -->
