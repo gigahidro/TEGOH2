@@ -267,7 +267,7 @@ const selectResult = async (item) => {
                     type="text"
                     v-model="searchQuery"
                     @input="searchLocation"
-                    placeholder="Cari lokasi, jalan, atau landmark (cth: Kentingan, UNS)..."
+                    placeholder="Cari nama jalan, gedung, atau tempat"
                     class="w-full text-xs rounded-xl border-slate-200 focus:border-[#355982] focus:ring-[#355982] bg-slate-50 font-medium pl-9 pr-3 py-2.5"
                 />
                 <svg class="w-4 h-4 absolute left-3 top-3 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

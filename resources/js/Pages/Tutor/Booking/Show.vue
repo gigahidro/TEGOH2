@@ -514,22 +514,22 @@ const submitReschedule = () => {
                         <div v-else-if="!booking.tutor_confirmed_at && booking.status !== 'COMPLETED'" class="p-5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3">
                             <div>
                                 <h3 class="text-sm font-semibold text-slate-900">Masukkan 6-Digit PIN dari Murid</h3>
-                                <p class="text-xs text-slate-600 mt-0.5">Honor bersih {{ formatRupiah(booking.tutor_earnings || (50000 * (booking.total_hours || 1))) }} akan masuk otomatis ke dompet tentor.</p>
+                                <p class="text-xs text-slate-600 mt-0.5">Honor bersih {{ formatRupiah(booking.tutor_earnings || (50000 * (booking.total_hours || 1))) }} masuk ke dompet setelah murid mengonfirmasi.</p>
                             </div>
                             <div class="flex flex-col sm:flex-row gap-2.5">
                                 <input
                                     type="text"
                                     v-model="tutorPinInput"
-                                    placeholder="000000"
+                                    placeholder="PIN 6 digit"
                                     maxlength="6"
-                                    class="w-full sm:w-44 text-center font-mono text-lg font-bold tracking-[0.3em] rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-white py-2.5"
+                                    class="w-full sm:w-44 text-center font-mono text-lg font-bold tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] bg-white py-2.5"
                                 />
                                 <button
                                     type="button"
                                     @click="confirmByTutor"
                                     class="flex-1 py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition"
                                 >
-                                    Verifikasi PIN &amp; Mulai / Cairkan Honor
+                                    Verifikasi PIN &amp; Selesaikan Sesi
                                 </button>
                             </div>
                         </div>

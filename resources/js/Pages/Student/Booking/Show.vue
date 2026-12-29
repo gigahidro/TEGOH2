@@ -1478,7 +1478,7 @@ watch(
                             <input
                                 type="text"
                                 v-model="tutorPinInput"
-                                placeholder="PIN 6 Digit"
+                                placeholder="PIN 6 digit"
                                 maxlength="6"
                                 class="text-xs font-mono font-bold tracking-widest text-center sm:text-left rounded-lg border-slate-300 focus:border-[#355982] focus:ring-[#355982] py-2 px-3 w-full sm:w-36 bg-white"
                             />

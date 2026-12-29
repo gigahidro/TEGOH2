@@ -102,7 +102,7 @@ const closeModal = () => {
                         ref="passwordInput"
                         v-model="form.password"
                         class="mt-1 block w-3/4 rounded-xl"
-                        placeholder="Kata Sandi"
+                        placeholder="Masukkan kata sandi"
                         @keyup.enter="deleteUser"
                     />
 
@@ -122,7 +122,7 @@ const closeModal = () => {
                         type="email"
                         v-model="form.confirm_email"
                         class="mt-1 block w-3/4 rounded-xl"
-                        placeholder="nama@email.com"
+                        placeholder="Masukkan alamat email akun Anda"
                         @keyup.enter="deleteUser"
                     />
 

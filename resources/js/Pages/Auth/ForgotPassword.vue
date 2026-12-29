@@ -87,7 +87,7 @@ const submit = async () => {
                         required
                         autofocus
                         autocomplete="username"
-                        placeholder="nama@email.com"
+                        placeholder="Masukkan alamat email"
                     />
 
                     <InputError class="mt-2" :message="errorMessage" />

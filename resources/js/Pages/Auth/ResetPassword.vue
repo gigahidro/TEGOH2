@@ -58,6 +58,7 @@ const submit = () => {
 
                 <PasswordInput
                     id="password"
+                    placeholder="Minimal 8 karakter"
                     class="mt-1 block w-full"
                     v-model="form.password"
                     required
@@ -75,6 +76,7 @@ const submit = () => {
 
                 <PasswordInput
                     id="password_confirmation"
+                    placeholder="Ulangi kata sandi baru"
                     class="mt-1 block w-full"
                     v-model="form.password_confirmation"
                     required

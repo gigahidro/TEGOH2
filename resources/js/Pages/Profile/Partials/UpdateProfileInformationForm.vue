@@ -87,7 +87,7 @@ const form = useForm({
                         type="text"
                         class="mt-1 block w-full rounded-xl"
                         v-model="form.phone"
-                        placeholder="081234567890"
+                        placeholder="Masukkan nomor WhatsApp"
                     />
 
                     <InputError class="mt-2" :message="form.errors.phone" />
@@ -141,7 +141,7 @@ const form = useForm({
                             type="text"
                             class="mt-1 block w-full rounded-xl"
                             v-model="form.school_name"
-                            placeholder="Nama sekolah asal"
+                            placeholder="Masukkan nama sekolah"
                         />
                         <InputError class="mt-2" :message="form.errors.school_name" />
                     </div>

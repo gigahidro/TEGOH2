@@ -18,7 +18,7 @@ const props = defineProps({
     },
     placeholder: {
         type: String,
-        default: '••••••••',
+        default: 'Masukkan kata sandi',
     },
     autocomplete: {
         type: String,

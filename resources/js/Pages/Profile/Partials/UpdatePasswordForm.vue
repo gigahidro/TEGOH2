@@ -82,6 +82,7 @@ const updatePassword = () => {
 
                 <PasswordInput
                     id="current_password"
+                    placeholder="Masukkan kata sandi saat ini"
                     ref="currentPasswordInput"
                     v-model="form.current_password"
                     class="mt-1 block w-full rounded-xl"
@@ -102,6 +103,7 @@ const updatePassword = () => {
 
                 <PasswordInput
                     id="password"
+                    placeholder="Minimal 8 karakter"
                     ref="passwordInput"
                     v-model="form.password"
                     class="mt-1 block w-full rounded-xl"
@@ -119,6 +121,7 @@ const updatePassword = () => {
 
                 <PasswordInput
                     id="password_confirmation"
+                    placeholder="Ulangi kata sandi baru"
                     v-model="form.password_confirmation"
                     class="mt-1 block w-full rounded-xl"
                     autocomplete="new-password"
