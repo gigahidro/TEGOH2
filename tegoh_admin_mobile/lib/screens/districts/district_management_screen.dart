@@ -32,8 +32,8 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
   void _showDistrictDialog({AdminDistrictItem? district}) {
     final bool isEdit = district != null;
     final nameController = TextEditingController(text: district?.districtName ?? '');
-    final cityController = TextEditingController(text: district?.city ?? 'Kediri');
-    final provinceController = TextEditingController(text: district?.province ?? 'Jawa Timur');
+    final cityController = TextEditingController(text: district?.city ?? '');
+    final provinceController = TextEditingController(text: district?.province ?? 'Jawa Tengah');
     bool isActive = district?.isActive ?? true;
 
     showDialog(
@@ -55,7 +55,7 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     controller: nameController,
                     decoration: const InputDecoration(
                       labelText: 'Nama Kecamatan / Wilayah *',
-                      hintText: 'Nama kecamatan',
+                      hintText: 'Masukkan nama kecamatan',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -65,7 +65,7 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     controller: cityController,
                     decoration: const InputDecoration(
                       labelText: 'Kota / Kabupaten *',
-                      hintText: 'Nama kota atau kabupaten',
+                      hintText: 'Masukkan nama kota atau kabupaten',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -75,7 +75,7 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     controller: provinceController,
                     decoration: const InputDecoration(
                       labelText: 'Provinsi',
-                      hintText: 'Nama provinsi',
+                      hintText: 'Masukkan nama provinsi',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -126,17 +126,20 @@ class _DistrictManagementScreenState extends State<DistrictManagementScreen> {
                     id: district.id,
                     districtName: name,
                     city: city,
-                    province: provinceController.text.trim().isEmpty ? 'Jawa Timur' : provinceController.text.trim(),
+                    province: provinceController.text.trim().isEmpty ? 'Jawa Tengah' : provinceController.text.trim(),
                     isActive: isActive,
                   );
                 } else {
                   err = await provider.createDistrict(
                     districtName: name,
                     city: city,
-                    province: provinceController.text.trim().isEmpty ? 'Jawa Timur' : provinceController.text.trim(),
+                    province: provinceController.text.trim().isEmpty ? 'Jawa Tengah' : provinceController.text.trim(),
                     isActive: isActive,
                   );
                 }
+
+                // Muat ulang dengan filter dan pencarian yang sedang aktif
+                if (mounted && err == null) await _loadDistricts();
 
                 if (mounted) {
                   if (err != null) {

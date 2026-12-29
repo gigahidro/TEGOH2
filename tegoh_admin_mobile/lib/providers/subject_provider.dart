@@ -101,7 +101,6 @@ class SubjectProvider with ChangeNotifier {
       });
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        await fetchSubjects();
         return null;
       }
       return 'Gagal menambahkan mata pelajaran';
@@ -136,7 +135,6 @@ class SubjectProvider with ChangeNotifier {
       });
 
       if (response.statusCode == 200) {
-        await fetchSubjects();
         return null;
       }
       return 'Gagal memperbarui mata pelajaran';

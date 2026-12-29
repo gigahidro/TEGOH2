@@ -59,7 +59,7 @@ class _PayoutApprovalScreenState extends State<PayoutApprovalScreen> {
                       controller: refController,
                       decoration: const InputDecoration(
                         labelText: 'Nomor Referensi / ID Transaksi Bank',
-                        hintText: 'Nomor referensi transfer',
+                        hintText: 'Masukkan nomor referensi transfer',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),

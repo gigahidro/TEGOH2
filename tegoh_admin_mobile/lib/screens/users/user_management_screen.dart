@@ -73,7 +73,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       controller: nameController,
                       decoration: const InputDecoration(
                         labelText: 'Nama Lengkap *',
-                        hintText: 'Nama lengkap',
+                        hintText: 'Masukkan nama lengkap',
                         isDense: true,
                       ),
                     ),
@@ -83,7 +83,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Alamat Email *',
-                        hintText: 'nama@email.com',
+                        hintText: 'Masukkan alamat email',
                         isDense: true,
                       ),
                     ),
@@ -93,7 +93,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       keyboardType: TextInputType.phone,
                       decoration: const InputDecoration(
                         labelText: 'Nomor WhatsApp / HP',
-                        hintText: '08123456789',
+                        hintText: 'Masukkan nomor WhatsApp',
                         isDense: true,
                       ),
                     ),
@@ -143,7 +143,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: gradeController,
-                        decoration: const InputDecoration(labelText: 'Jenjang / Kelas', hintText: 'Jenjang atau kelas', isDense: true),
+                        decoration: const InputDecoration(labelText: 'Jenjang / Kelas', hintText: 'Masukkan jenjang atau kelas', isDense: true),
                       ),
                     ],
                     if (role == 'TUTOR') ...[
@@ -218,6 +218,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   final error = isEdit
                       ? await provider.updateUser(user.id, payload)
                       : await provider.createUser(payload);
+
+                  // Muat ulang dengan filter peran dan pencarian yang sedang aktif
+                  if (mounted && error == null) await _loadUsers();
 
                   if (mounted) {
                     if (error != null) {

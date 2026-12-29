@@ -209,7 +209,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                       controller: titleController,
                       decoration: const InputDecoration(
                         labelText: 'Judul Modul / Paket Soal *',
-                        hintText: 'Judul materi atau modul',
+                        hintText: 'Masukkan judul materi atau modul',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -306,7 +306,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                       maxLines: 2,
                       decoration: const InputDecoration(
                         labelText: 'Deskripsi Singkat',
-                        hintText: 'Pembahasan kunci jawaban, ringkasan rumus...',
+                        hintText: 'Masukkan deskripsi singkat',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -568,7 +568,7 @@ class _MaterialManagementScreenState extends State<MaterialManagementScreen> {
                         keyboardType: TextInputType.url,
                         decoration: const InputDecoration(
                           labelText: 'Tautan Google Drive (URL) *',
-                          hintText: 'https://drive.google.com/...',
+                          hintText: 'Masukkan tautan Google Drive',
                           prefixIcon: Icon(Icons.link),
                           border: OutlineInputBorder(),
                           isDense: true,

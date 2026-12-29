@@ -55,7 +55,7 @@ class DistrictProvider with ChangeNotifier {
   Future<String?> createDistrict({
     required String districtName,
     required String city,
-    String province = 'Jawa Timur',
+    String province = 'Jawa Tengah',
     bool isActive = true,
   }) async {
     _isLoading = true;
@@ -71,7 +71,6 @@ class DistrictProvider with ChangeNotifier {
       });
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        await fetchDistricts();
         return null;
       }
       return 'Gagal menambahkan zona wilayah';
@@ -92,7 +91,7 @@ class DistrictProvider with ChangeNotifier {
     required int id,
     required String districtName,
     required String city,
-    String province = 'Jawa Timur',
+    String province = 'Jawa Tengah',
     required bool isActive,
   }) async {
     _isLoading = true;
@@ -108,7 +107,6 @@ class DistrictProvider with ChangeNotifier {
       });
 
       if (response.statusCode == 200) {
-        await fetchDistricts();
         return null;
       }
       return 'Gagal memperbarui zona wilayah';

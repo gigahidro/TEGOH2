@@ -74,12 +74,11 @@ class UserProvider with ChangeNotifier {
     try {
       final response = await _apiClient.dio.post('/users', data: data);
       if (response.statusCode == 201) {
-        await fetchUsers();
         return null; // success
       }
       return 'Gagal menambahkan pengguna';
     } catch (e) {
-      return 'Terjadi kendala: $e';
+      return formatProviderError(e, 'Gagal menambahkan pengguna.');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -94,12 +93,11 @@ class UserProvider with ChangeNotifier {
     try {
       final response = await _apiClient.dio.put('/users/$id', data: data);
       if (response.statusCode == 200) {
-        await fetchUsers();
         return null; // success
       }
       return 'Gagal memperbarui pengguna';
     } catch (e) {
-      return 'Terjadi kendala: $e';
+      return formatProviderError(e, 'Gagal memperbarui pengguna.');
     } finally {
       _isLoading = false;
       notifyListeners();

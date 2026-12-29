@@ -54,7 +54,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                     controller: nameController,
                     decoration: const InputDecoration(
                       labelText: 'Nama Mata Pelajaran *',
-                      hintText: 'Nama mata pelajaran',
+                      hintText: 'Masukkan nama mata pelajaran',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -64,7 +64,7 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                     controller: categoryController,
                     decoration: const InputDecoration(
                       labelText: 'Kategori / Jenjang',
-                      hintText: 'Kategori jenjang',
+                      hintText: 'Masukkan kategori atau jenjang',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -123,6 +123,9 @@ class _SubjectManagementScreenState extends State<SubjectManagementScreen> {
                     isActive: isActive,
                   );
                 }
+
+                // Muat ulang dengan filter dan pencarian yang sedang aktif
+                if (mounted && err == null) await _loadSubjects();
 
                 if (mounted) {
                   if (err != null) {
