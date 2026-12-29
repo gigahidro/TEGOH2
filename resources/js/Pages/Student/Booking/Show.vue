@@ -28,6 +28,7 @@ const props = defineProps({
     studentWalletBalance: Number,
     midtransClientKey: String,
     midtransIsProduction: Boolean,
+    canSimulatePayment: Boolean,
     activeSlots: {
         type: Array,
         default: () => [],
@@ -361,7 +362,9 @@ const checkinByTutor = () => {
 
 const confirmByStudent = () => {
     if (confirm('Konfirmasi bahwa sesi bimbingan tatap muka telah selesai dengan baik?')) {
-        router.post(route('booking.confirm', props.booking.id));
+        router.post(route('booking.confirm', props.booking.id), {}, {
+            onError: (errors) => alert(errors.pin || errors.booking || 'Konfirmasi gagal. Silakan coba lagi.'),
+        });
     }
 };
 
@@ -372,6 +375,8 @@ const confirmByTutor = () => {
     }
     router.post(route('booking.confirm', props.booking.id), {
         pin: tutorPinInput.value.trim()
+    }, {
+        onError: (errors) => alert(errors.pin || errors.booking || 'Konfirmasi gagal. Silakan coba lagi.'),
     });
 };
 
@@ -1152,6 +1157,7 @@ watch(
 
                         <!-- Tombol Simulasi Lunas Khusus Dev Staging -->
                         <button
+                            v-if="canSimulatePayment"
                             type="button"
                             @click="simulatePayment"
                             class="px-3.5 py-3 bg-slate-100 text-slate-600 font-semibold text-xs rounded-lg hover:bg-slate-200 transition cursor-pointer"

@@ -193,6 +193,7 @@ class BookingController extends Controller
             ],
             'midtransClientKey' => config('services.midtrans.client_key'),
             'midtransIsProduction' => $isProduction,
+            'canSimulatePayment' => $this->canSimulatePayment(),
             'activeSlots' => $activeSlots,
             'existingBookings' => $existingBookings,
         ]);
@@ -364,6 +365,7 @@ class BookingController extends Controller
     {
         $booking = Booking::with(['tutor', 'transaction'])->findOrFail($id);
         $pin = $request->input('pin');
+        $pin = is_scalar($pin) ? (string) $pin : null;
 
         $action->execute($booking, $request->user(), $pin);
 
@@ -383,8 +385,18 @@ class BookingController extends Controller
         return back()->with('success', 'Terima kasih atas ulasan dan rating Anda!');
     }
 
+    /**
+     * Simulasi pembayaran hanya untuk pengembangan, tidak pernah tersedia di server produksi.
+     */
+    private function canSimulatePayment(): bool
+    {
+        return app()->environment(['local', 'testing']);
+    }
+
     public function mockPay($id)
     {
+        abort_unless($this->canSimulatePayment(), 404);
+
         $booking = Booking::with(['transaction', 'tutor.user', 'student'])->findOrFail($id);
         $user = auth()->user();
 

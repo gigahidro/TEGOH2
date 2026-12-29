@@ -116,7 +116,10 @@ const confirmByTutor = () => {
     }
     router.post(route('booking.confirm', props.booking.id), {
         pin: tutorPinInput.value.trim(),
-    }, { preserveScroll: true });
+    }, {
+        preserveScroll: true,
+        onError: (errors) => alert(errors.pin || errors.booking || 'Konfirmasi gagal. Silakan coba lagi.'),
+    });
 };
 
 // Emergency Cancel Modal

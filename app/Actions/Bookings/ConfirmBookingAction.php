@@ -10,6 +10,9 @@ use Illuminate\Validation\ValidationException;
 
 class ConfirmBookingAction
 {
+    /** Status booking yang sudah dibayar dan dananya masih ditahan di escrow. */
+    private const CONFIRMABLE_STATUSES = ['PAID', 'CONFIRMED_BY_TUTOR', 'IN_PROGRESS'];
+
     public function execute(Booking $booking, User $user, ?string $pin = null): Booking
     {
         $isStudent = $booking->student_id === $user->id;
@@ -21,16 +24,30 @@ class ConfirmBookingAction
             ]);
         }
 
-        // Jika tentor mengonfirmasi selesai dengan mencocokkan PIN murid
-        if ($isTutor && $pin !== null) {
-            if ($booking->checkin_pin !== trim($pin)) {
+        return DB::transaction(function () use ($booking, $isStudent, $isTutor, $pin) {
+            // Kunci baris agar konfirmasi bersamaan tidak mencairkan escrow dua kali
+            $booking = Booking::with(['tutor', 'transaction', 'student'])
+                ->lockForUpdate()
+                ->findOrFail($booking->id);
+
+            // Konfirmasi berulang dari pihak yang sama tidak mengubah apa pun
+            if (($isStudent && $booking->student_confirmed_at) || ($isTutor && $booking->tutor_confirmed_at)) {
+                return $booking;
+            }
+
+            if (!in_array($booking->status, self::CONFIRMABLE_STATUSES, true)) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Sesi ini belum dibayar atau sudah tidak aktif, sehingga tidak dapat dikonfirmasi.',
+                ]);
+            }
+
+            // Tentor wajib mencocokkan PIN murid
+            if ($isTutor && (!$booking->checkin_pin || !hash_equals((string) $booking->checkin_pin, trim((string) $pin)))) {
                 throw ValidationException::withMessages([
                     'pin' => 'PIN check-in tidak valid. Silakan minta 6 digit PIN dari murid.',
                 ]);
             }
-        }
 
-        return DB::transaction(function () use ($booking, $isStudent, $isTutor) {
             $now = now();
 
             if ($isStudent) {
